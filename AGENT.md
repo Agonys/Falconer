@@ -7,6 +7,10 @@ electron-vite, checked by Biome.
 
 The project is being set up step by step under the user's supervision. Add only what is asked.
 
+The plan and every decision so far are in [docs/](docs/README.md). Read `docs/README.md`, then the
+document for the area you work on. The next step to build is in `docs/steps.md`. Keep `docs/` up
+to date when a decision changes.
+
 ## Rules
 
 - **Display aid only.** One click of the player sends at most one game message. No automation.

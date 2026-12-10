@@ -1,0 +1,54 @@
+# Protocol values at runtime
+
+Decided 2026-12-10.
+
+Minimal mode's socket needs what the game's own client has built in:
+
+- `clientVersion`, sent in `authenticate`
+- the mask key
+- the incoming and outgoing message-code tables
+
+They can change with any game deploy. **Falconer never has them built in**, and keeps no copy
+between entries. A built-in copy would need a Falconer release after every game deploy, and
+someone watching the game to ship it in time.
+
+## How
+
+Read fresh on **every entry** into the game: every minimal-mode connect, reconnect and switch to
+minimal. `ProtocolSource.extract()` in the main process, before the socket opens:
+
+1. Fetch `https://huntera.com.br/` and read the `main-*.js` name.
+2. Walk `main-*.js` → `chunk-*.js` until the one with `binaryType="arraybuffer"`. Read
+   `clientVersion`, the mask key and both tables by shape: the extractor from Light's
+   `scripts/extractProtocol.mts`, moved into `core`.
+3. Every request bypasses the HTTP cache (`cache: 'no-store'`). Nothing is saved to disk.
+4. Requests go through the slot's partition (`session.fetch`): Chromium's network stack, like
+   the page's own.
+
+The result is used for that one connection only.
+
+Tickets are single-use and short-lived. Measure how long the extraction takes, and if it's slow,
+run it at the same time as the ticket request rather than before it.
+
+## When it fails
+
+- **Extraction fails** (network, or the game's code changed shape) → don't connect. The tile says
+  "Couldn't read the game's version" with **Try again** and **Open in regular mode**. Regular mode
+  still works, because the page brings its own version. The fix for a changed shape is a Falconer
+  release with a new extractor, which is rare: the game's code has to change structure, not just
+  its numbers.
+- **The server rejects the version** → stop and say so, with no retry loop.
+- **Codes renumbered** → nothing to do: they're read every time, and handlers are keyed by type
+  name.
+- **A message's shape changed** → the handler's validation drops it and counts it (as in Light).
+
+## Development
+
+`pnpm protocol` stays as a developer tool. It prints what the live game has now, and the same
+extractor's unit test uses a saved chunk as its fixture. Its output is never imported by the app.
+
+## Cross-check from regular mode
+
+The page tap sees the page's own `authenticate`, including its `clientVersion`. If it differs
+from what the extractor reads, log a warning: the extractor is wrong, and we learn it before a
+minimal connect fails.

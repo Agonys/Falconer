@@ -1,0 +1,113 @@
+# Implementation steps
+
+One step = one branch, reviewed and merged before the next one that depends on it. Each step is
+small enough to review in one sitting and leaves the app working. Steps without a dependency
+between them can be done in any order.
+
+**Real game?** marks steps that need a check against the live game. Those use a **test account**
+only, never the user's characters (entering logs a character out where it's played).
+
+## A. Foundations
+
+| #   | Step                                                                                                                                                               | Done when                                                     | Needs | Real game? |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- | ----- | ---------- |
+| A1  | ✅ Repo, tooling: Electron, electron-vite, Svelte 5, TypeScript, Biome                                                                                             | `pnpm check` passes                                           | —     |            |
+| A2  | Tailwind v4 and the colour tokens (`app.css`)                                                                                                                      | A token used in `App.svelte`; Biome reads Tailwind directives | A1    |            |
+| A3  | Vitest, `pnpm test`, added to `pnpm check`                                                                                                                         | One passing test                                              | A1    |            |
+| A4  | Folder skeleton and layer rules: `core/`, `shared/`, `config/`, `features/`; Biome `noRestrictedImports` (core can't import Electron/Svelte, ui can't import core) | A deliberate bad import fails `pnpm lint`                     | A1    |            |
+| A5  | Typed IPC: channel names in `shared/`, `window.falconer` with typed `invoke` / `subscribe`, arguments checked in main                                              | A ping round-trip from the window, typed at both ends         | A4    |            |
+| A6  | Session log: `logs/recent.log`, the window's console, uncaught errors, `crash-*.log` after an unclean end                                                          | A thrown error in main and in the window both land in the log | A1    |            |
+| A7  | Packaging: electron-builder, AppImage + Windows installer, `pnpm dist` / `pnpm dist:linux`, icon                                                                   | Both build; the AppImage starts                               | A1    |            |
+
+## B. Updates
+
+| #   | Step                                                                                                                   | Done when                                                      | Needs | Real game? |
+| --- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----- | ---------- |
+| B1  | Update window on start: check with a time limit, opens the main window on its own when up to date / failed / timed out | Starts straight into the main window with no release published | A7    |            |
+| B2  | Download + "Update & restart" / "Later" in the update window                                                           | A test release updates an installed AppImage                   | B1    |            |
+| B3  | Check every 15 minutes while running, badge, "Restart to update"                                                       | Found and offered without a restart                            | B2    |            |
+| B4  | Required update (minimum version in the release): no "Later"                                                           | A test release with a higher minimum hides "Later"             | B2    |            |
+
+## C. Shell
+
+| #   | Step                                                                                                                              | Done when                                                                                       | Needs  | Real game? |
+| --- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------ | ---------- |
+| C0  | ✅ Layout prototype, fake data: panes (1 / 2 side by side / 2 stacked / 4), focus, tiles, rail by mode, pane headers, mode switch | Behaviour agreed with the user                                                                  | A1     |            |
+| C1  | Shell layout for real, from the prototype: tile row, rail, panes, party panel, layout picker; per-layout pane assignments saved   | Looks right from 1280×720 to 4K, 1–4 tiles                                                      | A2, C0 |            |
+| C2  | Rail: icons in split layouts, pin open; view per character remembered                                                             | Survives a restart                                                                              | C1     |            |
+| C3  | Pane rectangles → main (`ResizeObserver`); one placeholder `WebContentsView` per regular pane; click into a view focuses its pane | Changing layout, resizing and collapsing the rail keep them aligned; they never cover the shell | C1, A5 |            |
+| C4  | Modals and tile menus over a native view (hide the view while open, or a small view of its own; decide here)                      | The tile menu and a modal are usable while the placeholder is in its pane                       | C3     |            |
+| C5  | `defineFeature` manifests; the rail built from them and `availability`, with a fake mode switch                                   | Switching the fake mode collapses/expands the Game group; Insight doesn't move                  | C1, A4 |            |
+| C6  | Settings: store in the data folder, a window built from feature settings                                                          | A toggle survives a restart                                                                     | C4, C5 |            |
+
+## D. Core
+
+| #   | Step                                                                                                                              | Done when                                                  | Needs  | Real game? |
+| --- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------ | ---------- |
+| D1  | Protocol from Light: `frameCodec`, `xorMask`, decode/encode, taking the tables as a parameter (nothing built in)                  | Light's codec tests pass with fixture tables               | A3, A4 |            |
+| D2  | Protocol extractor in `core` (`extractProtocol(fetchText)`); `pnpm protocol` prints with it                                       | Unit test on a saved chunk; the script reads the live site | D1     | read-only  |
+| D3  | `MessageRouter`, `defineHandler`, validators, `SessionState`, `GameSession` taking a `MessageSource` interface (no socket inside) | Router and session tests with a fake source                | D1     |            |
+
+## E. Slots and sign-in
+
+| #   | Step                                                                                                                 | Done when                                             | Needs  | Real game?   |
+| --- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------ | ------------ |
+| E1  | `Slot` state machine and `SlotManager` (max 4), snapshots to the window; tiles show real slot states                 | Add/remove slots; states shown on the tiles           | C1, A5 |              |
+| E2  | Site view: partition per slot, the site in its pane, Sign out                                                        | Sign in with a test account, restart, still signed in | E1, C3 | test account |
+| E3  | Check open questions 1–2 (stop `/game`, handover in sessionStorage, ticket lifetime), write the answer into the docs | Answers recorded                                      | E2     | test account |
+| E4  | Ticket capture at Play: stop `/game`, read the handover, free the view                                               | Ticket captured, game page never loads                | E3     | test account |
+| E5  | `x-device-fp` recorder and `TicketService` (one-click ticket); open question 7b                                      | A ticket from a click, without the character select   | E2     | test account |
+
+## F. Minimal mode
+
+| #   | Step                                                                                                                   | Done when                                                                         | Needs      | Real game?   |
+| --- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ---------- | ------------ |
+| F1  | `ProtocolSource`: extract on every entry, no cache, measure the time                                                   | Logged per entry with its duration                                                | D2         | read-only    |
+| F2  | `OwnSocketSource`: connect with the ticket and extracted values, authenticate, ping/latency, close codes → slot states | A test character enters; latency on the tile; a takeover shows "played elsewhere" | D3, E4, F1 | test account |
+| F3  | Reconnect (one click) through `TicketService`                                                                          | Reconnects after pulling the network                                              | F2, E5     | test account |
+| F4  | First handlers: `welcome`, `player-stats` → tile (name, level, vitals, activity)                                       | Tile follows the character live                                                   | F2         | test account |
+| F5  | Party panel live                                                                                                       | Matches the game                                                                  | F4         | test account |
+
+## G. Regular mode
+
+| #   | Step                                                                                                        | Done when                                          | Needs      | Real game?   |
+| --- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ---------- | ------------ |
+| G1  | Regular game view: Play goes into `/game`; per-slot views in its pane, others kept alive hidden             | 2 test characters, switching tiles swaps the views | E2, C3     | test account |
+| G2  | `PageTapSource` over CDP → the same `GameSession`; clientVersion cross-check; open question 4               | Tile and party live in regular mode too            | G1, D3, F4 | test account |
+| G3  | Mode switch regular → minimal (takeover, session state kept, view freed)                                    | Character keeps hunting; stats continue            | G2, F2, E5 | test account |
+| G4  | Mode switch minimal → regular; our own 4000–4002 not shown as an error                                      | Same                                               | G3         | test account |
+| G5  | "Keep game page loaded" setting; open question 9 (memory)                                                   | Decide keep or drop the setting from the numbers   | G3, C6     | test account |
+| G6  | Page runtime: `page.js` injected into the game view, `BaseController`, `Registry`, `domObserver`, no tweaks | An empty controller logs once per load             | G1         |              |
+
+## H. Insight (both modes)
+
+| #   | Step                                                                                 | Done when                                                    | Needs      | Real game?   |
+| --- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------ | ---------- | ------------ |
+| H1  | `sessionStats`: XP/h, waste, profit; tile line + Insight view; side panel in regular | Matches the game's Hunt Analyzer over an hour, in both modes | F4, G2, C5 | test account |
+| H2  | `drops` core + Drops view                                                            | Same drops as the game's loot log                            | H1         | test account |
+| H3  | `dropAlerts` (tile flash, ticker, optional system notification)                      | Test alert from Settings                                     | H2         |              |
+| H4  | `priceRules` (store + Insight view)                                                  | Rules survive a restart                                      | H2         |              |
+| H5  | `lootPresets`: the first action with a minimal and a regular adapter                 | Apply works in both modes, one click = one message           | H4, G6     | test account |
+
+## I. Then, one at a time
+
+- **Module review** (`module-review.md`): one row = decide → build → test → changelog. Start with
+  WindowPositions, HuntLootList, PriceHighlights. Regular mode replaces Multiview → **1.0.0**.
+- **Minimal screens**: Hunt, then Prey, Market, Bestiary, Cyclopedia, Guild, Social. Each: record
+  the messages (`pnpm watch-game`) → handlers → screen → actions.
+
+## Order
+
+```
+A1 ─┬─ A2 ── C1 ─┬─ C2
+    │            ├─ C3 ── C4 ── C6
+    │            ├─ C5 ───────┘
+    │            └─ E1 ── E2 ─┬─ E3 ── E4 ─┐
+    ├─ A3 ─┐                  ├─ E5 ───────┼─ F3
+    ├─ A4 ─┴─ D1 ─┬─ D2 ── F1 ┤            │
+    │       A5    └─ D3 ──────┴── F2 ── F4 ── F5
+    ├─ A6                      G1 ── G2 ── G3 ── G4, G5;  G1 ── G6
+    └─ A7 ── B1 ── B2 ── B3, B4                H1 ── H2 ── H3, H4 ── H5
+```
+
+A2–A7 and D1–D3 need nothing from the game, so they can be done first and in parallel.
