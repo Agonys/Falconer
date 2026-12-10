@@ -38,8 +38,9 @@
     event.preventDefault();
 
     const draggedSlotId = arrangement.draggedSlotId;
-
-    if (draggedSlotId && arrangement.canDropOn(slot.id, 'tile')) workspace.swapSlots(draggedSlotId, slot.id);
+    if (draggedSlotId && arrangement.canDropOn(slot.id, 'tile')) {
+      workspace.swapSlots(draggedSlotId, slot.id);
+    }
 
     arrangement.endDrag();
   }

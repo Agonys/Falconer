@@ -5,12 +5,10 @@ export const VOCATION_ABBREVIATIONS = {
   Paladin: 'P',
   Druid: 'D',
   Sorcerer: 'S',
-  Monk: 'M',
   'Elite Knight': 'EK',
   'Royal Paladin': 'RP',
   'Elder Druid': 'ED',
   'Master Sorcerer': 'MS',
-  'Exalted Monk': 'EM',
 } as const;
 
 export type Vocation = keyof typeof VOCATION_ABBREVIATIONS;

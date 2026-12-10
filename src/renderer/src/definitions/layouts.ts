@@ -8,7 +8,6 @@ export const LAYOUTS: LayoutDefinition[] = [
 
 export function getLayout(layoutId: LayoutId): LayoutDefinition {
   const layout = LAYOUTS.find((candidate) => candidate.id === layoutId);
-
   if (!layout) throw new Error(`Unknown layout ${layoutId}`);
 
   return layout;

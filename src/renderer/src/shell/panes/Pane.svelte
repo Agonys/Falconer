@@ -24,7 +24,6 @@
     if (!event.altKey) {
       event.preventDefault();
       arrangement.isAltHeld = false;
-
       return;
     }
 
@@ -44,8 +43,9 @@
     event.preventDefault();
 
     const draggedSlotId = arrangement.draggedSlotId;
-
-    if (draggedSlotId && arrangement.canDropOn(slot.id, 'pane')) workspace.swapPanes(draggedSlotId, slot.id);
+    if (draggedSlotId && arrangement.canDropOn(slot.id, 'pane')) {
+      workspace.swapPanes(draggedSlotId, slot.id);
+    }
 
     arrangement.endDrag();
   }

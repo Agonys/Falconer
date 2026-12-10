@@ -17,14 +17,12 @@
     if (event.key === ARRANGE_KEY) {
       event.preventDefault();
       arrangement.isAltHeld = true;
-
       return;
     }
 
     if (!event.ctrlKey) return;
 
     const tileIndex = TILE_HOTKEYS.indexOf(event.key);
-
     if (tileIndex < 0) return;
 
     event.preventDefault();

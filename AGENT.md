@@ -27,6 +27,25 @@ Biome formats and lints (`pnpm format`, `pnpm lint`). Beyond that: full, descrip
 abbreviations, no one-letter variables), small functions, early returns, one main function or
 class per file named after the file, tunable numbers with the unit in the name (`POLL_MS`).
 
+Blank lines group what belongs together:
+
+- A guard sits right under the value it checks, with no blank line between them.
+- A `return` with a value always has a blank line before it, unless the line above only builds
+  that value. A bare `return;` stays right under the line before it.
+
+```ts
+export function getView(viewId: string): ViewDefinition {
+  const view = VIEWS.find((candidate) => candidate.id === viewId);
+  if (!view) throw new Error(`Unknown view ${viewId}`);
+
+  return view;
+}
+```
+
+An `if` whose body is one short statement stays on one line without braces
+(`if (!view) throw …;`, `if (!focused) return;`). When it doesn't fit in one line (100
+characters), it gets braces instead of wrapping the body onto the next line.
+
 ## Commands
 
 ```

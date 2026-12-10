@@ -45,7 +45,6 @@ function createWindow(): BrowserWindow {
   });
 
   const devServerUrl = process.env.ELECTRON_RENDERER_URL;
-
   if (devServerUrl) void window.loadURL(devServerUrl);
   else void window.loadFile(join(__dirname, '../renderer/index.html'));
 

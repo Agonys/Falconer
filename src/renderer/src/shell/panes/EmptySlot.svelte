@@ -26,7 +26,6 @@
     // This screen's own buttons and any text field handle their own Enter. A focused tile
     // doesn't: Enter right after clicking the empty slot's tile should still sign in.
     const target = event.target instanceof HTMLElement ? event.target : null;
-
     if (target?.closest('input, textarea, select')) return;
     if (target && screen?.contains(target)) return;
 

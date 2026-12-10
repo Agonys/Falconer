@@ -52,7 +52,6 @@ export function isViewAvailable(view: ViewDefinition, mode: CharacterMode): bool
 
 export function getView(viewId: string): ViewDefinition {
   const view = VIEWS.find((candidate) => candidate.id === viewId);
-
   if (!view) throw new Error(`Unknown view ${viewId}`);
 
   return view;
@@ -61,7 +60,6 @@ export function getView(viewId: string): ViewDefinition {
 /** The view a character lands on after switching modes: Insight views carry over, game views don't. */
 export function getViewAfterModeSwitch(viewId: string, mode: CharacterMode): string {
   const view = getView(viewId);
-
   if (view.modes.includes(mode)) return viewId;
 
   return mode === 'regular' ? GAME_PAGE_VIEW_ID : FIRST_MINIMAL_SCREEN_ID;

@@ -56,7 +56,6 @@ class Workspace {
 
   getSlot(slotId: string): Slot {
     const slot = this.slots.find((candidate) => candidate.id === slotId);
-
     if (!slot) throw new Error(`Unknown slot ${slotId}`);
 
     return slot;
@@ -64,7 +63,6 @@ class Workspace {
 
   getCharacter(characterId: string): Character {
     const character = this.characters.find((candidate) => candidate.id === characterId);
-
     if (!character) throw new Error(`Unknown character ${characterId}`);
 
     return character;
@@ -81,7 +79,6 @@ class Workspace {
   setLayout(layoutId: LayoutId): void {
     const paneCount = getLayout(layoutId).paneCount;
     const kept = this.paneSlotIds.slice(0, paneCount);
-
     if (!kept.includes(this.focusedSlotId)) kept[paneCount - 1] = this.focusedSlotId;
 
     const unused = this.slots.map((slot) => slot.id).filter((slotId) => !kept.includes(slotId));
@@ -105,7 +102,6 @@ class Workspace {
   /** Same as clicking the Nth tile. */
   focusTile(tileIndex: number): void {
     const slot = this.slots.at(tileIndex);
-
     if (slot) this.focusSlot(slot.id);
   }
 
@@ -116,7 +112,6 @@ class Workspace {
   swapSlots(firstSlotId: string, secondSlotId: string): void {
     const firstTile = this.slots.findIndex((slot) => slot.id === firstSlotId);
     const secondTile = this.slots.findIndex((slot) => slot.id === secondSlotId);
-
     if (firstTile < 0 || secondTile < 0 || firstTile === secondTile) return;
 
     const slots = [...this.slots];
@@ -129,6 +124,7 @@ class Workspace {
       this.paneSlotIds.map((slotId) => {
         if (slotId === firstSlotId) return secondSlotId;
         if (slotId === secondSlotId) return firstSlotId;
+
         return slotId;
       }),
     );
