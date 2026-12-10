@@ -1,87 +1,140 @@
 # Layout
 
+The behaviour below is what the prototype (`src/renderer/src/shell/`, step C0) shows.
+
 ## The model
 
-The window shows 1, 2 or 4 **panes**. Each pane holds one character, in that character's own
-mode: a regular pane shows the game page, a minimal pane shows our screen. One pane at a time
-has the **focus** (a coloured frame). Click a pane or press Ctrl+1–4 to focus it.
-
-**The tiles pick who goes in the focused pane. The rail picks what the focused pane shows.**
+There are always four **slots**, one tile each, and each is one account (see
+`sessions-and-modes.md`, "Four accounts, one per slot"). A slot with no character in game shows
+our own screen: **Open the character list** if its account is still logged in, **Sign in** if
+not (Enter does the same). The site's page loads only after that, so an idle slot costs
+nothing. Using another account in a slot means logging out on the site's page. The window shows 1, 2 or 4 **panes**; each shows one slot. A character's pane
+is in its own mode: a regular pane shows the game page, a minimal pane shows our screen. One
+pane at a time has the **focus**: a coloured frame, and the same colour on its tile.
 
 ```
- 1 pane                                     2 panes (side by side, or one above the other)
-┌───────────────────────────────────────┐   ┌───────────────────────────────────────┐
-│ [Knight R①] [Druid M] [Pala M] [Sorc R]│   │ [Knight R①] [Druid M②] [Pala M] [Sorc R]│
-├─────┬─────────────────────────────────┤   ├────┬─────────────────┬────────────────┤
-│rail │ Knight · R · Game ▾        ⇄    │   │rail│ Knight·R·Game ▾ │▌Druid·M·Hunt ▾ │
-│     │                                 │   │    │                 │▌               │
-│     │   game page / our screen        │   │    │  game page      │▌ our Hunt      │
-│     │                                 │   │    │                 │▌ screen        │
-│Party│                                 │   │Party                 ▌ (focused)     │
-└─────┴─────────────────────────────────┘   └────┴─────────────────┴────────────────┘
-
- 4 panes
-┌───────────────────────────────────────┐
-│ [Knight R①] [Druid M②] [Pala M③] [Sorc R④]│
-├──┬─────────────────┬──────────────────┤
-│ic│ Knight·R·Game ▾ │ Druid·M·Hunt ▾   │
-│on│  game page      │  our screen      │
-│s │─────────────────┼──────────────────│
-│  │ Pala·M·Session ▾│▌Sorc·R·Game ▾    │
-│  │  our screen     │▌ game page       │
-└──┴─────────────────┴──────────────────┘
+┌───────┬──────────────────────────────────────────────────────────────┐
+│ brand │ [Aldric  Minimal] [Brynja Minimal●] [Corvin …] [Sign in ┄]  ▭▯▦│  tiles
+├───────┼──────────────────────────────┬───────────────────────────────┤
+│ rail  │ pane (Aldric)                │ pane (Brynja)                 │
+│       │  game page                   │  our Hunt screen              │
+│       │                              │                               │
+│ Party │                              │                               │
+└───────┴──────────────────────────────┴───────────────────────────────┘
 ```
 
-Layouts: **1**, **2 side by side**, **2 stacked**, **4**. The picker is in the tile row.
-Falconer saves, per layout, which character is in which pane and what each pane shows.
+- **The tiles line up with the panes.** The brand sits above the rail; the tiles start where the
+  panes start.
+- **The tiles never move on their own.** Picking a character changes what a pane shows, not the
+  tile order, so a tile and its Ctrl number stay put. Only dragging a tile (or Alt-dragging a
+  pane) reorders them.
+- **The panes follow the tile order.** In 4 panes, tile 1 is top left, tile 2 top right, tile 3
+  bottom left, tile 4 bottom right. In 2 panes, the slot whose tile comes first is on the left.
+- All tiles look alike whether on screen or not: no divider, no dimming. The focus frame shows
+  the one you're on; there are no pane numbers or names.
+- Layouts: **1**, **2 side by side**, **4** (the picker at the end of the tile row). Uneven
+  layouts (one large pane with 2 or 3 small ones) may come later.
+
+## Focus
+
+- Click a pane, click its tile, or press Ctrl+1–4 (the Nth tile, in every layout: the same as
+  clicking it).
+- Clicking the tile of a slot **on screen** only moves the focus.
+- Clicking the tile of a slot **off screen** replaces the focused slot on screen, instantly, and
+  focuses it. The tiles don't move; in 2 panes the two sides may trade places to keep tile order.
+- A larger layout keeps what the panes showed and fills the new panes with the slots not on
+  screen, in tile order. A smaller one keeps the focused slot on screen.
 
 ## Tiles (top row)
 
-- One per character, up to 4: outfit, name, level, activity, mode badge (**R** / **M**), and a
-  dot with the number of the pane it's showing in (if any).
-- Clicking a tile puts that character into the focused pane. If it is already in another pane,
-  the two panes swap.
-- The mode switch (⇄) is on the tile and in the pane header. It applies to one character.
+- Outfit, name, level, activity and place. Narrow tiles drop the activity and place, then the
+  outfit; long names end in "…" (the tooltip has everything).
+- One toggle, a **feather** icon: lit when the character is in minimal mode, unlit when it shows
+  the game page. It replaces the R/M badges, which said nothing at a glance.
+- A slot with no character in game has a dashed tile: the last character's name and "Not in
+  game" while its account is logged in, "Sign in / Not logged in" otherwise.
+- No other buttons. Sign-in, Reconnect and the rest go in a context menu later (right-click), not
+  as more buttons on the tile.
+
+## Panes
+
+No header and no controls: just the content, and the focus frame. What a pane shows is chosen
+in the rail, for the focused pane. A way to open a view in a given pane directly is still to
+be designed (open question 12).
+
+## Arranging
+
+- **Drag a tile** onto another one: the two tiles swap places, and so do the panes showing them.
+  If only one of them is on screen, its pane now shows the other. The focus stays on the same
+  pane.
+- **Hold Alt and drag a pane** onto another one (2 or 4 panes): the two panes swap what they
+  show, as in Huntera Multiview, and their tiles swap too. While Alt is held, every pane shows a cover with the character's name, so the drag
+  doesn't reach the game.
+
+In the real app the game pages are native views that take the mouse. So while Alt is held, a
+transparent view covers the panes and handles the drag, like Multiview's overlay. Alt is
+watched on every view's `before-input-event`, since any of them may have the keyboard. Losing
+the window's focus counts as letting go of Alt, because the key-up then goes elsewhere. Hold Alt
+and drag as many panes as you like: during a drag the window gets no key events, so the Alt
+state is also read from every mouse and drag event, not only from key-down and key-up. The
+window has no menu: with one, Electron shows the menu bar on every Alt. Development keeps F12
+for DevTools.
 
 ## Rail (left)
 
 Top to bottom:
 
-| Group                                                              | Focused pane is minimal          | Focused pane is regular                                                                                                   |
-| ------------------------------------------------------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Insight** (Session, Drops, Analysis, Loot presets)               | Opens in the pane                | 1 pane: a side panel next to the game. 2/4 panes: the pane shows it instead of the game (the game stays loaded behind it) |
-| **Game** (Hunt, Prey, Guild, Bestiary, Cyclopedia, Market, Social) | All items, each opens our screen | One item, **Game**: the page itself. The rest is in the game                                                              |
-| **Party** (bottom)                                                 | Live, all characters             | Same                                                                                                                      |
+| Group                                                                    | Focused pane is minimal          | Focused pane is regular                                                                                                   |
+| ------------------------------------------------------------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Insight** (Session, Drops, Analysis, Loot presets)                     | Opens in the pane                | 1 pane: a side panel next to the game. 2/4 panes: the pane shows it instead of the game (the game stays loaded behind it) |
+| **Game** (Game, Hunt, Prey, Guild, Bestiary, Cyclopedia, Market, Social) | Our screens; **Game** greyed out | **Game**: the page itself. Our screens greyed out (they're in the game)                                                   |
+| **Party** (bottom)                                                       | Live, all characters             | Same                                                                                                                      |
 
-Insight is on top because it's the same in both modes. In split layouts you click between panes
-often, and only the Game group below it changes when focus moves from a minimal pane to a regular
-one. Nothing above it moves.
+Insight is on top because it's the same in both modes. The Game group always lists every item and
+greys out the ones the focused character's mode can't use (hover says why), so the rail never
+changes size or moves the party when focus moves between a minimal and a regular pane.
 
-- **1 pane:** the rail shows labels.
-- **2/4 panes:** the rail shrinks to icons and gives the space to the panes. Hover shows the
-  label. The rail can be pinned open.
+- The rail shows labels. « at its bottom shrinks it to icons (hover shows the label), » brings the
+  labels back. Only the player does this: changing the layout never collapses it.
 
-## Pane header
+## Settings
 
-`name · mode · view ▾ · ⇄`, 24 px. The view menu changes what any pane shows without focusing
-it first. The rail is the faster way to do it for the focused pane.
+⚙ at the right end of the tile row opens the Settings window: pages on the left, and on each page
+a list of switches and choices. Escape or × closes it. It is empty for now: settings are ported
+from the current app later, with the features they belong to.
+
+- In the prototype the list is `shell/settings/settingDefinitions.ts` and values live in memory.
+  In the real app (step C6) each feature declares its settings in its manifest
+  (`features.md`), the window is built from them, and values are saved in the data folder.
+- The window is a modal over the panes. Game pages are native views that nothing can be drawn
+  over, so the real app hides them while it is open (step C4).
 
 ## What the panes demand of the code
 
 - **Native views.** A regular pane's game page is a `WebContentsView`, drawn above the HTML.
-  The window measures each pane's body and sends the rectangles; the main process positions one
-  view per regular pane. The focus frame and header are drawn _around_ the view (padding), never
-  over it. A click into a game page focuses its pane (`webContents` `focus` event).
+  The window measures each pane and sends the rectangles; the main process positions one view
+  per regular pane. The focus frame is drawn _around_ the view (padding), never over it. A click
+  into a game page focuses its pane (`webContents` `focus` event).
 - **Small views.** Every minimal screen and Insight view must work down to ~640×360 (a quarter of
-  1440p). Use CSS container queries on the pane, not the window, so a screen has a compact form
-  in a small pane.
+  1440p). Use CSS container queries on the pane, not the window.
 - **Zoom per pane** for regular panes, so the game fits a quarter, as Multiview does.
 - **Menus over native views** still need care (see `architecture.md`).
 
 ## Alternatives considered
 
-- **Disable game buttons in regular mode** instead of collapsing them. It's noise, and it hides
-  which things still work in regular mode (Insight).
+- **The rail shrinking to icons by itself in split layouts.** Surprising: the player decides
+  when to give the space up. Dropped after trying it.
+
+- **A header in every pane** (name, view menu, mode switch). Too much in one place, repeated four
+  times. Dropped after trying it in the prototype.
+- **Tiles that move a character into the focused pane.** Confusing: clicking a tile should go
+  to that character, not rearrange the screen. Dropped after trying it.
+- **An off-screen character replacing the pane used longest ago.** Unpredictable for someone new:
+  a pane they weren't looking at changed. Replaced by swapping with the focused pane.
+- **R/M badges and pane numbers on tiles.** Meaningless without a legend. Replaced by the Minimal
+  toggle and the tile order.
+- **Disable game buttons in regular mode** instead of collapsing them. Noise.
+- **Three panes** (one large and two stacked; two over one centred; three columns). Tried in the
+  prototype and dropped for now: either the panes don't line up or a quarter of the space is
+  empty. One large pane with 2 or 3 small ones may come back later.
 - **A separate "▦ All" grid view.** The 4-pane layout does the same job.
-- **No rail in split layouts, only pane headers.** It works, but the rail is faster for the pane
-  you're working in, and the party panel needs a home anyway.

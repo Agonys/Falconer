@@ -1,6 +1,6 @@
 {
   "name": "falconer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Desktop client for huntera.com.br: up to 4 characters, each in the game's own page or in a light view of our own.",
   "main": "out/main/index.js",
@@ -17,6 +17,7 @@
   "author": "Agonys",
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
+    "@lucide/svelte": "^1.89.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tsconfig/svelte": "^5.0.9",
     "@types/node": "^24.19.4",

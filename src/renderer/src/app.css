@@ -1,11 +1,81 @@
 :root {
   color-scheme: dark;
   font-family: system-ui, sans-serif;
+  font-size: 14px;
+
+  --surface: #0b0d10;
+  --surface-raised: #13161b;
+  --surface-sunken: #08090b;
+  --border: #252a32;
+  --border-strong: #353c47;
+  --ink: #e6e8eb;
+  --ink-muted: #8a929e;
+  --focus: #f5b40b;
+  --mode-regular: #5aa2ff;
+  --mode-minimal: #3fcf8e;
+  /* Health by percent, as the game colours bars and names (see shell/healthColor.ts). */
+  --health-full: #00bc00;
+  --health-high: #50a150;
+  --health-half: #a1a100;
+  --health-low: #bf0a0a;
+  --health-critical: #910f0f;
+  --health-dying: #850c0c;
+  --mana: #4f8ff0;
+  --experience: #f07a2b;
+  --loss: #f0605a;
+  --scrollbar-thumb: #3a414c;
+  --scrollbar-thumb-hover: #4d5562;
+
+  --tile-row-height: 56px;
+  --rail-width: 240px;
+  --rail-collapsed-width: 52px;
+  --pane-header-height: 28px;
+  --pane-gap: 6px;
+  --tool-button-width: 36px;
+  --tool-button-height: 30px;
+  --radius: 6px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Electron is Chromium only, so the WebKit pseudo-elements give full control: no arrows. */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: var(--scrollbar-thumb) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
 }
 
 html,
 body {
   margin: 0;
-  background: #0b0d10;
-  color: #e6e8eb;
+  height: 100%;
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+button,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
 }

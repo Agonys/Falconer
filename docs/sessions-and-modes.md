@@ -26,6 +26,21 @@ What that tells us:
 
 Falconer does all three. The default "Free memory" below is the same as 3.
 
+## Four accounts, one per slot
+
+As in Multiview: four partitions, `persist:slot1` to `persist:slot4`, one per slot, and a slot's
+partition never changes. That keeps at most four accounts in the app, as the rules require.
+Falconer never adds, swaps or forgets accounts: to use another account in a slot, the player
+logs out on the site's page there and signs in with the other one.
+
+- **Logged in or not** comes from the site's login cookie (`tw_session`) in the partition: only
+  whether it exists, never its value. The site may still refuse it (after a password change, for
+  example); the page then shows its login form.
+- **The name** shown for a slot that isn't in game is the last character played there,
+  remembered by the app, and only while the account is logged in.
+- **Nothing loads until asked.** A slot with no character in game shows our own screen; the
+  site's page (character list or login form) loads after one click or Enter.
+
 ## Sign-in goes through the site's own page
 
 Light signs in by calling the API from Node. That means we must imitate the `x-device-fp`

@@ -46,8 +46,10 @@ pnpm check      # typecheck, lint, build
 
 ## Folders
 
-| Folder          | What                                                        |
-| --------------- | ----------------------------------------------------------- |
-| `src/main/`     | Electron main process: single instance, the window          |
-| `src/preload/`  | `window.falconer`, the bridge to the window (empty for now) |
-| `src/renderer/` | The window: Svelte 5                                        |
+| Folder                     | What                                                                                                                                                                                                 |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/main/`                | Electron main process: single instance, the window                                                                                                                                                   |
+| `src/preload/`             | `window.falconer`, the bridge to the window (empty for now)                                                                                                                                          |
+| `src/renderer/`            | The window: Svelte 5                                                                                                                                                                                 |
+| `src/renderer/src/shell/`  | Layout prototype (step C0), fake data only: `workspace.svelte.ts` (panes, focus, modes), `views.ts` (stands in for feature manifests), tiles, rail, panes, placeholder screens. See `docs/layout.md` |
+| `src/renderer/src/assets/` | Images bundled into the window: `falconer-logo.svg` (full logo), `falconer-mark.svg` (the shield alone, for the collapsed rail)                                                                      |

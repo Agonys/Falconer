@@ -71,7 +71,7 @@ src/
                         gameConnection, guardedWrites (from Multiview's src/game/)
   preload/
   renderer/
-    shell/              TopBar + CharacterTile, Rail, Stage, PartyPanel, Settings
+    shell/              TopBar + SlotTile, Rail, Stage, PartyPanel, Settings
     stores/             mirrors of the slots ($state)
   shared/               IPC channel names, types, feature manifest types
   config/

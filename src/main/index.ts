@@ -5,6 +5,18 @@ import { app, BrowserWindow, shell } from 'electron';
 const WINDOW_WIDTH_PX = 1440;
 const WINDOW_HEIGHT_PX = 900;
 
+const DEV_TOOLS_KEY = 'F12';
+
+/** Without a menu there is no DevTools shortcut, so development gets F12 back. */
+function addDevToolsHotkey(window: BrowserWindow): void {
+  window.webContents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown' || input.key !== DEV_TOOLS_KEY) return;
+
+    event.preventDefault();
+    window.webContents.toggleDevTools();
+  });
+}
+
 function createWindow(): BrowserWindow {
   const window = new BrowserWindow({
     width: WINDOW_WIDTH_PX,
@@ -20,6 +32,11 @@ function createWindow(): BrowserWindow {
   });
 
   window.once('ready-to-show', () => window.show());
+
+  // Alt arranges panes; with a menu, Electron would show the menu bar on every Alt.
+  window.removeMenu();
+
+  if (!app.isPackaged) addDevToolsHotkey(window);
 
   window.webContents.setWindowOpenHandler(({ url }) => {
     void shell.openExternal(url);
