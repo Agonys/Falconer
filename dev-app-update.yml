@@ -1,0 +1,6 @@
+# Where FALCONER_UPDATE_WINDOW=check looks for releases when running from source. The installed
+# app reads the same from its own app-update.yml, written by electron-builder.
+provider: github
+owner: Agonys
+repo: Falconer
+updaterCacheDirName: falconer-updater

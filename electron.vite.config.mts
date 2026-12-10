@@ -24,7 +24,15 @@ export default defineConfig({
   renderer: {
     root: resolve('src/renderer'),
     resolve: { alias: { ...SHARED_ALIAS, '@renderer': resolve('src/renderer/src') } },
-    build: { minify: true, rollupOptions: { input: resolve('src/renderer/index.html') } },
+    build: {
+      minify: true,
+      rollupOptions: {
+        input: {
+          index: resolve('src/renderer/index.html'),
+          update: resolve('src/renderer/update.html'),
+        },
+      },
+    },
     plugins: [tailwindcss(), svelte({ configFile: resolve('svelte.config.mjs') })],
   },
 });

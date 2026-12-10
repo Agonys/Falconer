@@ -18,6 +18,21 @@ the main process shows first, not a separate program.
 Why check before the main window opens: nothing is connected yet, so restarting costs nothing.
 After start, an update means reconnecting up to 4 characters.
 
+### Built so far (B1)
+
+`src/main/updates/`: `checkForUpdateOnStart` shows the update window (`update.html`, a page of
+its own in the window build), asks electron-updater with a 3 s limit (`checkForUpdate`), logs
+the outcome, opens the main window and then closes the update window (in that order: closing the
+only window would quit the app). Closing the update window during the check quits. Running from
+source skips the check. A found update is only logged until B2 adds the download.
+
+From source, `FALCONER_UPDATE_WINDOW` shows the window anyway (the installed app ignores it):
+
+- `FALCONER_UPDATE_WINDOW=check pnpm dev`: the real check against GitHub, through
+  `dev-app-update.yml`, then the main window, as installed.
+- `FALCONER_UPDATE_WINDOW=hold pnpm dev`: the window stays open with no check, to work on its
+  design with hot reload. Closing it quits.
+
 ## While running: every 15 minutes
 
 `UPDATE_CHECK_INTERVAL_MS = 15 * 60 * 1000`. A found update downloads in the background. The tile

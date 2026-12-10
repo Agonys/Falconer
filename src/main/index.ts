@@ -8,6 +8,7 @@ import { logger } from './logging/logger';
 import { namePage } from './logging/pageNames';
 import { startLogging } from './logging/startLogging';
 import { createStores } from './stores/createStores';
+import { checkForUpdateOnStart } from './updates/checkForUpdateOnStart';
 
 const WINDOW_WIDTH_PX = 1440;
 const WINDOW_HEIGHT_PX = 900;
@@ -93,9 +94,11 @@ function start(): void {
 
   app
     .whenReady()
-    .then(() => {
+    .then(async () => {
       logger.info('Electron ready');
-      mainWindow = createWindow();
+      await checkForUpdateOnStart(() => {
+        mainWindow = createWindow();
+      });
     })
     .catch((error: unknown) => logger.crash('start failed', error));
 }
