@@ -1,0 +1,4 @@
+allowBuilds:
+  # Downloads Electron's binary.
+  electron: true
+  esbuild: false
