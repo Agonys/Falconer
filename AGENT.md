@@ -58,6 +58,18 @@ pnpm test       # vitest run;  pnpm test:watch reruns on change
 pnpm check      # typecheck, lint, test, build
 ```
 
+## Messages between the window and main
+
+The window reaches the main process only through `window.falconer` (step A5):
+
+- `invoke(channel, request)` → a promise of the answer. `subscribe(channel, listener)` → a
+  function that stops listening.
+- **Adding a channel:** declare it in `shared/ipc/invokeChannels.ts` (or `eventChannels.ts`),
+  add its name to `isInvokeChannel.ts` (`isEventChannel.ts`), and its handler with a request
+  check in `main/ipc/handlers/`, listed in `invokeHandlers.ts`. TypeScript fails the build if
+  any of these is missing.
+- The main process answers only the app window's own page; game pages are web content too.
+
 ## Tests
 
 Vitest. Tests live in `tests/`, mirroring `src/`: the tests for
@@ -107,12 +119,29 @@ Tailwind v4, utility classes in the markup; no `<style>` blocks in components.
 
 ## Folders
 
-Inside the window, import across folders with the `@renderer/` alias (`@renderer/stores/workspace.svelte`), and with `./` only within the same folder; never `../`.
+Import across folders with an alias, and with `./` only within the same folder; never `../`
+(Biome fails it). Aliases: `@renderer/` (window), `@main/`, `@shared/`, `@tests/`.
+
+**Layers.** Biome's `noRestrictedImports` (`overrides` in `biome.json`) enforces who may import
+whom, with a message saying why:
+
+| Layer                 | May import                      | Never                                      |
+| --------------------- | ------------------------------- | ------------------------------------------ |
+| `src/shared/`         | nothing outside itself          | everything else                            |
+| `src/core/`           | nothing outside itself          | Electron, Svelte, window, shared, features |
+| `src/features/*/core` | its own feature, core           | `ui`, `page`, Electron, Svelte, window     |
+| `src/main/`           | shared, core, Electron          | window code, Svelte                        |
+| `src/preload/`        | shared, Electron                | everything else                            |
+| `src/renderer/`       | shared, Svelte, `features/*/ui` | Electron, main, core, `features/*/core`    |
+
+`core/`, `features/` and `config/` don't exist yet: each is created with its first file, and
+its rules are already in place.
 
 | Folder                          | What                                                                                                                                                                                                                               |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/main/`                     | Electron main process: single instance, the window                                                                                                                                                                                 |
-| `src/preload/`                  | `window.falconer`, the bridge to the window (empty for now)                                                                                                                                                                        |
+| `src/main/`                     | Electron main process: single instance, the window. `ipc/`: one handler per invoke channel (`invokeHandlers.ts`), each checking its request; `createInvokeListener` refuses other senders than the app window                      |
+| `src/preload/`                  | `window.falconer` (`invoke`, `subscribe`): lets only the channels in `shared/ipc` through                                                                                                                                          |
+| `src/shared/`                   | What both sides use. `ipc/`: the channel contract (`invokeChannels`, `eventChannels`), the `FalconerApi` type, channel allowlists                                                                                                  |
 | `src/renderer/`                 | The window: Svelte 5                                                                                                                                                                                                               |
 | `src/renderer/src/shell/`       | The window's frame, by area: `topBar/` (tile row, tiles, layout picker), `rail/` (rail, its groups, party panel), `panes/` (pane grid, pane, idle slot and page placeholders), `settings/` (settings window). See `docs/layout.md` |
 | `src/renderer/src/screens/`     | What a pane shows for a view (Session, Hunt, placeholders). Becomes `features/*/ui` later                                                                                                                                          |

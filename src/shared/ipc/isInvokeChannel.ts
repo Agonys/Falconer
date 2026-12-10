@@ -1,0 +1,10 @@
+import type { InvokeChannel } from './invokeChannels';
+
+/** Every invoke channel, checked complete by the type: the preload lets only these through. */
+const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
+  'app:ping': true,
+};
+
+export function isInvokeChannel(name: string): name is InvokeChannel {
+  return Object.hasOwn(INVOKE_CHANNEL_NAMES, name);
+}

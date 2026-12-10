@@ -4,11 +4,15 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'electron-vite';
 
+const SHARED_ALIAS = { '@shared': resolve('src/shared') };
+
 export default defineConfig({
   main: {
+    resolve: { alias: { ...SHARED_ALIAS, '@main': resolve('src/main') } },
     build: { rollupOptions: { input: resolve('src/main/index.ts') } },
   },
   preload: {
+    resolve: { alias: SHARED_ALIAS },
     // Sandboxed preloads must be CommonJS.
     build: {
       rollupOptions: {
@@ -19,7 +23,7 @@ export default defineConfig({
   },
   renderer: {
     root: resolve('src/renderer'),
-    resolve: { alias: { '@renderer': resolve('src/renderer/src') } },
+    resolve: { alias: { ...SHARED_ALIAS, '@renderer': resolve('src/renderer/src') } },
     build: { minify: true, rollupOptions: { input: resolve('src/renderer/index.html') } },
     plugins: [tailwindcss(), svelte({ configFile: resolve('svelte.config.mjs') })],
   },

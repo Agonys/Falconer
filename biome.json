@@ -42,5 +42,187 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/core/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "electron",
+                      "svelte",
+                      "svelte/**",
+                      "@renderer/**",
+                      "@shared/**",
+                      "@features/**",
+                      "@main/**"
+                    ],
+                    "message": "core is pure game logic: no Electron, Svelte, window or feature code (docs/architecture.md)."
+                  },
+                  {
+                    "group": ["../*", "../**"],
+                    "message": "Import across folders with an alias (@renderer/, @shared/\u2026), never ../ (AGENT.md, Folders)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/shared/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "electron",
+                      "svelte",
+                      "svelte/**",
+                      "@renderer/**",
+                      "@core/**",
+                      "@features/**",
+                      "@main/**"
+                    ],
+                    "message": "shared holds only types and constants both sides use: it imports nothing from them."
+                  },
+                  {
+                    "group": ["../*", "../**"],
+                    "message": "Import across folders with an alias (@renderer/, @shared/\u2026), never ../ (AGENT.md, Folders)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/features/*/core/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "electron",
+                      "svelte",
+                      "svelte/**",
+                      "**/ui/**",
+                      "**/page/**",
+                      "@renderer/**"
+                    ],
+                    "message": "A feature's core runs in main for both modes: no UI, page tweaks or Electron."
+                  },
+                  {
+                    "group": ["../*", "../**"],
+                    "message": "Import across folders with an alias (@renderer/, @shared/\u2026), never ../ (AGENT.md, Folders)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/renderer/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "electron",
+                      "@core/**",
+                      "@main/**",
+                      "@features/*/core/**",
+                      "@features/*/page/**"
+                    ],
+                    "message": "The window reaches main only through window.falconer (shared/ipc); it never imports core, main or Electron."
+                  },
+                  {
+                    "group": ["../*", "../**"],
+                    "message": "Import across folders with an alias (@renderer/, @shared/\u2026), never ../ (AGENT.md, Folders)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/preload/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "svelte",
+                      "svelte/**",
+                      "@renderer/**",
+                      "@core/**",
+                      "@features/**",
+                      "@main/**"
+                    ],
+                    "message": "The preload is only the bridge: Electron and shared/ipc."
+                  },
+                  {
+                    "group": ["../*", "../**"],
+                    "message": "Import across folders with an alias (@renderer/, @shared/\u2026), never ../ (AGENT.md, Folders)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/main/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["svelte", "svelte/**", "@renderer/**"],
+                    "message": "main never imports window code; it talks to it over shared/ipc."
+                  },
+                  {
+                    "group": ["../*", "../**"],
+                    "message": "Import across folders with an alias (@renderer/, @shared/\u2026), never ../ (AGENT.md, Folders)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

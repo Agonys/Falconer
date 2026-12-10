@@ -6,7 +6,14 @@ import { defineConfig } from 'vitest/config';
 // Tests live in tests/, mirroring src/ (see AGENT.md, "Tests").
 export default defineConfig({
   plugins: [svelte({ configFile: resolve('svelte.config.mjs') })],
-  resolve: { alias: { '@renderer': resolve('src/renderer/src'), '@tests': resolve('tests') } },
+  resolve: {
+    alias: {
+      '@main': resolve('src/main'),
+      '@renderer': resolve('src/renderer/src'),
+      '@shared': resolve('src/shared'),
+      '@tests': resolve('tests'),
+    },
+  },
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',

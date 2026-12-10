@@ -87,6 +87,8 @@ Biome's `noRestrictedImports` enforces the "may import" column:
 - `ui` must not import `core`, only `shared` types.
 - `page` must not import `main`.
 
+The full table, as configured, is in AGENT.md ("Folders").
+
 ## State to the window
 
 Same as Light: the main process owns the slots and sends each slot's snapshot at most every
