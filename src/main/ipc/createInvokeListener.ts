@@ -9,7 +9,7 @@ type InvokeListener<Channel extends InvokeChannel> = (
 ) => Promise<InvokeResponse<Channel>>;
 
 /**
- * Wraps a handler for `ipcMain.handle`: refuses senders other than the app window (game pages
+ * Wraps a handler for `ipcMain.handle`: refuses senders other than the channel's window (game pages
  * are web content too) and requests that don't match the channel's shape. Refusals and handler
  * failures are logged, then reject the window's `invoke`.
  */
@@ -25,8 +25,7 @@ export function createInvokeListener<Channel extends InvokeChannel>(
   };
 
   return async (event, request) => {
-    if (!isTrustedSender(event.sender))
-      refuse('not from the app window', { sender: event.sender.id });
+    if (!isTrustedSender(event.sender)) refuse('not from its window', { sender: event.sender.id });
     if (!handler.isValidRequest(request)) refuse('invalid request', request);
 
     try {

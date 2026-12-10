@@ -1,8 +1,10 @@
+import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
 
 /**
- * Requests the window sends and the main process answers, by channel name. A channel added here
- * must get a handler in main/ipc/invokeHandlers.ts, or the build fails.
+ * Requests the windows send and the main process answers, by channel name. A channel added here
+ * must get a handler in main/ipc (`update:*` in the update window's, the rest in the app
+ * window's), or the build fails.
  */
 export interface InvokeChannels {
   /** Checks the bridge: main answers at once with the time it got the request. */
@@ -16,6 +18,15 @@ export interface InvokeChannels {
 
   /** Remembers them; sent whenever one of them changes. */
   'workspace:save': { request: WorkspacePreferences; response: undefined };
+
+  /** The update window's state when its page loads; changes come as `update:state-changed`. */
+  'update:state': { request: null; response: UpdateWindowState };
+
+  /** "Later": opens the app; a download keeps going and installs when the app quits. */
+  'update:later': { request: null; response: undefined };
+
+  /** "Update & restart": installs the downloaded version and starts it. */
+  'update:install': { request: null; response: undefined };
 }
 
 export type InvokeChannel = keyof InvokeChannels;

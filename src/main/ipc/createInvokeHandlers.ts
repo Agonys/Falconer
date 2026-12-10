@@ -4,10 +4,17 @@ import { createWorkspaceHandlers } from './handlers/createWorkspaceHandlers';
 import { pingHandler } from './handlers/pingHandler';
 import type { InvokeHandler } from './InvokeHandler';
 
-export type InvokeHandlers = { [Channel in InvokeChannel]: InvokeHandler<Channel> };
+/** The update window's channels; every other one is the app window's. */
+export type UpdateWindowChannel = Extract<InvokeChannel, `update:${string}`>;
 
-/** One handler per invoke channel: a channel without one is a type error. */
-export function createInvokeHandlers(stores: Stores): InvokeHandlers {
+export type AppWindowChannel = Exclude<InvokeChannel, UpdateWindowChannel>;
+
+/** One handler per channel of a window: a channel without one is a type error. */
+export type InvokeHandlers<Channel extends InvokeChannel> = {
+  [Name in Channel]: InvokeHandler<Name>;
+};
+
+export function createInvokeHandlers(stores: Stores): InvokeHandlers<AppWindowChannel> {
   return {
     'app:ping': pingHandler,
     ...createWorkspaceHandlers(stores),

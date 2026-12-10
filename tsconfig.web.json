@@ -11,10 +11,12 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "paths": {
       "@main/*": ["./src/main/*"],
       "@renderer/*": ["./src/renderer/src/*"],
       "@shared/*": ["./src/shared/*"],
+      "@scripts/*": ["./scripts/*"],
       "@tests/*": ["./tests/*"]
     }
   },

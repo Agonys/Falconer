@@ -8,9 +8,21 @@ electron-builder turns the built `out/` into an installable app (step A7). The c
 | `pnpm dist:linux` | `release/Falconer.AppImage`, `latest-linux.yml`                                          |
 | `pnpm dist`       | `release/Falconer.exe` (NSIS, one click, per user), `latest.yml`; on Linux it needs Wine |
 
-The `latest*.yml` files are what the updater reads (step B1). On GitHub, the **Build** workflow
-(`.github/workflows/build.yml`, run by hand from the Actions tab) checks, then builds both and
-keeps them as the run's artifacts. Publishing a release is added with the updater (step B2).
+The `*.yml` files are what the updater reads (`latest*.yml`; a test build may be named by its
+channel, `test*.yml`).
+
+## Releases
+
+| How                                          | Publishes                                                                          |
+| -------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `pnpm release`                               | The `package.json` version as `v<version>`, from the commit on `origin/main`       |
+| `pnpm release --test`                        | `v<version>-test.<n>` as a prerelease, from any pushed commit (see `updates.md`)   |
+| **Build** workflow, Actions tab, publish = … | `no`: only builds (artifacts); `test` or `release`: the same as above, built on CI |
+
+`scripts/release.mts` checks the commit and the tag, runs `pnpm check`, builds both with the
+chosen version (`-c.extraMetadata.version`, so `package.json` doesn't change for a test), checks
+that every update file names that version, and runs `gh release create` with generated notes.
+`--dry-run` stops before publishing.
 
 ## The installed app
 

@@ -11,6 +11,7 @@ export default defineConfig({
       '@main': resolve('src/main'),
       '@renderer': resolve('src/renderer/src'),
       '@shared': resolve('src/shared'),
+      '@scripts': resolve('scripts'),
       '@tests': resolve('tests'),
     },
   },

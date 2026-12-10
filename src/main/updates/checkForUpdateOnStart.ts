@@ -1,42 +1,19 @@
+import { createUpdateWindowHandlers } from '@main/ipc/handlers/createUpdateWindowHandlers';
+import { registerInvokeHandlers } from '@main/ipc/registerInvokeHandlers';
 import { logger } from '@main/logging/logger';
-import { app } from 'electron';
+import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
+import { app, type BrowserWindow } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import { checkForUpdate, type UpdateCheckOutcome } from './checkForUpdate';
+import { configureUpdater } from './configureUpdater';
 import { createUpdateWindow } from './createUpdateWindow';
+import { readUpdateWindowDevMode, UPDATE_WINDOW_DEV_VARIABLE } from './readUpdateWindowDevMode';
+import { UpdateOffer } from './UpdateOffer';
 
 /** A slow network shouldn't keep the app from opening. See docs/updates.md */
 const UPDATE_CHECK_TIMEOUT_MS = 3000;
 
-/**
- * For development only (`FALCONER_UPDATE_WINDOW=check pnpm dev`): `check` runs the real check
- * from source (`dev-app-update.yml`), `hold` keeps the update window open to work on its design.
- */
-const DEV_MODE_VARIABLE = 'FALCONER_UPDATE_WINDOW';
-
-type DevMode = 'check' | 'hold';
-
-/** Never in the installed app: a player can't change how it starts. */
-function readDevMode(): DevMode | null {
-  if (app.isPackaged) return null;
-
-  const value = process.env[DEV_MODE_VARIABLE];
-  if (value === 'check' || value === 'hold') return value;
-  if (value) logger.warn(`${DEV_MODE_VARIABLE}: unknown value, expected check or hold`, value);
-
-  return null;
-}
-
-function configureUpdater(devMode: DevMode | null): void {
-  autoUpdater.forceDevUpdateConfig = devMode === 'check';
-  autoUpdater.logger = {
-    info: (message?: unknown) => logger.info('updater:', message),
-    warn: (message?: unknown) => logger.warn('updater:', message),
-    error: (message?: unknown) => logger.error('updater:', message),
-  };
-  // Downloading and installing come with the next steps; for now it only checks.
-  autoUpdater.autoDownload = false;
-  autoUpdater.autoInstallOnAppQuit = false;
-}
+const CHECKING: UpdateWindowState = { kind: 'checking' };
 
 function logOutcome(outcome: UpdateCheckOutcome): void {
   switch (outcome.kind) {
@@ -44,7 +21,7 @@ function logOutcome(outcome: UpdateCheckOutcome): void {
       logger.info('update check: up to date');
       return;
     case 'available':
-      logger.info('update check: found', outcome.version, '(not downloaded yet)');
+      logger.info('update check: found', outcome.version);
       return;
     case 'inactive':
       logger.info('update check: the updater is turned off');
@@ -62,26 +39,69 @@ function logOutcome(outcome: UpdateCheckOutcome): void {
   }
 }
 
+function sendState(updateWindow: BrowserWindow, state: UpdateWindowState): void {
+  if (updateWindow.isDestroyed()) return;
+
+  updateWindow.webContents.send('update:state-changed', state);
+}
+
+/** Keeps the update window open in one state, with buttons that only log. */
+function holdUpdateWindow(updateWindow: BrowserWindow, state: UpdateWindowState): void {
+  registerInvokeHandlers(
+    updateWindow,
+    createUpdateWindowHandlers({
+      getState: () => state,
+      later: () => logger.info('held update window: Later pressed'),
+      install: () => logger.info('held update window: Update & restart pressed'),
+    }),
+  );
+  logger.info(`update window held open by ${UPDATE_WINDOW_DEV_VARIABLE}: closing it quits`, state);
+}
+
 /**
- * Shows the update window while it checks for a newer release, then opens the main window by
- * itself, whatever the answer. From source it runs only when asked (`DEV_MODE_VARIABLE`).
+ * Shows the update window while it checks for a newer release. Nothing new: it opens the main
+ * window by itself. A newer version: it downloads it and offers "Update & restart" or "Later".
+ * From source it runs only when asked (`UPDATE_WINDOW_DEV_VARIABLE`).
  */
 export async function checkForUpdateOnStart(openMainWindow: () => void): Promise<void> {
-  const devMode = readDevMode();
+  const devMode = readUpdateWindowDevMode();
   if (!app.isPackaged && !devMode) {
-    logger.info(`update check skipped: running from source (${DEV_MODE_VARIABLE}=check runs it)`);
+    logger.info(
+      `update check skipped: running from source (${UPDATE_WINDOW_DEV_VARIABLE}=check runs it)`,
+    );
     openMainWindow();
     return;
   }
 
   const updateWindow = createUpdateWindow();
-  if (devMode === 'hold') {
-    logger.info(`update window held open by ${DEV_MODE_VARIABLE}=hold: closing it quits`);
+  if (devMode?.kind === 'hold') {
+    holdUpdateWindow(updateWindow, devMode.state);
     return;
   }
 
-  configureUpdater(devMode);
+  const openApp = (): void => {
+    if (updateWindow.isDestroyed()) {
+      logger.info('update window was closed by the player: not opening the app');
+      return;
+    }
 
+    // The main window first: closing the only window would quit the app.
+    openMainWindow();
+    updateWindow.close();
+    logger.info('update window closed');
+  };
+
+  let offer: UpdateOffer | null = null;
+  registerInvokeHandlers(
+    updateWindow,
+    createUpdateWindowHandlers({
+      getState: () => offer?.currentState ?? CHECKING,
+      later: () => (offer ? offer.later() : openApp()),
+      install: () => offer?.install(),
+    }),
+  );
+
+  configureUpdater(devMode?.kind === 'check');
   logger.info('update check started', {
     version: app.getVersion(),
     timeoutMs: UPDATE_CHECK_TIMEOUT_MS,
@@ -91,14 +111,21 @@ export async function checkForUpdateOnStart(openMainWindow: () => void): Promise
     UPDATE_CHECK_TIMEOUT_MS,
   );
   logOutcome(outcome);
-
-  if (updateWindow.isDestroyed()) {
-    logger.info('update window was closed during the check: not opening the app');
+  if (outcome.kind !== 'available') {
+    openApp();
     return;
   }
 
-  // The main window first: closing the only window would quit the app.
-  openMainWindow();
-  updateWindow.close();
-  logger.info('update window closed');
+  const startedOffer = new UpdateOffer(
+    outcome.version,
+    {
+      download: () => autoUpdater.downloadUpdate(),
+      install: () => autoUpdater.quitAndInstall(true, true),
+    },
+    { showState: (state) => sendState(updateWindow, state), openApp },
+    logger,
+  );
+  autoUpdater.on('download-progress', ({ percent }) => startedOffer.showProgress(percent));
+  offer = startedOffer;
+  startedOffer.start();
 }

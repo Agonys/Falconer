@@ -1,8 +1,10 @@
-/**
- * Messages the main process pushes to the window, by channel name, with their payload. None yet:
- * the first ones are the slot snapshots (step E1).
- */
-export type EventChannels = Record<never, never>;
+import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
+
+/** Messages the main process pushes to a window, by channel name, with their payload. */
+export interface EventChannels {
+  /** The update window's new state: download progress, then ready. */
+  'update:state-changed': UpdateWindowState;
+}
 
 export type EventChannel = keyof EventChannels;
 
