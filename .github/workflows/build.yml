@@ -1,14 +1,33 @@
 name: Build
 
-# Run by hand from the Actions tab: checks, then builds the Windows installer and the Linux
-# AppImage. Publishing a release comes with the updater (step B2).
+# Run by hand from the Actions tab: checks, builds the Windows installer and the Linux AppImage,
+# and, if asked, publishes them as a release (the installed apps update to it) or as a test
+# prerelease (<version>-test.<n>, only test copies update to it). See docs/packaging.md
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish after building
+        type: choice
+        options: [no, test, release]
+        default: "no"
 
 permissions:
   contents: read
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - id: version
+        run: echo "version=$(node scripts/release.mts --print-version ${{ inputs.publish == 'test' && '--test' || '' }})" >> "$GITHUB_OUTPUT"
+
   check:
     runs-on: ubuntu-latest
     steps:
@@ -24,7 +43,7 @@ jobs:
       - run: pnpm check
 
   windows:
-    needs: check
+    needs: [version, check]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -36,19 +55,20 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm dist
+      - run: pnpm dist -c.extraMetadata.version=${{ needs.version.outputs.version }}
       - uses: actions/upload-artifact@v7
         with:
           name: windows
           path: |
             release/*.exe
             release/*.exe.blockmap
-            release/latest.yml
+            release/*.yml
+            !release/builder-*.yml
           if-no-files-found: error
           compression-level: 0
 
   linux:
-    needs: check
+    needs: [version, check]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -60,12 +80,33 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm dist:linux
+      - run: pnpm dist:linux -c.extraMetadata.version=${{ needs.version.outputs.version }}
       - uses: actions/upload-artifact@v7
         with:
           name: linux
           path: |
             release/*.AppImage
-            release/latest-linux.yml
+            release/*.yml
+            !release/builder-*.yml
           if-no-files-found: error
           compression-level: 0
+
+  publish:
+    if: inputs.publish != 'no'
+    needs: [version, windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@v8
+        with:
+          path: release
+          merge-multiple: true
+      - name: Publish
+        run: node scripts/release.mts --skip-build --version ${{ needs.version.outputs.version }} ${{ inputs.publish == 'test' && '--test' || '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -4,7 +4,7 @@ import { namePage } from '@main/logging/pageNames';
 import { BrowserWindow } from 'electron';
 
 const UPDATE_WINDOW_WIDTH_PX = 360;
-const UPDATE_WINDOW_HEIGHT_PX = 220;
+const UPDATE_WINDOW_HEIGHT_PX = 240;
 
 /** The small window shown while the start-up check runs, before the main window exists. */
 export function createUpdateWindow(): BrowserWindow {
@@ -19,7 +19,11 @@ export function createUpdateWindow(): BrowserWindow {
     center: true,
     title: 'Falconer',
     backgroundColor: '#0b0d10',
-    webPreferences: { sandbox: true, contextIsolation: true },
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      sandbox: true,
+      contextIsolation: true,
+    },
   });
   namePage(window.webContents, 'update window');
   window.once('ready-to-show', () => window.show());

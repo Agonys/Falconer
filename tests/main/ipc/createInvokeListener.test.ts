@@ -36,7 +36,7 @@ describe('createInvokeListener', () => {
       const listener = createListener(handler, logger);
 
       await expect(listener({ sender: GAME_PAGE }, { sentAtMs: 10 })).rejects.toThrow(
-        'app:ping: not from the app window',
+        'app:ping: not from its window',
       );
       expect(handler.handle).not.toHaveBeenCalled();
       expect(logger.warn).toHaveBeenCalledOnce();
