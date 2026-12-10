@@ -1,5 +1,5 @@
 import { Workspace } from '@renderer/stores/workspace.svelte';
-import type { LayoutId } from '@renderer/types/layout';
+import type { LayoutId } from '@shared/workspace/layoutIds';
 import { buildCharacter } from './buildCharacter';
 import { buildSlot } from './buildSlot';
 

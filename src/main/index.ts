@@ -1,7 +1,9 @@
 import { join } from 'node:path';
 
 import { app, BrowserWindow, shell } from 'electron';
+import { createInvokeHandlers } from './ipc/createInvokeHandlers';
 import { registerInvokeHandlers } from './ipc/registerInvokeHandlers';
+import { createStores } from './stores/createStores';
 
 const WINDOW_WIDTH_PX = 1440;
 const WINDOW_HEIGHT_PX = 900;
@@ -32,7 +34,7 @@ function createWindow(): BrowserWindow {
     },
   });
 
-  registerInvokeHandlers(window);
+  registerInvokeHandlers(window, createInvokeHandlers(createStores(app.getPath('userData'))));
   window.once('ready-to-show', () => window.show());
 
   // Alt arranges panes; with a menu, Electron would show the menu bar on every Alt.

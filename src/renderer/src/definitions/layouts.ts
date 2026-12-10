@@ -1,4 +1,5 @@
-import type { LayoutDefinition, LayoutId } from '@renderer/types/layout';
+import type { LayoutDefinition } from '@renderer/types/layout';
+import type { LayoutId } from '@shared/workspace/layoutIds';
 
 export const LAYOUTS: LayoutDefinition[] = [
   { id: 'single', label: 'One pane', paneCount: 1 },

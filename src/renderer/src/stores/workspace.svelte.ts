@@ -2,8 +2,9 @@ import { getLayout } from '@renderer/definitions/layouts';
 import { getViewAfterModeSwitch } from '@renderer/definitions/views';
 import { createFixtureSlots } from '@renderer/fixtures/createFixtureSlots';
 import type { Character } from '@renderer/types/character';
-import type { LayoutId } from '@renderer/types/layout';
 import type { Slot } from '@renderer/types/slot';
+import type { LayoutId } from '@shared/workspace/layoutIds';
+import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
 
 /**
  * The four slots, which of them the panes show, which one has the focus, and what each shows.
@@ -29,6 +30,17 @@ export class Workspace {
     this.slots = slots;
     this.paneSlotIds = [slots[0].id];
     this.focusedSlotId = slots[0].id;
+  }
+
+  /** What's remembered between starts (A8): read by the window's save effect. */
+  get preferences(): WorkspacePreferences {
+    return { layoutId: this.layoutId, isRailCollapsed: this.isRailCollapsed };
+  }
+
+  /** Puts back what was remembered, before the window first draws. */
+  restore(preferences: WorkspacePreferences): void {
+    this.setLayout(preferences.layoutId);
+    this.isRailCollapsed = preferences.isRailCollapsed;
   }
 
   get paneCount(): number {

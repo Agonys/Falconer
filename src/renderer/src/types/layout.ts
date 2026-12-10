@@ -1,4 +1,4 @@
-export type LayoutId = 'single' | 'columns' | 'grid';
+import type { LayoutId } from '@shared/workspace/layoutIds';
 
 export interface LayoutDefinition {
   id: LayoutId;

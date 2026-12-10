@@ -9,15 +9,16 @@ only, never the user's characters (entering logs a character out where it's play
 
 ## A. Foundations
 
-| #   | Step                                                                                                                                                                  | Done when                                                     | Needs | Real game? |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ----- | ---------- |
-| A1  | ✅ Repo, tooling: Electron, electron-vite, Svelte 5, TypeScript, Biome                                                                                                | `pnpm check` passes                                           | —     |            |
-| A2  | ✅ Tailwind v4 and the colour tokens (`app.css`)                                                                                                                      | A token used in `App.svelte`; Biome reads Tailwind directives | A1    |            |
-| A3  | ✅ Vitest, `pnpm test`, added to `pnpm check`                                                                                                                         | One passing test                                              | A1    |            |
-| A4  | ✅ Folder skeleton and layer rules: `core/`, `shared/`, `config/`, `features/`; Biome `noRestrictedImports` (core can't import Electron/Svelte, ui can't import core) | A deliberate bad import fails `pnpm lint`                     | A1    |            |
-| A5  | ✅ Typed IPC: channel names in `shared/`, `window.falconer` with typed `invoke` / `subscribe`, arguments checked in main                                              | A ping round-trip from the window, typed at both ends         | A4    |            |
-| A6  | Session log: `logs/recent.log`, the window's console, uncaught errors, `crash-*.log` after an unclean end                                                             | A thrown error in main and in the window both land in the log | A1    |            |
-| A7  | Packaging: electron-builder, AppImage + Windows installer, `pnpm dist` / `pnpm dist:linux`, icon                                                                      | Both build; the AppImage starts                               | A1    |            |
+| #   | Step                                                                                                                                                                  | Done when                                                                   | Needs | Real game? |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ----- | ---------- |
+| A1  | ✅ Repo, tooling: Electron, electron-vite, Svelte 5, TypeScript, Biome                                                                                                | `pnpm check` passes                                                         | —     |            |
+| A2  | ✅ Tailwind v4 and the colour tokens (`app.css`)                                                                                                                      | A token used in `App.svelte`; Biome reads Tailwind directives               | A1    |            |
+| A3  | ✅ Vitest, `pnpm test`, added to `pnpm check`                                                                                                                         | One passing test                                                            | A1    |            |
+| A4  | ✅ Folder skeleton and layer rules: `core/`, `shared/`, `config/`, `features/`; Biome `noRestrictedImports` (core can't import Electron/Svelte, ui can't import core) | A deliberate bad import fails `pnpm lint`                                   | A1    |            |
+| A5  | ✅ Typed IPC: channel names in `shared/`, `window.falconer` with typed `invoke` / `subscribe`, arguments checked in main                                              | A ping round-trip from the window, typed at both ends                       | A4    |            |
+| A6  | Session log: `logs/recent.log`, the window's console, uncaught errors, `crash-*.log` after an unclean end                                                             | A thrown error in main and in the window both land in the log               | A1    |            |
+| A7  | Packaging: electron-builder, AppImage + Windows installer, `pnpm dist` / `pnpm dist:linux`, icon                                                                      | Both build; the AppImage starts                                             | A1    |            |
+| A8  | ✅ Store in the data folder: `JsonFileStore` (atomic write, sanitised read); `workspace.json` remembers the layout and the rail                                       | Layout and rail survive a restart; a broken file falls back to the defaults | A5    |            |
 
 ## B. Updates
 
@@ -30,15 +31,15 @@ only, never the user's characters (entering logs a character out where it's play
 
 ## C. Shell
 
-| #   | Step                                                                                                                              | Done when                                                                                       | Needs  | Real game? |
-| --- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------ | ---------- |
-| C0  | ✅ Layout prototype, fake data: panes (1 / 2 side by side / 4), focus, tiles, rail by mode, pane headers, mode switch             | Behaviour agreed with the user                                                                  | A1     |            |
-| C1  | Shell layout for real, from the prototype: tile row, rail, panes, party panel, layout picker; per-layout pane assignments saved   | Looks right from 1280×720 to 4K, 1–4 tiles                                                      | A2, C0 |            |
-| C2  | Rail: collapse to icons (by the player only), remembered; view per character remembered                                           | Survives a restart                                                                              | C1     |            |
-| C3  | Pane rectangles → main (`ResizeObserver`); one placeholder `WebContentsView` per regular pane; click into a view focuses its pane | Changing layout, resizing and collapsing the rail keep them aligned; they never cover the shell | C1, A5 |            |
-| C4  | Modals and tile menus over a native view (hide the view while open, or a small view of its own; decide here)                      | The tile menu and a modal are usable while the placeholder is in its pane                       | C3     |            |
-| C5  | `defineFeature` manifests; the rail built from them and `availability`, with a fake mode switch                                   | Switching the fake mode collapses/expands the Game group; Insight doesn't move                  | C1, A4 |            |
-| C6  | Settings: store in the data folder, a window built from feature settings                                                          | A toggle survives a restart                                                                     | C4, C5 |            |
+| #   | Step                                                                                                                              | Done when                                                                                       | Needs      | Real game? |
+| --- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------- | ---------- |
+| C0  | ✅ Layout prototype, fake data: panes (1 / 2 side by side / 4), focus, tiles, rail by mode, pane headers, mode switch             | Behaviour agreed with the user                                                                  | A1         |            |
+| C1  | Shell layout for real, from the prototype: tile row, rail, panes, party panel, layout picker; per-layout pane assignments saved   | Looks right from 1280×720 to 4K, 1–4 tiles                                                      | A2, C0, A8 |            |
+| C2  | Rail: collapse to icons (by the player only); view per character remembered (rail state: done in A8)                              | Survives a restart                                                                              | C1         |            |
+| C3  | Pane rectangles → main (`ResizeObserver`); one placeholder `WebContentsView` per regular pane; click into a view focuses its pane | Changing layout, resizing and collapsing the rail keep them aligned; they never cover the shell | C1, A5     |            |
+| C4  | Modals and tile menus over a native view (hide the view while open, or a small view of its own; decide here)                      | The tile menu and a modal are usable while the placeholder is in its pane                       | C3         |            |
+| C5  | `defineFeature` manifests; the rail built from them and `availability`, with a fake mode switch                                   | Switching the fake mode collapses/expands the Game group; Insight doesn't move                  | C1, A4     |            |
+| C6  | Settings: `settings.json` through the A8 store, a window built from feature settings                                              | A toggle survives a restart                                                                     | C4, C5, A8 |            |
 
 ## D. Core
 
@@ -110,4 +111,6 @@ A1 ─┬─ A2 ── C1 ─┬─ C2
     └─ A7 ── B1 ── B2 ── B3, B4                H1 ── H2 ── H3, H4 ── H5
 ```
 
-A2–A7 and D1–D3 need nothing from the game, so they can be done first and in parallel.
+A8 follows A5 and comes before C1, C2 and C6.
+
+A2–A8 and D1–D3 need nothing from the game, so they can be done first and in parallel.

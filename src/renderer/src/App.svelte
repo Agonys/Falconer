@@ -9,6 +9,11 @@
   const TILE_HOTKEYS = ['1', '2', '3', '4'];
   const ARRANGE_KEY = 'Alt';
 
+  // Remembered between starts (workspace.json in the data folder), whenever either changes.
+  $effect(() => {
+    void window.falconer.invoke('workspace:save', workspace.preferences);
+  });
+
   function followAltKey(event: MouseEvent): void {
     arrangement.isAltHeld = event.altKey;
   }

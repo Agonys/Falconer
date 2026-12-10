@@ -96,6 +96,8 @@ changes size or moves the party when focus moves between a minimal and a regular
 
 - The rail shows labels. « at its bottom shrinks it to icons (hover shows the label), » brings the
   labels back. Only the player does this: changing the layout never collapses it.
+- The layout and the rail's state are remembered between starts (`workspace.json` in the data
+  folder, step A8).
 
 ## Settings
 
