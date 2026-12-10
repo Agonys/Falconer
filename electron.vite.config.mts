@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 
 import { svelte } from '@sveltejs/vite-plugin-svelte';
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'electron-vite';
 
 export default defineConfig({
@@ -18,7 +19,8 @@ export default defineConfig({
   },
   renderer: {
     root: resolve('src/renderer'),
+    resolve: { alias: { '@renderer': resolve('src/renderer/src') } },
     build: { minify: true, rollupOptions: { input: resolve('src/renderer/index.html') } },
-    plugins: [svelte({ configFile: resolve('svelte.config.mjs') })],
+    plugins: [tailwindcss(), svelte({ configFile: resolve('svelte.config.mjs') })],
   },
 });

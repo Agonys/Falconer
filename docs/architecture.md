@@ -71,8 +71,12 @@ src/
                         gameConnection, guardedWrites (from Multiview's src/game/)
   preload/
   renderer/
-    shell/              TopBar + SlotTile, Rail, Stage, PartyPanel, Settings
-    stores/             mirrors of the slots ($state)
+    shell/              the frame: topBar/, rail/, panes/, settings/
+    screens/            pane content until features/*/ui takes over
+    components/         generic building blocks, no app state
+    stores/             $state stores; later mirrors of the slots
+    definitions/        fixed lists: layouts, views, settings
+    types/, game/, utils/
   shared/               IPC channel names, types, feature manifest types
   config/
 ```

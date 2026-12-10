@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { arrangement } from './shell/arrangement.svelte';
-  import PaneGrid from './shell/PaneGrid.svelte';
-  import Rail from './shell/Rail.svelte';
-  import SettingsWindow from './shell/settings/SettingsWindow.svelte';
-  import TileRow from './shell/TileRow.svelte';
-  import { workspace } from './shell/workspace.svelte';
+  import PaneGrid from '@renderer/shell/panes/PaneGrid.svelte';
+  import Rail from '@renderer/shell/rail/Rail.svelte';
+  import SettingsWindow from '@renderer/shell/settings/SettingsWindow.svelte';
+  import TileRow from '@renderer/shell/topBar/TileRow.svelte';
+  import { arrangement } from '@renderer/stores/arrangement.svelte';
+  import { workspace } from '@renderer/stores/workspace.svelte';
 
   const TILE_HOTKEYS = ['1', '2', '3', '4'];
   const ARRANGE_KEY = 'Alt';
@@ -51,27 +51,18 @@
   }}
 />
 
-<div class="shell" class:rail-expanded={workspace.isRailExpanded}>
+<div
+  class={[
+    "grid h-screen grid-rows-[var(--spacing-tile-row)_minmax(0,1fr)] [grid-template-areas:'brand_tiles'_'rail_panes']",
+    'transition-[grid-template-columns] duration-150',
+    workspace.isRailExpanded
+      ? 'grid-cols-[var(--spacing-rail)_minmax(0,1fr)]'
+      : 'grid-cols-[var(--spacing-rail-collapsed)_minmax(0,1fr)]',
+  ]}
+>
   <TileRow />
   <Rail />
   <PaneGrid />
 </div>
 
 <SettingsWindow />
-
-<style>
-  .shell {
-    display: grid;
-    grid-template-areas:
-      'brand tiles'
-      'rail panes';
-    grid-template-columns: var(--rail-collapsed-width) minmax(0, 1fr);
-    grid-template-rows: var(--tile-row-height) minmax(0, 1fr);
-    height: 100vh;
-    transition: grid-template-columns 150ms ease;
-  }
-
-  .shell.rail-expanded {
-    grid-template-columns: var(--rail-width) minmax(0, 1fr);
-  }
-</style>

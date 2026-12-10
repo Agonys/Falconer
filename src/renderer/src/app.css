@@ -1,81 +1,110 @@
-:root {
-  color-scheme: dark;
-  font-family: system-ui, sans-serif;
-  font-size: 14px;
+@import "tailwindcss";
 
-  --surface: #0b0d10;
-  --surface-raised: #13161b;
-  --surface-sunken: #08090b;
-  --border: #252a32;
-  --border-strong: #353c47;
-  --ink: #e6e8eb;
-  --ink-muted: #8a929e;
-  --focus: #f5b40b;
-  --mode-regular: #5aa2ff;
-  --mode-minimal: #3fcf8e;
-  /* Health by percent, as the game colours bars and names (see shell/healthColor.ts). */
-  --health-full: #00bc00;
-  --health-high: #50a150;
-  --health-half: #a1a100;
-  --health-low: #bf0a0a;
-  --health-critical: #910f0f;
-  --health-dying: #850c0c;
-  --mana: #4f8ff0;
-  --experience: #f07a2b;
-  --loss: #f0605a;
-  --scrollbar-thumb: #3a414c;
-  --scrollbar-thumb-hover: #4d5562;
+/*
+ * Design tokens. Colours become utilities (`bg-surface`, `text-ink-muted`, `border-line`), sizes
+ * become spacing (`w-rail`, `h-tile-row`). Change a value here and it changes everywhere.
+ */
+@theme {
+  --font-sans: system-ui, sans-serif;
 
-  --tile-row-height: 56px;
-  --rail-width: 240px;
-  --rail-collapsed-width: 52px;
-  --pane-header-height: 28px;
-  --pane-gap: 6px;
-  --tool-button-width: 36px;
-  --tool-button-height: 30px;
-  --radius: 6px;
+  /* Text keeps the browser's normal line height, as before Tailwind: tighter rows. */
+  --text-xs--line-height: normal;
+  --text-sm--line-height: normal;
+  --text-base--line-height: normal;
+  --text-lg--line-height: normal;
+
+  --color-surface: #0b0d10;
+  --color-surface-raised: #13161b;
+  --color-surface-sunken: #08090b;
+  /* The party header: between raised and sunken. */
+  --color-surface-header: color-mix(in srgb, #13161b 55%, #08090b);
+  --color-surface-header-hover: color-mix(in srgb, #13161b 80%, #08090b);
+  --color-line: #252a32;
+  --color-line-strong: #353c47;
+  --color-ink: #e6e8eb;
+  --color-ink-muted: #8a929e;
+  --color-focus: #f5b40b;
+  --color-mode-regular: #5aa2ff;
+  --color-mode-minimal: #3fcf8e;
+  /* Health by percent, as the game colours bars and names (see game/healthColor.ts). */
+  --color-health-full: #00bc00;
+  --color-health-high: #50a150;
+  --color-health-half: #a1a100;
+  --color-health-low: #bf0a0a;
+  --color-health-critical: #910f0f;
+  --color-health-dying: #850c0c;
+  --color-mana: #4f8ff0;
+  --color-experience: #f07a2b;
+  --color-loss: #f0605a;
+  --color-scrollbar-thumb: #3a414c;
+  --color-scrollbar-thumb-hover: #4d5562;
+
+  --spacing-tile-row: 56px;
+  --spacing-rail: 240px;
+  --spacing-rail-collapsed: 52px;
+  --spacing-pane-gap: 6px;
+  --spacing-tool-button-w: 36px;
+  --spacing-tool-button-h: 30px;
 }
 
-* {
-  box-sizing: border-box;
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  /* The root stays 16px so Tailwind's rem scale is in whole pixels; text is 14px. */
+  body {
+    font-size: 14px;
+    line-height: normal;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  /* Electron is Chromium only, so the WebKit pseudo-elements give full control: no arrows. */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 4px;
+    background: var(--color-scrollbar-thumb) padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-scrollbar-thumb-hover);
+  }
 }
 
-/* Electron is Chromium only, so the WebKit pseudo-elements give full control: no arrows. */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+/* Stand-ins for native views: striped so they read as "not ours". */
+@utility bg-stripes-site {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-surface-sunken) 0 14px,
+    var(--color-surface) 14px 28px
+  );
 }
 
-::-webkit-scrollbar-track,
-::-webkit-scrollbar-corner {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  border: 2px solid transparent;
-  border-radius: 4px;
-  background: var(--scrollbar-thumb) padding-box;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background-color: var(--scrollbar-thumb-hover);
-}
-
-html,
-body {
-  margin: 0;
-  height: 100%;
-  overflow: hidden;
-  background: var(--surface);
-  color: var(--ink);
-}
-
-button,
-select {
-  font: inherit;
-  color: inherit;
-}
-
-button {
-  cursor: pointer;
+@utility bg-stripes-game {
+  background: repeating-linear-gradient(135deg, #10233a 0 14px, #0d1d30 14px 28px);
 }

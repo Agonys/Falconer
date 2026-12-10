@@ -1,6 +1,6 @@
 # Layout
 
-The behaviour below is what the prototype (`src/renderer/src/shell/`, step C0) shows.
+The behaviour below is what the prototype (`src/renderer/src/`, step C0) shows.
 
 ## The model
 
@@ -103,7 +103,7 @@ changes size or moves the party when focus moves between a minimal and a regular
 a list of switches and choices. Escape or × closes it. It is empty for now: settings are ported
 from the current app later, with the features they belong to.
 
-- In the prototype the list is `shell/settings/settingDefinitions.ts` and values live in memory.
+- In the prototype the list is `definitions/settings.ts` and values live in memory.
   In the real app (step C6) each feature declares its settings in its manifest
   (`features.md`), the window is built from them, and values are saved in the data folder.
 - The window is a modal over the panes. Game pages are native views that nothing can be drawn

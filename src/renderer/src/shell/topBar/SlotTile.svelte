@@ -1,0 +1,123 @@
+<script lang="ts">
+  import Feather from '@lucide/svelte/icons/feather';
+  import LogIn from '@lucide/svelte/icons/log-in';
+  import { abbreviateVocation } from '@renderer/game/vocations';
+  import { arrangement } from '@renderer/stores/arrangement.svelte';
+  import { workspace } from '@renderer/stores/workspace.svelte';
+  import type { Slot } from '@renderer/types/slot';
+
+  interface Props {
+    slot: Slot;
+  }
+
+  let { slot }: Props = $props();
+
+  const character = $derived(slot.character);
+  const isFocused = $derived(workspace.focusedSlotId === slot.id);
+
+  const selectClass = 'flex min-w-0 flex-1 items-center gap-2 text-left';
+  const portraitClass =
+    'grid size-9 flex-none place-items-center rounded bg-surface-raised font-bold @max-[240px]/tile:hidden';
+  const textColumnClass = 'flex min-w-0 flex-col text-xs whitespace-nowrap';
+  const nameClass = 'truncate text-sm font-semibold';
+
+  function handleDragStart(event: DragEvent): void {
+    arrangement.startDrag(slot.id, 'tile');
+
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+  }
+
+  function handleDragOver(event: DragEvent): void {
+    if (!arrangement.canDropOn(slot.id, 'tile')) return;
+
+    event.preventDefault();
+    arrangement.enter(slot.id, 'tile');
+  }
+
+  function handleDrop(event: DragEvent): void {
+    event.preventDefault();
+
+    const draggedSlotId = arrangement.draggedSlotId;
+
+    if (draggedSlotId && arrangement.canDropOn(slot.id, 'tile')) workspace.swapSlots(draggedSlotId, slot.id);
+
+    arrangement.endDrag();
+  }
+</script>
+
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<!-- biome-ignore lint/a11y/noStaticElementInteractions: Dragging is a mouse shortcut for reordering; it isn't the only way to reach a character. -->
+<div
+  class={[
+    'flex min-w-0 flex-1 items-center gap-2 rounded-md border bg-surface py-1 pr-2 pl-1 transition-[border-color] duration-120 @max-[240px]/tile:pl-2',
+    (!character || arrangement.dropTargetSlotId === slot.id) && 'border-dashed',
+    arrangement.dropTargetSlotId === slot.id
+      ? 'border-ink'
+      : isFocused
+        ? 'border-focus'
+        : 'border-line',
+    arrangement.draggedSlotId === slot.id && 'opacity-30',
+  ]}
+  draggable="true"
+  ondragstart={handleDragStart}
+  ondragover={handleDragOver}
+  ondragleave={() => arrangement.leave(slot.id)}
+  ondrop={handleDrop}
+  ondragend={() => arrangement.endDrag()}
+>
+  {#if character}
+    {@const isMinimal = character.mode === 'minimal'}
+    <button
+      type="button"
+      class={selectClass}
+      title="Focus {character.name}, level {character.level}: {character.activity}, {character.place}"
+      onclick={() => workspace.focusSlot(slot.id)}
+    >
+      <span class={portraitClass}>{abbreviateVocation(character.vocation)}</span>
+      <span class={textColumnClass}>
+        <span class={nameClass}>{character.name}</span>
+        <span class="text-ink-muted">Level {character.level}</span>
+      </span>
+      <!-- Narrow tiles drop the least needed parts first: activity, then the portrait. -->
+      <span class="{textColumnClass} ml-auto flex-none items-end @max-[280px]/tile:hidden">
+        <span>{character.activity}</span>
+        <span class="text-ink-muted">{character.place}</span>
+      </span>
+    </button>
+
+    <button
+      type="button"
+      class={[
+        'grid size-7 flex-none place-items-center rounded-md border',
+        isMinimal
+          ? 'border-mode-minimal bg-mode-minimal/18 text-mode-minimal'
+          : 'border-line-strong text-ink-muted hover:text-ink',
+      ]}
+      aria-pressed={isMinimal}
+      title={isMinimal
+        ? 'Minimal mode: our own view. Click for the game page.'
+        : 'Game page. Click for minimal mode.'}
+      aria-label="Minimal mode"
+      onclick={() => workspace.toggleMode(character.id)}
+    >
+      <Feather size={15} aria-hidden="true" />
+    </button>
+  {:else}
+    <button
+      type="button"
+      class={selectClass}
+      title={slot.isLoggedIn
+        ? `${slot.rememberedName ?? 'This account'}: logged in, not in game`
+        : 'Not logged in'}
+      onclick={() => workspace.focusSlot(slot.id)}
+    >
+      <span class="{portraitClass} text-ink-muted"><LogIn size={16} aria-hidden="true" /></span>
+      <span class={textColumnClass}>
+        <span class="{nameClass} text-ink-muted">
+          {slot.isLoggedIn ? (slot.rememberedName ?? 'Logged in') : 'Sign in'}
+        </span>
+        <span class="text-ink-muted">{slot.isLoggedIn ? 'Not in game' : 'Not logged in'}</span>
+      </span>
+    </button>
+  {/if}
+</div>

@@ -1,8 +1,8 @@
 <script lang="ts">
   import X from '@lucide/svelte/icons/x';
+  import { SETTINGS_PAGES } from '@renderer/definitions/settings';
+  import { settingsStore } from '@renderer/stores/settings.svelte';
   import ChoiceSetting from './ChoiceSetting.svelte';
-  import { SETTINGS_PAGES } from './settingDefinitions';
-  import { settingsStore } from './settingsStore.svelte';
   import ToggleSetting from './ToggleSetting.svelte';
 
   let dialog: HTMLDialogElement | undefined = $state();
@@ -24,16 +24,19 @@
 <!-- In the real app the game pages are hidden while this is open: nothing can be drawn over them. -->
 <dialog
   bind:this={dialog}
-  class="settings"
+  class="m-auto h-[min(520px,calc(100vh-48px))] w-[min(760px,calc(100vw-48px))] rounded-[10px] border border-line-strong bg-surface text-ink backdrop:bg-black/60 open:flex"
   aria-label="Settings"
   onclose={() => settingsStore.close()}
 >
-  <nav class="pages" aria-label="Settings pages">
-    <h2 class="heading">Settings</h2>
+  <nav
+    class="flex w-45 flex-none flex-col gap-0.5 border-r border-line bg-surface-raised px-2 py-4"
+    aria-label="Settings pages"
+  >
+    <h2 class="mx-2 mb-3 text-[15px] font-bold">Settings</h2>
     {#each SETTINGS_PAGES as candidate (candidate.id)}
       <button
         type="button"
-        class="page-button"
+        class="rounded-md border border-transparent px-2.5 py-1.5 text-left hover:bg-surface aria-[current=page]:border-line-strong aria-[current=page]:bg-surface"
         aria-current={candidate.id === page?.id ? 'page' : undefined}
         onclick={() => {
           settingsStore.pageId = candidate.id;
@@ -44,15 +47,17 @@
     {/each}
   </nav>
 
-  <section class="page">
-    <header class="page-header">
+  <section class="flex min-w-0 flex-1 flex-col overflow-auto px-5 py-4">
+    <header class="flex items-start justify-between gap-3">
       <div>
-        <h3 class="title">{page?.title ?? 'Nothing here yet'}</h3>
-        <p class="intro">{page?.intro ?? 'Settings arrive with the features they belong to.'}</p>
+        <h3 class="text-lg font-bold">{page?.title ?? 'Nothing here yet'}</h3>
+        <p class="mt-1 mb-3 text-ink-muted">
+          {page?.intro ?? 'Settings arrive with the features they belong to.'}
+        </p>
       </div>
       <button
         type="button"
-        class="close"
+        class="grid place-items-center rounded border border-line bg-surface-raised p-1"
         title="Close (Esc)"
         aria-label="Close"
         onclick={() => settingsStore.close()}
@@ -61,12 +66,12 @@
       </button>
     </header>
 
-    <ul class="rows">
+    <ul class="flex flex-col">
       {#each page?.settings ?? [] as setting (setting.key)}
-        <li class="row">
-          <div class="text">
-            <span class="label">{setting.label}</span>
-            <span class="description">{setting.description}</span>
+        <li class="flex items-center justify-between gap-4 border-t border-line py-3">
+          <div class="flex flex-col gap-0.5">
+            <span class="font-semibold">{setting.label}</span>
+            <span class="text-xs text-ink-muted">{setting.description}</span>
           </div>
           {#if setting.kind === 'toggle'}
             <ToggleSetting {setting} />
@@ -78,123 +83,3 @@
     </ul>
   </section>
 </dialog>
-
-<style>
-  .settings {
-    width: min(760px, calc(100vw - 48px));
-    height: min(520px, calc(100vh - 48px));
-    padding: 0;
-    border: 1px solid var(--border-strong);
-    border-radius: 10px;
-    background: var(--surface);
-    color: var(--ink);
-  }
-
-  .settings[open] {
-    display: flex;
-  }
-
-  .settings::backdrop {
-    background: rgb(0 0 0 / 60%);
-  }
-
-  .pages {
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    gap: 2px;
-    width: 180px;
-    padding: 16px 8px;
-    border-right: 1px solid var(--border);
-    background: var(--surface-raised);
-  }
-
-  .heading {
-    margin: 0 8px 12px;
-    font-size: 15px;
-  }
-
-  .page-button {
-    padding: 6px 10px;
-    border: 1px solid transparent;
-    border-radius: var(--radius);
-    background: none;
-    text-align: left;
-  }
-
-  .page-button:hover {
-    background: var(--surface);
-  }
-
-  .page-button[aria-current='page'] {
-    border-color: var(--border-strong);
-    background: var(--surface);
-  }
-
-  .page {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-    padding: 16px 20px;
-    overflow: auto;
-  }
-
-  .page-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .title {
-    margin: 0;
-    font-size: 18px;
-  }
-
-  .intro {
-    margin: 4px 0 12px;
-    color: var(--ink-muted);
-  }
-
-  .close {
-    display: grid;
-    place-items: center;
-    padding: 4px;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    background: var(--surface-raised);
-  }
-
-  .rows {
-    display: flex;
-    flex-direction: column;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 0;
-    border-top: 1px solid var(--border);
-  }
-
-  .text {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .label {
-    font-weight: 600;
-  }
-
-  .description {
-    font-size: 12px;
-    color: var(--ink-muted);
-  }
-</style>
