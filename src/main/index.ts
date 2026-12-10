@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 
 import { app, BrowserWindow, shell } from 'electron';
+import { configureApp } from './configureApp';
 import { createInvokeHandlers } from './ipc/createInvokeHandlers';
 import { registerInvokeHandlers } from './ipc/registerInvokeHandlers';
 import { logger } from './logging/logger';
@@ -98,6 +99,8 @@ function start(): void {
     })
     .catch((error: unknown) => logger.crash('start failed', error));
 }
+
+configureApp();
 
 // A second launch only brings the first one forward, and never touches its log.
 if (app.requestSingleInstanceLock()) start();

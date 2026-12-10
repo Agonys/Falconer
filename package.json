@@ -4,8 +4,10 @@
   "private": true,
   "description": "Desktop client for huntera.com.br: up to 4 characters, each in the game's own page or in a light view of our own.",
   "main": "out/main/index.js",
+  "desktopName": "falconer.desktop",
   "type": "commonjs",
   "scripts": {
+    "postinstall": "install-electron",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "start": "electron-vite preview",
@@ -14,7 +16,9 @@
     "format": "biome check --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build"
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
+    "dist": "pnpm build && electron-builder --config electron-builder.config.mjs --win --publish never",
+    "dist:linux": "pnpm build && electron-builder --config electron-builder.config.mjs --linux --publish never"
   },
   "author": "Agonys",
   "devDependencies": {
@@ -25,6 +29,7 @@
     "@tsconfig/svelte": "^5.0.9",
     "@types/node": "^24.19.4",
     "electron": "^45.6.2",
+    "electron-builder": "~26.18.0",
     "electron-vite": "^6.0.0",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",

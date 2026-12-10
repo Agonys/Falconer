@@ -1,4 +1,4 @@
 allowBuilds:
-  # Downloads Electron's binary.
-  electron: true
   esbuild: false
+  # Only for Squirrel installers, which we don't build.
+  electron-winstaller: false

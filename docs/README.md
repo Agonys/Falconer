@@ -28,6 +28,7 @@ don't move over wholesale: they are reviewed one at a time
 | [module-review.md](module-review.md)             | Every Multiview module, with a proposed fate                                                |
 | [steps.md](steps.md)                             | The implementation, step by step: one branch each, with what "done" means and what it needs |
 | [roadmap.md](roadmap.md)                         | Phases, in order, with what "done" means for each                                           |
+| [packaging.md](packaging.md)                     | Installers, the installed app's data folder and lock-down                                   |
 | [updates.md](updates.md)                         | Update window on start, a check every 15 minutes                                            |
 | [protocol-at-runtime.md](protocol-at-runtime.md) | Client version, mask key and message codes read from the live game, no browser              |
 | [open-questions.md](open-questions.md)           | What has to be checked against the real game before it's built                              |
