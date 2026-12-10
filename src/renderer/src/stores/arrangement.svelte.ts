@@ -5,7 +5,7 @@
 /** Tiles drop only on tiles and panes only on panes: the two drags do different things. */
 export type DragSource = 'tile' | 'pane';
 
-class Arrangement {
+export class Arrangement {
   /** While Alt is held, panes can be dragged instead of used. */
   isAltHeld = $state(false);
 

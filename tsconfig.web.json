@@ -11,7 +11,7 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "paths": { "@renderer/*": ["./src/renderer/src/*"] }
+    "paths": { "@renderer/*": ["./src/renderer/src/*"], "@tests/*": ["./tests/*"] }
   },
-  "include": ["src/renderer/src"]
+  "include": ["src/renderer/src", "tests"]
 }

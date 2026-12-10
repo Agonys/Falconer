@@ -10,19 +10,26 @@ import type { Slot } from '@renderer/types/slot';
  * The tile order only changes when the player drags a tile; picking a character changes what a
  * pane shows, never the tiles (docs/layout.md).
  */
-class Workspace {
-  /** In tile order. Always four: an empty slot is a sign-in page. */
-  slots = $state<Slot[]>(createFixtureSlots());
+export class Workspace {
+  /** In tile order. Always four: a slot with no character waits for the player to open the site. */
+  slots = $state<Slot[]>([]);
 
   /** The slot each pane shows, pane by pane: always in tile order, so tile 2 is pane 2 in 2×2. */
-  paneSlotIds = $state<string[]>([this.slots[0].id]);
+  paneSlotIds = $state<string[]>([]);
 
   layoutId = $state<LayoutId>('single');
 
-  focusedSlotId = $state(this.slots[0].id);
+  focusedSlotId = $state('');
 
   /** Only the player collapses the rail; no layout does it for them. */
   isRailCollapsed = $state(false);
+
+  /** Starts in one pane, showing and focusing the first slot. */
+  constructor(slots: Slot[]) {
+    this.slots = slots;
+    this.paneSlotIds = [slots[0].id];
+    this.focusedSlotId = slots[0].id;
+  }
 
   get paneCount(): number {
     return getLayout(this.layoutId).paneCount;
@@ -169,4 +176,4 @@ class Workspace {
   }
 }
 
-export const workspace = new Workspace();
+export const workspace = new Workspace(createFixtureSlots());
