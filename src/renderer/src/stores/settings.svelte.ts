@@ -1,4 +1,5 @@
 import { SETTINGS_PAGES } from '@renderer/definitions/settings';
+import { log } from '@renderer/utils/log';
 
 type SettingValue = boolean | string;
 
@@ -22,10 +23,14 @@ class SettingsStore {
 
   open(): void {
     this.isOpen = true;
+    log.info('settings opened');
   }
 
   close(): void {
+    if (!this.isOpen) return;
+
     this.isOpen = false;
+    log.info('settings closed');
   }
 
   set(key: string, value: SettingValue): void {

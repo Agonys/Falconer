@@ -5,13 +5,17 @@
   import TileRow from '@renderer/shell/topBar/TileRow.svelte';
   import { arrangement } from '@renderer/stores/arrangement.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
+  import { log } from '@renderer/utils/log';
 
   const TILE_HOTKEYS = ['1', '2', '3', '4'];
   const ARRANGE_KEY = 'Alt';
 
   // Remembered between starts (workspace.json in the data folder), whenever either changes.
   $effect(() => {
-    void window.falconer.invoke('workspace:save', workspace.preferences);
+    const preferences = workspace.preferences;
+    window.falconer
+      .invoke('workspace:save', preferences)
+      .catch((error: unknown) => log.error('workspace could not be saved', preferences, error));
   });
 
   function followAltKey(event: MouseEvent): void {

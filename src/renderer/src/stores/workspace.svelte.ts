@@ -3,6 +3,7 @@ import { getViewAfterModeSwitch } from '@renderer/definitions/views';
 import { createFixtureSlots } from '@renderer/fixtures/createFixtureSlots';
 import type { Character } from '@renderer/types/character';
 import type { Slot } from '@renderer/types/slot';
+import { log } from '@renderer/utils/log';
 import type { LayoutId } from '@shared/workspace/layoutIds';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
 
@@ -41,6 +42,7 @@ export class Workspace {
   restore(preferences: WorkspacePreferences): void {
     this.setLayout(preferences.layoutId);
     this.isRailCollapsed = preferences.isRailCollapsed;
+    log.info('workspace restored', preferences);
   }
 
   get paneCount(): number {
@@ -102,13 +104,21 @@ export class Workspace {
 
     const unused = this.slots.map((slot) => slot.id).filter((slotId) => !kept.includes(slotId));
 
+    const previousLayoutId = this.layoutId;
     this.showInTileOrder([...kept, ...unused].slice(0, paneCount));
     this.layoutId = layoutId;
+
+    if (layoutId === previousLayoutId) return;
+
+    log.info(`layout ${previousLayoutId} → ${layoutId}`, { panes: this.describePanes() });
   }
 
   /** On screen: takes the focus. Off screen: replaces what the focused pane shows. */
   focusSlot(slotId: string): void {
-    if (!this.isOnScreen(slotId)) {
+    if (slotId === this.focusedSlotId) return;
+
+    const wasOnScreen = this.isOnScreen(slotId);
+    if (!wasOnScreen) {
       const onScreen = this.paneSlotIds.map((shown) =>
         shown === this.focusedSlotId ? slotId : shown,
       );
@@ -116,6 +126,9 @@ export class Workspace {
     }
 
     this.focusedSlotId = slotId;
+
+    const brought = wasOnScreen ? '' : ', brought on screen';
+    log.info(`focus → ${this.describeSlot(slotId)}${brought}`, { panes: this.describePanes() });
   }
 
   /** Same as clicking the Nth tile. */
@@ -131,7 +144,10 @@ export class Workspace {
   swapSlots(firstSlotId: string, secondSlotId: string): void {
     const firstTile = this.slots.findIndex((slot) => slot.id === firstSlotId);
     const secondTile = this.slots.findIndex((slot) => slot.id === secondSlotId);
-    if (firstTile < 0 || secondTile < 0 || firstTile === secondTile) return;
+    if (firstTile < 0 || secondTile < 0 || firstTile === secondTile) {
+      log.warn('swap ignored', { firstSlotId, secondSlotId });
+      return;
+    }
 
     const slots = [...this.slots];
     [slots[firstTile], slots[secondTile]] = [slots[secondTile], slots[firstTile]];
@@ -148,6 +164,23 @@ export class Workspace {
       }),
     );
     this.focusedSlotId = this.paneSlotIds[focusedPane];
+
+    log.info(`swapped ${this.describeSlot(firstSlotId)} ⇄ ${this.describeSlot(secondSlotId)}`, {
+      tiles: this.slots.map((slot) => slot.id),
+      panes: this.describePanes(),
+    });
+  }
+
+  /** "slot-2 (Brynja)", or "slot-4 (no character)": what a log line needs to be read later. */
+  private describeSlot(slotId: string): string {
+    const slot = this.slots.find((candidate) => candidate.id === slotId);
+    const name = slot?.character?.name ?? slot?.rememberedName ?? 'no character';
+
+    return `${slotId} (${name})`;
+  }
+
+  private describePanes(): string[] {
+    return this.paneSlotIds.map((slotId) => this.describeSlot(slotId));
   }
 
   /** Panes show their slots in the same order as the tiles. */
@@ -169,22 +202,33 @@ export class Workspace {
    */
   openSitePage(slotId: string): void {
     this.getSlot(slotId).isSitePageOpen = true;
+    log.info(`site page opened in ${this.describeSlot(slotId)}`);
   }
 
   toggleMode(characterId: string): void {
     const character = this.getCharacter(characterId);
     const nextMode = character.mode === 'regular' ? 'minimal' : 'regular';
 
+    const previousViewId = character.viewId;
     character.mode = nextMode;
     character.viewId = getViewAfterModeSwitch(character.viewId, nextMode);
+
+    log.info(`${character.name}: ${nextMode} mode`, {
+      view: `${previousViewId} → ${character.viewId}`,
+    });
   }
 
   openView(characterId: string, viewId: string): void {
-    this.getCharacter(characterId).viewId = viewId;
+    const character = this.getCharacter(characterId);
+    if (character.viewId === viewId) return;
+
+    log.info(`${character.name}: view ${character.viewId} → ${viewId}`);
+    character.viewId = viewId;
   }
 
   toggleRailCollapsed(): void {
     this.isRailCollapsed = !this.isRailCollapsed;
+    log.info(this.isRailCollapsed ? 'rail collapsed' : 'rail expanded');
   }
 }
 

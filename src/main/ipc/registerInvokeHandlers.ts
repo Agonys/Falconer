@@ -1,3 +1,4 @@
+import { logger } from '@main/logging/logger';
 import type { InvokeChannel } from '@shared/ipc/invokeChannels';
 import { type BrowserWindow, ipcMain } from 'electron';
 import type { InvokeHandlers } from './createInvokeHandlers';
@@ -9,8 +10,11 @@ export function registerInvokeHandlers(window: BrowserWindow, handlers: InvokeHa
     sender.id === window.webContents.id;
 
   const register = <Channel extends InvokeChannel>(channel: Channel): void => {
-    ipcMain.handle(channel, createInvokeListener(channel, handlers[channel], isAppWindow));
+    ipcMain.handle(channel, createInvokeListener(channel, handlers[channel], isAppWindow, logger));
   };
 
-  for (const channel of Object.keys(handlers) as InvokeChannel[]) register(channel);
+  const channels = Object.keys(handlers) as InvokeChannel[];
+  for (const channel of channels) register(channel);
+
+  logger.info('answering the window on', channels.join(', '));
 }

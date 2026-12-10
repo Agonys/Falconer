@@ -70,6 +70,36 @@ The window reaches the main process only through `window.falconer` (step A5):
   any of these is missing.
 - The main process answers only the app window's own page; game pages are web content too.
 
+## Logging
+
+Everything that happens goes to `logs/recent.log` (step A6), so a problem can be followed from
+the log alone. In development it's in the project folder and the terminal shows it too; a
+packaged app keeps it in the data folder. A session that didn't end cleanly (crash, kill, power
+cut) is kept as `crash-<time>.log` on the next start; the last 10 stay.
+
+- **Main:** `logger.info / warn / error` (`@main/logging/logger`). `logger.crash` for errors that
+  leave the app in an unknown state: the log is then kept as a crash log.
+- **Window:** `log.info / warn / error` (`@renderer/utils/log`). It goes through the console,
+  which main reads into the log under `[window]`. Anything else's console warnings and errors,
+  uncaught errors included, are logged too, with their place in the code.
+
+What to log:
+
+- **Start-up and shut-down**, step by step: what was loaded, from where, with which values.
+- **Every action that changes state**: layout, focus, swaps, modes, views, rail, settings,
+  files saved. Only real changes: focusing the already focused slot logs nothing.
+- **Every boundary that can refuse or fail**: IPC refusals (`warn`), handler failures
+  (`error`), files that are missing (`info`), unreadable (`warn`) or can't be written
+  (`error`).
+- **Every `catch`** logs what failed and the error, then falls back or rethrows. Nothing is
+  swallowed silently.
+
+Levels: `info` for what happened, `warn` for something refused or replaced by a default,
+`error` for something that failed. A line names what it's about in words a reader understands
+later (`focus → slot-3 (Corvin)`), with details as an object after the message. URL parameters
+are removed before writing, since they can hold login tokens; never log a password or ticket
+on purpose.
+
 ## Tests
 
 Vitest. Tests live in `tests/`, mirroring `src/`: the tests for
@@ -137,21 +167,22 @@ whom, with a message saying why:
 `core/`, `features/` and `config/` don't exist yet: each is created with its first file, and
 its rules are already in place.
 
-| Folder                          | What                                                                                                                                                                                                                               |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/main/`                     | Electron main process: single instance, the window. `ipc/`: one handler per invoke channel (`invokeHandlers.ts`), each checking its request; `createInvokeListener` refuses other senders than the app window                      |
-| `src/preload/`                  | `window.falconer` (`invoke`, `subscribe`): lets only the channels in `shared/ipc` through                                                                                                                                          |
-| `src/main/stores/`              | Files in the data folder: `JsonFileStore` (atomic write, every read sanitised to defaults); `createStores` lists them. `workspace.json`: layout and rail                                                                           |
-| `src/shared/`                   | What both sides use. `ipc/`: the channel contract (`invokeChannels`, `eventChannels`), the `FalconerApi` type, channel allowlists. `workspace/`: layout ids, `WorkspacePreferences` and their defaults                             |
-| `src/renderer/`                 | The window: Svelte 5                                                                                                                                                                                                               |
-| `src/renderer/src/shell/`       | The window's frame, by area: `topBar/` (tile row, tiles, layout picker), `rail/` (rail, its groups, party panel), `panes/` (pane grid, pane, idle slot and page placeholders), `settings/` (settings window). See `docs/layout.md` |
-| `src/renderer/src/screens/`     | What a pane shows for a view (Session, Hunt, placeholders). Becomes `features/*/ui` later                                                                                                                                          |
-| `src/renderer/src/components/`  | Generic building blocks with no app state (`VitalBar`)                                                                                                                                                                             |
-| `src/renderer/src/stores/`      | `$state` stores: `workspace` (slots, panes, focus, modes), `arrangement` (drags, Alt), `settings`                                                                                                                                  |
-| `src/renderer/src/definitions/` | Fixed lists: `layouts`, `views` (stands in for feature manifests), `settings`                                                                                                                                                      |
-| `src/renderer/src/types/`       | Shared types, one file per subject: `character`, `slot`, `view`, `layout`, `settings`                                                                                                                                              |
-| `src/renderer/src/game/`        | The game's own rules: vocation abbreviations, health colour thresholds                                                                                                                                                             |
-| `src/renderer/src/utils/`       | Small pure helpers (`formatCompactNumber`)                                                                                                                                                                                         |
-| `src/renderer/src/fixtures/`    | Fake data for the prototype (`createFixtureSlots`)                                                                                                                                                                                 |
-| `src/renderer/src/assets/`      | Images bundled into the window: `falconer-logo.svg` (full logo), `falconer-mark.svg` (the shield alone, for the collapsed rail)                                                                                                    |
-| `tests/`                        | Vitest tests, mirroring `src/`; builders in `tests/<area>/support/`. See "Tests"                                                                                                                                                   |
+| Folder                          | What                                                                                                                                                                                                                                                            |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/main/`                     | Electron main process: single instance, the window. `ipc/`: one handler per invoke channel (`invokeHandlers.ts`), each checking its request; `createInvokeListener` refuses other senders than the app window                                                   |
+| `src/preload/`                  | `window.falconer` (`invoke`, `subscribe`): lets only the channels in `shared/ipc` through                                                                                                                                                                       |
+| `src/main/logging/`             | The session log: `LogFile` (writes at once, trims at 5 MB, keeps crash logs), `logger`, the hooks for app and page failures and for page consoles, `startLogging`                                                                                               |
+| `src/main/stores/`              | Files in the data folder: `JsonFileStore` (atomic write, every read sanitised to defaults); `createStores` lists them. `workspace.json`: layout and rail                                                                                                        |
+| `src/shared/`                   | What both sides use. `ipc/`: the channel contract (`invokeChannels`, `eventChannels`), the `FalconerApi` type, channel allowlists. `logging/`: `formatLogDetails`, the window's log prefix. `workspace/`: layout ids, `WorkspacePreferences` and their defaults |
+| `src/renderer/`                 | The window: Svelte 5                                                                                                                                                                                                                                            |
+| `src/renderer/src/shell/`       | The window's frame, by area: `topBar/` (tile row, tiles, layout picker), `rail/` (rail, its groups, party panel), `panes/` (pane grid, pane, idle slot and page placeholders), `settings/` (settings window). See `docs/layout.md`                              |
+| `src/renderer/src/screens/`     | What a pane shows for a view (Session, Hunt, placeholders). Becomes `features/*/ui` later                                                                                                                                                                       |
+| `src/renderer/src/components/`  | Generic building blocks with no app state (`VitalBar`)                                                                                                                                                                                                          |
+| `src/renderer/src/stores/`      | `$state` stores: `workspace` (slots, panes, focus, modes), `arrangement` (drags, Alt), `settings`                                                                                                                                                               |
+| `src/renderer/src/definitions/` | Fixed lists: `layouts`, `views` (stands in for feature manifests), `settings`                                                                                                                                                                                   |
+| `src/renderer/src/types/`       | Shared types, one file per subject: `character`, `slot`, `view`, `layout`, `settings`                                                                                                                                                                           |
+| `src/renderer/src/game/`        | The game's own rules: vocation abbreviations, health colour thresholds                                                                                                                                                                                          |
+| `src/renderer/src/utils/`       | Small helpers: `formatCompactNumber`, `log` (the window's log)                                                                                                                                                                                                  |
+| `src/renderer/src/fixtures/`    | Fake data for the prototype (`createFixtureSlots`)                                                                                                                                                                                                              |
+| `src/renderer/src/assets/`      | Images bundled into the window: `falconer-logo.svg` (full logo), `falconer-mark.svg` (the shield alone, for the collapsed rail)                                                                                                                                 |
+| `tests/`                        | Vitest tests, mirroring `src/`; builders in `tests/<area>/support/`. See "Tests"                                                                                                                                                                                |

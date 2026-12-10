@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
+import { logger } from '@main/logging/logger';
 
 /**
  * One JSON file in the data folder. Whatever is read goes through `sanitize`, which turns
@@ -13,23 +14,32 @@ export class JsonFileStore<Value> {
 
   /** The stored value; the defaults on a first start or when the file can't be read. */
   load(): Value {
+    const name = basename(this.file);
+
     try {
-      return this.sanitize(JSON.parse(readFileSync(this.file, 'utf8')));
+      const value = this.sanitize(JSON.parse(readFileSync(this.file, 'utf8')));
+      logger.info(`${name} loaded`, value);
+
+      return value;
     } catch (error) {
       const isFirstStart = (error as NodeJS.ErrnoException).code === 'ENOENT';
-      if (!isFirstStart)
-        console.warn(`${basename(this.file)} unreadable, using the defaults`, error);
+      if (isFirstStart) logger.info(`${name} not there yet: using the defaults`);
+      else logger.warn(`${name} unreadable: using the defaults`, error);
 
       return this.sanitize(undefined);
     }
   }
 
-  /** Writes a temporary file and renames it, so a crash mid-write never leaves half a file. */
+  /**
+   * Writes a temporary file and renames it, so a crash mid-write never leaves half a file. A
+   * failure throws: the caller (an IPC handler) logs it and tells the window.
+   */
   save(value: Value): void {
     const temporaryFile = `${this.file}.tmp`;
 
     mkdirSync(dirname(this.file), { recursive: true });
     writeFileSync(temporaryFile, JSON.stringify(value, null, 2));
     renameSync(temporaryFile, this.file);
+    logger.info(`${basename(this.file)} saved`, value);
   }
 }

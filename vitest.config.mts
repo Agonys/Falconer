@@ -17,5 +17,7 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',
+    // The window's log lines ([falconer] …) are expected output, not test noise.
+    onConsoleLog: (message) => !message.startsWith('[falconer]'),
   },
 });

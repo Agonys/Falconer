@@ -3,12 +3,17 @@ import { join } from 'node:path';
 import { app, BrowserWindow, shell } from 'electron';
 import { createInvokeHandlers } from './ipc/createInvokeHandlers';
 import { registerInvokeHandlers } from './ipc/registerInvokeHandlers';
+import { logger } from './logging/logger';
+import { namePage } from './logging/pageNames';
+import { startLogging } from './logging/startLogging';
 import { createStores } from './stores/createStores';
 
 const WINDOW_WIDTH_PX = 1440;
 const WINDOW_HEIGHT_PX = 900;
 
 const DEV_TOOLS_KEY = 'F12';
+
+let mainWindow: BrowserWindow | null = null;
 
 /** Without a menu there is no DevTools shortcut, so development gets F12 back. */
 function addDevToolsHotkey(window: BrowserWindow): void {
@@ -18,6 +23,12 @@ function addDevToolsHotkey(window: BrowserWindow): void {
     event.preventDefault();
     window.webContents.toggleDevTools();
   });
+}
+
+function logWindowLife(window: BrowserWindow): void {
+  window.once('ready-to-show', () => logger.info('window shown'));
+  window.webContents.on('did-finish-load', () => logger.info('window loaded'));
+  window.on('closed', () => logger.info('window closed'));
 }
 
 function createWindow(): BrowserWindow {
@@ -33,6 +44,8 @@ function createWindow(): BrowserWindow {
       contextIsolation: true,
     },
   });
+  namePage(window.webContents, 'window');
+  logWindowLife(window);
 
   registerInvokeHandlers(window, createInvokeHandlers(createStores(app.getPath('userData'))));
   window.once('ready-to-show', () => window.show());
@@ -43,20 +56,49 @@ function createWindow(): BrowserWindow {
   if (!app.isPackaged) addDevToolsHotkey(window);
 
   window.webContents.setWindowOpenHandler(({ url }) => {
+    logger.info('link opened in the browser', url);
     void shell.openExternal(url);
 
     return { action: 'deny' };
   });
 
   const devServerUrl = process.env.ELECTRON_RENDERER_URL;
-  if (devServerUrl) void window.loadURL(devServerUrl);
-  else void window.loadFile(join(__dirname, '../renderer/index.html'));
+  const loading = devServerUrl
+    ? window.loadURL(devServerUrl)
+    : window.loadFile(join(__dirname, '../renderer/index.html'));
+  // The page's own failure is logged by did-fail-load; this only keeps the rejection handled.
+  loading.catch(() => undefined);
+
+  logger.info('window created', { widthPx: WINDOW_WIDTH_PX, heightPx: WINDOW_HEIGHT_PX });
 
   return window;
 }
 
-if (!app.requestSingleInstanceLock()) app.quit();
+function start(): void {
+  startLogging();
 
-void app.whenReady().then(createWindow);
+  app.on('second-instance', () => {
+    logger.info('second launch: showing the open window instead');
+    if (!mainWindow) return;
 
-app.on('window-all-closed', () => app.quit());
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.focus();
+  });
+
+  app.on('window-all-closed', () => {
+    logger.info('all windows closed: quitting');
+    app.quit();
+  });
+
+  app
+    .whenReady()
+    .then(() => {
+      logger.info('Electron ready');
+      mainWindow = createWindow();
+    })
+    .catch((error: unknown) => logger.crash('start failed', error));
+}
+
+// A second launch only brings the first one forward, and never touches its log.
+if (app.requestSingleInstanceLock()) start();
+else app.quit();
