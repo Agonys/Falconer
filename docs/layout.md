@@ -36,6 +36,9 @@ pane at a time has the **focus**: a coloured frame, and the same colour on its t
   layouts (one large pane with 2 or 3 small ones) may come later.
 - Only the layout and the rail are remembered. After a restart the panes show the first slots in
   tile order and tile 1 has the focus: no pane assignment is saved, per layout or otherwise.
+- Every start is a fresh one: no "where you left off". Each character opens on its mode's first
+  view (**Game** when regular, **Hunt** when minimal), whatever it showed before; the party list
+  is open. Decided 2026-12-11: players find their way back themselves.
 - The update badge (`docs/updates.md`) sits before the layout picker while an update downloads
   or waits for a restart.
 
