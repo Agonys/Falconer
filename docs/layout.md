@@ -54,6 +54,20 @@ pane at a time has the **focus**: a coloured frame, and the same colour on its t
 - A larger layout keeps what the panes showed and fills the new panes with the slots not on
   screen, in tile order. A smaller one keeps the focused slot on screen.
 
+## Full size
+
+- **Ctrl+1–4** shows the Nth tile's slot alone, in one pane, and focuses it. Another Ctrl+N
+  meanwhile only changes the slot shown.
+- **Ctrl+`** goes back to the layout and panes from before (the physical key counts, since with
+  Ctrl a keyboard layout or a dead key may not type `` ` ``). The slot that was full size keeps
+  the focus if it's among them; otherwise the first pane takes it.
+- Full size is only for now: `workspace.json` keeps the layout it came from, so a restart opens
+  that. Picking that layout in the picker is the same as Ctrl+`; picking another leaves full size
+  behind. A tile drag or an Alt swap meanwhile shows in the layout it goes back to.
+- Like F1–F4, these work wherever the keyboard is (game views and the overlay pass them on), but
+  not while Settings is open. One shared function reads them (`readShellShortcut`). The game
+  itself uses none of them. Ctrl+5 (Multiview's Live page) has no counterpart yet.
+
 ## Tiles (top row)
 
 - Outfit, name, level, activity and place. Narrow tiles drop the activity and place, then the

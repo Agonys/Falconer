@@ -10,6 +10,12 @@ import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { LayoutId } from '@shared/workspace/layoutIds';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
 
+/** What Ctrl+` goes back to after Ctrl+1–4. */
+interface LayoutToReturnTo {
+  layoutId: LayoutId;
+  paneSlotIds: string[];
+}
+
 /**
  * The four slots, which of them the panes show, which one has the focus, and what each shows.
  * The tile order only changes when the player drags a tile; picking a character changes what a
@@ -32,6 +38,9 @@ export class Workspace {
   /** Only the player collapses the rail; no layout does it for them. */
   isRailCollapsed = $state(false);
 
+  /** Set while one slot is shown full size (Ctrl+1–4): the layout Ctrl+` brings back. */
+  layoutToReturnTo = $state<LayoutToReturnTo | null>(null);
+
   /** Starts in one pane, showing and focusing the first slot. */
   constructor(slots: Slot[]) {
     this.slots = slots;
@@ -39,9 +48,18 @@ export class Workspace {
     this.focusedSlotId = slots[0].id;
   }
 
-  /** What's remembered between starts (A8): read by the window's save effect. */
+  /**
+   * What's remembered between starts (A8): read by the window's save effect. Full size is only
+   * for now: the layout it came from is the one remembered.
+   */
   get preferences(): WorkspacePreferences {
-    return { layoutId: this.layoutId, isRailCollapsed: this.isRailCollapsed };
+    const layoutId = this.layoutToReturnTo?.layoutId ?? this.layoutId;
+
+    return { layoutId, isRailCollapsed: this.isRailCollapsed };
+  }
+
+  get isFullSize(): boolean {
+    return this.layoutToReturnTo !== null;
   }
 
   /** Puts back what was remembered, before the window first draws. */
@@ -151,9 +169,16 @@ export class Workspace {
 
   /**
    * Panes that stay keep their slots. A larger layout fills the new panes with slots not on
-   * screen, in tile order; a smaller one keeps the focused slot on screen.
+   * screen, in tile order; a smaller one keeps the focused slot on screen. Picked while a slot is
+   * full size, the layout it came from is the same as Ctrl+`; any other leaves full size behind.
    */
   setLayout(layoutId: LayoutId): void {
+    if (this.layoutToReturnTo?.layoutId === layoutId) {
+      this.backToLayout();
+      return;
+    }
+
+    this.layoutToReturnTo = null;
     const paneCount = getLayout(layoutId).paneCount;
     const kept = this.paneSlotIds.slice(0, paneCount);
     if (!kept.includes(this.focusedSlotId)) {
@@ -196,6 +221,41 @@ export class Workspace {
   }
 
   /**
+   * Ctrl+1–4: the Nth tile's slot alone, in one pane, focused. The layout it came from is kept
+   * for Ctrl+`; another Ctrl+N meanwhile only changes the slot shown.
+   */
+  showFullSize(tileIndex: number): void {
+    const slot = this.slots.at(tileIndex);
+    if (!slot) return;
+
+    const isSameSlot = this.isFullSize && this.paneSlotIds[0] === slot.id;
+    if (isSameSlot) return;
+
+    this.layoutToReturnTo ??= { layoutId: this.layoutId, paneSlotIds: [...this.paneSlotIds] };
+    this.layoutId = 'single';
+    this.paneSlotIds = [slot.id];
+    this.focusedSlotId = slot.id;
+    log.info(`full size → ${this.describeSlot(slot.id)}`, {
+      returnsTo: this.layoutToReturnTo.layoutId,
+    });
+  }
+
+  /**
+   * Ctrl+`: the layout and panes from before full size. The slot that was full size keeps the
+   * focus if it's among them; otherwise the first pane takes it.
+   */
+  backToLayout(): void {
+    const layoutToReturnTo = this.layoutToReturnTo;
+    if (!layoutToReturnTo) return;
+
+    this.layoutToReturnTo = null;
+    this.layoutId = layoutToReturnTo.layoutId;
+    this.showInTileOrder(layoutToReturnTo.paneSlotIds);
+    if (!this.isOnScreen(this.focusedSlotId)) this.focusedSlotId = this.paneSlotIds[0];
+    log.info(`back to ${this.layoutId}`, { panes: this.describePanes() });
+  }
+
+  /**
    * Swaps two tiles (tile drag), and the panes showing them swap too. If only one of them is on
    * screen, its pane now shows the other. The focus stays on the same pane.
    */
@@ -213,15 +273,21 @@ export class Workspace {
 
     const focusedPane = this.paneSlotIds.indexOf(this.focusedSlotId);
 
-    this.showInTileOrder(
-      this.paneSlotIds.map((slotId) => {
-        if (slotId === firstSlotId) return secondSlotId;
-        if (slotId === secondSlotId) return firstSlotId;
+    const swap = (slotId: string): string => {
+      if (slotId === firstSlotId) return secondSlotId;
+      if (slotId === secondSlotId) return firstSlotId;
 
-        return slotId;
-      }),
-    );
+      return slotId;
+    };
+    this.showInTileOrder(this.paneSlotIds.map(swap));
     this.focusedSlotId = this.paneSlotIds[focusedPane];
+    // The layout to go back to shows the swap too.
+    if (this.layoutToReturnTo) {
+      this.layoutToReturnTo = {
+        layoutId: this.layoutToReturnTo.layoutId,
+        paneSlotIds: this.sortInTileOrder(this.layoutToReturnTo.paneSlotIds.map(swap)),
+      };
+    }
 
     log.info(`swapped ${this.describeSlot(firstSlotId)} ⇄ ${this.describeSlot(secondSlotId)}`, {
       tiles: this.slots.map((slot) => slot.id),
@@ -243,10 +309,14 @@ export class Workspace {
 
   /** Panes show their slots in the same order as the tiles. */
   private showInTileOrder(slotIds: string[]): void {
+    this.paneSlotIds = this.sortInTileOrder(slotIds);
+  }
+
+  private sortInTileOrder(slotIds: string[]): string[] {
     const tileIndex = (slotId: string): number =>
       this.slots.findIndex((slot) => slot.id === slotId);
 
-    this.paneSlotIds = [...slotIds].sort((first, second) => tileIndex(first) - tileIndex(second));
+    return [...slotIds].sort((first, second) => tileIndex(first) - tileIndex(second));
   }
 
   /**

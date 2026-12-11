@@ -8,9 +8,8 @@
   import { settingsStore } from '@renderer/stores/settings.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import { log } from '@renderer/utils/log';
+  import { readShellShortcut, type ShellShortcut } from '@shared/views/readShellShortcut';
 
-  /** F1–F4: the Nth tile, the same as clicking it. */
-  const TILE_HOTKEYS = ['F1', 'F2', 'F3', 'F4'];
   const ARRANGE_KEY = 'Alt';
 
   // Remembered between starts (workspace.json in the data folder), whenever either changes.
@@ -40,7 +39,7 @@
     };
   });
 
-  // A game page with the keyboard: a click in it focuses its pane, and F1–F4 and Alt still work.
+  // A game page with the keyboard: a click in it focuses its pane, and the shortcuts and Alt still work.
   $effect(() => {
     const stopFocus = window.falconer.subscribe('game-views:focused', ({ slotId }) =>
       workspace.focusSlot(slotId),
@@ -48,13 +47,14 @@
     const stopCharacters = window.falconer.subscribe('game-views:character', ({ slotId, character }) =>
       workspace.showInGameCharacter(slotId, character),
     );
-    const stopKeys = window.falconer.subscribe('game-views:key', ({ key, isDown }) => {
-      if (key === ARRANGE_KEY) {
-        arrangement.isAltHeld = isDown;
-        log.info(`Alt ${isDown ? 'held' : 'let go'} in a game page`);
-      } else if (isDown) {
-        pressTileKey(key);
+    const stopKeys = window.falconer.subscribe('game-views:key', (pressed) => {
+      if (pressed.key === 'shortcut') {
+        runShortcut(pressed.shortcut);
+        return;
       }
+
+      arrangement.isAltHeld = pressed.isDown;
+      log.info(`Alt ${pressed.isDown ? 'held' : 'let go'} in a game page`);
     });
 
     return () => {
@@ -64,14 +64,21 @@
     };
   });
 
-  /** The Nth tile, the same as clicking it; false for any other key. */
-  function pressTileKey(key: string): boolean {
-    const tileIndex = TILE_HOTKEYS.indexOf(key);
-    if (tileIndex < 0 || settingsStore.isOpen) return false;
+  /** F1–F4 the Nth tile, Ctrl+1–4 the Nth tile full size, Ctrl+` back; not under Settings. */
+  function runShortcut(shortcut: ShellShortcut): void {
+    if (settingsStore.isOpen) return;
 
-    workspace.focusTile(tileIndex);
-
-    return true;
+    switch (shortcut.action) {
+      case 'focus-tile':
+        workspace.focusTile(shortcut.tileIndex);
+        return;
+      case 'full-size':
+        workspace.showFullSize(shortcut.tileIndex);
+        return;
+      case 'back-to-layout':
+        workspace.backToLayout();
+        return;
+    }
   }
 
   function handleKeydown(event: KeyboardEvent): void {
@@ -81,9 +88,18 @@
       return;
     }
 
-    if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return;
+    const shortcut = readShellShortcut({
+      key: event.key,
+      code: event.code,
+      control: event.ctrlKey,
+      alt: event.altKey,
+      shift: event.shiftKey,
+      meta: event.metaKey,
+    });
+    if (!shortcut) return;
 
-    if (pressTileKey(event.key)) event.preventDefault();
+    event.preventDefault();
+    if (!event.repeat) runShortcut(shortcut);
   }
 </script>
 

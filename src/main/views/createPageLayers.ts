@@ -9,6 +9,15 @@ import { createOverlayView } from './createOverlayView';
 import { GameViews } from './GameViews';
 import { Overlay } from './Overlay';
 
+/** "Alt down", "full-size 2", "back-to-layout". */
+function describeKey(key: GameViewKey): string {
+  if (key.key === 'Alt') return `Alt ${key.isDown ? 'down' : 'up'}`;
+
+  const { shortcut } = key;
+
+  return 'tileIndex' in shortcut ? `${shortcut.action} ${shortcut.tileIndex + 1}` : shortcut.action;
+}
+
 export interface PageLayers {
   gameViews: GameViews;
   overlay: Overlay;
@@ -27,7 +36,7 @@ export function createPageLayers(
     if (!window.isDestroyed()) window.webContents.send(channel, ...payload);
   };
   const forwardKey = (from: string) => (key: GameViewKey) => {
-    logger.info(`${from}: ${key.key} ${key.isDown ? 'down' : 'up'} → window`);
+    logger.info(`${from}: ${describeKey(key)} → window`);
     send('game-views:key', key);
   };
   const letGoOfAlt = (why: string): void => {

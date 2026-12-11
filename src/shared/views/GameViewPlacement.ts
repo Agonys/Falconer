@@ -1,3 +1,5 @@
+import type { ShellShortcut } from './readShellShortcut';
+
 /** A rectangle in the window, in CSS pixels from its top left corner. */
 export interface ViewBounds {
   x: number;
@@ -20,8 +22,7 @@ export interface GameViewPlacement {
   zoom: number;
 }
 
-/** A key pressed while a game page has the keyboard, which the window still acts on. */
-export interface GameViewKey {
-  key: string;
-  isDown: boolean;
-}
+/** A key pressed while a game page or the overlay has the keyboard, which the window acts on. */
+export type GameViewKey =
+  | { key: 'Alt'; isDown: boolean }
+  | { key: 'shortcut'; shortcut: ShellShortcut };
