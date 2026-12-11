@@ -7,6 +7,9 @@ const MAX_PLACEMENTS = 4;
 const MIN_ZOOM = 0.25;
 const MAX_ZOOM = 5;
 
+/** A slot's id names its saved partition, so only the four slots' ids are let through. */
+const SLOT_ID = /^slot-[1-4]$/;
+
 function isBounds(value: unknown): value is ViewBounds {
   if (typeof value !== 'object' || value === null) return false;
 
@@ -19,9 +22,10 @@ function isPlacement(value: unknown): value is GameViewPlacement {
   if (typeof value !== 'object' || value === null) return false;
 
   const { slotId, bounds, zoom } = value as Record<string, unknown>;
+  const isSlotId = typeof slotId === 'string' && SLOT_ID.test(slotId);
   const isZoom = typeof zoom === 'number' && zoom >= MIN_ZOOM && zoom <= MAX_ZOOM;
 
-  return typeof slotId === 'string' && (bounds === null || isBounds(bounds)) && isZoom;
+  return isSlotId && (bounds === null || isBounds(bounds)) && isZoom;
 }
 
 export function isGameViewPlacements(value: unknown): value is GameViewPlacement[] {

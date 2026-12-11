@@ -18,9 +18,9 @@ export interface GameViewEvents {
 }
 
 /**
- * A slot's game view. For now (step C3) it shows the site's login page in a session that lives
- * only in memory, so nothing signs in or is kept; step E2 gives each slot its own saved
- * partition (`persist:slotN`, docs/sessions-and-modes.md).
+ * A slot's game view: the site in the slot's own saved partition (`persist:slot-N`,
+ * docs/sessions-and-modes.md), so a sign-in survives a restart. A slot's partition never
+ * changes, which keeps at most four accounts in the app.
  */
 export function createGameView(
   window: BrowserWindow,
@@ -30,7 +30,7 @@ export function createGameView(
 ): GameView {
   const view = new WebContentsView({
     webPreferences: {
-      partition: `game-view-${slotId}`,
+      partition: `persist:${slotId}`,
       sandbox: true,
       contextIsolation: true,
       backgroundThrottling: false,

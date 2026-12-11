@@ -1,7 +1,7 @@
 import type { Character } from './character';
 
 /**
- * One of the four accounts, each with its own storage partition (`persist:slotN`) that never
+ * One of the four accounts, each with its own storage partition (`persist:slot-N`) that never
  * changes, as in Multiview. A slot with no character in game waits for the player to ask for
  * the site's page, so nothing loads until it's needed. Switching accounts is done on the site's
  * own page (log out there), never by Falconer.

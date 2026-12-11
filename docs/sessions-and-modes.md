@@ -28,7 +28,7 @@ Falconer does all three. The default "Free memory" below is the same as 3.
 
 ## Four accounts, one per slot
 
-As in Multiview: four partitions, `persist:slot1` to `persist:slot4`, one per slot, and a slot's
+As in Multiview: four partitions, `persist:slot-1` to `persist:slot-4`, one per slot, and a slot's
 partition never changes. That keeps at most four accounts in the app, as the rules require.
 Falconer never adds, swaps or forgets accounts: to use another account in a slot, the player
 logs out on the site's page there and signs in with the other one.
@@ -47,7 +47,7 @@ Light signs in by calling the API from Node. That means we must imitate the `x-d
 fingerprint and handle Turnstile, 2FA, `busy`/`saving` retries and Google sign-in ourselves.
 Falconer leaves all of that to the site's page:
 
-1. The slot's partition (`persist:slotN`) loads `https://huntera.com.br` in a **site view** in
+1. The slot's partition (`persist:slot-N`) loads `https://huntera.com.br` in a **site view** in
    its pane. The player signs in there. The `tw_session` cookie stays in the partition, so it
    survives restarts.
 2. The player picks a character and clicks Play.
@@ -62,7 +62,7 @@ Falconer leaves all of that to the site's page:
 
 `TicketService.request(slot, characterId)`, run only from a click of the player (Switch, Reconnect):
 
-- `POST /api/game-tickets { characterId }` through `session.fromPartition('persist:slotN').fetch`.
+- `POST /api/game-tickets { characterId }` through `session.fromPartition('persist:slot-N').fetch`.
   That's the partition's own cookie (`tw_session`) and Chromium's own network stack, so the
   request looks like the page's.
 - `x-device-fp`: the site's code builds it in the page and adds it to every `/api/*` call. We
