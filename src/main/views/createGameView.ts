@@ -5,7 +5,7 @@ import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import { type BrowserWindow, shell, WebContentsView } from 'electron';
 import type { GameView } from './GameViews';
-import { addDevToolsHotkey, followAltOnMouse, forwardShellKeys } from './shellKeys';
+import { addDevToolsHotkey, forwardShellKeys } from './shellKeys';
 
 const SITE_URL = 'https://huntera.com.br';
 
@@ -15,8 +15,6 @@ export interface GameViewEvents {
   /** A click in the page: its pane takes the focus. */
   onClick(): void;
   onKey(key: GameViewKey): void;
-  /** Alt as the page's real mouse events carry it. */
-  onAltFromMouse(isHeld: boolean): void;
   /** Who entered or left the game in the page. */
   onCharacter(character: InGameCharacter | null): void;
 }
@@ -71,7 +69,6 @@ export function createGameView(
     applyZoom();
   });
   forwardShellKeys(webContents, events.onKey);
-  followAltOnMouse(webContents, events.onAltFromMouse);
   followCharacter(webContents, `game view ${slotId}`, logger, events.onCharacter);
   if (!isPackaged) addDevToolsHotkey(webContents);
 

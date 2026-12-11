@@ -88,14 +88,13 @@ Alt is held (2 or 4 panes) it covers the panes' area with a translucent cover pe
 hint), so the games keep running and stay visible underneath while the covers take the drag. It
 doesn't take the keyboard, so the Alt key-up still reaches whoever has it.
 
-Alt is watched on every game view's `before-input-event` (and passed on to the page; the game
-doesn't use it), since any of them may have the keyboard. During a drag no key events arrive, so
-main also reads Alt from the mouse events of the game views and the overlay
-(`before-mouse-event` modifiers): a press, a release or a mouse move without Alt while the covers
-are up lets go of Alt. A mouse move that didn't move doesn't count: showing or hiding a view
-sends one with stale modifiers. Losing the window's focus counts as letting go of Alt, because
-the key-up then goes elsewhere. Hold Alt and drag as many panes as you like. The window has no
-menu: with one, Electron shows the menu bar on every Alt. Development keeps F12 for DevTools.
+Alt is watched on every game view's and the overlay's `before-input-event` (and passed on to
+the page; the game doesn't use it), since any of them may have the keyboard, and on the window's
+own page. Only keys count, as in Multiview: reading Alt from mouse events made the covers vanish
+mid-drag on Wayland. Losing the window's focus counts as letting go of Alt, because the key-up
+then goes elsewhere. If a drag ever swallows the key-up and the covers stay, tapping Alt clears
+them. The window has no menu: with one, Electron shows the menu bar on every Alt. Development
+keeps F12 for DevTools.
 
 ## Rail (left)
 

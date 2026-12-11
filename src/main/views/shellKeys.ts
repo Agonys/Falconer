@@ -29,22 +29,6 @@ export function forwardShellKeys(page: WebContents, onKey: (key: GameViewKey) =>
   });
 }
 
-/**
- * Alt as the page's real mouse events carry it. A drag swallows Alt's key-up, so the first move
- * after it tells whether Alt is still held.
- */
-export function followAltOnMouse(page: WebContents, onAlt: (isHeld: boolean) => void): void {
-  page.on('before-mouse-event', (_event, mouse) => {
-    // A page that appears under a still mouse gets a move that didn't move, and it can't know
-    // Alt is down: the key went to another page.
-    const isStill = !mouse.movementX && !mouse.movementY;
-    const isReal = mouse.type === 'mouseDown' || mouse.type === 'mouseUp';
-    if (isReal || (mouse.type === 'mouseMove' && !isStill)) {
-      onAlt(mouse.modifiers?.includes('alt') ?? false);
-    }
-  });
-}
-
 /** Development only: F12 opens the page's own DevTools. */
 export function addDevToolsHotkey(page: WebContents): void {
   page.on('before-input-event', (event, input) => {

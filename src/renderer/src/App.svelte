@@ -74,19 +74,6 @@
     return true;
   }
 
-  function followAltKey(event: MouseEvent): void {
-    // Hiding the game views puts this page under a still mouse, and Chromium sends it a move
-    // that says Alt is up: the page never saw the key go down, a game page did. A real move
-    // carries the true state.
-    const isStill = event.movementX === 0 && event.movementY === 0;
-    if (event.type === 'pointermove' && isStill) return;
-
-    if (arrangement.isAltHeld !== event.altKey) {
-      log.info(`Alt ${event.altKey ? 'held' : 'let go'}, read from a ${event.type}`);
-    }
-    arrangement.isAltHeld = event.altKey;
-  }
-
   function handleKeydown(event: KeyboardEvent): void {
     if (event.key === ARRANGE_KEY) {
       event.preventDefault();
@@ -101,20 +88,17 @@
 </script>
 
 <!--
-  During a drag the window gets no key events, so a key-up alone would lose track of Alt after a
-  drop. Every mouse and drag event carries the key's state, so those keep it right as long as
-  Alt is held. This page losing the keyboard doesn't count as letting go: a game view or the
-  overlay may have taken it, and they report Alt too. Main reports the whole window losing focus.
+  Alt is read from keys only, here and from the pages above (as in Multiview). A mouse event's
+  Alt can't be trusted: reading it made the covers vanish mid-drag on Wayland (Hyprland), most
+  likely because a page without the keyboard is told Alt is up while it's held. This page losing the keyboard doesn't
+  count as letting go: a game view or the overlay took it, and they report Alt. Main reports the
+  whole window losing focus.
 -->
 <svelte:window
   onkeydown={handleKeydown}
   onkeyup={(event) => {
     if (event.key === ARRANGE_KEY) arrangement.isAltHeld = false;
   }}
-  onpointermove={followAltKey}
-  onpointerdown={followAltKey}
-  ondragover={followAltKey}
-  ondrop={followAltKey}
 />
 
 <div
