@@ -13,10 +13,8 @@
 
   let isListOpen = $state(true);
 
-  // Stands in for the game's party list: its order doesn't follow the tiles.
-  const members = $derived(
-    [...workspace.characters].sort((first, second) => first.id.localeCompare(second.id)),
-  );
+  // The game's party list, in the game's order (not the tiles').
+  const members = $derived(workspace.partyMembers);
 </script>
 
 <section class="flex flex-col gap-2.5 pb-1.5" aria-label="Party">
@@ -32,7 +30,7 @@
       }}
     >
       <span class="text-[11px] font-bold tracking-[0.06em] text-ink-muted uppercase">Party</span>
-      <span class="ml-auto text-xs text-ink-muted">{members.length} members</span>
+      <span class="ml-auto text-xs text-ink-muted">{members.length} {members.length === 1 ? 'member' : 'members'}</span>
       <span
         class={['flex text-ink-muted transition-transform duration-120', !isListOpen && 'rotate-180']}
       >
@@ -52,7 +50,7 @@
               <span
                 class={[
                   'truncate font-bold',
-                  member.id === workspace.focusedCharacter?.id && 'text-focus',
+                  member.isFocused && 'text-focus',
                 ]}
               >
                 {member.name}
@@ -60,7 +58,7 @@
               <span class="flex-none text-xs font-semibold text-ink-muted" title={member.vocation}>
                 {abbreviateVocation(member.vocation)}
               </span>
-              {#if member.isPartyLeader}
+              {#if member.isLeader}
                 <span class="flex" title="Party leader">
                   <svg class="h-[11px] w-[15px] fill-focus" viewBox="0 0 16 12" aria-hidden="true">
                     <path d="M1 3l3.5 3L8 1l3.5 5L15 3l-1.5 8h-11z" />

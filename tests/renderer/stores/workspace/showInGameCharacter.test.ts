@@ -1,22 +1,98 @@
+import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import { createTestWorkspace } from '@tests/renderer/support/createTestWorkspace';
 import { describe, expect, it } from 'vitest';
+
+function inGame(overrides: Partial<InGameCharacter> = {}): InGameCharacter {
+  return {
+    name: 'Sekional',
+    level: 226,
+    vocation: 'sorcerer',
+    healthPercent: 80,
+    manaPercent: 35,
+    huntName: null,
+    isInCity: true,
+    party: null,
+    isPartyLeader: false,
+    ...overrides,
+  };
+}
+
+const PARTY = [
+  {
+    id: 1,
+    name: 'Griceus',
+    level: 178,
+    vocation: 'knight',
+    healthPercent: 100,
+    manaPercent: 76,
+    isLeader: true,
+  },
+  {
+    id: 2,
+    name: 'Sekional',
+    level: 226,
+    vocation: 'sorcerer',
+    healthPercent: 80,
+    manaPercent: 35,
+    isLeader: false,
+  },
+];
 
 describe('showInGameCharacter', () => {
   it("shows the game's character on the slot's tile, promoted by level", () => {
     const workspace = createTestWorkspace();
-    workspace.showInGameCharacter('slot-1', { name: 'Agonys', level: 223, vocation: 'paladin' });
+    workspace.showInGameCharacter('slot-1', inGame({ huntName: 'Rat Cellars', isInCity: false }));
 
     expect(workspace.getSlot('slot-1').character).toMatchObject({
-      name: 'Agonys',
-      level: 223,
-      vocation: 'Royal Paladin',
+      name: 'Sekional',
+      level: 226,
+      vocation: 'Master Sorcerer',
+      healthPercent: 80,
+      manaPercent: 35,
+      activity: 'Hunting',
+      place: 'Rat Cellars',
     });
   });
 
   it('keeps the base vocation below the promotion level', () => {
     const workspace = createTestWorkspace();
-    workspace.showInGameCharacter('slot-1', { name: 'Fresh', level: 8, vocation: 'druid' });
+    workspace.showInGameCharacter('slot-1', inGame({ level: 8, vocation: 'druid' }));
 
     expect(workspace.getSlot('slot-1').character?.vocation).toBe('Druid');
+  });
+});
+
+describe('partyMembers', () => {
+  it("lists the game's party, in its order, once a character is in the game", () => {
+    const workspace = createTestWorkspace();
+    workspace.showInGameCharacter('slot-1', inGame({ party: PARTY }));
+
+    expect(
+      workspace.partyMembers.map(({ name, isLeader, isFocused }) => ({
+        name,
+        isLeader,
+        isFocused,
+      })),
+    ).toEqual([
+      { name: 'Griceus', isLeader: true, isFocused: false },
+      { name: 'Sekional', isLeader: false, isFocused: true },
+    ]);
+  });
+
+  it('shows the character alone when it plays solo', () => {
+    const workspace = createTestWorkspace();
+    workspace.showInGameCharacter('slot-1', inGame());
+
+    expect(workspace.partyMembers.map(({ name }) => name)).toEqual(['Sekional']);
+  });
+
+  it('goes back to the stand-ins when the last character leaves', () => {
+    const workspace = createTestWorkspace();
+    workspace.showInGameCharacter('slot-1', inGame());
+    workspace.showInGameCharacter('slot-1', null);
+
+    const characterIds = workspace.characters.map(({ id }) => id).sort();
+
+    expect(workspace.partyMembers.map(({ id }) => id)).toEqual(characterIds);
   });
 });

@@ -3,6 +3,7 @@ import { getViewAfterModeSwitch } from '@renderer/definitions/views';
 import { createFixtureSlots } from '@renderer/fixtures/createFixtureSlots';
 import { readGameVocation } from '@renderer/game/vocations';
 import type { Character } from '@renderer/types/character';
+import type { PartyMember } from '@renderer/types/partyMember';
 import type { Slot } from '@renderer/types/slot';
 import { log } from '@renderer/utils/log';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
@@ -24,6 +25,9 @@ export class Workspace {
   layoutId = $state<LayoutId>('single');
 
   focusedSlotId = $state('');
+
+  /** What each slot's game page last said, for the slots in the game (`showInGameCharacter`). */
+  inGame = $state<Record<string, InGameCharacter>>({});
 
   /** Only the player collapses the rail; no layout does it for them. */
   isRailCollapsed = $state(false);
@@ -75,6 +79,56 @@ export class Workspace {
   /** Signed-in characters, in tile order. */
   get characters(): Character[] {
     return this.slots.flatMap((slot) => (slot.character ? [slot.character] : []));
+  }
+
+  /**
+   * The rail's party list. Once a character is in the game it's the game's own party (the
+   * focused slot's, else the first in the game's), or that character alone when solo. Before
+   * that, the fixture characters stand in for it.
+   */
+  get partyMembers(): PartyMember[] {
+    const focusedName = this.focusedCharacter?.name;
+    const slotId = this.inGame[this.focusedSlotId]
+      ? this.focusedSlotId
+      : Object.keys(this.inGame)[0];
+    if (!slotId) {
+      return [...this.characters]
+        .sort((first, second) => first.id.localeCompare(second.id))
+        .map((character) => ({
+          id: character.id,
+          name: character.name,
+          vocation: character.vocation,
+          level: character.level,
+          healthPercent: character.healthPercent,
+          manaPercent: character.manaPercent,
+          isLeader: character.isPartyLeader,
+          isFocused: character.name === focusedName,
+        }));
+    }
+
+    const inGame = this.inGame[slotId];
+    const members = inGame.party ?? [
+      {
+        id: 0,
+        name: inGame.name,
+        level: inGame.level ?? 0,
+        vocation: inGame.vocation ?? '',
+        healthPercent: inGame.healthPercent ?? 0,
+        manaPercent: inGame.manaPercent ?? 0,
+        isLeader: false,
+      },
+    ];
+
+    return members.map((member) => ({
+      id: `${member.id}-${member.name}`,
+      name: member.name,
+      vocation: readGameVocation(member.vocation, member.level),
+      level: member.level,
+      healthPercent: member.healthPercent,
+      manaPercent: member.manaPercent,
+      isLeader: member.isLeader,
+      isFocused: member.name === focusedName,
+    }));
   }
 
   getSlot(slotId: string): Slot {
@@ -205,18 +259,33 @@ export class Workspace {
   }
 
   /**
-   * The slot's game page says who is in the game: its tile shows that character. Leaving keeps
-   * the last one shown, as the tile still stands for that account.
+   * The slot's game page says who is in the game and how they are: its tile shows that. Leaving
+   * keeps the last name shown, as the tile still stands for that account.
    */
   showInGameCharacter(slotId: string, inGame: InGameCharacter | null): void {
+    const wasInGame = this.inGame[slotId];
+    if (!inGame) {
+      if (wasInGame) log.info(`${slotId}: ${wasInGame.name} left the game`);
+      delete this.inGame[slotId];
+      return;
+    }
+
+    this.inGame[slotId] = inGame;
+    if (!wasInGame || wasInGame.name !== inGame.name)
+      log.info(`${slotId}: in game as ${inGame.name}`);
+
     const character = this.getSlot(slotId).character;
-    if (!inGame || !character) return;
+    if (!character) return;
 
     character.name = inGame.name;
     character.level = inGame.level ?? character.level;
     character.vocation = readGameVocation(inGame.vocation, character.level);
+    character.healthPercent = inGame.healthPercent ?? character.healthPercent;
+    character.manaPercent = inGame.manaPercent ?? character.manaPercent;
+    character.isPartyLeader = inGame.isPartyLeader;
+    character.activity = inGame.huntName ? 'Hunting' : inGame.isInCity ? 'In town' : '';
+    character.place = inGame.huntName ?? '';
     this.getSlot(slotId).rememberedName = inGame.name;
-    log.info(`${slotId}: in game as ${inGame.name}`, inGame);
   }
 
   toggleMode(characterId: string): void {

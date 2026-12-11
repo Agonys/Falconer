@@ -6,12 +6,41 @@ export interface Player {
   vocation: string | null;
 }
 
+export interface Vitals {
+  health: number;
+  maxHealth: number;
+  mana: number;
+  maxMana: number;
+}
+
+export interface PartyMember {
+  id: number;
+  name: string;
+  level: number;
+  vocation: string;
+  healthPercent: number;
+  manaPercent: number;
+}
+
+/** The game's party list, in the game's own order. */
+export interface Party {
+  leaderId: number | null;
+  members: PartyMember[];
+}
+
 /**
  * Everything one game session knows. Plain data only: it is copied to the window as it is.
  */
 export interface SessionState {
   playerId: number | null;
   player: Player;
+  vitals: Vitals | null;
+  /** null: not in a party. */
+  party: Party | null;
+  /** Where the player is: `main-city`, or a hunt's id (`rat-hunt`). */
+  scenarioId: string | null;
+  /** Hunt id → its name, from the game's hunt catalog. */
+  huntNames: Record<string, string>;
   /** Messages received per type that no handler reads yet: the to-do list of the client. */
   unhandledCounts: Record<string, number>;
 }
@@ -21,5 +50,13 @@ export function createPlayer(): Player {
 }
 
 export function createSessionState(): SessionState {
-  return { playerId: null, player: createPlayer(), unhandledCounts: {} };
+  return {
+    playerId: null,
+    player: createPlayer(),
+    vitals: null,
+    party: null,
+    scenarioId: null,
+    huntNames: {},
+    unhandledCounts: {},
+  };
 }
