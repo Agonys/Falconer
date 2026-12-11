@@ -22,7 +22,10 @@ draws, never what it sends.
 `JsonFileStore` and held by `Settings` (`src/main/settings/`). The Settings window
 (`overlay/SettingsDialog.svelte`) reads them with `overlay:settings` and sends all of them back
 with `overlay:save-settings` on every change. Main applies them to every game view at once, then
-saves. Until C6 builds the window from feature manifests, its pages are written by hand.
+saves. The window is laid out as in Multiview: a side menu of pages, headed sections, and cards
+of rows (`SettingRow`) with the setting on the left and its control on the right, a switch
+(`ToggleSetting`) or buttons side by side (`ChoiceSetting`). Until C6 builds it from feature
+manifests, its pages are written by hand; General and About come with C6.
 
 ## Finding game code
 

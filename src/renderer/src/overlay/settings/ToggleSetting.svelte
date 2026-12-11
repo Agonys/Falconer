@@ -1,4 +1,6 @@
 <script lang="ts">
+  import SettingRow from './SettingRow.svelte';
+
   interface Props {
     title: string;
     description: string;
@@ -9,27 +11,23 @@
   let { title, description, isOn, onToggle }: Props = $props();
 </script>
 
-<div class="flex items-center justify-between gap-6 py-2.5">
-  <div class="min-w-0">
-    <div class="font-semibold">{title}</div>
-    <p class="mt-0.5 text-ink-muted">{description}</p>
-  </div>
+<SettingRow {title} {description}>
   <button
     type="button"
     role="switch"
     aria-checked={isOn}
     aria-label={title}
     class={[
-      'relative h-5 w-9 shrink-0 rounded-full border transition-colors',
-      isOn ? 'border-focus bg-focus' : 'border-line-strong bg-surface-sunken',
+      'relative block h-5 w-9 rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+      isOn ? 'bg-focus' : 'bg-line-strong',
     ]}
     onclick={() => onToggle(!isOn)}
   >
     <span
       class={[
-        'absolute top-0.5 left-0.5 size-3.5 rounded-full bg-ink transition-transform',
-        isOn && 'translate-x-4',
+        'absolute top-[3px] left-[3px] size-3.5 rounded-full transition-[translate,background-color]',
+        isOn ? 'translate-x-4 bg-surface' : 'bg-ink-muted',
       ]}
     ></span>
   </button>
-</div>
+</SettingRow>
