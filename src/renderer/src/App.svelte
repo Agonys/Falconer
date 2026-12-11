@@ -1,10 +1,10 @@
 <script lang="ts">
   import PaneGrid from '@renderer/shell/panes/PaneGrid.svelte';
   import Rail from '@renderer/shell/rail/Rail.svelte';
-  import SettingsWindow from '@renderer/shell/settings/SettingsWindow.svelte';
   import TileRow from '@renderer/shell/topBar/TileRow.svelte';
   import { arrangement } from '@renderer/stores/arrangement.svelte';
   import { gameViewAreas, syncKeyboard } from '@renderer/stores/gameViewAreas.svelte';
+  import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
   import { settingsStore } from '@renderer/stores/settings.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import { log } from '@renderer/utils/log';
@@ -24,6 +24,21 @@
   // Native game views follow their panes.
   $effect(() => gameViewAreas.sync());
   $effect(() => syncKeyboard());
+  // Settings and the Alt covers are drawn by the overlay view, above the game views.
+  $effect(() => overlayLayer.sync());
+  $effect(() => {
+    const stopSettings = window.falconer.subscribe('shell:settings-closed', () =>
+      settingsStore.close(),
+    );
+    const stopSwaps = window.falconer.subscribe('shell:panes-swapped', (swap) =>
+      workspace.swapSlots(swap.firstSlotId, swap.secondSlotId),
+    );
+
+    return () => {
+      stopSettings();
+      stopSwaps();
+    };
+  });
 
   // A game page with the keyboard: a click in it focuses its pane, and F1–F4 and Alt still work.
   $effect(() => {
@@ -84,7 +99,8 @@
 <!--
   During a drag the window gets no key events, so a key-up alone would lose track of Alt after a
   drop. Every mouse and drag event carries the key's state, so those keep it right as long as
-  Alt is held. Losing focus counts as letting go: the key-up then goes elsewhere.
+  Alt is held. This page losing the keyboard doesn't count as letting go: a game view or the
+  overlay may have taken it, and they report Alt too. Main reports the whole window losing focus.
 -->
 <svelte:window
   onkeydown={handleKeydown}
@@ -95,9 +111,6 @@
   onpointerdown={followAltKey}
   ondragover={followAltKey}
   ondrop={followAltKey}
-  onblur={() => {
-    arrangement.isAltHeld = false;
-  }}
 />
 
 <div
@@ -114,4 +127,3 @@
   <PaneGrid />
 </div>
 
-<SettingsWindow />

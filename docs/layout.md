@@ -77,21 +77,24 @@ purpose; open question 12).
   If only one of them is on screen, its pane now shows the other. The focus stays on the same
   pane.
 - **Hold Alt and drag a pane** onto another one (2 or 4 panes): the two panes swap what they
-  show, as in Huntera Multiview, and their tiles swap too. While Alt is held, every pane shows a cover with the character's name, so the drag
-  doesn't reach the game.
+  show, as in Huntera Multiview, and their tiles swap too. While Alt is held, every pane shows a
+  cover with the character's name, so the drag doesn't reach the game.
 
-The game pages are native views that take the mouse. So while Alt is held (2 or 4 panes) they
-are hidden and the panes' name covers take the drag; the pages stay loaded. Whether an overlay
-view should cover them instead, as in Multiview, is decided with C4. Alt is watched on every
-game view's `before-input-event` (and passed on to the page), since any of them may have the
-keyboard; hiding a page that has the keyboard gives it back to the window, so the key-up isn't
-lost. A mouse move that didn't move doesn't count: hiding the views sends the window one, and it
-can't know Alt is down. Losing
-the window's focus counts as letting go of Alt, because the key-up then goes elsewhere. Hold Alt
-and drag as many panes as you like: during a drag the window gets no key events, so the Alt
-state is also read from every mouse and drag event, not only from key-down and key-up. The
-window has no menu: with one, Electron shows the menu bar on every Alt. Development keeps F12
-for DevTools.
+The game pages are native views that take the mouse, and the window's own page can't draw over
+them. So everything that has to go over a game page is drawn in the **overlay**: a transparent
+view of its own (`overlay.html`) kept above the game views (step C4, as in Multiview). While
+Alt is held (2 or 4 panes) it covers the panes' area with a translucent cover per pane (name and
+hint), so the games keep running and stay visible underneath while the covers take the drag. It
+doesn't take the keyboard, so the Alt key-up still reaches whoever has it.
+
+Alt is watched on every game view's `before-input-event` (and passed on to the page; the game
+doesn't use it), since any of them may have the keyboard. During a drag no key events arrive, so
+main also reads Alt from the mouse events of the game views and the overlay
+(`before-mouse-event` modifiers): a press, a release or a mouse move without Alt while the covers
+are up lets go of Alt. A mouse move that didn't move doesn't count: showing or hiding a view
+sends one with stale modifiers. Losing the window's focus counts as letting go of Alt, because
+the key-up then goes elsewhere. Hold Alt and drag as many panes as you like. The window has no
+menu: with one, Electron shows the menu bar on every Alt. Development keeps F12 for DevTools.
 
 ## Rail (left)
 
@@ -121,9 +124,11 @@ for now: settings are ported from the current app later, with the features they 
   is built from them: pages on the left, and on each page a list of switches and choices. Values
   are saved in the data folder. (The prototype's switch and choice controls were dropped in C1,
   unused; they are in the git history.)
-- The window is a modal over the panes. The window's own page can't draw over native views, so
-  for now the game views hide while it is open (they stay loaded). Step C4 decides how modals
-  and menus go over them: Multiview drew them in a transparent overlay view above the game.
+- The window is a modal drawn in the overlay (see Arranging): it covers the whole window and
+  dims it, the game pages keep running underneath, and it has the keyboard while open. Closing it
+  gives the keyboard back to the focused pane.
+- Tile menus and any other menu that may open over a game page go in the overlay too, once they
+  have items.
 
 ## What the panes demand of the code
 
@@ -147,7 +152,7 @@ for now: settings are ported from the current app later, with the features they 
   1600×900 (~670×410) and stay usable in a quarter of 1280×720 (~515×330). Use CSS container
   queries on the pane, not the window.
 - **Zoom per pane** for regular panes, so the game fits a quarter, as Multiview does.
-- **Menus over native views** still need care (see `architecture.md`).
+- **Menus over native views** go in the overlay view (step C4), never in the window's page.
 
 ## Alternatives considered
 

@@ -1,0 +1,63 @@
+import { join } from 'node:path';
+
+import { logger } from '@main/logging/logger';
+import { namePage } from '@main/logging/pageNames';
+import type { GameViewKey } from '@shared/views/GameViewPlacement';
+import { type BrowserWindow, WebContentsView } from 'electron';
+import type { OverlayPage } from './Overlay';
+import { addDevToolsHotkey, forwardShellKeys } from './shellKeys';
+
+const TRANSPARENT = '#00000000';
+
+export interface OverlayViewHandle extends OverlayPage {
+  /** For its own invoke channels. */
+  page: Electron.WebContents;
+  /** Back on top, after a game view was added above it. */
+  raise(): void;
+}
+
+/** A transparent page above the game views (`overlay.html`), hidden until it has something to show. */
+export function createOverlayView(
+  window: BrowserWindow,
+  isPackaged: boolean,
+  onKey: (key: GameViewKey) => void,
+): OverlayViewHandle {
+  const view = new WebContentsView({
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      sandbox: true,
+      contextIsolation: true,
+      spellcheck: false,
+    },
+  });
+  const { webContents } = view;
+  namePage(webContents, 'overlay');
+  view.setBackgroundColor(TRANSPARENT);
+  view.setVisible(false);
+  window.contentView.addChildView(view);
+
+  forwardShellKeys(webContents, onKey);
+  if (!isPackaged) addDevToolsHotkey(webContents);
+
+  const devServerUrl = process.env.ELECTRON_RENDERER_URL;
+  const loading = devServerUrl
+    ? webContents.loadURL(`${devServerUrl}/overlay.html`)
+    : webContents.loadFile(join(__dirname, '../renderer/overlay.html'));
+  // The page's own failure is logged by did-fail-load; this only keeps the rejection handled.
+  loading.catch(() => undefined);
+  logger.info('overlay created');
+
+  return {
+    page: webContents,
+    setBounds: (bounds) => view.setBounds(bounds),
+    setVisible: (isVisible) => view.setVisible(isVisible),
+    isFocused: () => webContents.isFocused(),
+    focus: () => webContents.focus(),
+    showState: (state) => {
+      if (!webContents.isDestroyed()) webContents.send('overlay:state-changed', state);
+    },
+    raise: () => {
+      if (!window.isDestroyed()) window.contentView.addChildView(view);
+    },
+  };
+}

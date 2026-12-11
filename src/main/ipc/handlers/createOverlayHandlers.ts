@@ -1,0 +1,51 @@
+import type { InvokeHandlers, OverlayChannel } from '@main/ipc/createInvokeHandlers';
+import type { InvokeHandler } from '@main/ipc/InvokeHandler';
+import { isOverlayState, isPaneSwap } from '@main/views/isOverlayState';
+import type { Overlay } from '@main/views/Overlay';
+import type { PaneSwap } from '@shared/overlay/OverlayState';
+
+/** What the overlay's buttons and drags ask the window to do. */
+export interface OverlayRequests {
+  closeSettings(): void;
+  swapPanes(swap: PaneSwap): void;
+}
+
+const isNull = (request: unknown): request is null => request === null;
+
+/** The window sets what the overlay shows. */
+export function createSetOverlayHandler(overlay: Overlay): InvokeHandler<'shell:set-overlay'> {
+  return {
+    isValidRequest: isOverlayState,
+    handle: (state) => {
+      overlay.show(state);
+
+      return undefined;
+    },
+  };
+}
+
+/** The overlay page's own channels. */
+export function createOverlayHandlers(
+  overlay: Overlay,
+  requests: OverlayRequests,
+): InvokeHandlers<OverlayChannel> {
+  return {
+    'overlay:state': { isValidRequest: isNull, handle: () => overlay.currentState },
+    'overlay:close-settings': {
+      isValidRequest: isNull,
+      handle: () => {
+        requests.closeSettings();
+
+        return undefined;
+      },
+    },
+    'overlay:swap-panes': {
+      isValidRequest: isPaneSwap,
+      handle: (swap) => {
+        requests.swapPanes(swap);
+
+        return undefined;
+      },
+    },
+  };
+}

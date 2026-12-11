@@ -105,7 +105,7 @@ the Svelte UI can overlap it: menus, tooltips, toasts and modals included. So:
   process puts each regular pane's game view exactly there. A game view never covers the tiles,
   the rail, the party panel or a pane header.
 - Dropdowns and popovers stay out of the panes, or open toward the rail and tiles.
-- A modal (settings, confirmations) hides the game view while it's open: set it to zero size and
-  mute it, as Multiview does for its overlay. Or show the modal in its own small
-  `WebContentsView` above it. Hiding is simpler; decide in phase 1.
+- Modals (settings, confirmations), the Alt arrange covers and menus that may open over a game
+  page are drawn in the overlay: one transparent `WebContentsView` (`overlay.html`) kept above
+  the game views, sized by main to what it shows (decided in C4). The games keep running under it.
 - Side panels in regular mode (stats, drops) shrink the game view instead of floating over it.

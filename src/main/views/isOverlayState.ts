@@ -1,0 +1,32 @@
+import type { OverlayPane, OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
+import type { ViewBounds } from '@shared/views/GameViewPlacement';
+
+const MAX_PANES = 4;
+
+function isBounds(value: unknown): value is ViewBounds {
+  if (typeof value !== 'object' || value === null) return false;
+
+  const { x, y, width, height } = value as Record<string, unknown>;
+
+  return [x, y, width, height].every((part) => typeof part === 'number' && Number.isFinite(part));
+}
+
+function isPane(value: unknown): value is OverlayPane {
+  const { slotId, name, bounds } = Object(value) as Record<string, unknown>;
+
+  return typeof slotId === 'string' && typeof name === 'string' && isBounds(bounds);
+}
+
+export function isOverlayState(value: unknown): value is OverlayState {
+  const { kind, area, panes } = Object(value) as Record<string, unknown>;
+  if (kind === 'none' || kind === 'settings') return true;
+  if (kind !== 'arrange' || !isBounds(area) || !Array.isArray(panes)) return false;
+
+  return panes.length <= MAX_PANES && panes.every(isPane);
+}
+
+export function isPaneSwap(value: unknown): value is PaneSwap {
+  const { firstSlotId, secondSlotId } = Object(value) as Record<string, unknown>;
+
+  return typeof firstSlotId === 'string' && typeof secondSlotId === 'string';
+}

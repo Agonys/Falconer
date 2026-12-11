@@ -39,6 +39,9 @@ export class GameViews {
   /** The slots whose view is on screen now. */
   private readonly shown = new Set<string>();
 
+  /** The focused pane's slot, as the window last said. */
+  private focusedSlotId: string | null = null;
+
   constructor(
     private readonly window: GameViewsWindow,
     private readonly logger: Logger,
@@ -58,6 +61,7 @@ export class GameViews {
    * (our own screens are in the window's page).
    */
   focus(slotId: string): void {
+    this.focusedSlotId = slotId;
     const view = this.views.get(slotId);
     if (view && this.shown.has(slotId)) {
       if (!view.isFocused()) view.focus();
@@ -65,6 +69,12 @@ export class GameViews {
     }
 
     this.window.focusShell();
+  }
+
+  /** After something above the panes had the keyboard (Settings): back to the focused pane. */
+  refocus(): void {
+    if (this.focusedSlotId) this.focus(this.focusedSlotId);
+    else this.window.focusShell();
   }
 
   closeAll(): void {

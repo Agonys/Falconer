@@ -12,8 +12,7 @@ import type { BackgroundUpdates } from './updates/BackgroundUpdates';
 import { checkForUpdateOnStart } from './updates/checkForUpdateOnStart';
 import { createBackgroundUpdates } from './updates/createBackgroundUpdates';
 import { offerRestartToUpdate } from './updates/offerRestartToUpdate';
-import { createGameView } from './views/createGameView';
-import { GameViews } from './views/GameViews';
+import { createPageLayers } from './views/createPageLayers';
 
 const WINDOW_WIDTH_PX = 1440;
 const WINDOW_HEIGHT_PX = 900;
@@ -38,30 +37,6 @@ function logWindowLife(window: BrowserWindow): void {
   window.on('closed', () => logger.info('window closed'));
 }
 
-/** Tells the window what happens in its game views: they take the mouse and the keyboard. */
-function createGameViews(window: BrowserWindow): GameViews {
-  const send: Electron.WebContents['send'] = (channel, ...payload) => {
-    if (!window.isDestroyed()) window.webContents.send(channel, ...payload);
-  };
-  const gameViews = new GameViews(
-    {
-      createView: (slotId) =>
-        createGameView(window, slotId, app.isPackaged, {
-          onClick: () => send('game-views:focused', { slotId }),
-          onKey: (key) => {
-            logger.info(`game view ${slotId}: ${key.key} ${key.isDown ? 'down' : 'up'} → window`);
-            send('game-views:key', key);
-          },
-        }),
-      focusShell: () => window.webContents.focus(),
-    },
-    logger,
-  );
-  window.on('closed', () => gameViews.closeAll());
-
-  return gameViews;
-}
-
 function createWindow(updates: BackgroundUpdates): BrowserWindow {
   const window = new BrowserWindow({
     width: WINDOW_WIDTH_PX,
@@ -79,9 +54,9 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
   logWindowLife(window);
 
   const stores = createStores(app.getPath('userData'));
-  const gameViews = createGameViews(window);
+  const { gameViews, overlay } = createPageLayers(window, app.isPackaged);
   registerInvokeHandlers(
-    window,
+    window.webContents,
     createInvokeHandlers(
       stores,
       {
@@ -92,7 +67,7 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
           );
         },
       },
-      gameViews,
+      { gameViews, overlay },
     ),
   );
   window.once('ready-to-show', () => window.show());

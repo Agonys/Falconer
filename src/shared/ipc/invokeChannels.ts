@@ -1,3 +1,4 @@
+import type { OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import type { GameViewPlacement } from '@shared/views/GameViewPlacement';
@@ -26,6 +27,18 @@ export interface InvokeChannels {
 
   /** The focused pane changed in the window: its game page, if it shows one, takes the keyboard. */
   'game-views:focus': { request: { slotId: string }; response: undefined };
+
+  /** What the overlay shows above the game views: Settings, the Alt covers or nothing. */
+  'shell:set-overlay': { request: OverlayState; response: undefined };
+
+  /** The overlay page's state when it loads; changes come as `overlay:state-changed`. */
+  'overlay:state': { request: null; response: OverlayState };
+
+  /** Settings closed in the overlay (×, Escape). */
+  'overlay:close-settings': { request: null; response: undefined };
+
+  /** A pane dropped on another under the Alt covers: the same swap as a tile drag. */
+  'overlay:swap-panes': { request: PaneSwap; response: undefined };
 
   /** The update badge's status when the window loads; changes come as `app:update-status-changed`. */
   'app:update-status': { request: null; response: AppUpdateStatus };

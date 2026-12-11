@@ -3,13 +3,9 @@ import { namePage } from '@main/logging/pageNames';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import { type BrowserWindow, shell, WebContentsView } from 'electron';
 import type { GameView } from './GameViews';
+import { addDevToolsHotkey, followAltOnMouse, forwardShellKeys } from './shellKeys';
 
 const SITE_URL = 'https://huntera.com.br';
-
-/** The window acts on these even while a game page has the keyboard (docs/layout.md). */
-const TILE_KEYS = ['F1', 'F2', 'F3', 'F4'];
-const ARRANGE_KEY = 'Alt';
-const DEV_TOOLS_KEY = 'F12';
 
 const BACKGROUND_COLOR = '#0b0d10';
 
@@ -17,39 +13,8 @@ export interface GameViewEvents {
   /** A click in the page: its pane takes the focus. */
   onClick(): void;
   onKey(key: GameViewKey): void;
-}
-
-/**
- * Takes F1–F4 from the page, and lets Alt through while telling the window: the page may use
- * Alt itself.
- */
-function forwardShellKeys(view: WebContentsView, events: GameViewEvents): void {
-  view.webContents.on('before-input-event', (event, input) => {
-    if (input.key === ARRANGE_KEY) {
-      if (input.isAutoRepeat) return;
-
-      events.onKey({ key: ARRANGE_KEY, isDown: input.type === 'keyDown' });
-      return;
-    }
-
-    if (input.type !== 'keyDown') return;
-
-    const hasModifier = input.control || input.alt || input.shift || input.meta;
-    if (TILE_KEYS.includes(input.key) && !hasModifier) {
-      event.preventDefault();
-      events.onKey({ key: input.key, isDown: true });
-    }
-  });
-}
-
-/** Development only: F12 opens the page's own DevTools. */
-function addDevToolsHotkey(view: WebContentsView): void {
-  view.webContents.on('before-input-event', (event, input) => {
-    if (input.type !== 'keyDown' || input.key !== DEV_TOOLS_KEY) return;
-
-    event.preventDefault();
-    view.webContents.toggleDevTools();
-  });
+  /** Alt as the page's real mouse events carry it. */
+  onAltFromMouse(isHeld: boolean): void;
 }
 
 /**
@@ -92,8 +57,9 @@ export function createGameView(
   webContents.on('did-finish-load', () =>
     logger.info(`game view ${slotId} loaded`, webContents.getURL()),
   );
-  forwardShellKeys(view, events);
-  if (!isPackaged) addDevToolsHotkey(view);
+  forwardShellKeys(webContents, events.onKey);
+  followAltOnMouse(webContents, events.onAltFromMouse);
+  if (!isPackaged) addDevToolsHotkey(webContents);
 
   // The page's own failure is logged by did-fail-load; this only keeps the rejection handled.
   webContents.loadURL(SITE_URL).catch(() => undefined);

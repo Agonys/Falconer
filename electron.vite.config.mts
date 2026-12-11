@@ -30,6 +30,7 @@ export default defineConfig({
         input: {
           index: resolve('src/renderer/index.html'),
           update: resolve('src/renderer/update.html'),
+          overlay: resolve('src/renderer/overlay.html'),
         },
       },
     },

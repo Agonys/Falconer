@@ -1,0 +1,5 @@
+/* The overlay is drawn over the game views: only what it shows may hide them. */
+html,
+body {
+  background: transparent;
+}

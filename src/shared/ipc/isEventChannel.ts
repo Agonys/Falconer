@@ -6,6 +6,9 @@ const EVENT_CHANNEL_NAMES: Record<EventChannel, true> = {
   'app:update-status-changed': true,
   'game-views:focused': true,
   'game-views:key': true,
+  'overlay:state-changed': true,
+  'shell:settings-closed': true,
+  'shell:panes-swapped': true,
 };
 
 export function isEventChannel(name: string): name is EventChannel {

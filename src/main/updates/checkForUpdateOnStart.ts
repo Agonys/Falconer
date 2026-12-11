@@ -52,7 +52,7 @@ function sendState(updateWindow: BrowserWindow, state: UpdateWindowState): void 
 /** Keeps the update window open in one state, with buttons that only log. */
 function holdUpdateWindow(updateWindow: BrowserWindow, state: UpdateWindowState): void {
   registerInvokeHandlers(
-    updateWindow,
+    updateWindow.webContents,
     createUpdateWindowHandlers({
       getState: () => state,
       later: () => logger.info('held update window: Later pressed'),
@@ -102,7 +102,7 @@ export async function checkForUpdateOnStart(
 
   let offer: UpdateOffer | null = null;
   registerInvokeHandlers(
-    updateWindow,
+    updateWindow.webContents,
     createUpdateWindowHandlers({
       getState: () => offer?.currentState ?? CHECKING,
       later: () => (offer ? offer.later() : openApp()),

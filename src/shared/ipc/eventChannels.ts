@@ -1,3 +1,4 @@
+import type { OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
@@ -12,6 +13,15 @@ export interface EventChannels {
 
   /** F1–F4 and Alt from a game page that has the keyboard. */
   'game-views:key': GameViewKey;
+
+  /** To the overlay page: what to show now. */
+  'overlay:state-changed': OverlayState;
+
+  /** To the window: Settings was closed in the overlay. */
+  'shell:settings-closed': null;
+
+  /** To the window: two panes were swapped under the Alt covers. */
+  'shell:panes-swapped': PaneSwap;
 
   /** An update found while the app runs: download progress, then ready. */
   'app:update-status-changed': AppUpdateStatus;

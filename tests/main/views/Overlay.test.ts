@@ -1,0 +1,54 @@
+import { Overlay } from '@main/views/Overlay';
+import { describe, expect, it, vi } from 'vitest';
+
+const WINDOW = { x: 0, y: 0, width: 1440, height: 900 };
+const PANES_AREA = { x: 246, y: 62, width: 1188, height: 832 };
+
+function createOverlay() {
+  const page = {
+    setBounds: vi.fn(),
+    setVisible: vi.fn(),
+    isFocused: vi.fn(() => false),
+    focus: vi.fn(),
+    showState: vi.fn(),
+  };
+  const host = { getWindowBounds: vi.fn(() => WINDOW), restoreKeyboard: vi.fn() };
+  const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
+
+  return { overlay: new Overlay(page, host, logger), page, host };
+}
+
+describe('Overlay', () => {
+  it('covers the whole window for Settings and takes the keyboard', () => {
+    const { overlay, page } = createOverlay();
+    overlay.show({ kind: 'settings' });
+
+    expect(page.setBounds).toHaveBeenCalledWith(WINDOW);
+    expect(page.focus).toHaveBeenCalledOnce();
+  });
+
+  it('covers only the panes for the Alt covers, and leaves the keyboard where Alt is', () => {
+    const { overlay, page } = createOverlay();
+    overlay.show({ kind: 'arrange', area: PANES_AREA, panes: [] });
+
+    expect(page.setBounds).toHaveBeenCalledWith(PANES_AREA);
+    expect(page.focus).not.toHaveBeenCalled();
+  });
+
+  it('gives the keyboard back to the focused pane when it hides with the keyboard', () => {
+    const { overlay, page, host } = createOverlay();
+    overlay.show({ kind: 'settings' });
+    page.isFocused.mockReturnValue(true);
+    overlay.show({ kind: 'none' });
+
+    expect(page.setVisible).toHaveBeenLastCalledWith(false);
+    expect(host.restoreKeyboard).toHaveBeenCalledOnce();
+  });
+
+  it('follows the window size only while it covers the window', () => {
+    const { overlay, page } = createOverlay();
+    overlay.show({ kind: 'arrange', area: PANES_AREA, panes: [] });
+    overlay.fitWindow();
+    expect(page.setBounds).toHaveBeenCalledTimes(1);
+  });
+});
