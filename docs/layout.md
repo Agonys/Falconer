@@ -34,11 +34,16 @@ pane at a time has the **focus**: a coloured frame, and the same colour on its t
   the one you're on; there are no pane numbers or names.
 - Layouts: **1**, **2 side by side**, **4** (the picker at the end of the tile row). Uneven
   layouts (one large pane with 2 or 3 small ones) may come later.
+- Only the layout and the rail are remembered. After a restart the panes show the first slots in
+  tile order and tile 1 has the focus: no pane assignment is saved, per layout or otherwise.
+- The update badge (`docs/updates.md`) sits before the layout picker while an update downloads
+  or waits for a restart.
 
 ## Focus
 
 - Click a pane, click its tile, or press Ctrl+1–4 (the Nth tile, in every layout: the same as
-  clicking it).
+  clicking it). A game page may have the keyboard, so in the real app Ctrl+1–4 is also watched
+  on every view's `before-input-event`, like Alt.
 - Clicking the tile of a slot **on screen** only moves the focus.
 - Clicking the tile of a slot **off screen** replaces the focused slot on screen, instantly, and
   focuses it. The tiles don't move; in 2 panes the two sides may trade places to keep tile order.
@@ -59,8 +64,8 @@ pane at a time has the **focus**: a coloured frame, and the same colour on its t
 ## Panes
 
 No header and no controls: just the content, and the focus frame. What a pane shows is chosen
-in the rail, for the focused pane. A way to open a view in a given pane directly is still to
-be designed (open question 12).
+in the rail, for the focused pane: to change another pane, focus it first (two clicks, kept on
+purpose; open question 12).
 
 ## Arranging
 
@@ -84,11 +89,11 @@ for DevTools.
 
 Top to bottom:
 
-| Group                                                                    | Focused pane is minimal          | Focused pane is regular                                                                                                   |
-| ------------------------------------------------------------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Insight** (Session, Drops, Analysis, Loot presets)                     | Opens in the pane                | 1 pane: a side panel next to the game. 2/4 panes: the pane shows it instead of the game (the game stays loaded behind it) |
-| **Game** (Game, Hunt, Prey, Guild, Bestiary, Cyclopedia, Market, Social) | Our screens; **Game** greyed out | **Game**: the page itself. Our screens greyed out (they're in the game)                                                   |
-| **Party** (bottom)                                                       | Live, all characters             | Same                                                                                                                      |
+| Group                                                                    | Focused pane is minimal                                              | Focused pane is regular                                                                                                   |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Insight** (Session, Drops, Analysis, Loot presets)                     | Opens in the pane                                                    | 1 pane: a side panel next to the game. 2/4 panes: the pane shows it instead of the game (the game stays loaded behind it) |
+| **Game** (Game, Hunt, Prey, Guild, Bestiary, Cyclopedia, Market, Social) | Our screens; **Game** greyed out                                     | **Game**: the page itself. Our screens greyed out (they're in the game)                                                   |
+| **Party** (bottom)                                                       | Live, all characters, in the game's party order (not the tile order) | Same                                                                                                                      |
 
 Insight is on top because it's the same in both modes. The Game group always lists every item and
 greys out the ones the focused character's mode can't use (hover says why), so the rail never
@@ -117,8 +122,12 @@ from the current app later, with the features they belong to.
   The window measures each pane and sends the rectangles; the main process positions one view
   per regular pane. The focus frame is drawn _around_ the view (padding), never over it. A click
   into a game page focuses its pane (`webContents` `focus` event).
-- **Small views.** Every minimal screen and Insight view must work down to ~640×360 (a quarter of
-  1440p). Use CSS container queries on the pane, not the window.
+- **Window size.** 1600×900 is the size we design for; 1280×720 is the smallest, where small
+  flaws are accepted. At 1280×720 four tiles get ~180–215 px each, so they drop the activity and
+  the outfit.
+- **Small views.** Every minimal screen and Insight view must look right in a quarter of
+  1600×900 (~670×410) and stay usable in a quarter of 1280×720 (~515×330). Use CSS container
+  queries on the pane, not the window.
 - **Zoom per pane** for regular panes, so the game fits a quarter, as Multiview does.
 - **Menus over native views** still need care (see `architecture.md`).
 
