@@ -33,16 +33,15 @@ partition never changes. That keeps at most four accounts in the app, as the rul
 Falconer never adds, swaps or forgets accounts: to use another account in a slot, the player
 logs out on the site's page there and signs in with the other one.
 
-- **Logged in or not** comes from the site's login cookie (`tw_session`) in the partition: only
-  whether it exists, never its value. The site may still refuse it (after a password change, for
-  example); the page then shows its login form.
+- **Logged in or not** comes from the site's page itself: its character list means logged in,
+  its login or front page means not (`followAccount`).
 - **The name** shown for a slot that isn't in game is the account's last character played,
   only while the account is logged in. It's read from the site's own `/api/characters` answer
   when its page shows the character list (most recently played first, as the page selects it),
   through the DevTools protocol already attached to the page: Falconer sends nothing. The page's
   router going to `/` or `/login` means signed out (`followAccount`).
-- **Nothing loads until asked.** A slot with no character in game shows our own screen; the
-  site's page (character list or login form) loads after one click or Enter.
+- **Every slot loads the site's page at start** (character list or login form): it's light, and
+  signing in goes through it in both modes anyway.
 
 ## Sign-in goes through the site's own page
 

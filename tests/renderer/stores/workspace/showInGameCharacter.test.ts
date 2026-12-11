@@ -55,9 +55,7 @@ describe('showInGameCharacter', () => {
   });
 
   it('gives a slot played from its site page a regular character on the game page', () => {
-    const workspace = new Workspace([
-      buildSlot({ id: 'slot-4', isLoggedIn: false, isSitePageOpen: true }),
-    ]);
+    const workspace = new Workspace([buildSlot({ id: 'slot-4', isLoggedIn: false })]);
     workspace.showInGameCharacter('slot-4', inGame());
 
     const slot = workspace.getSlot('slot-4');
@@ -72,7 +70,7 @@ describe('showInGameCharacter', () => {
   });
 
   it('keeps the character when it leaves the game', () => {
-    const workspace = new Workspace([buildSlot({ id: 'slot-4', isSitePageOpen: true })]);
+    const workspace = new Workspace([buildSlot({ id: 'slot-4' })]);
     workspace.showInGameCharacter('slot-4', inGame());
     workspace.showInGameCharacter('slot-4', null);
 

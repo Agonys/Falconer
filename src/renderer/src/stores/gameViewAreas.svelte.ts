@@ -44,11 +44,12 @@ class GameViewAreas {
   }
 
   /**
-   * A slot's page stays loaded once opened: the site's page, then the game it goes on to. A
-   * character in minimal mode keeps it too, hidden, until minimal mode has its own connection
-   * (step G3): closing the page would take the character out of the game. Only those with an
-   * area on screen show it. Settings and the Alt covers are drawn over them by the overlay view.
-   * Run from an effect: it reads everything that moves an area.
+   * Every slot keeps its page loaded from the start: the site's page (login form or character
+   * list), then the game it goes on to. A character in minimal mode keeps it too, hidden, until
+   * minimal mode has its own connection (step G3): closing the page would take the character out
+   * of the game. Only those with an area on screen show it. Settings and the Alt covers are
+   * drawn over them by the overlay view. Run from an effect: it reads everything that moves an
+   * area.
    */
   sync(): void {
     void this.sizeChanges;
@@ -56,13 +57,11 @@ class GameViewAreas {
     void workspace.isRailCollapsed;
 
     const zoom = workspace.isSplit ? SPLIT_ZOOM : 1;
-    const placements: GameViewPlacement[] = workspace.slots
-      .filter((slot) => slot.character !== null || slot.isSitePageOpen)
-      .map((slot) => {
-        const area = this.areas.get(slot.id);
+    const placements: GameViewPlacement[] = workspace.slots.map((slot) => {
+      const area = this.areas.get(slot.id);
 
-        return { slotId: slot.id, bounds: area ? toBounds(area) : null, zoom };
-      });
+      return { slotId: slot.id, bounds: area ? toBounds(area) : null, zoom };
+    });
 
     const message = JSON.stringify(placements);
     if (message === this.lastSent) return;

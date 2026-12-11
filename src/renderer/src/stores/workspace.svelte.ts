@@ -29,14 +29,13 @@ function createEnteredCharacter(slotId: string, name: string): Character {
   };
 }
 
-/** The four slots at start: nothing is known until a slot's page says (docs/layout.md). */
+/** The four slots at start: each loads the site's page, and nothing is known until it says. */
 export function createEmptySlots(): Slot[] {
   return [1, 2, 3, 4].map((number) => ({
     id: `slot-${number}`,
     character: null,
     isLoggedIn: false,
     rememberedName: null,
-    isSitePageOpen: false,
   }));
 }
 
@@ -52,7 +51,7 @@ interface LayoutToReturnTo {
  * pane shows, never the tiles (docs/layout.md).
  */
 export class Workspace {
-  /** In tile order. Always four: a slot with no character waits for the player to open the site. */
+  /** In tile order. Always four: a slot with no character shows the site's page. */
   slots = $state<Slot[]>([]);
 
   /** The slot each pane shows, pane by pane: always in tile order, so tile 2 is pane 2 in 2×2. */
@@ -333,15 +332,6 @@ export class Workspace {
       this.slots.findIndex((slot) => slot.id === slotId);
 
     return [...slotIds].sort((first, second) => tileIndex(first) - tileIndex(second));
-  }
-
-  /**
-   * Loads the site's page in the slot's own partition: the character list if it's still logged
-   * in, the login form if not. Logging out to use another account happens on that page.
-   */
-  openSitePage(slotId: string): void {
-    this.getSlot(slotId).isSitePageOpen = true;
-    log.info(`site page opened in ${this.describeSlot(slotId)}`);
   }
 
   /**

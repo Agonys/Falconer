@@ -9,7 +9,6 @@ describe('createEmptySlots', () => {
         character: null,
         isLoggedIn: false,
         rememberedName: null,
-        isSitePageOpen: false,
       })),
     );
   });
