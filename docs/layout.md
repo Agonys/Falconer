@@ -78,7 +78,8 @@ purpose; open question 12).
   pane.
 - **Hold Alt and drag a pane** onto another one (2 or 4 panes): the two panes swap what they
   show, as in Huntera Multiview, and their tiles swap too. While Alt is held, every pane shows a
-  cover with the character's name, so the drag doesn't reach the game.
+  cover with the character's name in its corner nearest the middle of the panes (as in
+  Multiview), so the drag doesn't reach the game.
 
 The game pages are native views that take the mouse, and the window's own page can't draw over
 them. So everything that has to go over a game page is drawn in the **overlay**: a transparent
@@ -151,7 +152,9 @@ for now: settings are ported from the current app later, with the features they 
 - **Small views.** Every minimal screen and Insight view must look right in a quarter of
   1600×900 (~670×410) and stay usable in a quarter of 1280×720 (~515×330). Use CSS container
   queries on the pane, not the window.
-- **Zoom per pane** for regular panes, so the game fits a quarter, as Multiview does.
+- **Zoom.** A game page is zoomed to 1 in one pane and to 0.5 in two or four (as in Multiview),
+  so it lays out as on a screen twice the pane's size and the whole game fits. A navigation
+  resets a page's zoom, so it is set again whenever the page loads.
 - **Menus over native views** go in the overlay view (step C4), never in the window's page.
 
 ## Alternatives considered

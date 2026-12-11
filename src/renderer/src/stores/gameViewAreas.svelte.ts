@@ -4,6 +4,9 @@ import type { GameViewPlacement, ViewBounds } from '@shared/views/GameViewPlacem
 import type { Attachment } from 'svelte/attachments';
 import { SvelteMap } from 'svelte/reactivity';
 
+/** In two or four panes the page is zoomed out, as in Multiview (`GameViewPlacement.zoom`). */
+const SPLIT_ZOOM = 0.5;
+
 function toBounds(element: HTMLElement): ViewBounds {
   const { x, y, width, height } = element.getBoundingClientRect();
 
@@ -50,12 +53,13 @@ class GameViewAreas {
     void workspace.paneSlotIds;
     void workspace.isRailCollapsed;
 
+    const zoom = workspace.isSplit ? SPLIT_ZOOM : 1;
     const placements: GameViewPlacement[] = workspace.slots
       .filter((slot) => slot.character?.mode === 'regular')
       .map((slot) => {
         const area = this.areas.get(slot.id);
 
-        return { slotId: slot.id, bounds: area ? toBounds(area) : null };
+        return { slotId: slot.id, bounds: area ? toBounds(area) : null, zoom };
       });
 
     const message = JSON.stringify(placements);

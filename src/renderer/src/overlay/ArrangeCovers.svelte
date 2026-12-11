@@ -11,6 +11,18 @@
 
   const arrangement = new Arrangement();
 
+  // The overlay covers exactly the panes' area, so its middle is the window's.
+  let areaWidth = $state(window.innerWidth);
+  let areaHeight = $state(window.innerHeight);
+
+  /** The name goes in the pane's corner nearest the middle of the panes, as in Multiview. */
+  function getCornerClasses({ x, y, width }: OverlayPane['bounds']): string[] {
+    const isLeft = x + width / 2 < areaWidth / 2;
+    const isTop = y < areaHeight / 2;
+
+    return [isLeft ? 'justify-end' : 'justify-start', isTop ? 'items-end' : 'items-start'];
+  }
+
   function handleDrop(event: DragEvent, slotId: string): void {
     event.preventDefault();
 
@@ -26,13 +38,16 @@
   }
 </script>
 
+<svelte:window bind:innerWidth={areaWidth} bind:innerHeight={areaHeight} />
+
 <!-- Over each pane, game or not: the game keeps running and shows through. -->
 {#each panes as pane (pane.slotId)}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <!-- biome-ignore lint/a11y/noStaticElementInteractions: Alt-dragging is a mouse shortcut: dragging the tiles does the same. -->
   <div
     class={[
-      'absolute flex cursor-grab flex-col items-center justify-center gap-1.5 rounded-md border-2 bg-surface/55 text-lg',
+      'absolute flex cursor-grab rounded-md border-2 bg-surface/55 p-2',
+      ...getCornerClasses(pane.bounds),
       arrangement.dropTargetSlotId === pane.slotId ? 'border-dashed border-ink' : 'border-transparent',
       arrangement.draggedSlotId === pane.slotId && 'opacity-40',
     ]}
@@ -56,9 +71,8 @@
     ondrop={(event) => handleDrop(event, pane.slotId)}
     ondragend={() => arrangement.endDrag()}
   >
-    <strong class="rounded bg-surface/80 px-2 py-0.5">{pane.name}</strong>
-    <span class="rounded bg-surface/80 px-2 py-0.5 text-xs text-ink-muted">
-      Drag onto another pane to swap them
-    </span>
+    <strong class="max-w-full truncate rounded-md border border-line-strong bg-surface-raised/90 px-2.5 py-1">
+      {pane.name}
+    </strong>
   </div>
 {/each}

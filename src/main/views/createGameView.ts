@@ -54,9 +54,18 @@ export function createGameView(
   webContents.on('before-mouse-event', (_event, mouse) => {
     if (mouse.type === 'mouseDown') events.onClick();
   });
-  webContents.on('did-finish-load', () =>
-    logger.info(`game view ${slotId} loaded`, webContents.getURL()),
-  );
+  // What the window last asked for. A navigation resets the page's zoom, so it is set again.
+  let zoom = 1;
+  const applyZoom = (): void => {
+    if (webContents.isDestroyed() || webContents.getZoomFactor() === zoom) return;
+
+    webContents.setZoomFactor(zoom);
+    logger.info(`game view ${slotId}: zoom ${zoom}`);
+  };
+  webContents.on('did-finish-load', () => {
+    logger.info(`game view ${slotId} loaded`, webContents.getURL());
+    applyZoom();
+  });
   forwardShellKeys(webContents, events.onKey);
   followAltOnMouse(webContents, events.onAltFromMouse);
   if (!isPackaged) addDevToolsHotkey(webContents);
@@ -67,6 +76,10 @@ export function createGameView(
   return {
     setBounds: (bounds) => view.setBounds(bounds),
     setVisible: (isVisible) => view.setVisible(isVisible),
+    setZoom: (nextZoom) => {
+      zoom = nextZoom;
+      applyZoom();
+    },
     isFocused: () => webContents.isFocused(),
     focus: () => webContents.focus(),
     destroy: () => {

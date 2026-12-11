@@ -12,6 +12,7 @@ function createGameViews() {
         setVisible: vi.fn(),
         isFocused: vi.fn(() => false),
         focus: vi.fn(),
+        setZoom: vi.fn(),
         destroy: vi.fn(),
       };
       views.set(slotId, view);
@@ -29,19 +30,19 @@ function createGameViews() {
 describe('GameViews', () => {
   it('opens one view per slot and reuses it while the slot stays listed', () => {
     const { gameViews, window } = createGameViews();
-    gameViews.place([{ slotId: 'slot-1', bounds: BOUNDS }]);
-    gameViews.place([{ slotId: 'slot-1', bounds: null }]);
-    gameViews.place([{ slotId: 'slot-1', bounds: BOUNDS }]);
+    gameViews.place([{ slotId: 'slot-1', bounds: BOUNDS, zoom: 1 }]);
+    gameViews.place([{ slotId: 'slot-1', bounds: null, zoom: 1 }]);
+    gameViews.place([{ slotId: 'slot-1', bounds: BOUNDS, zoom: 1 }]);
     expect(window.createView).toHaveBeenCalledOnce();
   });
 
   it('closes a view the window no longer lists', () => {
     const { gameViews, views } = createGameViews();
     gameViews.place([
-      { slotId: 'slot-1', bounds: BOUNDS },
-      { slotId: 'slot-2', bounds: null },
+      { slotId: 'slot-1', bounds: BOUNDS, zoom: 1 },
+      { slotId: 'slot-2', bounds: null, zoom: 1 },
     ]);
-    gameViews.place([{ slotId: 'slot-1', bounds: BOUNDS }]);
+    gameViews.place([{ slotId: 'slot-1', bounds: BOUNDS, zoom: 1 }]);
 
     expect(views.get('slot-2')?.destroy).toHaveBeenCalledOnce();
     expect(views.get('slot-1')?.destroy).not.toHaveBeenCalled();
@@ -49,7 +50,7 @@ describe('GameViews', () => {
 
   it('hides a view placed nowhere, without closing it', () => {
     const { gameViews, views } = createGameViews();
-    gameViews.place([{ slotId: 'slot-1', bounds: null }]);
+    gameViews.place([{ slotId: 'slot-1', bounds: null, zoom: 1 }]);
     const view = views.get('slot-1');
 
     expect(view?.setVisible).toHaveBeenLastCalledWith(false);
@@ -58,7 +59,7 @@ describe('GameViews', () => {
 
   it('places a view on whole pixels', () => {
     const { gameViews, views } = createGameViews();
-    gameViews.place([{ slotId: 'slot-1', bounds: BOUNDS }]);
+    gameViews.place([{ slotId: 'slot-1', bounds: BOUNDS, zoom: 1 }]);
     expect(views.get('slot-1')?.setBounds).toHaveBeenCalledWith({
       x: 246,
       y: 63,
@@ -69,17 +70,17 @@ describe('GameViews', () => {
 
   it('gives the keyboard back to the window when it hides the page that has it', () => {
     const { gameViews, window, views } = createGameViews();
-    gameViews.place([{ slotId: 'slot-1', bounds: BOUNDS }]);
+    gameViews.place([{ slotId: 'slot-1', bounds: BOUNDS, zoom: 1 }]);
     views.get('slot-1')?.isFocused.mockReturnValue(true);
-    gameViews.place([{ slotId: 'slot-1', bounds: null }]);
+    gameViews.place([{ slotId: 'slot-1', bounds: null, zoom: 1 }]);
     expect(window.focusShell).toHaveBeenCalledOnce();
   });
 
   it("gives the keyboard to the focused pane's page only while the page is on screen", () => {
     const { gameViews, window, views } = createGameViews();
-    gameViews.place([{ slotId: 'slot-1', bounds: null }]);
+    gameViews.place([{ slotId: 'slot-1', bounds: null, zoom: 1 }]);
     gameViews.focus('slot-1');
-    gameViews.place([{ slotId: 'slot-1', bounds: BOUNDS }]);
+    gameViews.place([{ slotId: 'slot-1', bounds: BOUNDS, zoom: 1 }]);
     gameViews.focus('slot-1');
 
     expect(window.focusShell).toHaveBeenCalledOnce();

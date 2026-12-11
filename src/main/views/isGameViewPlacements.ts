@@ -3,6 +3,10 @@ import type { GameViewPlacement, ViewBounds } from '@shared/views/GameViewPlacem
 /** At most one per slot, and never more than the four slots. */
 const MAX_PLACEMENTS = 4;
 
+/** Chromium's own limits for a page's zoom factor. */
+const MIN_ZOOM = 0.25;
+const MAX_ZOOM = 5;
+
 function isBounds(value: unknown): value is ViewBounds {
   if (typeof value !== 'object' || value === null) return false;
 
@@ -14,9 +18,10 @@ function isBounds(value: unknown): value is ViewBounds {
 function isPlacement(value: unknown): value is GameViewPlacement {
   if (typeof value !== 'object' || value === null) return false;
 
-  const { slotId, bounds } = value as Record<string, unknown>;
+  const { slotId, bounds, zoom } = value as Record<string, unknown>;
+  const isZoom = typeof zoom === 'number' && zoom >= MIN_ZOOM && zoom <= MAX_ZOOM;
 
-  return typeof slotId === 'string' && (bounds === null || isBounds(bounds));
+  return typeof slotId === 'string' && (bounds === null || isBounds(bounds)) && isZoom;
 }
 
 export function isGameViewPlacements(value: unknown): value is GameViewPlacement[] {

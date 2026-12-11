@@ -13,6 +13,11 @@ export interface ViewBounds {
 export interface GameViewPlacement {
   slotId: string;
   bounds: ViewBounds | null;
+  /**
+   * The page's zoom factor: 1 in one pane, 0.5 in two or four, so the page lays out as on a
+   * screen twice the pane's size and the whole game fits, as in Multiview.
+   */
+  zoom: number;
 }
 
 /** A key pressed while a game page has the keyboard, which the window still acts on. */

@@ -5,6 +5,7 @@ import type { GameViewPlacement, ViewBounds } from '@shared/views/GameViewPlacem
 export interface GameView {
   setBounds(bounds: ViewBounds): void;
   setVisible(isVisible: boolean): void;
+  setZoom(zoom: number): void;
   /** Whether the page has the keyboard. */
   isFocused(): boolean;
   /** Gives the page the keyboard. */
@@ -53,7 +54,7 @@ export class GameViews {
       if (!listed.has(slotId)) this.close(slotId);
     }
 
-    for (const { slotId, bounds } of placements) this.placeOne(slotId, bounds);
+    for (const placement of placements) this.placeOne(placement);
   }
 
   /**
@@ -81,8 +82,9 @@ export class GameViews {
     for (const slotId of [...this.views.keys()]) this.close(slotId);
   }
 
-  private placeOne(slotId: string, bounds: ViewBounds | null): void {
+  private placeOne({ slotId, bounds, zoom }: GameViewPlacement): void {
     const view = this.views.get(slotId) ?? this.open(slotId);
+    view.setZoom(zoom);
     if (bounds) {
       view.setBounds(roundBounds(bounds));
       view.setVisible(true);
