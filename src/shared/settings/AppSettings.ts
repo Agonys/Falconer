@@ -17,6 +17,8 @@ export interface GameViewSettings {
   spellEffectOpacity: number;
   /** Windows the game forgets, and the inventory, open where they were left (window-spots.json). */
   rememberWindowPositions: boolean;
+  /** A minimize button, like the game's own, on windows that have none (Chat, Session loot, Party…). */
+  minimizeButtons: boolean;
   /** Line icons instead of the pictures on the game's top-bar buttons. */
   simpleNavIcons: boolean;
   frameRateLimit: FrameRateLimit;
@@ -36,6 +38,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
     lighting: true,
     spellEffectOpacity: 100,
     rememberWindowPositions: true,
+    minimizeButtons: true,
     simpleNavIcons: false,
     frameRateLimit: 0,
     showFrameRate: false,

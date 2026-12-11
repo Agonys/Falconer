@@ -127,6 +127,23 @@ remembers those, and the inventory (`REMEMBERED_WINDOWS`, by class), as Multivie
 
 The windows the game saves itself still go back to its pixels from the top left at another size.
 
+## Minimize buttons
+
+The game minimizes a few windows itself: Hunt Analyzer and Friends with a − button that turns
+into ❐ (Expand), Twitch with its own. `MinimizeWindows` puts the same button on the windows that
+have none on a desktop (`MINIMIZABLE_WINDOWS`, by class: Chat, Session loot, Party, Minimap and
+the trackers), as Multiview's CollapsibleWindows did:
+
+- **The game's look:** the same characters, titles and place, first in the header's
+  `.window-actions`, so the game's own button styles apply.
+- **A minimized window keeps only its header** (`falconer-minimized`, CSS only). A double click on
+  the header, off its buttons, does the same. The header still drags it.
+- **Kept per slot** in the page's `localStorage` (`falconer:minimized-windows`), so per character
+  as in Multiview. Nothing is sent to the game.
+- **Not on the game's phone layout** (≤ 480 px), which folds windows its own way.
+- **Settings → Game views → Minimize buttons** removes the buttons and expands the windows; what
+  was minimized comes back when it's turned on again.
+
 ## Simple icons
 
 Settings → Top bar → "Simple icons" swaps the pictures of the game's top-bar buttons for Lucide

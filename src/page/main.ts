@@ -1,6 +1,7 @@
 import { FloatingTextsController } from '@features/floatingTexts/page/FloatingTextsController';
 import { FrameRateController } from '@features/frameRate/page/FrameRateController';
 import { LightingController } from '@features/lighting/page/LightingController';
+import { MinimizeWindowsController } from '@features/minimizeWindows/page/MinimizeWindowsController';
 import { NavIconsController } from '@features/navIcons/page/NavIconsController';
 import { SpellEffectsController } from '@features/spellEffects/page/SpellEffectsController';
 import { pageWindowSpots } from '@features/windowPositions/page/PageWindowSpots';
@@ -41,6 +42,7 @@ function start(): void {
     new SpellEffectsController(gameScene, pageSettings, log),
     new FrameRateController(gameScene, pageSettings),
     new WindowPositionsController(pageSettings, pageWindowSpots, domObserver),
+    new MinimizeWindowsController(pageSettings, domObserver, log),
     new NavIconsController(pageSettings),
   ]);
   log.info('started:', registry.names.join(', '));

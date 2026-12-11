@@ -17,6 +17,7 @@ export function isAppSettings(value: unknown): value is AppSettings {
     lighting,
     spellEffectOpacity,
     rememberWindowPositions,
+    minimizeButtons,
     simpleNavIcons,
     frameRateLimit,
     showFrameRate,
@@ -27,6 +28,7 @@ export function isAppSettings(value: unknown): value is AppSettings {
     typeof lighting === 'boolean' &&
     isSpellEffectOpacity(spellEffectOpacity) &&
     typeof rememberWindowPositions === 'boolean' &&
+    typeof minimizeButtons === 'boolean' &&
     typeof simpleNavIcons === 'boolean' &&
     isFrameRateLimit(frameRateLimit) &&
     typeof showFrameRate === 'boolean'

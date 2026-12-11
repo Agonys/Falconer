@@ -57,6 +57,12 @@
     isOn={settings.rememberWindowPositions}
     onToggle={(rememberWindowPositions) => onChange({ rememberWindowPositions })}
   />
+  <ToggleSetting
+    title="Minimize buttons"
+    description="A minimize button, like the Hunt Analyzer's, on Chat, Session loot, Party, Minimap and the trackers: the window folds to its header. Double-clicking the header does the same."
+    isOn={settings.minimizeButtons}
+    onToggle={(minimizeButtons) => onChange({ minimizeButtons })}
+  />
 </SettingsSection>
 
 <SettingsSection title="Top bar">
