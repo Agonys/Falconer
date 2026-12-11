@@ -100,7 +100,9 @@ export class Workspace {
   setLayout(layoutId: LayoutId): void {
     const paneCount = getLayout(layoutId).paneCount;
     const kept = this.paneSlotIds.slice(0, paneCount);
-    if (!kept.includes(this.focusedSlotId)) kept[paneCount - 1] = this.focusedSlotId;
+    if (!kept.includes(this.focusedSlotId)) {
+      kept[paneCount - 1] = this.focusedSlotId;
+    }
 
     const unused = this.slots.map((slot) => slot.id).filter((slotId) => !kept.includes(slotId));
 
