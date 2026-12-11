@@ -7,6 +7,22 @@ between them can be done in any order.
 **Real game?** marks steps that need a check against the live game. Those use a **test account**
 only, never the user's characters (entering logs a character out where it's played).
 
+## Where things stand
+
+Updated 2026-12-11. Done: A, B, C0–C4, D1–D4. D4 went further than its row, on the user's
+request, for regular mode only:
+
+- Game views load the site in `persist:slot-N`, so a sign-in survives a restart (part of E2).
+- `PageTap` feeds a `GameSession` per game view (most of G2; the clientVersion cross-check is
+  in). The tile shows name, level, vocation, health, mana, and the hunt or "In town"; the party
+  list shows the game's party (F4 and F5, regular mode only). Handlers so far: `welcome`,
+  `creature-appear`, `player-stats`, `player-vitals`, `party-update`, `instance-enter`,
+  `hunt-catalog`.
+- Not yet confirmed in game by the user: health, mana, hunt and party (`9407cb9`).
+
+Still fixture data: XP/h, profit, waste and session time (H1), the activity's duration, the
+outfit. Next, as last discussed: C5, C6, then E and H1. Ask the user which.
+
 ## A. Foundations
 
 | #   | Step                                                                                                                                                                  | Done when                                                                   | Needs | Real game? |

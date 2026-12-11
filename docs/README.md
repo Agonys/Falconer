@@ -43,4 +43,4 @@ don't move over wholesale: they are reviewed one at a time
   minified identifiers. Read them with `pnpm protocol`, or find them by shape.
 - **Don't test with the user's live characters.** Entering a character logs it out wherever it
   is being played.
-- Versioning, code style, `docs/decisions/` and the git workflow work as in both current repos.
+- Versioning, code style and the git workflow are in `AGENT.md`.
