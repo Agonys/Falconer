@@ -27,7 +27,6 @@ only, never the user's characters (entering logs a character out where it's play
 | B1  | ✅ Update window on start: check with a time limit, opens the main window on its own when up to date / failed / timed out | Starts straight into the main window with no release published | A7    |            |
 | B2  | ✅ Download + "Update & restart" / "Later" in the update window                                                           | A test release updates an installed AppImage                   | B1    |            |
 | B3  | Check every 15 minutes while running, badge, "Restart to update"                                                          | Found and offered without a restart                            | B2    |            |
-| B4  | Required update (minimum version in the release): no "Later"                                                              | A test release with a higher minimum hides "Later"             | B2    |            |
 
 ## C. Shell
 
@@ -108,7 +107,7 @@ A1 ─┬─ A2 ── C1 ─┬─ C2
     ├─ A4 ─┴─ D1 ─┬─ D2 ── F1 ┤            │
     │       A5    └─ D3 ──────┴── F2 ── F4 ── F5
     ├─ A6                      G1 ── G2 ── G3 ── G4, G5;  G1 ── G6
-    └─ A7 ── B1 ── B2 ── B3, B4                H1 ── H2 ── H3, H4 ── H5
+    └─ A7 ── B1 ── B2 ── B3                    H1 ── H2 ── H3, H4 ── H5
 ```
 
 A8 follows A5 and comes before C1, C2 and C6.
