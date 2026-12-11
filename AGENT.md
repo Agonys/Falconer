@@ -157,7 +157,8 @@ Vitest. Tests live in `tests/`, mirroring `src/`: the tests for
 
 ## Checking in the real app
 
-The user runs Hyprland on Wayland and plays in this app: never start it on their display.
+The user runs Hyprland on Wayland and plays in this app. Always run it under Xvfb, unless the
+check is about the game's networking (the socket, its messages, the protocol).
 
 - After `pnpm build`, run it under Xvfb, always wrapped, with a fresh data folder in your
   scratchpad: `xvfb-run -a -s "-screen 0 1600x1000x24" ./node_modules/.bin/electron .
@@ -166,9 +167,15 @@ The user runs Hyprland on Wayland and plays in this app: never start it on their
 - Clicks, keys and screenshots work with `xdotool` and `import` on the Xvfb display. Drags
   don't: send them as DOM drag events through the DevTools port (`http://127.0.0.1:9333/json`
   lists the pages: the window, `overlay.html`, the game views).
-- Anything inside the game (a character in game, party, hunts) only the user can check. Ask
-  them to restart the app (main-process changes need it) and to look at `logs/recent.log` in
-  the project folder, which is rewritten on every start.
+- **Checks of the game's networking** need the user's signed-in slots, so they run on the user's
+  display. First ask the user to close their running Falconer, if any, and wait for them to
+  confirm. Then build and start it yourself, in the background, with their own data folder (no
+  `--user-data-dir`): `./node_modules/.bin/electron . --remote-debugging-port=9333`. Its log is
+  the project's `logs/recent.log`. The user enters the game themselves: you never sign in or
+  press Play. When you're done, close it and say so.
+- Anything else inside the game (party, hunts, how the tile looks) the user checks. Ask them to
+  restart the app (main-process changes need it) and to look at `logs/recent.log` in the
+  project folder, which is rewritten on every start.
 
 ## Learning the game's messages
 
