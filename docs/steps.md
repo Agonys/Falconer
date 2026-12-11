@@ -105,6 +105,10 @@ Waiting on the user, 2026-12-11:
 | G5  | "Keep game page loaded" setting; open question 9 (memory)                                                   | Decide keep or drop the setting from the numbers   | G3, C6     | test account |
 | G6  | Page runtime: `page.js` injected into the game view, `BaseController`, `Registry`, `domObserver`, no tweaks | An empty controller logs once per load             | G1         |              |
 
+G6 started early, with the first two tweaks (Lighting, FrameRate) and their settings: the runtime
+is in `src/page/` without `domObserver` yet, and `settings.json` exists, with a Settings window
+written by hand until C5/C6 build it from manifests. See [page-tweaks.md](page-tweaks.md).
+
 ## H. Insight (both modes)
 
 | #   | Step                                                                                 | Done when                                                    | Needs      | Real game?   |

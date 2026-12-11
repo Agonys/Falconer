@@ -7,6 +7,7 @@ import { registerInvokeHandlers } from './ipc/registerInvokeHandlers';
 import { logger } from './logging/logger';
 import { namePage } from './logging/pageNames';
 import { startLogging } from './logging/startLogging';
+import { Settings } from './settings/Settings';
 import { createStores } from './stores/createStores';
 import type { BackgroundUpdates } from './updates/BackgroundUpdates';
 import { checkForUpdateOnStart } from './updates/checkForUpdateOnStart';
@@ -54,7 +55,8 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
   logWindowLife(window);
 
   const stores = createStores(app.getPath('userData'));
-  const { gameViews, overlay } = createPageLayers(window, app.isPackaged);
+  const settings = new Settings(stores.settings, logger);
+  const { gameViews, overlay } = createPageLayers(window, app.isPackaged, settings);
   registerInvokeHandlers(
     window.webContents,
     createInvokeHandlers(

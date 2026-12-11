@@ -1,4 +1,5 @@
 import type { Logger } from '@main/logging/logger';
+import type { GameViewSettings } from '@shared/settings/AppSettings';
 import type { GameViewPlacement, ViewBounds } from '@shared/views/GameViewPlacement';
 
 /** What `GameViews` needs from one native view. */
@@ -6,6 +7,8 @@ export interface GameView {
   setBounds(bounds: ViewBounds): void;
   setVisible(isVisible: boolean): void;
   setZoom(zoom: number): void;
+  /** Passes changed settings to the page's tweaks. */
+  applySettings(settings: GameViewSettings): void;
   /** Whether the page has the keyboard. */
   isFocused(): boolean;
   /** Gives the page the keyboard. */
@@ -76,6 +79,10 @@ export class GameViews {
   refocus(): void {
     if (this.focusedSlotId) this.focus(this.focusedSlotId);
     else this.window.focusShell();
+  }
+
+  applySettings(settings: GameViewSettings): void {
+    for (const view of this.views.values()) view.applySettings(settings);
   }
 
   closeAll(): void {

@@ -1,0 +1,19 @@
+import { isAppSettings } from '@main/settings/isAppSettings';
+import { describe, expect, it } from 'vitest';
+
+const VALID_GAME_VIEWS = { lighting: true, frameRateLimit: 30, showFrameRate: false };
+
+describe('isAppSettings', () => {
+  it('accepts complete, valid settings', () => {
+    expect(isAppSettings({ gameViews: VALID_GAME_VIEWS })).toBe(true);
+  });
+
+  it.each([
+    { case: 'a frame rate not offered', gameViews: { ...VALID_GAME_VIEWS, frameRateLimit: 144 } },
+    { case: 'a missing field', gameViews: { lighting: true, frameRateLimit: 0 } },
+    { case: 'a field of the wrong type', gameViews: { ...VALID_GAME_VIEWS, lighting: 'off' } },
+    { case: 'no game view settings', gameViews: null },
+  ])('refuses $case', ({ gameViews }) => {
+    expect(isAppSettings({ gameViews })).toBe(false);
+  });
+});

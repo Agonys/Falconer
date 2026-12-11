@@ -13,6 +13,7 @@ function createGameViews() {
         isFocused: vi.fn(() => false),
         focus: vi.fn(),
         setZoom: vi.fn(),
+        applySettings: vi.fn(),
         destroy: vi.fn(),
       };
       views.set(slotId, view);

@@ -1,0 +1,29 @@
+import { sanitizeAppSettings } from '@main/settings/sanitizeAppSettings';
+import { DEFAULT_APP_SETTINGS } from '@shared/settings/AppSettings';
+import { describe, expect, it } from 'vitest';
+
+describe('sanitizeAppSettings', () => {
+  it('keeps valid stored settings', () => {
+    const stored = { gameViews: { lighting: false, frameRateLimit: 20, showFrameRate: true } };
+
+    expect(sanitizeAppSettings(stored)).toEqual(stored);
+  });
+
+  it('gives a wrong field its default and keeps the others', () => {
+    const stored = { gameViews: { lighting: false, frameRateLimit: 25, showFrameRate: true } };
+
+    expect(sanitizeAppSettings(stored).gameViews).toEqual({
+      lighting: false,
+      frameRateLimit: DEFAULT_APP_SETTINGS.gameViews.frameRateLimit,
+      showFrameRate: true,
+    });
+  });
+
+  it.each([
+    { case: 'nothing stored', stored: undefined },
+    { case: 'no game view settings', stored: {} },
+    { case: 'game view settings that are not an object', stored: { gameViews: 'off' } },
+  ])('gives the defaults for $case', ({ stored }) => {
+    expect(sanitizeAppSettings(stored)).toEqual(DEFAULT_APP_SETTINGS);
+  });
+});

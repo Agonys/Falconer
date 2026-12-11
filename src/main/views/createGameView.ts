@@ -1,6 +1,8 @@
 import { followCharacter } from '@main/game/followCharacter';
+import { runPageTweaks } from '@main/game/runPageTweaks';
 import { logger } from '@main/logging/logger';
 import { namePage } from '@main/logging/pageNames';
+import type { GameViewSettings } from '@shared/settings/AppSettings';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import { type BrowserWindow, shell, WebContentsView } from 'electron';
@@ -17,6 +19,8 @@ export interface GameViewEvents {
   onKey(key: GameViewKey): void;
   /** Who entered or left the game in the page. */
   onCharacter(character: InGameCharacter | null): void;
+  /** The settings the page's tweaks start with. */
+  getSettings(): GameViewSettings;
 }
 
 /**
@@ -70,6 +74,7 @@ export function createGameView(
   });
   forwardShellKeys(webContents, events.onKey);
   followCharacter(webContents, `game view ${slotId}`, logger, events.onCharacter);
+  const tweaks = runPageTweaks(webContents, `game view ${slotId}`, events.getSettings, logger);
   if (!isPackaged) addDevToolsHotkey(webContents);
 
   // The page's own failure is logged by did-fail-load; this only keeps the rejection handled.
@@ -82,6 +87,7 @@ export function createGameView(
       zoom = nextZoom;
       applyZoom();
     },
+    applySettings: (settings) => tweaks.applySettings(settings),
     isFocused: () => webContents.isFocused(),
     focus: () => webContents.focus(),
     destroy: () => {

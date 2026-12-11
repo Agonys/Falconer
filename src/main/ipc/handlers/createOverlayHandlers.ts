@@ -1,5 +1,7 @@
 import type { InvokeHandlers, OverlayChannel } from '@main/ipc/createInvokeHandlers';
 import type { InvokeHandler } from '@main/ipc/InvokeHandler';
+import { isAppSettings } from '@main/settings/isAppSettings';
+import type { Settings } from '@main/settings/Settings';
 import { isOverlayState, isPaneSwap } from '@main/views/isOverlayState';
 import type { Overlay } from '@main/views/Overlay';
 import type { PaneSwap } from '@shared/overlay/OverlayState';
@@ -27,6 +29,7 @@ export function createSetOverlayHandler(overlay: Overlay): InvokeHandler<'shell:
 /** The overlay page's own channels. */
 export function createOverlayHandlers(
   overlay: Overlay,
+  settings: Settings,
   requests: OverlayRequests,
 ): InvokeHandlers<OverlayChannel> {
   return {
@@ -43,6 +46,15 @@ export function createOverlayHandlers(
       isValidRequest: isPaneSwap,
       handle: (swap) => {
         requests.swapPanes(swap);
+
+        return undefined;
+      },
+    },
+    'overlay:settings': { isValidRequest: isNull, handle: () => settings.current },
+    'overlay:save-settings': {
+      isValidRequest: isAppSettings,
+      handle: (nextSettings) => {
+        settings.replace(nextSettings);
 
         return undefined;
       },

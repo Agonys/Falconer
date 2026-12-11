@@ -26,6 +26,7 @@ don't move over wholesale: they are reviewed one at a time
 | [layout.md](layout.md)                           | The window: panes (1 / 2 / 4), focus, tiles, rail, what each mode shows                     |
 | [features.md](features.md)                       | The feature module contract: how one feature serves both modes                              |
 | [module-review.md](module-review.md)             | Every Multiview module, with a proposed fate                                                |
+| [page-tweaks.md](page-tweaks.md)                 | How tweaks get into the game page, settings, and each tweak's reasons                       |
 | [steps.md](steps.md)                             | The implementation, step by step: one branch each, with what "done" means and what it needs |
 | [roadmap.md](roadmap.md)                         | Phases, in order, with what "done" means for each                                           |
 | [packaging.md](packaging.md)                     | Installers, the installed app's data folder and lock-down                                   |

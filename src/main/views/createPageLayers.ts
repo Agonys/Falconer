@@ -1,6 +1,7 @@
 import { createOverlayHandlers } from '@main/ipc/handlers/createOverlayHandlers';
 import { registerInvokeHandlers } from '@main/ipc/registerInvokeHandlers';
 import { logger } from '@main/logging/logger';
+import type { Settings } from '@main/settings/Settings';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import type { BrowserWindow } from 'electron';
 import { createGameView } from './createGameView';
@@ -17,7 +18,11 @@ export interface PageLayers {
  * The pages above the window's own: the game views, and the overlay on top of them. Tells the
  * window what happens in them, since they take the mouse and the keyboard.
  */
-export function createPageLayers(window: BrowserWindow, isPackaged: boolean): PageLayers {
+export function createPageLayers(
+  window: BrowserWindow,
+  isPackaged: boolean,
+  settings: Settings,
+): PageLayers {
   const send: Electron.WebContents['send'] = (channel, ...payload) => {
     if (!window.isDestroyed()) window.webContents.send(channel, ...payload);
   };
@@ -38,6 +43,7 @@ export function createPageLayers(window: BrowserWindow, isPackaged: boolean): Pa
           onClick: () => send('game-views:focused', { slotId }),
           onKey: forwardKey(`game view ${slotId}`),
           onCharacter: (character) => send('game-views:character', { slotId, character }),
+          getSettings: () => settings.current.gameViews,
         });
         overlayView.raise();
 
@@ -62,7 +68,7 @@ export function createPageLayers(window: BrowserWindow, isPackaged: boolean): Pa
 
   registerInvokeHandlers(
     overlayView.page,
-    createOverlayHandlers(overlay, {
+    createOverlayHandlers(overlay, settings, {
       closeSettings: () => send('shell:settings-closed', null),
       swapPanes: (swap) => {
         logger.info('overlay: panes swapped', swap);
@@ -71,6 +77,7 @@ export function createPageLayers(window: BrowserWindow, isPackaged: boolean): Pa
     }),
   );
 
+  settings.onChange((changed) => gameViews.applySettings(changed.gameViews));
   window.on('resize', () => overlay.fitWindow());
   // The key-up goes to another program: letting go of the window counts as letting go of Alt.
   window.on('blur', () => letGoOfAlt('the window lost focus'));
