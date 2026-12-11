@@ -1,6 +1,7 @@
 import type { OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
+import type { GameViewCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 
 /** Messages the main process pushes to a window, by channel name, with their payload. */
@@ -10,6 +11,9 @@ export interface EventChannels {
 
   /** A click in this slot's game page: its pane takes the focus. */
   'game-views:focused': { slotId: string };
+
+  /** Who entered or left the game in this slot's game page. */
+  'game-views:character': GameViewCharacter;
 
   /** F1–F4 and Alt from a game page that has the keyboard. */
   'game-views:key': GameViewKey;

@@ -1,5 +1,7 @@
+import { followCharacter } from '@main/game/followCharacter';
 import { logger } from '@main/logging/logger';
 import { namePage } from '@main/logging/pageNames';
+import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import { type BrowserWindow, shell, WebContentsView } from 'electron';
 import type { GameView } from './GameViews';
@@ -15,6 +17,8 @@ export interface GameViewEvents {
   onKey(key: GameViewKey): void;
   /** Alt as the page's real mouse events carry it. */
   onAltFromMouse(isHeld: boolean): void;
+  /** Who entered or left the game in the page. */
+  onCharacter(character: InGameCharacter | null): void;
 }
 
 /**
@@ -68,6 +72,7 @@ export function createGameView(
   });
   forwardShellKeys(webContents, events.onKey);
   followAltOnMouse(webContents, events.onAltFromMouse);
+  followCharacter(webContents, `game view ${slotId}`, logger, events.onCharacter);
   if (!isPackaged) addDevToolsHotkey(webContents);
 
   // The page's own failure is logged by did-fail-load; this only keeps the rejection handled.

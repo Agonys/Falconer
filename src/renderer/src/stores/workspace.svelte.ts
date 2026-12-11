@@ -1,9 +1,11 @@
 import { getLayout } from '@renderer/definitions/layouts';
 import { getViewAfterModeSwitch } from '@renderer/definitions/views';
 import { createFixtureSlots } from '@renderer/fixtures/createFixtureSlots';
+import { readGameVocation } from '@renderer/game/vocations';
 import type { Character } from '@renderer/types/character';
 import type { Slot } from '@renderer/types/slot';
 import { log } from '@renderer/utils/log';
+import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { LayoutId } from '@shared/workspace/layoutIds';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
 
@@ -200,6 +202,21 @@ export class Workspace {
   openSitePage(slotId: string): void {
     this.getSlot(slotId).isSitePageOpen = true;
     log.info(`site page opened in ${this.describeSlot(slotId)}`);
+  }
+
+  /**
+   * The slot's game page says who is in the game: its tile shows that character. Leaving keeps
+   * the last one shown, as the tile still stands for that account.
+   */
+  showInGameCharacter(slotId: string, inGame: InGameCharacter | null): void {
+    const character = this.getSlot(slotId).character;
+    if (!inGame || !character) return;
+
+    character.name = inGame.name;
+    character.level = inGame.level ?? character.level;
+    character.vocation = readGameVocation(inGame.vocation, character.level);
+    this.getSlot(slotId).rememberedName = inGame.name;
+    log.info(`${slotId}: in game as ${inGame.name}`, inGame);
   }
 
   toggleMode(characterId: string): void {

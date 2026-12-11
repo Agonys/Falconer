@@ -45,6 +45,7 @@ export function createPageLayers(window: BrowserWindow, isPackaged: boolean): Pa
           onClick: () => send('game-views:focused', { slotId }),
           onKey: forwardKey(`game view ${slotId}`),
           onAltFromMouse: followAlt(`game view ${slotId}`),
+          onCharacter: (character) => send('game-views:character', { slotId, character }),
         });
         overlayView.raise();
 

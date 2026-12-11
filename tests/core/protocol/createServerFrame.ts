@@ -10,6 +10,8 @@ export const TEST_TABLES: ProtocolTables = {
   clientVersion: '0.0.0+test',
   maskKey: 1_213_550_164,
   incoming: {
+    'creature-appear': 15,
+    'player-stats': 16,
     welcome: 7,
     'players-online': 3,
     'chat-message': 12,
@@ -17,7 +19,7 @@ export const TEST_TABLES: ProtocolTables = {
     'creature-disappear': 21,
     pong: 40,
   },
-  outgoing: { ping: 5, walk: 9 },
+  outgoing: { authenticate: 2, ping: 5, walk: 9 },
 };
 
 function maskedFrame(flags: number, body: Uint8Array, seed: number): Uint8Array {

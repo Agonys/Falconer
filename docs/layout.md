@@ -144,8 +144,9 @@ for now: settings are ported from the current app later, with the features they 
   keyboard follows the focused pane: into its game page, or back to the window for our own
   screens. F1–F4 are taken from the page; Alt is passed on and also reported.
 - Each game view loads the site in its slot's own saved partition (`persist:slot-1` to
-  `persist:slot-4`), so a sign-in survives a restart. The tiles still show fixture characters
-  until the game's own data is read.
+  `persist:slot-4`), so a sign-in survives a restart. Once a character is in the game, its
+  tile shows its real name, level and vocation, read from the page's own socket (`PageTap`);
+  everything else on the tile is still fixture data.
 - **Window size.** 1920×1080 is the standard: everything should look its best there.
   1600×900 is the preferred low end: it must still look right. 1280×720 is the absolute
   minimum: small flaws are accepted. At 1280×720 four tiles get ~180–215 px each, so they drop

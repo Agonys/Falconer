@@ -45,6 +45,9 @@
     const stopFocus = window.falconer.subscribe('game-views:focused', ({ slotId }) =>
       workspace.focusSlot(slotId),
     );
+    const stopCharacters = window.falconer.subscribe('game-views:character', ({ slotId, character }) =>
+      workspace.showInGameCharacter(slotId, character),
+    );
     const stopKeys = window.falconer.subscribe('game-views:key', ({ key, isDown }) => {
       if (key === ARRANGE_KEY) {
         arrangement.isAltHeld = isDown;
@@ -56,6 +59,7 @@
 
     return () => {
       stopFocus();
+      stopCharacters();
       stopKeys();
     };
   });

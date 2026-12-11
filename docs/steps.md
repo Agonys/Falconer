@@ -42,11 +42,12 @@ only, never the user's characters (entering logs a character out where it's play
 
 ## D. Core
 
-| #   | Step                                                                                                                              | Done when                                                  | Needs  | Real game? |
-| --- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------ | ---------- |
-| D1  | ✅ Protocol from Light: `frameCodec`, `xorMask`, decode/encode, taking the tables as a parameter (nothing built in)               | Light's codec tests pass with fixture tables               | A3, A4 |            |
-| D2  | ✅ Protocol extractor in `core` (`extractProtocol(fetchText)`); `pnpm protocol` prints with it                                    | Unit test on a saved chunk; the script reads the live site | D1     | read-only  |
-| D3  | `MessageRouter`, `defineHandler`, validators, `SessionState`, `GameSession` taking a `MessageSource` interface (no socket inside) | Router and session tests with a fake source                | D1     |            |
+| #   | Step                                                                                                                                                                                                  | Done when                                                  | Needs      | Real game?             |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ---------- | ---------------------- |
+| D1  | ✅ Protocol from Light: `frameCodec`, `xorMask`, decode/encode, taking the tables as a parameter (nothing built in)                                                                                   | Light's codec tests pass with fixture tables               | A3, A4     |                        |
+| D2  | ✅ Protocol extractor in `core` (`extractProtocol(fetchText)`); `pnpm protocol` prints with it                                                                                                        | Unit test on a saved chunk; the script reads the live site | D1         | read-only              |
+| D3  | ✅ `MessageRouter`, `defineHandler`, validators, `SessionState`, `GameSession` taking a `MessageSource` interface (no socket inside). For now the state holds only the player (name, level, vocation) | Router and session tests with a fake source                | D1         |                        |
+| D4  | ✅ `PageTap` (regular mode's source): the game view's socket through the debugger, decoded; the tile shows the character in game                                                                      | The tile shows the real name after Play                    | D2, D3, C3 | the user's own sign-in |
 
 ## E. Slots and sign-in
 
