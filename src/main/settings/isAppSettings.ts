@@ -1,4 +1,8 @@
-import { type AppSettings, isFrameRateLimit } from '@shared/settings/AppSettings';
+import {
+  type AppSettings,
+  isFrameRateLimit,
+  isSpellEffectOpacity,
+} from '@shared/settings/AppSettings';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -8,11 +12,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function isAppSettings(value: unknown): value is AppSettings {
   if (!isRecord(value) || !isRecord(value.gameViews)) return false;
 
-  const { floatingTexts, lighting, frameRateLimit, showFrameRate } = value.gameViews;
+  const { floatingTexts, lighting, spellEffectOpacity, frameRateLimit, showFrameRate } =
+    value.gameViews;
 
   return (
     typeof floatingTexts === 'boolean' &&
     typeof lighting === 'boolean' &&
+    isSpellEffectOpacity(spellEffectOpacity) &&
     isFrameRateLimit(frameRateLimit) &&
     typeof showFrameRate === 'boolean'
   );

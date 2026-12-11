@@ -3,6 +3,8 @@
     FRAME_RATE_LIMITS,
     type FrameRateLimit,
     type GameViewSettings,
+    SPELL_EFFECT_OPACITIES,
+    type SpellEffectOpacity,
   } from '@shared/settings/AppSettings';
   import ChoiceSetting from './ChoiceSetting.svelte';
   import SettingsSection from './SettingsSection.svelte';
@@ -20,6 +22,14 @@
     label: limit ? String(limit) : 'Game',
     title: limit ? `${limit} frames per second` : 'As the game sets it: 60 frames per second',
   }));
+
+  const SPELL_EFFECT_CHOICES = SPELL_EFFECT_OPACITIES.map((opacity: SpellEffectOpacity) => ({
+    value: opacity,
+    label: opacity ? `${opacity}%` : 'Game',
+    title: opacity
+      ? `Spell effects at ${opacity}% opacity in every game view`
+      : 'As each game view sets it in the game’s Options',
+  }));
 </script>
 
 <SettingsSection title="Map">
@@ -34,6 +44,13 @@
     description="Darkness below ground and in caves, with the light of characters, torches and spells. Off: the map is fully lit everywhere."
     isOn={settings.lighting}
     onToggle={(lighting) => onChange({ lighting })}
+  />
+  <ChoiceSetting
+    title="Spell effects"
+    description="How see-through spell effects and missiles are, so you can follow the fight under them. Game: as each game view's own Options set it."
+    choices={SPELL_EFFECT_CHOICES}
+    chosen={settings.spellEffectOpacity}
+    onChoose={(spellEffectOpacity) => onChange({ spellEffectOpacity })}
   />
 </SettingsSection>
 

@@ -5,7 +5,13 @@ import { describe, expect, it } from 'vitest';
 describe('sanitizeAppSettings', () => {
   it('keeps valid stored settings', () => {
     const stored = {
-      gameViews: { floatingTexts: false, lighting: false, frameRateLimit: 20, showFrameRate: true },
+      gameViews: {
+        floatingTexts: false,
+        lighting: false,
+        spellEffectOpacity: 50,
+        frameRateLimit: 20,
+        showFrameRate: true,
+      },
     };
 
     expect(sanitizeAppSettings(stored)).toEqual(stored);
@@ -13,12 +19,19 @@ describe('sanitizeAppSettings', () => {
 
   it('gives a wrong field its default and keeps the others', () => {
     const stored = {
-      gameViews: { floatingTexts: false, lighting: false, frameRateLimit: 25, showFrameRate: true },
+      gameViews: {
+        floatingTexts: false,
+        lighting: false,
+        spellEffectOpacity: 45,
+        frameRateLimit: 25,
+        showFrameRate: true,
+      },
     };
 
     expect(sanitizeAppSettings(stored).gameViews).toEqual({
       floatingTexts: false,
       lighting: false,
+      spellEffectOpacity: DEFAULT_APP_SETTINGS.gameViews.spellEffectOpacity,
       frameRateLimit: DEFAULT_APP_SETTINGS.gameViews.frameRateLimit,
       showFrameRate: true,
     });
