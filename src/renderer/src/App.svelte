@@ -4,6 +4,7 @@
   import SettingsWindow from '@renderer/shell/settings/SettingsWindow.svelte';
   import TileRow from '@renderer/shell/topBar/TileRow.svelte';
   import { arrangement } from '@renderer/stores/arrangement.svelte';
+  import { gameViewAreas, syncKeyboard } from '@renderer/stores/gameViewAreas.svelte';
   import { settingsStore } from '@renderer/stores/settings.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import { log } from '@renderer/utils/log';
@@ -20,7 +21,50 @@
       .catch((error: unknown) => log.error('workspace could not be saved', preferences, error));
   });
 
+  // Native game views follow their panes.
+  $effect(() => gameViewAreas.sync());
+  $effect(() => syncKeyboard());
+
+  // A game page with the keyboard: a click in it focuses its pane, and F1–F4 and Alt still work.
+  $effect(() => {
+    const stopFocus = window.falconer.subscribe('game-views:focused', ({ slotId }) =>
+      workspace.focusSlot(slotId),
+    );
+    const stopKeys = window.falconer.subscribe('game-views:key', ({ key, isDown }) => {
+      if (key === ARRANGE_KEY) {
+        arrangement.isAltHeld = isDown;
+        log.info(`Alt ${isDown ? 'held' : 'let go'} in a game page`);
+      } else if (isDown) {
+        pressTileKey(key);
+      }
+    });
+
+    return () => {
+      stopFocus();
+      stopKeys();
+    };
+  });
+
+  /** The Nth tile, the same as clicking it; false for any other key. */
+  function pressTileKey(key: string): boolean {
+    const tileIndex = TILE_HOTKEYS.indexOf(key);
+    if (tileIndex < 0 || settingsStore.isOpen) return false;
+
+    workspace.focusTile(tileIndex);
+
+    return true;
+  }
+
   function followAltKey(event: MouseEvent): void {
+    // Hiding the game views puts this page under a still mouse, and Chromium sends it a move
+    // that says Alt is up: the page never saw the key go down, a game page did. A real move
+    // carries the true state.
+    const isStill = event.movementX === 0 && event.movementY === 0;
+    if (event.type === 'pointermove' && isStill) return;
+
+    if (arrangement.isAltHeld !== event.altKey) {
+      log.info(`Alt ${event.altKey ? 'held' : 'let go'}, read from a ${event.type}`);
+    }
     arrangement.isAltHeld = event.altKey;
   }
 
@@ -31,14 +75,9 @@
       return;
     }
 
-    if (settingsStore.isOpen) return;
     if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return;
 
-    const tileIndex = TILE_HOTKEYS.indexOf(event.key);
-    if (tileIndex < 0) return;
-
-    event.preventDefault();
-    workspace.focusTile(tileIndex);
+    if (pressTileKey(event.key)) event.preventDefault();
   }
 </script>
 

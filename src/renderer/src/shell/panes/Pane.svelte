@@ -74,7 +74,7 @@
     <!-- In the real app this is a transparent view above the game page, which takes the mouse. -->
     <div
       class={[
-        'absolute inset-0 z-2 flex cursor-grab flex-col items-center justify-center gap-1.5 rounded-md bg-surface/92 text-lg',
+        'absolute inset-0 z-2 flex cursor-grab flex-col items-center justify-center gap-1.5 rounded-md bg-surface text-lg',
         arrangement.draggedSlotId === slot.id && 'opacity-40',
       ]}
     >
@@ -91,10 +91,10 @@
     {@const view = getView(character.viewId)}
     {@const isRegular = character.mode === 'regular'}
     {#if isRegular && view.group === 'game'}
-      <GamePagePlaceholder {character} />
+      <GamePagePlaceholder slotId={slot.id} {character} />
     {:else if isRegular && view.group === 'insight' && !workspace.isSplit}
       <div class="flex h-full gap-0.5">
-        <GamePagePlaceholder {character} />
+        <GamePagePlaceholder slotId={slot.id} {character} />
         <InsightSidePanel {character} {view} />
       </div>
     {:else}

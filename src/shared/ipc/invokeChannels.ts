@@ -1,5 +1,6 @@
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
+import type { GameViewPlacement } from '@shared/views/GameViewPlacement';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
 
 /**
@@ -19,6 +20,12 @@ export interface InvokeChannels {
 
   /** Remembers them; sent whenever one of them changes. */
   'workspace:save': { request: WorkspacePreferences; response: undefined };
+
+  /** Where each slot's game view goes; sent whenever a pane moves, resizes or changes. */
+  'game-views:place': { request: GameViewPlacement[]; response: undefined };
+
+  /** The focused pane changed in the window: its game page, if it shows one, takes the keyboard. */
+  'game-views:focus': { request: { slotId: string }; response: undefined };
 
   /** The update badge's status when the window loads; changes come as `app:update-status-changed`. */
   'app:update-status': { request: null; response: AppUpdateStatus };

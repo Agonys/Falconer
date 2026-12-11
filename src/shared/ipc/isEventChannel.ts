@@ -4,6 +4,8 @@ import type { EventChannel } from './eventChannels';
 const EVENT_CHANNEL_NAMES: Record<EventChannel, true> = {
   'update:state-changed': true,
   'app:update-status-changed': true,
+  'game-views:focused': true,
+  'game-views:key': true,
 };
 
 export function isEventChannel(name: string): name is EventChannel {

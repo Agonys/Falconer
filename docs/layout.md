@@ -80,9 +80,13 @@ purpose; open question 12).
   show, as in Huntera Multiview, and their tiles swap too. While Alt is held, every pane shows a cover with the character's name, so the drag
   doesn't reach the game.
 
-In the real app the game pages are native views that take the mouse. So while Alt is held, a
-transparent view covers the panes and handles the drag, like Multiview's overlay. Alt is
-watched on every view's `before-input-event`, since any of them may have the keyboard. Losing
+The game pages are native views that take the mouse. So while Alt is held (2 or 4 panes) they
+are hidden and the panes' name covers take the drag; the pages stay loaded. Whether an overlay
+view should cover them instead, as in Multiview, is decided with C4. Alt is watched on every
+game view's `before-input-event` (and passed on to the page), since any of them may have the
+keyboard; hiding a page that has the keyboard gives it back to the window, so the key-up isn't
+lost. A mouse move that didn't move doesn't count: hiding the views sends the window one, and it
+can't know Alt is down. Losing
 the window's focus counts as letting go of Alt, because the key-up then goes elsewhere. Hold Alt
 and drag as many panes as you like: during a drag the window gets no key events, so the Alt
 state is also read from every mouse and drag event, not only from key-down and key-up. The
@@ -117,15 +121,24 @@ for now: settings are ported from the current app later, with the features they 
   is built from them: pages on the left, and on each page a list of switches and choices. Values
   are saved in the data folder. (The prototype's switch and choice controls were dropped in C1,
   unused; they are in the git history.)
-- The window is a modal over the panes. Game pages are native views that nothing can be drawn
-  over, so the real app hides them while it is open (step C4).
+- The window is a modal over the panes. The window's own page can't draw over native views, so
+  for now the game views hide while it is open (they stay loaded). Step C4 decides how modals
+  and menus go over them: Multiview drew them in a transparent overlay view above the game.
 
 ## What the panes demand of the code
 
-- **Native views.** A regular pane's game page is a `WebContentsView`, drawn above the HTML.
-  The window measures each pane and sends the rectangles; the main process positions one view
-  per regular pane. The focus frame is drawn _around_ the view (padding), never over it. A click
-  into a game page focuses its pane (`webContents` `focus` event).
+- **Native views.** A regular character's game page is a `WebContentsView`, drawn above the
+  window's page. The window marks the area the page covers in its pane, measures it
+  (`ResizeObserver`, and again whenever the panes change) and sends the rectangles; main places
+  one view per regular character (`GameViews`). A regular character off screen, or behind an
+  Insight view in 2/4 panes, keeps its page loaded and hidden; a character switched to minimal
+  closes it. The focus frame is drawn _around_ the view (padding), never over it.
+- **Focus and keys with native views.** A click in a game page (`before-mouse-event`, not the
+  `focus` event: a page also takes the keyboard by itself when it loads) focuses its pane. The
+  keyboard follows the focused pane: into its game page, or back to the window for our own
+  screens. F1–F4 are taken from the page; Alt is passed on and also reported.
+- **For now** (step C3) each game view shows the site's login page in a session kept only in
+  memory, so nothing is signed in or remembered. Step E2 gives each slot its own saved partition.
 - **Window size.** 1920×1080 is the standard: everything should look its best there.
   1600×900 is the preferred low end: it must still look right. 1280×720 is the absolute
   minimum: small flaws are accepted. At 1280×720 four tiles get ~180–215 px each, so they drop
