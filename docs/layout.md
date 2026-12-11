@@ -71,6 +71,28 @@ pane at a time has the **focus**: a coloured frame, and the same colour on its t
   not while Settings is open. One shared function reads them (`readShellShortcut`). The game
   itself uses none of them. Ctrl+5 (Multiview's Live page) has no counterpart yet.
 
+## Switching without flicker
+
+A game view must never be seen while it changes size: its page lays itself out again, the zoom
+arrives after the size, and the map is black until it has drawn. As in Multiview
+(`docs/decisions/app/stacked-game-views.md` there), `GameViews` in main does:
+
+- **In one pane, the other views wait behind the shown one**, at its size and full zoom. Picking
+  another slot (a tile, F1–F4, Ctrl+1–4) only brings its view to the front: nothing resizes.
+- **A view that appears, changes zoom or jumps in size** (by more than a quarter: a layout
+  change, not dragging the window's edge) gets a cover over its new pane first, and over where
+  it was, so it doesn't show in the gaps between the new panes. Once the cover is drawn the views
+  move; the cover then shrinks to the new panes, and goes once each page has drawn 3 frames at
+  its new size (1 s at most). A newer placement replaces one still waiting.
+- **The covers are a transparent page with solid boxes** in the game page's own background
+  (`createPaneCovers`), above the game views and below the overlay. A page under one is still on
+  screen for Chromium, so it gets its new size; a hidden page, or one outside the window, only
+  gets it once shown, which is the flicker this avoids. A plain native view draws nothing over a
+  game view on Linux.
+
+Measured under Xvfb (software drawing): 200–300 ms covered going to or from full size, none
+between full-size slots.
+
 ## Tiles (top row)
 
 - Outfit, name, level, activity and place. Narrow tiles drop the activity and place, then the

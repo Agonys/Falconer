@@ -16,7 +16,7 @@ export function createGameViewHandlers(gameViews: GameViews): GameViewHandlers {
     'game-views:place': {
       isValidRequest: isGameViewPlacements,
       handle: (placements) => {
-        gameViews.place(placements);
+        void gameViews.place(placements);
 
         return undefined;
       },

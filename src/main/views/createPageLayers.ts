@@ -8,6 +8,7 @@ import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import type { BrowserWindow } from 'electron';
 import { createGameView } from './createGameView';
 import { createOverlayView } from './createOverlayView';
+import { createPaneCovers } from './createPaneCovers';
 import { GameViews } from './GameViews';
 import { Overlay } from './Overlay';
 
@@ -48,6 +49,9 @@ export function createPageLayers(
   };
 
   const overlayView = createOverlayView(window, isPackaged, forwardKey('overlay'));
+  // Above the game views, below the overlay (`keepOnTop`).
+  const covers = createPaneCovers(window);
+  overlayView.raise();
   const gameViews = new GameViews(
     {
       createView: (slotId) => {
@@ -61,11 +65,17 @@ export function createPageLayers(
             windowSpots: windowSpots.current,
           }),
         });
+        covers.raise();
         overlayView.raise();
 
         return view;
       },
       focusShell: () => window.webContents.focus(),
+      cover: (areas) => covers.show(areas),
+      keepOnTop: () => {
+        covers.raise();
+        overlayView.raise();
+      },
     },
     logger,
   );

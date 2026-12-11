@@ -17,6 +17,42 @@ const SITE_URL = 'https://huntera.com.br';
 
 const BACKGROUND_COLOR = '#0b0d10';
 
+/** innerWidth and innerHeight round the view's size over the zoom. */
+const SIZE_TOLERANCE_PX = 2;
+/** Its own world: the page's scripts can't wrap what it calls. */
+const MEASURE_WORLD_ID = 1001;
+
+/**
+ * Once the page has the view's size at its zoom and has drawn `frameCount` frames at it, as in
+ * Multiview (`waitForViewSize`); or after `timeoutMs`, or at once for a page that is gone.
+ */
+function waitForSize(view: WebContentsView, frameCount: number, timeoutMs: number): Promise<void> {
+  const { webContents } = view;
+  if (webContents.isDestroyed()) return Promise.resolve();
+
+  const { width, height } = view.getBounds();
+  const zoom = webContents.getZoomFactor();
+  const code = `new Promise((resolve) => {
+    let framesAtSize = 0;
+    const isSized = () =>
+      Math.abs(innerWidth - ${width / zoom}) <= ${SIZE_TOLERANCE_PX} &&
+      Math.abs(innerHeight - ${height / zoom}) <= ${SIZE_TOLERANCE_PX};
+    const onFrame = () => {
+      framesAtSize = isSized() ? framesAtSize + 1 : 0;
+      if (framesAtSize >= ${frameCount}) resolve();
+      else requestAnimationFrame(onFrame);
+    };
+    requestAnimationFrame(onFrame);
+  })`;
+  const sized = webContents.executeJavaScriptInIsolatedWorld(MEASURE_WORLD_ID, [{ code }]).then(
+    () => undefined,
+    () => undefined,
+  );
+  const timedOut = new Promise<void>((resolve) => setTimeout(resolve, timeoutMs));
+
+  return Promise.race([sized, timedOut]);
+}
+
 export interface GameViewEvents {
   /** A click in the page: its pane takes the focus. */
   onClick(): void;
@@ -109,6 +145,10 @@ export function createGameView(
       applyZoom();
     },
     pageId: webContents.id,
+    bringToFront: () => {
+      if (!window.isDestroyed()) window.contentView.addChildView(view);
+    },
+    waitForSize: (frameCount, timeoutMs) => waitForSize(view, frameCount, timeoutMs),
     applySettings: (settings) => tweaks.applySettings(settings),
     applyWindowSpots: (spots) => tweaks.applyWindowSpots(spots),
     isFocused: () => webContents.isFocused(),
