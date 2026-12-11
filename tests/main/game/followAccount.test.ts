@@ -16,10 +16,11 @@ function setUp(body = LIST_BODY) {
     send: vi.fn(async () => ({ body, base64Encoded: false })),
   };
   const accounts: (SiteAccount | null)[] = [];
+  const loggerRef = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   followAccount(
     { devTools, onRouteChange: (listener) => (changeRoute = listener) },
     'game view slot-1',
-    { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+    loggerRef,
     (account) => accounts.push(account),
   );
 
@@ -30,7 +31,15 @@ function setUp(body = LIST_BODY) {
     await vi.waitFor(() => undefined);
   };
 
-  return { devTools, accounts, loadList, changeRoute: (url: string) => changeRoute(url) };
+  const logger = loggerRef;
+  return {
+    devTools,
+    accounts,
+    loadList,
+    logger,
+    emit: (method: string, params: Record<string, unknown>) => emit(method, params),
+    changeRoute: (url: string) => changeRoute(url),
+  };
 }
 
 describe('followAccount', () => {
@@ -69,6 +78,58 @@ describe('followAccount', () => {
     changeRoute('https://huntera.com.br/characters');
 
     expect(accounts).toEqual([null]);
+  });
+});
+
+describe("followAccount, the site's sign-in check", () => {
+  const AUTH_URL = 'https://huntera.com.br/api/auth/me';
+
+  it('logs why a failed check puts the page on its login form', async () => {
+    const { devTools, emit, logger } = setUp('{"error":"rate_limited"}');
+    emit('Network.requestWillBeSent', {
+      requestId: 'me',
+      request: { url: AUTH_URL, method: 'GET' },
+    });
+    emit('Network.responseReceived', {
+      requestId: 'me',
+      response: { url: AUTH_URL, status: 429, headers: { 'Retry-After': '30' } },
+    });
+    emit('Network.loadingFinished', { requestId: 'me' });
+
+    await vi.waitFor(() => expect(logger.warn).toHaveBeenCalled());
+    expect(devTools.send).toHaveBeenCalledWith('Network.getResponseBody', { requestId: 'me' });
+    expect(logger.warn).toHaveBeenCalledWith(
+      expect.stringContaining('sign-in check failed'),
+      'HTTP 429, error "rate_limited", retry after 30 s',
+    );
+  });
+
+  it('logs a check that got no answer', () => {
+    const { emit, logger } = setUp();
+    emit('Network.requestWillBeSent', {
+      requestId: 'me',
+      request: { url: AUTH_URL, method: 'GET' },
+    });
+    emit('Network.loadingFailed', { requestId: 'me', errorText: 'net::ERR_CONNECTION_RESET' });
+
+    expect(logger.warn).toHaveBeenCalledWith(
+      expect.stringContaining('got no answer'),
+      'net::ERR_CONNECTION_RESET',
+    );
+  });
+
+  it('reads nothing of a check that passed', async () => {
+    const { devTools, emit, logger } = setUp();
+    emit('Network.requestWillBeSent', {
+      requestId: 'me',
+      request: { url: AUTH_URL, method: 'GET' },
+    });
+    emit('Network.responseReceived', { requestId: 'me', response: { url: AUTH_URL, status: 200 } });
+    emit('Network.loadingFinished', { requestId: 'me' });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(devTools.send).not.toHaveBeenCalled();
+    expect(logger.warn).not.toHaveBeenCalled();
   });
 });
 

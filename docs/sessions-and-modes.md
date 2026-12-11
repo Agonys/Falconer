@@ -35,6 +35,13 @@ logs out on the site's page there and signs in with the other one.
 
 - **Logged in or not** comes from the site's page itself: its character list means logged in,
   its login or front page means not (`followAccount`).
+- **The site's page shows its login form whenever its sign-in check fails**, not only when
+  signed out: `loadMe()` asks `/api/auth/me`, and any failure (no answer, rate limit, server
+  error, refusal) sets nobody signed in, though the cookie stays. `followAccount` logs why
+  ("the site's sign-in check failed": status, the answer's `error` code, `retry-after`).
+- **The login cookie is written to disk as soon as it changes** (`keepSignInSaved`): Chromium
+  otherwise batches cookie writes for about 30 s, so a sign-in followed by a crash or a killed
+  process would be lost.
 - **The name** shown for a slot that isn't in game is the account's last character played,
   only while the account is logged in. It's read from the site's own `/api/characters` answer
   when its page shows the character list (most recently played first, as the page selects it),

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { attachDevTools } from '@main/game/attachDevTools';
 import { followAccount } from '@main/game/followAccount';
 import { followCharacter } from '@main/game/followCharacter';
+import { keepSignInSaved } from '@main/game/keepSignInSaved';
 import { type PageTweaksState, runPageTweaks } from '@main/game/runPageTweaks';
 import { logger } from '@main/logging/logger';
 import { namePage } from '@main/logging/pageNames';
@@ -117,6 +118,7 @@ export function createGameView(
     applyZoom();
   });
   forwardShellKeys(webContents, events.onKey);
+  keepSignInSaved(webContents.session, `slot ${slotId}`, logger);
   const devTools = attachDevTools(webContents, `game view ${slotId}`, logger);
   followCharacter(webContents, devTools, `game view ${slotId}`, logger, events.onCharacter);
   followAccount(
