@@ -142,12 +142,17 @@ Vitest. Tests live in `tests/`, mirroring `src/`: the tests for
 ## Git workflow
 
 - Work on a branch (`feat/…`, `fix/…`, `docs/…`), not on `main` unless the user says so.
+- **A new branch starts from an up-to-date `main`.** The one exception: a variant built on a
+  feature that already has its own branch starts from that branch. The branch it started from
+  is its **parent**.
 - The user edits files too: check `git status` first, never revert their changes.
-- **When a task is done and checked** (`pnpm check` passes, and the app was run where the
-  change shows, see "Checking in the real app"): squash the branch into one commit, merge it
-  into `main` (fast-forward), delete the branch and push, without asking. Never merge half-done
-  or failing work: gate the merge on the check in one command (`set -e`), never chain it with
-  `;`.
+- **When a task is done and working** (`pnpm check` passes, and the app was run where the
+  change shows, see "Checking in the real app"), end your message with
+  **REQUIRED MANUAL VERIFICATION**: what to check, and how. Then wait. Don't merge before the
+  user confirms it works.
+- **Once the user confirms**: squash-merge the branch into its parent as one commit, delete the
+  branch, and push when the parent is `main`. Never merge half-done or failing work: gate the
+  merge on the check in one command (`set -e`), never chain it with `;`.
 - **Ask first** before publishing a GitHub release (`-test` ones too), changing the repo's
   visibility, force-pushing or rewriting pushed history.
 - Commit messages: `feat: …`, `fix: …`, `docs: …`, `build: …`, saying what the player or
@@ -186,7 +191,8 @@ Handlers are written from real messages, never guessed:
   socket to `logs/socket-<character>-<time>.jsonl` there, decoded. Those files show each
   message's exact shape. They stay out of this repo.
 - Light (`~/Workspace/huntera-light`) has the handlers for many messages already; its `core` is
-  where ours came from.
+  where ours came from. Its `docs/decisions/` explains the protocol (`protocol.md`), sign-in
+  (`login.md`, `device-fingerprint.md`) and why connections live in main.
 - A message nobody handles is counted in `SessionState.unhandledCounts`.
 
 ## Styling

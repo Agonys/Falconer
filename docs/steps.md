@@ -26,6 +26,12 @@ request, for regular mode only:
 Still fixture data: XP/h, profit, waste and session time (H1), the activity's duration, the
 outfit. Next, as last discussed: C5, C6, then E and H1. Ask the user which.
 
+Waiting on the user, 2026-12-11:
+
+- Confirming `9407cb9` in the game (see above).
+- Moving the folder map out of `AGENT.md` into `docs/folders.md`, as a list, to make
+  `AGENT.md` cheaper to read. Proposed, not started; it waits for this branch to be merged.
+
 ## A. Foundations
 
 | #   | Step                                                                                                                                                                  | Done when                                                                   | Needs | Real game? |
