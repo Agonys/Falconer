@@ -26,10 +26,10 @@ export function createInvokeListener<Channel extends InvokeChannel>(
 
   return async (event, request) => {
     if (!isTrustedSender(event.sender)) {
-      refuse("not from its window", { sender: event.sender.id });
+      refuse('not from its window', { sender: event.sender.id });
     }
     if (!handler.isValidRequest(request)) {
-      refuse("invalid request", request);
+      refuse('invalid request', request);
     }
 
     try {

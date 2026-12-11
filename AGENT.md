@@ -43,8 +43,9 @@ export function getView(viewId: string): ViewDefinition {
 ```
 
 An `if` whose body is one short statement stays on one line without braces
-(`if (!view) throw …;`, `if (!focused) return;`). When it doesn't fit in one line (100
-characters), it gets braces instead of wrapping the body onto the next line.
+(`if (!view) throw …;`, `if (!focused) return;`). Only when it's clearly short: a line that
+only just fits the 100 characters gets braces too, never a wrapped body. Guards side by side
+take the same form: when one needs braces, its neighbours get them as well.
 
 ## Commands
 
