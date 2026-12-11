@@ -1,11 +1,11 @@
 import { getLayout } from '@renderer/definitions/layouts';
 import { getViewAfterModeSwitch } from '@renderer/definitions/views';
-import { createFixtureSlots } from '@renderer/fixtures/createFixtureSlots';
 import { readGameVocation } from '@renderer/game/vocations';
 import type { Character } from '@renderer/types/character';
 import type { PartyMember } from '@renderer/types/partyMember';
 import type { Slot } from '@renderer/types/slot';
 import { log } from '@renderer/utils/log';
+import type { SiteAccount } from '@shared/views/GameViewAccount';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { LayoutId } from '@shared/workspace/layoutIds';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
@@ -16,19 +16,28 @@ function createEnteredCharacter(slotId: string, name: string): Character {
     id: `character-${slotId}`,
     name,
     vocation: 'None',
-    level: 0,
+    level: null,
     isPartyLeader: false,
     activity: '',
     place: '',
     mode: 'regular',
     viewId: 'game',
-    healthPercent: 0,
-    manaPercent: 0,
-    experiencePerHour: 0,
-    profitPerHour: 0,
-    wastePerHour: 0,
-    sessionMinutes: 0,
+    experiencePerHour: null,
+    profitPerHour: null,
+    wastePerHour: null,
+    sessionMinutes: null,
   };
+}
+
+/** The four slots at start: nothing is known until a slot's page says (docs/layout.md). */
+export function createEmptySlots(): Slot[] {
+  return [1, 2, 3, 4].map((number) => ({
+    id: `slot-${number}`,
+    character: null,
+    isLoggedIn: false,
+    rememberedName: null,
+    isSitePageOpen: false,
+  }));
 }
 
 /** What Ctrl+` goes back to after Ctrl+1–4. */
@@ -121,29 +130,15 @@ export class Workspace {
   }
 
   /**
-   * The rail's party list. Once a character is in the game it's the game's own party (the
-   * focused slot's, else the first in the game's), or that character alone when solo. Before
-   * that, the fixture characters stand in for it.
+   * The rail's party list: the game's own party (the focused slot's, else the first in the
+   * game's), or that character alone when solo. Empty while nobody is in the game.
    */
   get partyMembers(): PartyMember[] {
     const focusedName = this.focusedCharacter?.name;
     const slotId = this.inGame[this.focusedSlotId]
       ? this.focusedSlotId
       : Object.keys(this.inGame)[0];
-    if (!slotId) {
-      return [...this.characters]
-        .sort((first, second) => first.id.localeCompare(second.id))
-        .map((character) => ({
-          id: character.id,
-          name: character.name,
-          vocation: character.vocation,
-          level: character.level,
-          healthPercent: character.healthPercent,
-          manaPercent: character.manaPercent,
-          isLeader: character.isPartyLeader,
-          isFocused: character.name === focusedName,
-        }));
-    }
+    if (!slotId) return [];
 
     const inGame = this.inGame[slotId];
     const members = inGame.party ?? [
@@ -373,13 +368,26 @@ export class Workspace {
     character.name = inGame.name;
     character.level = inGame.level ?? character.level;
     character.vocation = readGameVocation(inGame.vocation, character.level);
-    character.healthPercent = inGame.healthPercent ?? character.healthPercent;
-    character.manaPercent = inGame.manaPercent ?? character.manaPercent;
     character.isPartyLeader = inGame.isPartyLeader;
     character.activity = inGame.huntName ? 'Hunting' : inGame.isInCity ? 'In town' : '';
     character.place = inGame.huntName ?? '';
     slot.rememberedName = inGame.name;
     slot.isLoggedIn = true;
+  }
+
+  /**
+   * The slot's page is on the site's character list (its last character is shown until one
+   * enters the game), or on its login page (signed out: the name is no longer shown).
+   */
+  showAccount(slotId: string, account: SiteAccount | null): void {
+    const slot = this.getSlot(slotId);
+    slot.isLoggedIn = account !== null;
+    if (account?.lastPlayedName) slot.rememberedName = account.lastPlayedName;
+    log.info(
+      account
+        ? `${slotId}: logged in, last played ${account.lastPlayedName ?? 'nobody'}`
+        : `${slotId}: signed out`,
+    );
   }
 
   toggleMode(characterId: string): void {
@@ -409,4 +417,4 @@ export class Workspace {
   }
 }
 
-export const workspace = new Workspace(createFixtureSlots());
+export const workspace = new Workspace(createEmptySlots());

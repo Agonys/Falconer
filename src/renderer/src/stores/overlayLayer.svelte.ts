@@ -84,7 +84,8 @@ class OverlayLayer {
       if (!element) return [];
 
       const { x, y, width, height } = measure(element);
-      const name = slot.character?.name ?? slot.rememberedName ?? 'Not logged in';
+      const accountName = slot.isLoggedIn ? (slot.rememberedName ?? 'Logged in') : 'Not logged in';
+      const name = slot.character?.name ?? accountName;
 
       return [{ slotId: slot.id, name, bounds: { x: x - area.x, y: y - area.y, width, height } }];
     });

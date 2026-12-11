@@ -36,8 +36,11 @@ logs out on the site's page there and signs in with the other one.
 - **Logged in or not** comes from the site's login cookie (`tw_session`) in the partition: only
   whether it exists, never its value. The site may still refuse it (after a password change, for
   example); the page then shows its login form.
-- **The name** shown for a slot that isn't in game is the last character played there,
-  remembered by the app, and only while the account is logged in.
+- **The name** shown for a slot that isn't in game is the account's last character played,
+  only while the account is logged in. It's read from the site's own `/api/characters` answer
+  when its page shows the character list (most recently played first, as the page selects it),
+  through the DevTools protocol already attached to the page: Falconer sends nothing. The page's
+  router going to `/` or `/login` means signed out (`followAccount`).
 - **Nothing loads until asked.** A slot with no character in game shows our own screen; the
   site's page (character list or login form) loads after one click or Enter.
 

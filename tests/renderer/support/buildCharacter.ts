@@ -12,8 +12,6 @@ export function buildCharacter(overrides: Partial<Character> = {}): Character {
     place: 'Rat Den',
     mode: 'regular',
     viewId: 'game',
-    healthPercent: 100,
-    manaPercent: 100,
     experiencePerHour: 0,
     profitPerHour: 0,
     wastePerHour: 0,

@@ -71,13 +71,22 @@
     <button
       type="button"
       class={selectClass}
-      title="Focus {character.name}, level {character.level}: {character.activity}, {character.place}"
+      title={[
+        `Focus ${character.name}`,
+        character.level !== null && `level ${character.level}`,
+        character.activity,
+        character.place,
+      ]
+        .filter(Boolean)
+        .join(', ')}
       onclick={() => workspace.focusSlot(slot.id)}
     >
       <span class={portraitClass}>{abbreviateVocation(character.vocation)}</span>
       <span class={textColumnClass}>
         <span class={nameClass}>{character.name}</span>
-        <span class="text-ink-muted">Level {character.level}</span>
+        {#if character.level !== null}
+          <span class="text-ink-muted">Level {character.level}</span>
+        {/if}
       </span>
       <!-- Narrow tiles drop the least needed parts first: activity, then the portrait. -->
       <span class="{textColumnClass} ml-auto flex-none items-end @max-[280px]/tile:hidden">

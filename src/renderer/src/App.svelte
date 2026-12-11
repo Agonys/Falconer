@@ -47,6 +47,9 @@
     const stopCharacters = window.falconer.subscribe('game-views:character', ({ slotId, character }) =>
       workspace.showInGameCharacter(slotId, character),
     );
+    const stopAccounts = window.falconer.subscribe('game-views:account', ({ slotId, account }) =>
+      workspace.showAccount(slotId, account),
+    );
     const stopKeys = window.falconer.subscribe('game-views:key', (pressed) => {
       if (pressed.key === 'shortcut') {
         runShortcut(pressed.shortcut);
@@ -60,6 +63,7 @@
     return () => {
       stopFocus();
       stopCharacters();
+      stopAccounts();
       stopKeys();
     };
   });

@@ -49,8 +49,6 @@ describe('showInGameCharacter', () => {
       name: 'Sekional',
       level: 226,
       vocation: 'Master Sorcerer',
-      healthPercent: 80,
-      manaPercent: 35,
       activity: 'Hunting',
       place: 'Rat Cellars',
     });
@@ -113,13 +111,11 @@ describe('partyMembers', () => {
     expect(workspace.partyMembers.map(({ name }) => name)).toEqual(['Sekional']);
   });
 
-  it('goes back to the stand-ins when the last character leaves', () => {
+  it('is empty once the last character leaves', () => {
     const workspace = createTestWorkspace();
     workspace.showInGameCharacter('slot-1', inGame());
     workspace.showInGameCharacter('slot-1', null);
 
-    const characterIds = workspace.characters.map(({ id }) => id).sort();
-
-    expect(workspace.partyMembers.map(({ id }) => id)).toEqual(characterIds);
+    expect(workspace.partyMembers).toEqual([]);
   });
 });

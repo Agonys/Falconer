@@ -55,6 +55,7 @@ export function createPageLayers(
           onClick: () => send('game-views:focused', { slotId }),
           onKey: forwardKey(`game view ${slotId}`),
           onCharacter: (character) => send('game-views:character', { slotId, character }),
+          onAccount: (account) => send('game-views:account', { slotId, account }),
           getTweaksState: () => ({
             settings: settings.current.gameViews,
             windowSpots: windowSpots.current,

@@ -1,6 +1,7 @@
 import type { OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
+import type { GameViewAccount } from '@shared/views/GameViewAccount';
 import type { GameViewCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 
@@ -14,6 +15,9 @@ export interface EventChannels {
 
   /** Who entered or left the game in this slot's game page. */
   'game-views:character': GameViewCharacter;
+
+  /** The account in this slot's page: its last character from the site's list, or signed out. */
+  'game-views:account': GameViewAccount;
 
   /** F1–F4 and Alt from a game page that has the keyboard. */
   'game-views:key': GameViewKey;

@@ -1,9 +1,12 @@
 import { join } from 'node:path';
 
+import { attachDevTools } from '@main/game/attachDevTools';
+import { followAccount } from '@main/game/followAccount';
 import { followCharacter } from '@main/game/followCharacter';
 import { type PageTweaksState, runPageTweaks } from '@main/game/runPageTweaks';
 import { logger } from '@main/logging/logger';
 import { namePage } from '@main/logging/pageNames';
+import type { SiteAccount } from '@shared/views/GameViewAccount';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import { type BrowserWindow, shell, WebContentsView } from 'electron';
@@ -20,6 +23,8 @@ export interface GameViewEvents {
   onKey(key: GameViewKey): void;
   /** Who entered or left the game in the page. */
   onCharacter(character: InGameCharacter | null): void;
+  /** The account's last character from the site's list, or null once signed out. */
+  onAccount(account: SiteAccount | null): void;
   /** What the page's tweaks start with. */
   getTweaksState(): PageTweaksState;
 }
@@ -76,7 +81,20 @@ export function createGameView(
     applyZoom();
   });
   forwardShellKeys(webContents, events.onKey);
-  followCharacter(webContents, `game view ${slotId}`, logger, events.onCharacter);
+  const devTools = attachDevTools(webContents, `game view ${slotId}`, logger);
+  followCharacter(webContents, devTools, `game view ${slotId}`, logger, events.onCharacter);
+  followAccount(
+    {
+      devTools,
+      onRouteChange: (listener) =>
+        webContents.on('did-navigate-in-page', (_event, url, isMainFrame) => {
+          if (isMainFrame) listener(url);
+        }),
+    },
+    `game view ${slotId}`,
+    logger,
+    events.onAccount,
+  );
   const tweaks = runPageTweaks(webContents, `game view ${slotId}`, events.getTweaksState, logger);
   if (!isPackaged) addDevToolsHotkey(webContents);
 

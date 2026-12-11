@@ -9,19 +9,28 @@
   let { character }: Props = $props();
 
   const MINUTES_PER_HOUR = 60;
+  /** Nothing measured yet. */
+  const UNKNOWN = '—';
 
-  const sessionLength = $derived(
-    `${Math.floor(character.sessionMinutes / MINUTES_PER_HOUR)}h ${character.sessionMinutes % MINUTES_PER_HOUR}m`,
-  );
+  function formatAmount(value: number | null): string {
+    return value === null ? UNKNOWN : formatCompactNumber(value);
+  }
+
+  function formatLength(minutes: number | null): string {
+    if (minutes === null) return UNKNOWN;
+
+    return `${Math.floor(minutes / MINUTES_PER_HOUR)}h ${minutes % MINUTES_PER_HOUR}m`;
+  }
+
   const statistics = $derived([
-    { label: 'XP/h', value: formatCompactNumber(character.experiencePerHour), isLoss: false },
+    { label: 'XP/h', value: formatAmount(character.experiencePerHour), isLoss: false },
     {
       label: 'Profit/h',
-      value: formatCompactNumber(character.profitPerHour),
-      isLoss: character.profitPerHour < 0,
+      value: formatAmount(character.profitPerHour),
+      isLoss: (character.profitPerHour ?? 0) < 0,
     },
-    { label: 'Waste/h', value: formatCompactNumber(character.wastePerHour), isLoss: false },
-    { label: 'Session', value: sessionLength, isLoss: false },
+    { label: 'Waste/h', value: formatAmount(character.wastePerHour), isLoss: false },
+    { label: 'Session', value: formatLength(character.sessionMinutes), isLoss: false },
   ]);
 </script>
 

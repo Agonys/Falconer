@@ -44,10 +44,11 @@ class GameViewAreas {
   }
 
   /**
-   * Every regular character keeps its page loaded, and so does a slot's site page once opened
-   * (the same view: Play there goes on into the game); only those with an area on screen show it.
-   * Settings and the Alt covers are drawn over them by the overlay view. Run from an effect: it
-   * reads everything that moves an area.
+   * A slot's page stays loaded once opened: the site's page, then the game it goes on to. A
+   * character in minimal mode keeps it too, hidden, until minimal mode has its own connection
+   * (step G3): closing the page would take the character out of the game. Only those with an
+   * area on screen show it. Settings and the Alt covers are drawn over them by the overlay view.
+   * Run from an effect: it reads everything that moves an area.
    */
   sync(): void {
     void this.sizeChanges;
@@ -56,9 +57,7 @@ class GameViewAreas {
 
     const zoom = workspace.isSplit ? SPLIT_ZOOM : 1;
     const placements: GameViewPlacement[] = workspace.slots
-      .filter(
-        (slot) => slot.character?.mode === 'regular' || (!slot.character && slot.isSitePageOpen),
-      )
+      .filter((slot) => slot.character !== null || slot.isSitePageOpen)
       .map((slot) => {
         const area = this.areas.get(slot.id);
 

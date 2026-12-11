@@ -3,7 +3,7 @@ import { GameSession } from '@core/session/GameSession';
 import type { Logger } from '@main/logging/logger';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { WebContents } from 'electron';
-import { attachDevTools } from './attachDevTools';
+import type { DevToolsClient } from './attachDevTools';
 import { PageTap } from './PageTap';
 import { toInGameCharacter } from './toInGameCharacter';
 
@@ -41,6 +41,7 @@ function logChanges(
  */
 export function followCharacter(
   page: WebContents,
+  devTools: DevToolsClient,
   name: string,
   logger: Logger,
   onCharacter: (character: InGameCharacter | null) => void,
@@ -82,7 +83,7 @@ export function followCharacter(
 
   const tap = new PageTap({
     name,
-    page: attachDevTools(page, name, logger),
+    page: devTools,
     readProtocol: () => extractProtocol(fetchText),
     logger,
     onEntry: (source) => new GameSession(source, (state) => report(toInGameCharacter(state))),
