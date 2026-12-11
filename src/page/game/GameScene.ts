@@ -17,4 +17,6 @@ export interface VisualFeatures {
 export interface GameScene {
   game: { loop: GameLoop };
   devVisualFeatures?: VisualFeatures;
+  /** The alpha a new spell effect or missile is drawn with; the game keeps it at 0.3–1. */
+  spellEffectAlpha?: number;
 }

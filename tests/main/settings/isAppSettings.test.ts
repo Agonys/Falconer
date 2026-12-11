@@ -21,6 +21,14 @@ describe('isAppSettings', () => {
       gameViews: { floatingTexts: true, lighting: true, spellEffectOpacity: 0, frameRateLimit: 0 },
     },
     { case: 'a field of the wrong type', gameViews: { ...VALID_GAME_VIEWS, lighting: 'off' } },
+    {
+      case: 'a spell effect opacity over 100',
+      gameViews: { ...VALID_GAME_VIEWS, spellEffectOpacity: 101 },
+    },
+    {
+      case: 'a spell effect opacity that is not whole',
+      gameViews: { ...VALID_GAME_VIEWS, spellEffectOpacity: 42.5 },
+    },
     { case: 'no game view settings', gameViews: null },
   ])('refuses $case', ({ gameViews }) => {
     expect(isAppSettings({ gameViews })).toBe(false);

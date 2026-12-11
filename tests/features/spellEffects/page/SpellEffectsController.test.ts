@@ -1,67 +1,50 @@
 import { SpellEffectsController } from '@features/spellEffects/page/SpellEffectsController';
-import type { GameState } from '@page/game/GameState';
-import { GameStateHook } from '@page/game/GameStateHook';
+import type { GameScene } from '@page/game/GameScene';
+import { GameSceneHook } from '@page/game/GameSceneHook';
 import { PageSettings } from '@page/PageSettings';
-import { DEFAULT_APP_SETTINGS, type SpellEffectOpacity } from '@shared/settings/AppSettings';
+import { DEFAULT_APP_SETTINGS } from '@shared/settings/AppSettings';
 import { describe, expect, it, vi } from 'vitest';
 
-function createGameState(percent = 100) {
-  let current = percent;
-
-  return {
-    spellEffectOpacity: () => current,
-    setSpellEffectOpacity: vi.fn((next: number) => {
-      current = next;
-    }),
-  };
-}
-
-function startSpellEffects(gameState: GameState) {
+function startSpellEffects(scene: Partial<GameScene>) {
+  const prototype = { update: () => undefined };
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
-  const prototype = { dispatch: () => undefined };
-  const hook = new GameStateHook(log);
+  const hook = new GameSceneHook(log);
   hook.attach(prototype);
   const settings = new PageSettings();
   new SpellEffectsController(hook, settings, log).init();
-  Object.setPrototypeOf(gameState, prototype);
-  (gameState as typeof prototype).dispatch();
-  const setOpacity = (spellEffectOpacity: SpellEffectOpacity): void =>
+  Object.assign(scene, { game: { loop: {} } });
+  Object.setPrototypeOf(scene, prototype);
+  (scene as typeof prototype).update();
+  const setOpacity = (spellEffectOpacity: number): void =>
     settings.apply({ ...DEFAULT_APP_SETTINGS.gameViews, spellEffectOpacity });
 
   return { setOpacity, log };
 }
 
 describe('SpellEffectsController', () => {
-  it('sets the game’s own option to the chosen opacity', () => {
-    const gameState = createGameState();
-    const { setOpacity } = startSpellEffects(gameState);
-    setOpacity(50);
+  it('gives new spell effects the setting’s alpha', () => {
+    const scene: Partial<GameScene> = { spellEffectAlpha: 1 };
+    const { setOpacity } = startSpellEffects(scene);
+    setOpacity(15);
 
-    expect(gameState.setSpellEffectOpacity).toHaveBeenCalledWith(50);
+    expect(scene.spellEffectAlpha).toBe(0.15);
   });
 
-  it('leaves the game’s option alone on "Game"', () => {
-    const gameState = createGameState(70);
-    const { setOpacity } = startSpellEffects(gameState);
+  it('keeps the setting’s alpha when the game’s own option writes another', () => {
+    const scene: Partial<GameScene> = { spellEffectAlpha: 1 };
+    const { setOpacity } = startSpellEffects(scene);
     setOpacity(0);
+    scene.spellEffectAlpha = 0.3;
 
-    expect(gameState.setSpellEffectOpacity).not.toHaveBeenCalled();
+    expect(scene.spellEffectAlpha).toBe(0);
   });
 
-  it('sets nothing when the game already has that opacity', () => {
-    const gameState = createGameState(30);
-    const { setOpacity } = startSpellEffects(gameState);
-    setOpacity(30);
+  describe('when the scene has no spell effect alpha', () => {
+    it('leaves the scene alone and warns once', () => {
+      const scene: Partial<GameScene> = {};
+      const { log } = startSpellEffects(scene);
 
-    expect(gameState.setSpellEffectOpacity).not.toHaveBeenCalled();
-  });
-
-  describe('when the game has no such option', () => {
-    it('warns once', () => {
-      const { setOpacity, log } = startSpellEffects({});
-      setOpacity(50);
-      setOpacity(30);
-
+      expect(scene.spellEffectAlpha).toBeUndefined();
       expect(log.warn).toHaveBeenCalledOnce();
     });
   });

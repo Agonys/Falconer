@@ -45,14 +45,6 @@ page already loads the class and calls its methods on a scene that isn't set up,
 without `game` hands nothing over. The tweaks' listeners run inside the game's own call, so the
 hook catches and logs anything they throw. (`GameSceneHook`, `hookGameScene`.)
 
-## Game state
-
-The game's state service (Angular) holds the player's options, among much else. Its class has
-`configureQuickSellItem` and `dispatch`, and every server message goes through `dispatch`, so
-that method is wrapped for good and hands over `this` (`GameStateHook`, `hookGameState`). The
-class is looked for for about a minute after a page loads: it is in the game page's first chunks,
-and the other pages of the site don't have it.
-
 ## Lighting
 
 Below ground and in caves the game covers the map with a dark layer and paints light onto it
@@ -95,12 +87,14 @@ tweens. These three methods are skipped (`GameSceneHook.skipMethods`):
 
 ## Spell effects
 
-The game has its own option for this (Options → "Spell effects opacity", 30–100 % in steps of
-10): it makes spell effects and missiles see-through, so the fight under them can be followed.
-It's stored in the page's `localStorage`, so each slot keeps its own. Our setting sets it in every
-game view through the game's own `setSpellEffectOpacity`, so the game's slider shows the same.
+The game has its own option (Options → "Spell effects opacity"), but it only goes from 30 to 100 %
+in steps of 10, kept per slot in the page's `localStorage`. Ours goes from 0 to 100 % by 1 and
+applies to every game view.
 
-- **"Game"** (the default) leaves each view's own value alone. Going back to it keeps the last
-  value we set, since that's what the game stored; each view's Options can change it again.
-- Set again for a new game state, and only when it differs.
-- The game doesn't send this to the server: it only changes what the page draws.
+- The scene draws each new spell effect and missile with its `spellEffectAlpha`. On every scene,
+  that property becomes an accessor that reads our setting; what the game writes to it (its
+  option, at start and on every change) is kept but unused. The game's own option therefore has
+  no effect while the tweak runs.
+- Effects already on the map keep their alpha: they last well under a second. The game's own
+  option also sets those when it changes, briefly with its value.
+- 0 % hides them. Nothing is sent to the server: it only changes what the page draws.

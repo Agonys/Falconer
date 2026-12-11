@@ -1,20 +1,25 @@
 import { BaseController } from '@page/BaseController';
-import type { GameStateHook } from '@page/game/GameStateHook';
+import type { GameScene } from '@page/game/GameScene';
+import type { GameSceneHook } from '@page/game/GameSceneHook';
 import type { PageLog } from '@page/log';
 import type { PageSettings } from '@page/PageSettings';
 
+const ALPHA_PROPERTY = 'spellEffectAlpha';
+
 /**
- * How see-through spell effects and missiles are, set through the game's own option, so its
- * Options slider shows the same. "Game" (0) leaves each game view's own value. See
- * docs/page-tweaks.md, "Spell effects".
+ * How see-through spell effects and missiles are, 0–100 %. The scene gives each new one its
+ * `spellEffectAlpha`, which here reads our setting, whatever the game's own option writes to it.
+ * See docs/page-tweaks.md, "Spell effects".
  */
 export class SpellEffectsController extends BaseController {
   readonly name = 'spellEffects';
 
+  private readonly takenScenes = new WeakSet<GameScene>();
+
   private hasWarned = false;
 
   constructor(
-    private readonly gameState: GameStateHook,
+    private readonly gameScene: GameSceneHook,
     private readonly settings: PageSettings,
     private readonly log: PageLog,
   ) {
@@ -22,30 +27,37 @@ export class SpellEffectsController extends BaseController {
   }
 
   init(): void {
-    this.settings.onChange(() => this.apply());
-    this.gameState.onInstance(() => this.apply());
+    this.gameScene.onInstance((scene) => this.take(scene));
   }
 
-  private apply(): void {
-    const percent = this.settings.current.spellEffectOpacity;
-    const gameState = this.gameState.instance;
-    if (!percent || !gameState) return;
+  /** The game still writes its own value; it's kept, and unused, while the tweak runs. */
+  private take(scene: GameScene): void {
+    if (this.takenScenes.has(scene)) return;
 
-    const { spellEffectOpacity, setSpellEffectOpacity } = gameState;
-    if (typeof spellEffectOpacity !== 'function' || typeof setSpellEffectOpacity !== 'function') {
+    if (typeof scene[ALPHA_PROPERTY] !== 'number') {
       this.warnOnce();
       return;
     }
 
-    if (spellEffectOpacity.call(gameState) !== percent) {
-      setSpellEffectOpacity.call(gameState, percent);
-    }
+    let gameAlpha = scene[ALPHA_PROPERTY];
+    Object.defineProperty(scene, ALPHA_PROPERTY, {
+      configurable: true,
+      enumerable: true,
+      get: () => this.settings.current.spellEffectOpacity / 100,
+      set: (alpha: number) => {
+        gameAlpha = alpha;
+      },
+    });
+    this.takenScenes.add(scene);
+    this.log.info('spell effects follow the setting', { gameAlpha });
   }
 
   private warnOnce(): void {
     if (this.hasWarned) return;
 
     this.hasWarned = true;
-    this.log.warn('the game has no spell effect opacity; spell effects stay as the game has them');
+    this.log.warn(
+      'the game scene has no spell effect alpha; spell effects stay as the game has them',
+    );
   }
 }

@@ -3,10 +3,11 @@
     FRAME_RATE_LIMITS,
     type FrameRateLimit,
     type GameViewSettings,
-    SPELL_EFFECT_OPACITIES,
-    type SpellEffectOpacity,
+    SPELL_EFFECT_OPACITY_MAX,
+    SPELL_EFFECT_OPACITY_MIN,
   } from '@shared/settings/AppSettings';
   import ChoiceSetting from './ChoiceSetting.svelte';
+  import RangeSetting from './RangeSetting.svelte';
   import SettingsSection from './SettingsSection.svelte';
   import ToggleSetting from './ToggleSetting.svelte';
 
@@ -21,14 +22,6 @@
     value: limit,
     label: limit ? String(limit) : 'Game',
     title: limit ? `${limit} frames per second` : 'As the game sets it: 60 frames per second',
-  }));
-
-  const SPELL_EFFECT_CHOICES = SPELL_EFFECT_OPACITIES.map((opacity: SpellEffectOpacity) => ({
-    value: opacity,
-    label: opacity ? `${opacity}%` : 'Game',
-    title: opacity
-      ? `Spell effects at ${opacity}% opacity in every game view`
-      : 'As each game view sets it in the game’s Options',
   }));
 </script>
 
@@ -45,12 +38,15 @@
     isOn={settings.lighting}
     onToggle={(lighting) => onChange({ lighting })}
   />
-  <ChoiceSetting
+  <RangeSetting
     title="Spell effects"
-    description="How see-through spell effects and missiles are, so you can follow the fight under them. Game: as each game view's own Options set it."
-    choices={SPELL_EFFECT_CHOICES}
-    chosen={settings.spellEffectOpacity}
-    onChoose={(spellEffectOpacity) => onChange({ spellEffectOpacity })}
+    description="How see-through spell effects and missiles are, so you can follow the fight under them. 0%: hidden. It replaces the game's own option in every game view."
+    value={settings.spellEffectOpacity}
+    min={SPELL_EFFECT_OPACITY_MIN}
+    max={SPELL_EFFECT_OPACITY_MAX}
+    step={1}
+    unit="%"
+    onChange={(spellEffectOpacity) => onChange({ spellEffectOpacity })}
   />
 </SettingsSection>
 

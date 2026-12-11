@@ -3,10 +3,9 @@ export const FRAME_RATE_LIMITS = [0, 30, 20, 15] as const;
 
 export type FrameRateLimit = (typeof FRAME_RATE_LIMITS)[number];
 
-/** Spell effect opacities offered in Settings, in percent; 0 leaves each game view's own. */
-export const SPELL_EFFECT_OPACITIES = [0, 100, 70, 50, 30] as const;
-
-export type SpellEffectOpacity = (typeof SPELL_EFFECT_OPACITIES)[number];
+/** The Spell effects slider, in whole percent. */
+export const SPELL_EFFECT_OPACITY_MIN = 0;
+export const SPELL_EFFECT_OPACITY_MAX = 100;
 
 /** What every game view gets: its page tweaks apply them. */
 export interface GameViewSettings {
@@ -14,8 +13,8 @@ export interface GameViewSettings {
   floatingTexts: boolean;
   /** Darkness below ground and in caves, and the light of characters, items and spells. */
   lighting: boolean;
-  /** How see-through spell effects and missiles are: the game's own option, for every view. */
-  spellEffectOpacity: SpellEffectOpacity;
+  /** Spell effects and missiles, in whole percent: 0 hides them, 100 is as the game draws them. */
+  spellEffectOpacity: number;
   frameRateLimit: FrameRateLimit;
   /** A frames-per-second counter in the corner of every game view. */
   showFrameRate: boolean;
@@ -31,14 +30,18 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   gameViews: {
     floatingTexts: true,
     lighting: true,
-    spellEffectOpacity: 0,
+    spellEffectOpacity: 100,
     frameRateLimit: 0,
     showFrameRate: false,
   },
 };
 
-export function isSpellEffectOpacity(value: unknown): value is SpellEffectOpacity {
-  return SPELL_EFFECT_OPACITIES.some((opacity) => opacity === value);
+export function isSpellEffectOpacity(value: unknown): value is number {
+  return (
+    Number.isInteger(value) &&
+    (value as number) >= SPELL_EFFECT_OPACITY_MIN &&
+    (value as number) <= SPELL_EFFECT_OPACITY_MAX
+  );
 }
 
 export function isFrameRateLimit(value: unknown): value is FrameRateLimit {

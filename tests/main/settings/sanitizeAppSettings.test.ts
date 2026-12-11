@@ -22,7 +22,7 @@ describe('sanitizeAppSettings', () => {
       gameViews: {
         floatingTexts: false,
         lighting: false,
-        spellEffectOpacity: 45,
+        spellEffectOpacity: -5,
         frameRateLimit: 25,
         showFrameRate: true,
       },
