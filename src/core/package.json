@@ -1,0 +1,4 @@
+{
+  "//": "core is plain ES modules, so scripts can run its files with node (pnpm protocol).",
+  "type": "module"
+}

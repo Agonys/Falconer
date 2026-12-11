@@ -19,7 +19,8 @@
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
     "dist": "pnpm build && electron-builder --config electron-builder.config.mjs --win --publish never",
     "dist:linux": "pnpm build && electron-builder --config electron-builder.config.mjs --linux --publish never",
-    "release": "node scripts/release.mts"
+    "release": "node scripts/release.mts",
+    "protocol": "node scripts/protocol.mts"
   },
   "author": "Agonys",
   "devDependencies": {

@@ -44,8 +44,10 @@ run it at the same time as the ticket request rather than before it.
 
 ## Development
 
-`pnpm protocol` stays as a developer tool. It prints what the live game has now, and the same
-extractor's unit test uses a saved chunk as its fixture. Its output is never imported by the app.
+`pnpm protocol` stays as a developer tool. It prints what the live game has now (`--json` for
+everything). Its output is never imported by the app. The extractor's unit test copies only the
+shapes it reads from the live chunk, with made-up names and numbers: the game's own code isn't
+kept in the repo, which is public.
 
 ## Cross-check from regular mode
 
