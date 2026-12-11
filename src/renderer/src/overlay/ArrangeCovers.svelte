@@ -40,16 +40,19 @@
 
 <svelte:window bind:innerWidth={areaWidth} bind:innerHeight={areaHeight} />
 
-<!-- Over each pane, game or not: the game keeps running and shows through. -->
+<!-- Over each pane, game or not, and clear, as in Multiview: only the hovered pane gets a
+     border, the dragged one dims and the drop target lights up. The game keeps running. -->
 {#each panes as pane (pane.slotId)}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <!-- biome-ignore lint/a11y/noStaticElementInteractions: Alt-dragging is a mouse shortcut: dragging the tiles does the same. -->
   <div
     class={[
-      'absolute flex cursor-grab rounded-md border-2 bg-surface/55 p-2',
+      'absolute flex cursor-grab rounded-md border-2 p-2 transition-colors duration-100',
       ...getCornerClasses(pane.bounds),
-      arrangement.dropTargetSlotId === pane.slotId ? 'border-dashed border-ink' : 'border-transparent',
-      arrangement.draggedSlotId === pane.slotId && 'opacity-40',
+      arrangement.dropTargetSlotId === pane.slotId
+        ? 'border-focus bg-focus/10'
+        : 'border-transparent hover:border-focus',
+      arrangement.draggedSlotId === pane.slotId && 'bg-black/45',
     ]}
     style:left="{pane.bounds.x}px"
     style:top="{pane.bounds.y}px"

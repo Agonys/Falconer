@@ -84,9 +84,10 @@ purpose; open question 12).
 The game pages are native views that take the mouse, and the window's own page can't draw over
 them. So everything that has to go over a game page is drawn in the **overlay**: a transparent
 view of its own (`overlay.html`) kept above the game views (step C4, as in Multiview). While
-Alt is held (2 or 4 panes) it covers the panes' area with a translucent cover per pane (name and
-hint), so the games keep running and stay visible underneath while the covers take the drag. It
-doesn't take the keyboard, so the Alt key-up still reaches whoever has it.
+Alt is held (2 or 4 panes) it covers the panes' area with a clear cover per pane, showing only
+the name, as in Multiview: the hovered pane gets a coloured border, the dragged one dims and the
+drop target lights up. The games keep running and stay fully visible while the covers take the
+drag.
 
 Alt is watched on every game view's and the overlay's `before-input-event` (and passed on to
 the page; the game doesn't use it), since any of them may have the keyboard, and on the window's
