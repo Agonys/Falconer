@@ -8,6 +8,7 @@ export default defineConfig({
   plugins: [svelte({ configFile: resolve('svelte.config.mjs') })],
   resolve: {
     alias: {
+      '@core': resolve('src/core'),
       '@main': resolve('src/main'),
       '@renderer': resolve('src/renderer/src'),
       '@shared': resolve('src/shared'),

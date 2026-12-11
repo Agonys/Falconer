@@ -1,0 +1,58 @@
+import type { ProtocolTables } from '@core/protocol/ProtocolTables';
+import { xorMask } from '@core/protocol/xorMask';
+import { deflateSync } from 'fflate';
+
+const FLAG_COMPRESSED = 1;
+const FLAG_BATCH = 2;
+
+/** Made-up tables: the real ones are read from the live site and never kept. */
+export const TEST_TABLES: ProtocolTables = {
+  clientVersion: '0.0.0+test',
+  maskKey: 1_213_550_164,
+  incoming: {
+    welcome: 7,
+    'players-online': 3,
+    'chat-message': 12,
+    'creature-health': 20,
+    'creature-disappear': 21,
+    pong: 40,
+  },
+  outgoing: { ping: 5, walk: 9 },
+};
+
+function maskedFrame(flags: number, body: Uint8Array, seed: number): Uint8Array {
+  const frame = new Uint8Array(5 + body.length);
+  new DataView(frame.buffer).setUint32(0, seed, true);
+  frame[4] = flags;
+  frame.set(body, 5);
+  xorMask(frame.subarray(4), seed, TEST_TABLES.maskKey);
+
+  return frame;
+}
+
+/** A frame as the server sends it, built the way the game client decodes it. */
+export function createServerFrame(
+  type: string,
+  fields: Record<string, unknown>,
+  { compressed = false, seed = 0x1234_5678 } = {},
+): Uint8Array {
+  const json = new TextEncoder().encode(JSON.stringify([TEST_TABLES.incoming[type], fields]));
+
+  return compressed
+    ? maskedFrame(FLAG_COMPRESSED, deflateSync(json), seed)
+    : maskedFrame(0, json, seed);
+}
+
+export function createBatchFrame(frames: Uint8Array[], seed = 0x0bad_f00d): Uint8Array {
+  const length = frames.reduce((total, frame) => total + 4 + frame.length, 0);
+  const body = new Uint8Array(length);
+  const view = new DataView(body.buffer);
+  let offset = 0;
+  for (const frame of frames) {
+    view.setUint32(offset, frame.length, true);
+    body.set(frame, offset + 4);
+    offset += 4 + frame.length;
+  }
+
+  return maskedFrame(FLAG_BATCH, body, seed);
+}

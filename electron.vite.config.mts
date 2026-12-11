@@ -8,7 +8,9 @@ const SHARED_ALIAS = { '@shared': resolve('src/shared') };
 
 export default defineConfig({
   main: {
-    resolve: { alias: { ...SHARED_ALIAS, '@main': resolve('src/main') } },
+    resolve: {
+      alias: { ...SHARED_ALIAS, '@main': resolve('src/main'), '@core': resolve('src/core') },
+    },
     build: { rollupOptions: { input: resolve('src/main/index.ts') } },
   },
   preload: {
