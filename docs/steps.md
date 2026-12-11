@@ -4,11 +4,11 @@ One step = one branch, reviewed and merged before the next one that depends on i
 small enough to review in one sitting and leaves the app working. Steps without a dependency
 between them can be done in any order.
 
-**Real game?** marks steps that need a check against the live game. Those use a **test account**
-only, never the user's characters (entering logs a character out where it's played). A check of
-the game's networking may run the app on the user's display with their own slots, after they
-close their running copy and confirm; they enter the game themselves (`AGENT.md`, "Checking in
-the real app").
+**Real game?** marks steps that need a check against the live game. Those run the app on the
+user's display with their own slots, after they close their running copy and confirm. A check
+enters the game only with the most recently active character (the top of the character list),
+unless the user names another: entering with any other logs the one in game off (`AGENT.md`,
+"Rules" and "Checking in the real app").
 
 ## Where things stand
 

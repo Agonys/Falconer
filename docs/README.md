@@ -42,6 +42,6 @@ don't move over wholesale: they are reviewed one at a time
 - **Never more than 4 slots**: the game's per-person limit.
 - **Don't hard-code what the game generates**: message codes, the mask key, chunk names,
   minified identifiers. Read them with `pnpm protocol`, or find them by shape.
-- **Don't test with the user's live characters.** Entering a character logs it out wherever it
-  is being played.
+- **Test only with the most recently active character** (the top of the character list), unless
+  the user names another. Entering with any other logs the one in game off wherever it plays.
 - Versioning, code style and the git workflow are in `AGENT.md`.

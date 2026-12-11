@@ -15,8 +15,11 @@ to date when a decision changes.
 
 - **Display aid only.** One click of the player sends at most one game message. No automation.
 - **Never more than 4 slots**: the game's per-person limit.
-- **Don't sign in with the user's accounts to test.** Entering a character logs it out where it
-  is being played.
+- **Testing in the game: only the most recently active character**, the one at the top of the
+  character list, unless the user names another. An account has one character in the game at a
+  time: entering with any other logs the one in game off wherever it is played, stopping what it
+  does (it can send the whole party to town). If the site asks "Enter with X? … will force Y to
+  log off", it's the wrong character: cancel.
 - **Versioning** (`package.json` → `version`): feature → minor, tweak or fix → patch, big
   restructure → major. The version stays 0.2.0 while the steps in `docs/steps.md` set the app
   up; it moves once the app is released for daily play.
@@ -172,12 +175,13 @@ check is about the game's networking (the socket, its messages, the protocol).
 - Clicks, keys and screenshots work with `xdotool` and `import` on the Xvfb display. Drags
   don't: send them as DOM drag events through the DevTools port (`http://127.0.0.1:9333/json`
   lists the pages: the window, `overlay.html`, the game views).
-- **Checks of the game's networking** need the user's signed-in slots, so they run on the user's
-  display. First ask the user to close their running Falconer, if any, and wait for them to
+- **Checks in the game** (the game's networking, page tweaks) need the user's signed-in slots,
+  so they run on the user's display. First ask the user to close their running Falconer, if any, and wait for them to
   confirm. Then build and start it yourself, in the background, with their own data folder (no
   `--user-data-dir`): `./node_modules/.bin/electron . --remote-debugging-port=9333`. Its log is
-  the project's `logs/recent.log`. The user enters the game themselves: you never sign in or
-  press Play. When you're done, close it and say so.
+  the project's `logs/recent.log`. Enter the game only as in "Rules" (the most recently active
+  character), change no game settings, claim nothing, and put back anything a test changed.
+  When you're done, close it and say so.
 - Anything else inside the game (party, hunts, how the tile looks) the user checks. Ask them to
   restart the app (main-process changes need it) and to look at `logs/recent.log` in the
   project folder, which is rewritten on every start.
