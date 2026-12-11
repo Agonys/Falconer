@@ -1,7 +1,10 @@
 import type { EventChannel } from './eventChannels';
 
 /** Every event channel, checked complete by the type: the preload lets only these through. */
-const EVENT_CHANNEL_NAMES: Record<EventChannel, true> = { 'update:state-changed': true };
+const EVENT_CHANNEL_NAMES: Record<EventChannel, true> = {
+  'update:state-changed': true,
+  'app:update-status-changed': true,
+};
 
 export function isEventChannel(name: string): name is EventChannel {
   return Object.hasOwn(EVENT_CHANNEL_NAMES, name);

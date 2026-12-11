@@ -1,3 +1,4 @@
+import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
 
@@ -18,6 +19,12 @@ export interface InvokeChannels {
 
   /** Remembers them; sent whenever one of them changes. */
   'workspace:save': { request: WorkspacePreferences; response: undefined };
+
+  /** The update badge's status when the window loads; changes come as `app:update-status-changed`. */
+  'app:update-status': { request: null; response: AppUpdateStatus };
+
+  /** The badge's "Restart": main asks to confirm, then installs the downloaded version. */
+  'app:restart-to-update': { request: null; response: undefined };
 
   /** The update window's state when its page loads; changes come as `update:state-changed`. */
   'update:state': { request: null; response: UpdateWindowState };

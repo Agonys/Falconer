@@ -4,6 +4,7 @@ import { logger } from '@main/logging/logger';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import { app, type BrowserWindow } from 'electron';
 import { autoUpdater } from 'electron-updater';
+import type { BackgroundUpdates } from './BackgroundUpdates';
 import { checkForUpdate, type UpdateCheckOutcome } from './checkForUpdate';
 import { configureUpdater } from './configureUpdater';
 import { createUpdateWindow } from './createUpdateWindow';
@@ -12,6 +13,9 @@ import { UpdateOffer } from './UpdateOffer';
 
 /** A slow network shouldn't keep the app from opening. See docs/updates.md */
 const UPDATE_CHECK_TIMEOUT_MS = 3000;
+
+/** While the app runs. See docs/updates.md */
+const UPDATE_CHECK_INTERVAL_MS = 15 * 60 * 1000;
 
 const CHECKING: UpdateWindowState = { kind: 'checking' };
 
@@ -61,9 +65,13 @@ function holdUpdateWindow(updateWindow: BrowserWindow, state: UpdateWindowState)
 /**
  * Shows the update window while it checks for a newer release. Nothing new: it opens the main
  * window by itself. A newer version: it downloads it and offers "Update & restart" or "Later".
+ * Once the app is open, `updates` checks every 15 minutes and keeps a download "Later" left going.
  * From source it runs only when asked (`UPDATE_WINDOW_DEV_VARIABLE`).
  */
-export async function checkForUpdateOnStart(openMainWindow: () => void): Promise<void> {
+export async function checkForUpdateOnStart(
+  updates: BackgroundUpdates,
+  openMainWindow: () => void,
+): Promise<void> {
   const devMode = readUpdateWindowDevMode();
   if (!app.isPackaged && !devMode) {
     logger.info(
@@ -89,6 +97,7 @@ export async function checkForUpdateOnStart(openMainWindow: () => void): Promise
     openMainWindow();
     updateWindow.close();
     logger.info('update window closed');
+    updates.checkEvery(UPDATE_CHECK_INTERVAL_MS);
   };
 
   let offer: UpdateOffer | null = null;
@@ -119,7 +128,8 @@ export async function checkForUpdateOnStart(openMainWindow: () => void): Promise
   const startedOffer = new UpdateOffer(
     outcome.version,
     {
-      download: () => autoUpdater.downloadUpdate(),
+      // The download belongs to `updates`, so it outlives the update window after "Later".
+      download: () => updates.download(outcome.version),
       install: () => autoUpdater.quitAndInstall(true, true),
     },
     { showState: (state) => sendState(updateWindow, state), openApp },

@@ -6,6 +6,7 @@
   import { workspace } from '@renderer/stores/workspace.svelte';
   import LayoutPicker from './LayoutPicker.svelte';
   import SlotTile from './SlotTile.svelte';
+  import UpdateBadge from './UpdateBadge.svelte';
 </script>
 
 <div
@@ -29,6 +30,8 @@
       </div>
     {/each}
   </div>
+
+  <UpdateBadge />
 
   <LayoutPicker />
 

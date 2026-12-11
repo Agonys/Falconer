@@ -5,6 +5,8 @@ const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
   'app:ping': true,
   'workspace:load': true,
   'workspace:save': true,
+  'app:update-status': true,
+  'app:restart-to-update': true,
   'update:state': true,
   'update:later': true,
   'update:install': true,

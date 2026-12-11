@@ -26,7 +26,7 @@ only, never the user's characters (entering logs a character out where it's play
 | --- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----- | ---------- |
 | B1  | ✅ Update window on start: check with a time limit, opens the main window on its own when up to date / failed / timed out | Starts straight into the main window with no release published | A7    |            |
 | B2  | ✅ Download + "Update & restart" / "Later" in the update window                                                           | A test release updates an installed AppImage                   | B1    |            |
-| B3  | Check every 15 minutes while running, badge, "Restart to update"                                                          | Found and offered without a restart                            | B2    |            |
+| B3  | ✅ Check every 15 minutes while running, badge, "Restart to update"                                                       | Found and offered without a restart                            | B2    |            |
 
 ## C. Shell
 
@@ -38,7 +38,7 @@ only, never the user's characters (entering logs a character out where it's play
 | C3  | Pane rectangles → main (`ResizeObserver`); one placeholder `WebContentsView` per regular pane; click into a view focuses its pane | Changing layout, resizing and collapsing the rail keep them aligned; they never cover the shell | C1, A5     |            |
 | C4  | Modals and tile menus over a native view (hide the view while open, or a small view of its own; decide here)                      | The tile menu and a modal are usable while the placeholder is in its pane                       | C3         |            |
 | C5  | `defineFeature` manifests; the rail built from them and `availability`, with a fake mode switch                                   | Switching the fake mode collapses/expands the Game group; Insight doesn't move                  | C1, A4     |            |
-| C6  | Settings: `settings.json` through the A8 store, a window built from feature settings                                              | A toggle survives a restart                                                                     | C4, C5, A8 |            |
+| C6  | Settings: `settings.json` through the A8 store, a window built from feature settings; About (version, update status)              | A toggle survives a restart                                                                     | C4, C5, A8 |            |
 
 ## D. Core
 

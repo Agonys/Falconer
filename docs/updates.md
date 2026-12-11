@@ -44,6 +44,27 @@ From source, `FALCONER_UPDATE_WINDOW` shows the window anyway (the installed app
   open in that state with a sample version, to work on its design with hot reload. Its buttons
   only log. Closing it quits.
 
+### While running (B3)
+
+- `BackgroundUpdates` owns the download, whichever check found it. On start, `UpdateOffer` waits
+  on `BackgroundUpdates.download`, so after **Later** the download goes on and the main window
+  shows it. Once the app is open it checks every 15 minutes, never while a download runs or one
+  is ready; a failed download is retried at the next check.
+- The tile row's badge (`UpdateBadge`) shows "⇩ 0.3.0 · 42%" while downloading and
+  **Restart to update** when ready. Its click asks first (a native dialog: every game closes),
+  then installs; "Later" there leaves it for quit.
+- Main sends the status on `app:update-status-changed`; the window asks once on load with
+  `app:update-status`, and restarts with `app:restart-to-update`.
+
+From source, `FALCONER_UPDATE_BADGE=downloading pnpm dev` (or `=ready`) shows the badge with a
+sample version; its restart asks, then only logs.
+
+Tried 2026-12-11 with an AppImage `0.2.0-test.0` → `0.2.0-test.1`: a copy whose start check timed
+out found `test.1` at its first running check, the badge counted up and turned into **Restart to
+update**, and confirming started `test.1`. **Later** in the update window opened the main window
+with the badge already offering the restart. The relaunch drops `--user-data-dir`, so it uses
+the normal data folder.
+
 ### Test releases
 
 `pnpm release --test` publishes `<version>-test.<n>` as a GitHub prerelease. Only copies whose
@@ -62,7 +83,8 @@ Testing in a virtual display (`xvfb-run`) on a Wayland desktop: unset `WAYLAND_D
 ## While running: every 15 minutes
 
 `UPDATE_CHECK_INTERVAL_MS = 15 * 60 * 1000`. A found update downloads in the background. The tile
-row's ⇩ badge and Settings → About offer "Restart to update", as in Multiview. It never restarts by itself: the player chooses when.
+row's ⇩ badge offers "Restart to update", as in Multiview; Settings → About will show it too
+(C6). It never restarts by itself: the player chooses when.
 
 ## How
 

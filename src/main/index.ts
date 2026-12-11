@@ -8,7 +8,10 @@ import { logger } from './logging/logger';
 import { namePage } from './logging/pageNames';
 import { startLogging } from './logging/startLogging';
 import { createStores } from './stores/createStores';
+import type { BackgroundUpdates } from './updates/BackgroundUpdates';
 import { checkForUpdateOnStart } from './updates/checkForUpdateOnStart';
+import { createBackgroundUpdates } from './updates/createBackgroundUpdates';
+import { offerRestartToUpdate } from './updates/offerRestartToUpdate';
 
 const WINDOW_WIDTH_PX = 1440;
 const WINDOW_HEIGHT_PX = 900;
@@ -33,7 +36,7 @@ function logWindowLife(window: BrowserWindow): void {
   window.on('closed', () => logger.info('window closed'));
 }
 
-function createWindow(): BrowserWindow {
+function createWindow(updates: BackgroundUpdates): BrowserWindow {
   const window = new BrowserWindow({
     width: WINDOW_WIDTH_PX,
     height: WINDOW_HEIGHT_PX,
@@ -49,7 +52,18 @@ function createWindow(): BrowserWindow {
   namePage(window.webContents, 'window');
   logWindowLife(window);
 
-  registerInvokeHandlers(window, createInvokeHandlers(createStores(app.getPath('userData'))));
+  const stores = createStores(app.getPath('userData'));
+  registerInvokeHandlers(
+    window,
+    createInvokeHandlers(stores, {
+      getStatus: () => updates.currentStatus,
+      restartToUpdate: () => {
+        offerRestartToUpdate(window, updates).catch((error: unknown) =>
+          logger.error('restart to update failed', error),
+        );
+      },
+    }),
+  );
   window.once('ready-to-show', () => window.show());
 
   // Alt arranges panes; with a menu, Electron would show the menu bar on every Alt.
@@ -96,8 +110,9 @@ function start(): void {
     .whenReady()
     .then(async () => {
       logger.info('Electron ready');
-      await checkForUpdateOnStart(() => {
-        mainWindow = createWindow();
+      const updates = createBackgroundUpdates(() => mainWindow);
+      await checkForUpdateOnStart(updates, () => {
+        mainWindow = createWindow(updates);
       });
     })
     .catch((error: unknown) => logger.crash('start failed', error));

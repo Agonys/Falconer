@@ -1,5 +1,9 @@
 import type { Stores } from '@main/stores/createStores';
 import type { InvokeChannel } from '@shared/ipc/invokeChannels';
+import {
+  type AppUpdateControls,
+  createAppUpdateHandlers,
+} from './handlers/createAppUpdateHandlers';
 import { createWorkspaceHandlers } from './handlers/createWorkspaceHandlers';
 import { pingHandler } from './handlers/pingHandler';
 import type { InvokeHandler } from './InvokeHandler';
@@ -14,9 +18,13 @@ export type InvokeHandlers<Channel extends InvokeChannel> = {
   [Name in Channel]: InvokeHandler<Name>;
 };
 
-export function createInvokeHandlers(stores: Stores): InvokeHandlers<AppWindowChannel> {
+export function createInvokeHandlers(
+  stores: Stores,
+  updates: AppUpdateControls,
+): InvokeHandlers<AppWindowChannel> {
   return {
     'app:ping': pingHandler,
     ...createWorkspaceHandlers(stores),
+    ...createAppUpdateHandlers(updates),
   };
 }

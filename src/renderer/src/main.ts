@@ -1,5 +1,6 @@
 import './app.css';
 
+import { updateStatus } from '@renderer/stores/updateStatus.svelte';
 import { workspace } from '@renderer/stores/workspace.svelte';
 import { log } from '@renderer/utils/log';
 import { DEFAULT_WORKSPACE_PREFERENCES } from '@shared/workspace/WorkspacePreferences';
@@ -25,6 +26,7 @@ async function start(): Promise<void> {
   if (!target) throw new Error('No #app element');
 
   workspace.restore(await loadWorkspacePreferences());
+  updateStatus.follow();
   mount(App, { target });
   log.info('window ready');
 }
