@@ -10,6 +10,27 @@ import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { LayoutId } from '@shared/workspace/layoutIds';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
 
+/** A character that just entered the game from the slot's site page: the game fills in the rest. */
+function createEnteredCharacter(slotId: string, name: string): Character {
+  return {
+    id: `character-${slotId}`,
+    name,
+    vocation: 'None',
+    level: 0,
+    isPartyLeader: false,
+    activity: '',
+    place: '',
+    mode: 'regular',
+    viewId: 'game',
+    healthPercent: 0,
+    manaPercent: 0,
+    experiencePerHour: 0,
+    profitPerHour: 0,
+    wastePerHour: 0,
+    sessionMinutes: 0,
+  };
+}
+
 /** What Ctrl+` goes back to after Ctrl+1–4. */
 interface LayoutToReturnTo {
   layoutId: LayoutId;
@@ -344,8 +365,10 @@ export class Workspace {
     if (!wasInGame || wasInGame.name !== inGame.name)
       log.info(`${slotId}: in game as ${inGame.name}`);
 
-    const character = this.getSlot(slotId).character;
-    if (!character) return;
+    const slot = this.getSlot(slotId);
+    // Played from the site's page: the slot now has a character, on the same native view.
+    slot.character ??= createEnteredCharacter(slotId, inGame.name);
+    const { character } = slot;
 
     character.name = inGame.name;
     character.level = inGame.level ?? character.level;
@@ -355,7 +378,8 @@ export class Workspace {
     character.isPartyLeader = inGame.isPartyLeader;
     character.activity = inGame.huntName ? 'Hunting' : inGame.isInCity ? 'In town' : '';
     character.place = inGame.huntName ?? '';
-    this.getSlot(slotId).rememberedName = inGame.name;
+    slot.rememberedName = inGame.name;
+    slot.isLoggedIn = true;
   }
 
   toggleMode(characterId: string): void {

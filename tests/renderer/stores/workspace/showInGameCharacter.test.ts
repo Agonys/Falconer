@@ -1,4 +1,6 @@
+import { Workspace } from '@renderer/stores/workspace.svelte';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
+import { buildSlot } from '@tests/renderer/support/buildSlot';
 import { createTestWorkspace } from '@tests/renderer/support/createTestWorkspace';
 import { describe, expect, it } from 'vitest';
 
@@ -52,6 +54,31 @@ describe('showInGameCharacter', () => {
       activity: 'Hunting',
       place: 'Rat Cellars',
     });
+  });
+
+  it('gives a slot played from its site page a regular character on the game page', () => {
+    const workspace = new Workspace([
+      buildSlot({ id: 'slot-4', isLoggedIn: false, isSitePageOpen: true }),
+    ]);
+    workspace.showInGameCharacter('slot-4', inGame());
+
+    const slot = workspace.getSlot('slot-4');
+    expect(slot.character).toMatchObject({
+      name: 'Sekional',
+      level: 226,
+      vocation: 'Master Sorcerer',
+      mode: 'regular',
+      viewId: 'game',
+    });
+    expect(slot).toMatchObject({ rememberedName: 'Sekional', isLoggedIn: true });
+  });
+
+  it('keeps the character when it leaves the game', () => {
+    const workspace = new Workspace([buildSlot({ id: 'slot-4', isSitePageOpen: true })]);
+    workspace.showInGameCharacter('slot-4', inGame());
+    workspace.showInGameCharacter('slot-4', null);
+
+    expect(workspace.getSlot('slot-4').character?.name).toBe('Sekional');
   });
 
   it('keeps the base vocation below the promotion level', () => {

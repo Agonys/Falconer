@@ -58,7 +58,10 @@ function createFixtureCharacters(): Character[] {
   ];
 }
 
-/** The four slots: three in game, the fourth logged in but not in game. */
+/**
+ * The four slots: three fake characters in game, the fourth a real account. Its site page is a
+ * real view, and a character played there takes the slot (`showInGameCharacter`).
+ */
 export function createFixtureSlots(): Slot[] {
   const characters = createFixtureCharacters();
 
@@ -73,8 +76,8 @@ export function createFixtureSlots(): Slot[] {
     {
       id: 'slot-4',
       character: null,
-      isLoggedIn: true,
-      rememberedName: 'Dagny',
+      isLoggedIn: false,
+      rememberedName: null,
       isSitePageOpen: false,
     },
   ];

@@ -8,7 +8,9 @@ There are always four **slots**, one tile each, and each is one account (see
 `sessions-and-modes.md`, "Four accounts, one per slot"). A slot with no character in game shows
 our own screen: **Open the character list** if its account is still logged in, **Sign in** if
 not (Enter does the same). The site's page loads only after that, so an idle slot costs
-nothing. Using another account in a slot means logging out on the site's page. The window shows 1, 2 or 4 **panes**; each shows one slot. A character's pane
+nothing. It's the same native view as a game page: Play there goes on into the game, and the
+character who enters takes the slot. Using another account in a slot means logging out on the
+site's page. The window shows 1, 2 or 4 **panes**; each shows one slot. A character's pane
 is in its own mode: a regular pane shows the game page, a minimal pane shows our screen. One
 pane at a time has the **focus**: a coloured frame, and the same colour on its tile.
 
