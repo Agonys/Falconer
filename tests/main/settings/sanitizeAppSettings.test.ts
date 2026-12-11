@@ -4,15 +4,20 @@ import { describe, expect, it } from 'vitest';
 
 describe('sanitizeAppSettings', () => {
   it('keeps valid stored settings', () => {
-    const stored = { gameViews: { lighting: false, frameRateLimit: 20, showFrameRate: true } };
+    const stored = {
+      gameViews: { floatingTexts: false, lighting: false, frameRateLimit: 20, showFrameRate: true },
+    };
 
     expect(sanitizeAppSettings(stored)).toEqual(stored);
   });
 
   it('gives a wrong field its default and keeps the others', () => {
-    const stored = { gameViews: { lighting: false, frameRateLimit: 25, showFrameRate: true } };
+    const stored = {
+      gameViews: { floatingTexts: false, lighting: false, frameRateLimit: 25, showFrameRate: true },
+    };
 
     expect(sanitizeAppSettings(stored).gameViews).toEqual({
+      floatingTexts: false,
       lighting: false,
       frameRateLimit: DEFAULT_APP_SETTINGS.gameViews.frameRateLimit,
       showFrameRate: true,

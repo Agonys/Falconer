@@ -98,3 +98,54 @@ describe('GameSceneHook', () => {
     expect(listener).toHaveBeenCalledWith(scene);
   });
 });
+
+describe('GameSceneHook.skipMethods', () => {
+  it('skips the method while asked to, and runs it again once not', () => {
+    const { prototype, draw, createScene } = createSceneClass();
+    const { hook } = createHook();
+    let shouldSkip = true;
+    hook.skipMethods(['draw'], () => shouldSkip);
+    hook.attach(prototype);
+    const scene = createScene();
+    scene.draw();
+    shouldSkip = false;
+    scene.draw();
+
+    expect(draw).toHaveBeenCalledOnce();
+  });
+
+  it('keeps skipping after the scene was handed over', () => {
+    const { prototype, draw, createScene } = createSceneClass();
+    const { hook } = createHook();
+    hook.skipMethods(['draw'], () => true);
+    hook.attach(prototype);
+    const scene = createScene();
+    scene.update();
+    scene.draw();
+
+    expect(hook.instance).toBe(scene);
+    expect(draw).not.toHaveBeenCalled();
+  });
+
+  it('skips a method asked for after the class was found', () => {
+    const { prototype, draw, createScene } = createSceneClass();
+    const { hook } = createHook();
+    hook.attach(prototype);
+    hook.skipMethods(['draw'], () => true);
+    createScene().draw();
+
+    expect(draw).not.toHaveBeenCalled();
+  });
+
+  it('hands over a new scene from a skipped method', () => {
+    const { prototype, createScene } = createSceneClass();
+    const { hook } = createHook();
+    hook.skipMethods(['draw'], () => true);
+    hook.attach(prototype);
+    createScene().update();
+    const newScene = createScene();
+    newScene.draw();
+
+    expect(hook.instance).toBe(newScene);
+  });
+});

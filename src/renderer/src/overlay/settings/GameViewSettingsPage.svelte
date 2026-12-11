@@ -24,6 +24,12 @@
 
 <SettingsSection title="Map">
   <ToggleSetting
+    title="Floating texts"
+    description="Damage, healing and experience numbers, spell words and speech over the map."
+    isOn={settings.floatingTexts}
+    onToggle={(floatingTexts) => onChange({ floatingTexts })}
+  />
+  <ToggleSetting
     title="Lighting"
     description="Darkness below ground and in caves, with the light of characters, torches and spells. Off: the map is fully lit everywhere."
     isOn={settings.lighting}

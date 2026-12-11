@@ -8,9 +8,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function isAppSettings(value: unknown): value is AppSettings {
   if (!isRecord(value) || !isRecord(value.gameViews)) return false;
 
-  const { lighting, frameRateLimit, showFrameRate } = value.gameViews;
+  const { floatingTexts, lighting, frameRateLimit, showFrameRate } = value.gameViews;
 
   return (
+    typeof floatingTexts === 'boolean' &&
     typeof lighting === 'boolean' &&
     isFrameRateLimit(frameRateLimit) &&
     typeof showFrameRate === 'boolean'

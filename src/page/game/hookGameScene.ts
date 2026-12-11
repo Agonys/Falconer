@@ -49,7 +49,9 @@ export function hookGameScene(hook: GameSceneHook, log: PageLog): void {
     }
 
     if (attempt === WARN_AFTER_ATTEMPTS) {
-      log.warn('game scene not found yet; lighting and frame rate stay as the game has them');
+      log.warn(
+        'game scene not found yet; floating texts, lighting and frame rate stay as the game has them',
+      );
     }
     const delayMs = attempt >= WARN_AFTER_ATTEMPTS ? SLOW_RETRY_MS : RETRY_MS;
     setTimeout(() => void tryHook(attempt + 1), delayMs);

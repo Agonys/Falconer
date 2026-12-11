@@ -5,6 +5,8 @@ export type FrameRateLimit = (typeof FRAME_RATE_LIMITS)[number];
 
 /** What every game view gets: its page tweaks apply them. */
 export interface GameViewSettings {
+  /** Damage, healing and experience numbers, spell words and speech over the map. */
+  floatingTexts: boolean;
   /** Darkness below ground and in caves, and the light of characters, items and spells. */
   lighting: boolean;
   frameRateLimit: FrameRateLimit;
@@ -19,7 +21,7 @@ export interface AppSettings {
 
 /** A first start, or a file that can't be read. */
 export const DEFAULT_APP_SETTINGS: AppSettings = {
-  gameViews: { lighting: true, frameRateLimit: 0, showFrameRate: false },
+  gameViews: { floatingTexts: true, lighting: true, frameRateLimit: 0, showFrameRate: false },
 };
 
 export function isFrameRateLimit(value: unknown): value is FrameRateLimit {

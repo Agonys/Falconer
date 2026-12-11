@@ -68,3 +68,19 @@ Each game view draws 60 times a second, even when small. Every frame costs CPU, 
   for a new scene, and only when it differs, because it restarts the loop.
 - **The counter** counts the game's real frames by wrapping `loop.callback` (the game's step).
   Phaser's `actualFps` counts every screen refresh, also the ones its limit skips.
+
+## Floating texts
+
+Damage, healing and experience numbers, spell words and speech are drawn over the map. The game
+creates them in `queueMergedFloat` → `showFloatingText` and `showSayById`, and fades them out with
+tweens. These three methods are skipped (`GameSceneHook.skipMethods`):
+
+- **When the setting is off.** Only the drawing: the chat and the game's own logs still get
+  everything.
+- **While the view draws no frames, and for a second after** (`FrameMonitor`, `isCatchingUp`). A
+  hidden or covered view gets no animation frames, so the game stops too. The server's events
+  keep coming, and when the view draws again the game creates a text for each of them at once:
+  hundreds of them, and a jump of several hundred MB of memory. None of them would be seen
+  anyway.
+
+`showHitById` isn't skipped: it also plays the hit's effect.

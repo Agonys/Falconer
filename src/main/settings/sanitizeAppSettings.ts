@@ -6,10 +6,14 @@ import {
 } from '@shared/settings/AppSettings';
 
 function sanitizeGameViewSettings(stored: unknown): GameViewSettings {
-  const { lighting, frameRateLimit, showFrameRate } = Object(stored) as Record<string, unknown>;
+  const { floatingTexts, lighting, frameRateLimit, showFrameRate } = Object(stored) as Record<
+    string,
+    unknown
+  >;
   const defaults = DEFAULT_APP_SETTINGS.gameViews;
 
   return {
+    floatingTexts: typeof floatingTexts === 'boolean' ? floatingTexts : defaults.floatingTexts,
     lighting: typeof lighting === 'boolean' ? lighting : defaults.lighting,
     frameRateLimit: isFrameRateLimit(frameRateLimit) ? frameRateLimit : defaults.frameRateLimit,
     showFrameRate: typeof showFrameRate === 'boolean' ? showFrameRate : defaults.showFrameRate,

@@ -1,6 +1,8 @@
+import { FloatingTextsController } from '@features/floatingTexts/page/FloatingTextsController';
 import { FrameRateController } from '@features/frameRate/page/FrameRateController';
 import { LightingController } from '@features/lighting/page/LightingController';
 import type { GameViewSettings } from '@shared/settings/AppSettings';
+import { frameMonitor } from './frames/FrameMonitor';
 import { gameScene } from './game/GameSceneHook';
 import { hookGameScene } from './game/hookGameScene';
 import { log } from './log';
@@ -24,6 +26,7 @@ function start(): void {
 
   const registry = new Registry(log);
   registry.loadAll([
+    new FloatingTextsController(gameScene, pageSettings, frameMonitor),
     new LightingController(gameScene, pageSettings, log),
     new FrameRateController(gameScene, pageSettings),
   ]);
