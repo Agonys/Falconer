@@ -26,7 +26,7 @@ pane at a time has the **focus**: a coloured frame, and the same colour on its t
 - **The tiles line up with the panes.** The brand sits above the rail; the tiles start where the
   panes start.
 - **The tiles never move on their own.** Picking a character changes what a pane shows, not the
-  tile order, so a tile and its Ctrl number stay put. Only dragging a tile (or Alt-dragging a
+  tile order, so a tile and its F key stay put. Only dragging a tile (or Alt-dragging a
   pane) reorders them.
 - **The panes follow the tile order.** In 4 panes, tile 1 is top left, tile 2 top right, tile 3
   bottom left, tile 4 bottom right. In 2 panes, the slot whose tile comes first is on the left.
@@ -41,8 +41,9 @@ pane at a time has the **focus**: a coloured frame, and the same colour on its t
 
 ## Focus
 
-- Click a pane, click its tile, or press Ctrl+1–4 (the Nth tile, in every layout: the same as
-  clicking it). A game page may have the keyboard, so in the real app Ctrl+1–4 is also watched
+- Click a pane, click its tile, or press F1–F4 (the Nth tile, in every layout: the same as
+  clicking it; not while Settings is open). A game page may have the keyboard, so in the real
+  app F1–F4 is also watched
   on every view's `before-input-event`, like Alt.
 - Clicking the tile of a slot **on screen** only moves the focus.
 - Clicking the tile of a slot **off screen** replaces the focused slot on screen, instantly, and
@@ -106,13 +107,13 @@ changes size or moves the party when focus moves between a minimal and a regular
 
 ## Settings
 
-⚙ at the right end of the tile row opens the Settings window: pages on the left, and on each page
-a list of switches and choices. Escape or × closes it. It is empty for now: settings are ported
-from the current app later, with the features they belong to.
+⚙ at the right end of the tile row opens the Settings window. Escape or × closes it. It is empty
+for now: settings are ported from the current app later, with the features they belong to.
 
-- In the prototype the list is `definitions/settings.ts` and values live in memory.
-  In the real app (step C6) each feature declares its settings in its manifest
-  (`features.md`), the window is built from them, and values are saved in the data folder.
+- In step C6 each feature declares its settings in its manifest (`features.md`), and the window
+  is built from them: pages on the left, and on each page a list of switches and choices. Values
+  are saved in the data folder. (The prototype's switch and choice controls were dropped in C1,
+  unused; they are in the git history.)
 - The window is a modal over the panes. Game pages are native views that nothing can be drawn
   over, so the real app hides them while it is open (step C4).
 
@@ -122,9 +123,10 @@ from the current app later, with the features they belong to.
   The window measures each pane and sends the rectangles; the main process positions one view
   per regular pane. The focus frame is drawn _around_ the view (padding), never over it. A click
   into a game page focuses its pane (`webContents` `focus` event).
-- **Window size.** 1600×900 is the size we design for; 1280×720 is the smallest, where small
-  flaws are accepted. At 1280×720 four tiles get ~180–215 px each, so they drop the activity and
-  the outfit.
+- **Window size.** 1920×1080 is the standard: everything should look its best there.
+  1600×900 is the preferred low end: it must still look right. 1280×720 is the absolute
+  minimum: small flaws are accepted. At 1280×720 four tiles get ~180–215 px each, so they drop
+  the activity and the outfit.
 - **Small views.** Every minimal screen and Insight view must look right in a quarter of
   1600×900 (~670×410) and stay usable in a quarter of 1280×720 (~515×330). Use CSS container
   queries on the pane, not the window.

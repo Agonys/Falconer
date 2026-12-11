@@ -44,13 +44,3 @@ describe('swapSlots', () => {
     });
   });
 });
-
-describe('swapPanes', () => {
-  it('swaps the tiles as well, like a tile drag', () => {
-    const workspace = createTestWorkspace('columns');
-    workspace.swapPanes('slot-1', 'slot-2');
-
-    expect(tileOrder(workspace)).toEqual(['slot-2', 'slot-1', 'slot-3', 'slot-4']);
-    expect(workspace.paneSlotIds).toEqual(['slot-2', 'slot-1']);
-  });
-});

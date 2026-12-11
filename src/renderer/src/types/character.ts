@@ -14,7 +14,6 @@ export interface Character {
   viewId: string;
   healthPercent: number;
   manaPercent: number;
-  experiencePercent: number;
   experiencePerHour: number;
   profitPerHour: number;
   wastePerHour: number;

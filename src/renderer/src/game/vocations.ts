@@ -1,5 +1,5 @@
 /** The game's vocations, with the short names players use for them. */
-export const VOCATION_ABBREVIATIONS = {
+const VOCATION_ABBREVIATIONS = {
   None: 'N',
   Knight: 'K',
   Paladin: 'P',

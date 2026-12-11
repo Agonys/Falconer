@@ -14,7 +14,6 @@ export function buildCharacter(overrides: Partial<Character> = {}): Character {
     viewId: 'game',
     healthPercent: 100,
     manaPercent: 100,
-    experiencePercent: 0,
     experiencePerHour: 0,
     profitPerHour: 0,
     wastePerHour: 0,

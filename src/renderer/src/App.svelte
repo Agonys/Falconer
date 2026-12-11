@@ -4,10 +4,12 @@
   import SettingsWindow from '@renderer/shell/settings/SettingsWindow.svelte';
   import TileRow from '@renderer/shell/topBar/TileRow.svelte';
   import { arrangement } from '@renderer/stores/arrangement.svelte';
+  import { settingsStore } from '@renderer/stores/settings.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import { log } from '@renderer/utils/log';
 
-  const TILE_HOTKEYS = ['1', '2', '3', '4'];
+  /** F1–F4: the Nth tile, the same as clicking it. */
+  const TILE_HOTKEYS = ['F1', 'F2', 'F3', 'F4'];
   const ARRANGE_KEY = 'Alt';
 
   // Remembered between starts (workspace.json in the data folder), whenever either changes.
@@ -29,7 +31,8 @@
       return;
     }
 
-    if (!event.ctrlKey) return;
+    if (settingsStore.isOpen) return;
+    if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return;
 
     const tileIndex = TILE_HOTKEYS.indexOf(event.key);
     if (tileIndex < 0) return;

@@ -15,7 +15,7 @@ import type { ViewDefinition, ViewGroup } from '@renderer/types/view';
 
 export const GAME_PAGE_VIEW_ID = 'game';
 
-export const FIRST_MINIMAL_SCREEN_ID = 'hunt';
+const FIRST_MINIMAL_SCREEN_ID = 'hunt';
 
 const BOTH_MODES: CharacterMode[] = ['regular', 'minimal'];
 

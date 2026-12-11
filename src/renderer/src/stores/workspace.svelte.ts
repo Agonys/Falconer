@@ -193,11 +193,6 @@ export class Workspace {
     this.paneSlotIds = [...slotIds].sort((first, second) => tileIndex(first) - tileIndex(second));
   }
 
-  /** Pane drag with Alt: the same swap as dragging one tile onto the other. */
-  swapPanes(firstSlotId: string, secondSlotId: string): void {
-    this.swapSlots(firstSlotId, secondSlotId);
-  }
-
   /**
    * Loads the site's page in the slot's own partition: the character list if it's still logged
    * in, the login form if not. Logging out to use another account happens on that page.

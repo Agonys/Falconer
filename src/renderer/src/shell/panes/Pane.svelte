@@ -44,7 +44,7 @@
 
     const draggedSlotId = arrangement.draggedSlotId;
     if (draggedSlotId && arrangement.canDropOn(slot.id, 'pane')) {
-      workspace.swapPanes(draggedSlotId, slot.id);
+      workspace.swapSlots(draggedSlotId, slot.id);
     }
 
     arrangement.endDrag();
@@ -52,7 +52,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<!-- biome-ignore lint/a11y/noStaticElementInteractions: Pointer focus and Alt-dragging are mouse shortcuts: Ctrl+1–4 and the tiles reach the same. -->
+<!-- biome-ignore lint/a11y/noStaticElementInteractions: Pointer focus and Alt-dragging are mouse shortcuts: F1–F4 and the tiles reach the same. -->
 <div
   class={[
     '@container relative min-h-0 min-w-0 rounded-md border-2 bg-surface-raised p-0.5 transition-[border-color] duration-120',
