@@ -1,8 +1,13 @@
 import { FloatingTextsController } from '@features/floatingTexts/page/FloatingTextsController';
 import { FrameRateController } from '@features/frameRate/page/FrameRateController';
 import { LightingController } from '@features/lighting/page/LightingController';
+import { NavIconsController } from '@features/navIcons/page/NavIconsController';
 import { SpellEffectsController } from '@features/spellEffects/page/SpellEffectsController';
+import { pageWindowSpots } from '@features/windowPositions/page/PageWindowSpots';
+import { WindowPositionsController } from '@features/windowPositions/page/WindowPositionsController';
 import type { GameViewSettings } from '@shared/settings/AppSettings';
+import type { WindowSpots } from '@shared/windowSpots/WindowSpot';
+import { domObserver } from './dom/DomObserver';
 import { frameMonitor } from './frames/FrameMonitor';
 import { gameScene } from './game/GameSceneHook';
 import { hookGameScene } from './game/hookGameScene';
@@ -13,6 +18,7 @@ import { Registry } from './Registry';
 /** What main calls in the page, after running this script in it (main/game/runPageTweaks). */
 export interface FalconerPage {
   applySettings(settings: GameViewSettings): void;
+  applyWindowSpots(spots: WindowSpots): void;
 }
 
 declare global {
@@ -22,7 +28,10 @@ declare global {
 }
 
 function start(): void {
-  window.falconerPage = { applySettings: (settings) => pageSettings.apply(settings) };
+  window.falconerPage = {
+    applySettings: (settings) => pageSettings.apply(settings),
+    applyWindowSpots: (spots) => pageWindowSpots.apply(spots),
+  };
   hookGameScene(gameScene, log);
 
   const registry = new Registry(log);
@@ -31,6 +40,8 @@ function start(): void {
     new LightingController(gameScene, pageSettings, log),
     new SpellEffectsController(gameScene, pageSettings, log),
     new FrameRateController(gameScene, pageSettings),
+    new WindowPositionsController(pageSettings, pageWindowSpots, domObserver),
+    new NavIconsController(pageSettings),
   ]);
   log.info('started:', registry.names.join(', '));
 }

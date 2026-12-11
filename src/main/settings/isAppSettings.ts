@@ -12,13 +12,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function isAppSettings(value: unknown): value is AppSettings {
   if (!isRecord(value) || !isRecord(value.gameViews)) return false;
 
-  const { floatingTexts, lighting, spellEffectOpacity, frameRateLimit, showFrameRate } =
-    value.gameViews;
+  const {
+    floatingTexts,
+    lighting,
+    spellEffectOpacity,
+    rememberWindowPositions,
+    simpleNavIcons,
+    frameRateLimit,
+    showFrameRate,
+  } = value.gameViews;
 
   return (
     typeof floatingTexts === 'boolean' &&
     typeof lighting === 'boolean' &&
     isSpellEffectOpacity(spellEffectOpacity) &&
+    typeof rememberWindowPositions === 'boolean' &&
+    typeof simpleNavIcons === 'boolean' &&
     isFrameRateLimit(frameRateLimit) &&
     typeof showFrameRate === 'boolean'
   );

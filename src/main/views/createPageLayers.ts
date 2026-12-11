@@ -1,7 +1,9 @@
 import { createOverlayHandlers } from '@main/ipc/handlers/createOverlayHandlers';
+import { listenToGamePages } from '@main/ipc/listenToGamePages';
 import { registerInvokeHandlers } from '@main/ipc/registerInvokeHandlers';
 import { logger } from '@main/logging/logger';
 import type { Settings } from '@main/settings/Settings';
+import type { SavedWindowSpots } from '@main/windowSpots/SavedWindowSpots';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import type { BrowserWindow } from 'electron';
 import { createGameView } from './createGameView';
@@ -31,6 +33,7 @@ export function createPageLayers(
   window: BrowserWindow,
   isPackaged: boolean,
   settings: Settings,
+  windowSpots: SavedWindowSpots,
 ): PageLayers {
   const send: Electron.WebContents['send'] = (channel, ...payload) => {
     if (!window.isDestroyed()) window.webContents.send(channel, ...payload);
@@ -52,7 +55,10 @@ export function createPageLayers(
           onClick: () => send('game-views:focused', { slotId }),
           onKey: forwardKey(`game view ${slotId}`),
           onCharacter: (character) => send('game-views:character', { slotId, character }),
-          getSettings: () => settings.current.gameViews,
+          getTweaksState: () => ({
+            settings: settings.current.gameViews,
+            windowSpots: windowSpots.current,
+          }),
         });
         overlayView.raise();
 
@@ -87,10 +93,19 @@ export function createPageLayers(
   );
 
   settings.onChange((changed) => gameViews.applySettings(changed.gameViews));
+  windowSpots.onChange((spots) => gameViews.applyWindowSpots(spots));
+  const stopListening = listenToGamePages(
+    (pageId) => gameViews.ownsPage(pageId),
+    (save) => windowSpots.save(save),
+    logger,
+  );
   window.on('resize', () => overlay.fitWindow());
   // The key-up goes to another program: letting go of the window counts as letting go of Alt.
   window.on('blur', () => letGoOfAlt('the window lost focus'));
-  window.on('closed', () => gameViews.closeAll());
+  window.on('closed', () => {
+    stopListening();
+    gameViews.closeAll();
+  });
 
   return { gameViews, overlay };
 }

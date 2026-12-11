@@ -7,9 +7,15 @@ import {
 } from '@shared/settings/AppSettings';
 
 function sanitizeGameViewSettings(stored: unknown): GameViewSettings {
-  const { floatingTexts, lighting, spellEffectOpacity, frameRateLimit, showFrameRate } = Object(
-    stored,
-  ) as Record<string, unknown>;
+  const {
+    floatingTexts,
+    lighting,
+    spellEffectOpacity,
+    rememberWindowPositions,
+    simpleNavIcons,
+    frameRateLimit,
+    showFrameRate,
+  } = Object(stored) as Record<string, unknown>;
   const defaults = DEFAULT_APP_SETTINGS.gameViews;
 
   return {
@@ -18,6 +24,11 @@ function sanitizeGameViewSettings(stored: unknown): GameViewSettings {
     spellEffectOpacity: isSpellEffectOpacity(spellEffectOpacity)
       ? spellEffectOpacity
       : defaults.spellEffectOpacity,
+    rememberWindowPositions:
+      typeof rememberWindowPositions === 'boolean'
+        ? rememberWindowPositions
+        : defaults.rememberWindowPositions,
+    simpleNavIcons: typeof simpleNavIcons === 'boolean' ? simpleNavIcons : defaults.simpleNavIcons,
     frameRateLimit: isFrameRateLimit(frameRateLimit) ? frameRateLimit : defaults.frameRateLimit,
     showFrameRate: typeof showFrameRate === 'boolean' ? showFrameRate : defaults.showFrameRate,
   };

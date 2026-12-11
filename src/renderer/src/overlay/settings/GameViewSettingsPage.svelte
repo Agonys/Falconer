@@ -50,6 +50,24 @@
   />
 </SettingsSection>
 
+<SettingsSection title="Windows">
+  <ToggleSetting
+    title="Remember window positions"
+    description="Inventory, Party, Blessings, Quick sell, Hunt report, Minimap and other windows open where you last moved them, in every game view, and keep their corner at any size."
+    isOn={settings.rememberWindowPositions}
+    onToggle={(rememberWindowPositions) => onChange({ rememberWindowPositions })}
+  />
+</SettingsSection>
+
+<SettingsSection title="Top bar">
+  <ToggleSetting
+    title="Simple icons"
+    description="Plain line icons instead of the pictures on Character, Hunt, Prey, Party, Friends, Guild, Wiki, Ranking, Invite and Options."
+    isOn={settings.simpleNavIcons}
+    onToggle={(simpleNavIcons) => onChange({ simpleNavIcons })}
+  />
+</SettingsSection>
+
 <SettingsSection title="Performance">
   <ChoiceSetting
     title="Frame rate"

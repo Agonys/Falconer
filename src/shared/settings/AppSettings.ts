@@ -15,6 +15,10 @@ export interface GameViewSettings {
   lighting: boolean;
   /** Spell effects and missiles, in whole percent: 0 hides them, 100 is as the game draws them. */
   spellEffectOpacity: number;
+  /** Windows the game forgets, and the inventory, open where they were left (window-spots.json). */
+  rememberWindowPositions: boolean;
+  /** Line icons instead of the pictures on the game's top-bar buttons. */
+  simpleNavIcons: boolean;
   frameRateLimit: FrameRateLimit;
   /** A frames-per-second counter in the corner of every game view. */
   showFrameRate: boolean;
@@ -31,6 +35,8 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
     floatingTexts: true,
     lighting: true,
     spellEffectOpacity: 100,
+    rememberWindowPositions: true,
+    simpleNavIcons: false,
     frameRateLimit: 0,
     showFrameRate: false,
   },

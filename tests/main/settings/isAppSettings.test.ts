@@ -5,6 +5,8 @@ const VALID_GAME_VIEWS = {
   floatingTexts: true,
   lighting: true,
   spellEffectOpacity: 70,
+  rememberWindowPositions: true,
+  simpleNavIcons: false,
   frameRateLimit: 30,
   showFrameRate: false,
 };

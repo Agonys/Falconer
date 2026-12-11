@@ -13,7 +13,9 @@ function createGameViews() {
         isFocused: vi.fn(() => false),
         focus: vi.fn(),
         setZoom: vi.fn(),
+        pageId: views.size + 1,
         applySettings: vi.fn(),
+        applyWindowSpots: vi.fn(),
         destroy: vi.fn(),
       };
       views.set(slotId, view);

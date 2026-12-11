@@ -14,6 +14,7 @@ import { checkForUpdateOnStart } from './updates/checkForUpdateOnStart';
 import { createBackgroundUpdates } from './updates/createBackgroundUpdates';
 import { offerRestartToUpdate } from './updates/offerRestartToUpdate';
 import { createPageLayers } from './views/createPageLayers';
+import { SavedWindowSpots } from './windowSpots/SavedWindowSpots';
 
 const WINDOW_WIDTH_PX = 1440;
 const WINDOW_HEIGHT_PX = 900;
@@ -56,7 +57,8 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
 
   const stores = createStores(app.getPath('userData'));
   const settings = new Settings(stores.settings, logger);
-  const { gameViews, overlay } = createPageLayers(window, app.isPackaged, settings);
+  const windowSpots = new SavedWindowSpots(stores.windowSpots, logger);
+  const { gameViews, overlay } = createPageLayers(window, app.isPackaged, settings, windowSpots);
   registerInvokeHandlers(
     window.webContents,
     createInvokeHandlers(

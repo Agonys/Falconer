@@ -1,14 +1,19 @@
 import type { Logger } from '@main/logging/logger';
 import type { GameViewSettings } from '@shared/settings/AppSettings';
 import type { GameViewPlacement, ViewBounds } from '@shared/views/GameViewPlacement';
+import type { WindowSpots } from '@shared/windowSpots/WindowSpot';
 
 /** What `GameViews` needs from one native view. */
 export interface GameView {
+  /** Its page's `webContents.id`, to know a message comes from a game page. */
+  pageId: number;
   setBounds(bounds: ViewBounds): void;
   setVisible(isVisible: boolean): void;
   setZoom(zoom: number): void;
   /** Passes changed settings to the page's tweaks. */
   applySettings(settings: GameViewSettings): void;
+  /** Passes the window spots to the page's tweaks. */
+  applyWindowSpots(spots: WindowSpots): void;
   /** Whether the page has the keyboard. */
   isFocused(): boolean;
   /** Gives the page the keyboard. */
@@ -83,6 +88,15 @@ export class GameViews {
 
   applySettings(settings: GameViewSettings): void {
     for (const view of this.views.values()) view.applySettings(settings);
+  }
+
+  applyWindowSpots(spots: WindowSpots): void {
+    for (const view of this.views.values()) view.applyWindowSpots(spots);
+  }
+
+  /** Whether this page is one of the game views'. */
+  ownsPage(pageId: number): boolean {
+    return [...this.views.values()].some((view) => view.pageId === pageId);
   }
 
   closeAll(): void {

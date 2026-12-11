@@ -33,8 +33,15 @@ function pageScript(): Plugin {
         },
         build: {
           write: false,
-          minify: true,
+          // Minified below instead, so the licences can stay.
+          minify: false,
           lib: { entry: resolve('src/page/main.ts'), formats: ['iife'], name: 'falconerTweaks' },
+          // Licences in `/*! */` comments (Lucide's, in the simple icons) stay in the script.
+          rolldownOptions: {
+            output: {
+              minify: { compress: true, mangle: true, codegen: { legalComments: 'inline' } },
+            },
+          },
         },
       });
       const outputs = Array.isArray(result) ? result : [result];
@@ -66,7 +73,8 @@ export default defineConfig({
     // Sandboxed preloads must be CommonJS.
     build: {
       rollupOptions: {
-        input: resolve('src/preload/index.ts'),
+        // The app's own pages, and the game views' (send only, docs/page-tweaks.md).
+        input: { index: resolve('src/preload/index.ts'), game: resolve('src/preload/game.ts') },
         output: { format: 'cjs', entryFileNames: '[name].js' },
       },
     },
