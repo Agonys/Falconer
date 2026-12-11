@@ -43,7 +43,7 @@ Waiting on the user, 2026-12-11:
 | A5  | ✅ Typed IPC: channel names in `shared/`, `window.falconer` with typed `invoke` / `subscribe`, arguments checked in main                                              | A ping round-trip from the window, typed at both ends                       | A4    |            |
 | A6  | ✅ Session log: `logs/recent.log`, the window's console, uncaught errors, `crash-*.log` after an unclean end                                                          | A thrown error in main and in the window both land in the log               | A1    |            |
 | A7  | ✅ Packaging: electron-builder, AppImage + Windows installer, `pnpm dist` / `pnpm dist:linux`, icon                                                                   | Both build; the AppImage starts                                             | A1    |            |
-| A8  | ✅ Store in the data folder: `JsonFileStore` (atomic write, sanitised read); `workspace.json` remembers the layout and the rail                                       | Layout and rail survive a restart; a broken file falls back to the defaults | A5    |            |
+| A8  | ✅ Store in the data folder: `JsonFileStore` (atomic write, sanitised read); `workspace.json` remembers the layout, the rail and the tile order                       | Layout and rail survive a restart; a broken file falls back to the defaults | A5    |            |
 
 ## B. Updates
 

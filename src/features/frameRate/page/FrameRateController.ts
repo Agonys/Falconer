@@ -3,9 +3,12 @@ import { addStyles } from '@page/dom/addStyles';
 import type { GameLoop } from '@page/game/GameScene';
 import type { GameSceneHook } from '@page/game/GameSceneHook';
 import type { PageSettings } from '@page/PageSettings';
+import type { PageZoom } from '@page/PageZoom';
 import { getFrameRateStyles } from './getFrameRateStyles';
 
 const COUNTER_CLASS = 'falconer-frame-rate';
+/** On the counter while the page is zoomed out (the tiles): drawn bigger, to stay readable. */
+const ZOOMED_OUT_CLASS = 'is-zoomed-out';
 const UNKNOWN_TEXT = '– FPS';
 const COUNTER_UPDATE_MS = 1000;
 
@@ -27,13 +30,15 @@ export class FrameRateController extends BaseController {
   constructor(
     private readonly gameScene: GameSceneHook,
     private readonly settings: PageSettings,
+    private readonly zoom: PageZoom,
   ) {
     super();
   }
 
   init(): void {
     this.counter.className = COUNTER_CLASS;
-    addStyles(getFrameRateStyles(COUNTER_CLASS));
+    addStyles(getFrameRateStyles(COUNTER_CLASS, ZOOMED_OUT_CLASS));
+    this.zoom.onChange((zoom) => this.counter.classList.toggle(ZOOMED_OUT_CLASS, zoom < 1));
 
     this.settings.onChange(() => this.apply());
     this.gameScene.onInstance(() => this.apply());

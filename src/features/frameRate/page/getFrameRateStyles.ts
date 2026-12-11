@@ -1,5 +1,8 @@
-/** The counter, in the bottom left corner of the game view, above everything. */
-export function getFrameRateStyles(counterClass: string): string {
+/**
+ * The counter, in the bottom left corner of the game view, above everything. Zoomed out (the
+ * tiles) it is drawn 3 times bigger from that corner, or it would be too small to read.
+ */
+export function getFrameRateStyles(counterClass: string, zoomedOutClass: string): string {
   return `
     .${counterClass} {
       position: fixed;
@@ -12,6 +15,10 @@ export function getFrameRateStyles(counterClass: string): string {
       color: #9ece6a;
       font: 600 12px/1 ui-monospace, monospace;
       pointer-events: none;
+    }
+    .${counterClass}.${zoomedOutClass} {
+      transform: scale(3);
+      transform-origin: bottom left;
     }
   `;
 }

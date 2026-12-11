@@ -71,7 +71,7 @@ export function createPageLayers(
         return view;
       },
       focusShell: () => window.webContents.focus(),
-      cover: (areas) => covers.show(areas),
+      cover: (plan) => covers.show(plan),
       keepOnTop: () => {
         covers.raise();
         overlayView.raise();

@@ -36,8 +36,9 @@ pane at a time has the **focus**: a coloured frame, and the same colour on its t
   the one you're on; there are no pane numbers or names.
 - Layouts: **1**, **2 side by side**, **4** (the picker at the end of the tile row). Uneven
   layouts (one large pane with 2 or 3 small ones) may come later.
-- Only the layout and the rail are remembered. After a restart the panes show the first slots in
-  tile order and tile 1 has the focus: no pane assignment is saved, per layout or otherwise.
+- The layout, the rail and the tile order are remembered. After a restart the panes show the
+  first slots in the remembered tile order and tile 1 has the focus: no pane assignment is
+  saved, per layout or otherwise. Each slot keeps its own storage partition whatever its tile.
 - Every start is a fresh one: no "where you left off". Each character opens on its mode's first
   view (**Game** when regular, **Hunt** when minimal), whatever it showed before; the party list
   is open. Decided 2026-12-11: players find their way back themselves.
@@ -79,13 +80,20 @@ arrives after the size, and the map is black until it has drawn. As in Multiview
 
 - **In one pane, the other views wait behind the shown one**, at its size and full zoom. Picking
   another slot (a tile, F1–F4, Ctrl+1–4) only brings its view to the front: nothing resizes.
-- **A view that appears, changes zoom or jumps in size** (by more than a quarter: a layout
-  change, not dragging the window's edge) gets a cover over its new pane first, and over where
-  it was, so it doesn't show in the gaps between the new panes. Once the cover is drawn the views
-  move; the cover then shrinks to the new panes, and goes once each page has drawn 3 frames at
-  its new size (1 s at most). A newer placement replaces one still waiting.
-- **The covers are a transparent page with solid boxes** in the game page's own background
-  (`createPaneCovers`), above the game views and below the overlay. A page under one is still on
+- **First load: each tile has a cover with a spinner** until its page has finished loading and
+  drawn 3 frames at its size. Each tile shows as soon as its own page is ready.
+- **To the tiles (a layout change):** a view that appears, changes zoom or jumps in size (by more
+  than a quarter, not dragging the window's edge) changes it behind a cover over the whole game
+  area, the gaps between tiles and where the old pane was included, with a spinner per tile.
+  Once the cover is drawn the views move; it goes for all of them together once each page has
+  drawn 3 frames at its new size (1.5 s at most).
+- **From the tiles to one pane:** the chosen view moves to the bottom of the stack and grows to
+  full size there, hidden by the other tiles. A cover hides its own tile (with a spinner) and the
+  gaps, with holes where the other tiles still show. Once it has drawn at full size it goes on
+  top in one step, and the others take their places behind it.
+- A newer placement replaces one still waiting, so a fast switch never ends in a mixed layout.
+- **The covers are a transparent page with solid boxes** in the app's background, cut where a
+  game view must still show, and spinners (`createPaneCovers`), above the game views and below the overlay. A page under one is still on
   screen for Chromium, so it gets its new size; a hidden page, or one outside the window, only
   gets it once shown, which is the flicker this avoids. A plain native view draws nothing over a
   game view on Linux.
@@ -152,8 +160,8 @@ changes size or moves the party when focus moves between a minimal and a regular
 
 - The rail shows labels. « at its bottom shrinks it to icons (hover shows the label), » brings the
   labels back. Only the player does this: changing the layout never collapses it.
-- The layout and the rail's state are remembered between starts (`workspace.json` in the data
-  folder, step A8).
+- The layout, the rail's state and the tile order are remembered between starts
+  (`workspace.json` in the data folder, step A8).
 
 ## Settings
 

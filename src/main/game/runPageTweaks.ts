@@ -10,6 +10,8 @@ const SITE_ORIGIN = 'https://huntera.com.br';
 export interface PageTweaksState {
   settings: GameViewSettings;
   windowSpots: WindowSpots;
+  /** The view's zoom factor: 1 in one pane, below 1 in the tiles. */
+  zoom: number;
 }
 
 export interface PageTweaks {
@@ -17,6 +19,8 @@ export interface PageTweaks {
   applySettings(settings: GameViewSettings): void;
   /** Sends the window spots, after any game view saved one. */
   applyWindowSpots(spots: WindowSpots): void;
+  /** Sends the view's zoom factor, after it changed. */
+  applyZoom(zoom: number): void;
 }
 
 function isSitePage(url: string): boolean {
@@ -27,7 +31,9 @@ function isSitePage(url: string): boolean {
   }
 }
 
-function callPage(method: 'applySettings' | 'applyWindowSpots', value: unknown): string {
+type PageMethod = 'applySettings' | 'applyWindowSpots' | 'applyZoom';
+
+function callPage(method: PageMethod, value: unknown): string {
   return `window.falconerPage?.${method}(${JSON.stringify(value)});`;
 }
 
@@ -49,7 +55,7 @@ export function runPageTweaks(
       .executeJavaScript(script)
       .catch((error: unknown) => logger.error(`${pageName}: ${what} failed`, error));
   };
-  const send = (method: 'applySettings' | 'applyWindowSpots', value: unknown): void => {
+  const send = (method: PageMethod, value: unknown): void => {
     if (!isRunning || webContents.isDestroyed()) return;
 
     run(callPage(method, value), method);
@@ -62,10 +68,11 @@ export function runPageTweaks(
     if (!isSitePage(webContents.getURL())) return;
 
     isRunning = true;
-    const { settings, windowSpots } = getState();
+    const { settings, windowSpots, zoom } = getState();
     run(
       [
         PAGE_SCRIPT,
+        callPage('applyZoom', zoom),
         callPage('applyWindowSpots', windowSpots),
         callPage('applySettings', settings),
       ].join('\n'),
@@ -77,5 +84,6 @@ export function runPageTweaks(
   return {
     applySettings: (settings) => send('applySettings', settings),
     applyWindowSpots: (spots) => send('applyWindowSpots', spots),
+    applyZoom: (zoom) => send('applyZoom', zoom),
   };
 }

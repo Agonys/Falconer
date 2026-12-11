@@ -63,7 +63,7 @@ export interface GameViewEvents {
   /** The account's last character from the site's list, or null once signed out. */
   onAccount(account: SiteAccount | null): void;
   /** What the page's tweaks start with. */
-  getTweaksState(): PageTweaksState;
+  getTweaksState(): Omit<PageTweaksState, 'zoom'>;
 }
 
 /**
@@ -107,6 +107,11 @@ export function createGameView(
   });
   // What the window last asked for. A navigation resets the page's zoom, so it is set again.
   let zoom = 1;
+  let hasLoaded = false;
+  let markLoaded = (): void => undefined;
+  const loaded = new Promise<void>((resolve) => {
+    markLoaded = resolve;
+  });
   const applyZoom = (): void => {
     if (webContents.isDestroyed() || webContents.getZoomFactor() === zoom) return;
 
@@ -115,8 +120,15 @@ export function createGameView(
   };
   webContents.on('did-finish-load', () => {
     logger.info(`game view ${slotId} loaded`, webContents.getURL());
+    hasLoaded = true;
+    markLoaded();
     applyZoom();
   });
+  // A page that can't load shows Chromium's error page: nothing more to wait for.
+  webContents.once('did-fail-load', (_event, _code, _description, _url, isMainFrame) => {
+    if (isMainFrame) markLoaded();
+  });
+  webContents.once('destroyed', () => markLoaded());
   forwardShellKeys(webContents, events.onKey);
   keepSignInSaved(webContents.session, `slot ${slotId}`, logger);
   const devTools = attachDevTools(webContents, `game view ${slotId}`, logger);
@@ -133,7 +145,12 @@ export function createGameView(
     logger,
     events.onAccount,
   );
-  const tweaks = runPageTweaks(webContents, `game view ${slotId}`, events.getTweaksState, logger);
+  const tweaks = runPageTweaks(
+    webContents,
+    `game view ${slotId}`,
+    () => ({ ...events.getTweaksState(), zoom }),
+    logger,
+  );
   if (!isPackaged) addDevToolsHotkey(webContents);
 
   // The page's own failure is logged by did-fail-load; this only keeps the rejection handled.
@@ -143,12 +160,19 @@ export function createGameView(
     setBounds: (bounds) => view.setBounds(bounds),
     setVisible: (isVisible) => view.setVisible(isVisible),
     setZoom: (nextZoom) => {
+      if (nextZoom !== zoom) tweaks.applyZoom(nextZoom);
       zoom = nextZoom;
       applyZoom();
     },
     pageId: webContents.id,
+    hasLoaded: () => hasLoaded,
+    whenLoaded: () => loaded,
     bringToFront: () => {
       if (!window.isDestroyed()) window.contentView.addChildView(view);
+    },
+    sendToBack: () => {
+      // Index 0 is the bottom of the window's views; a view already there only moves.
+      if (!window.isDestroyed()) window.contentView.addChildView(view, 0);
     },
     waitForSize: (frameCount, timeoutMs) => waitForSize(view, frameCount, timeoutMs),
     applySettings: (settings) => tweaks.applySettings(settings),

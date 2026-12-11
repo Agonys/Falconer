@@ -1,4 +1,4 @@
-import { type GameView, GameViews } from '@main/views/GameViews';
+import { type Covers, type GameView, GameViews } from '@main/views/GameViews';
 import { describe, expect, it, vi } from 'vitest';
 
 const BOUNDS = { x: 246.4, y: 62.6, width: 509.5, height: 320 };
@@ -14,17 +14,33 @@ const TILES = [
 /** Lets a placement past its wait for the covers to be drawn. */
 const coversDrawn = () => new Promise((resolve) => setTimeout(resolve, 0));
 
+const NO_COVERS: Covers = { areas: [], holes: [], spinners: [] };
+
 type FakeView = GameView & {
   isFocused: ReturnType<typeof vi.fn>;
   finishSizing: () => void;
+  finishLoading: () => void;
 };
 
-function createGameViews() {
+/** Views start loaded unless `isLoading`: then each waits for `finishLoading`. */
+function createGameViews({ isLoading = false } = {}) {
   const views = new Map<string, FakeView>();
   const window = {
     createView: vi.fn((slotId: string) => {
       const waiting: (() => void)[] = [];
+      let hasLoaded = !isLoading;
+      let markLoaded: () => void = () => undefined;
+      const loaded = new Promise<void>((resolve) => {
+        markLoaded = resolve;
+      });
       const view: FakeView = {
+        hasLoaded: vi.fn(() => hasLoaded),
+        whenLoaded: vi.fn(() => loaded),
+        finishLoading: () => {
+          hasLoaded = true;
+          markLoaded();
+        },
+        sendToBack: vi.fn(),
         setBounds: vi.fn(),
         setVisible: vi.fn(),
         isFocused: vi.fn(() => false),
@@ -45,7 +61,7 @@ function createGameViews() {
       return view;
     }),
     focusShell: vi.fn(),
-    cover: vi.fn((_areas: unknown[]) => Promise.resolve()),
+    cover: vi.fn((_covers: Covers) => Promise.resolve()),
     keepOnTop: vi.fn(),
   };
   const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
@@ -132,71 +148,84 @@ function placeSingle(gameViews: GameViews, shownSlotId: string) {
   );
 }
 
+/** From the grid to one pane, all the way: grown behind the tiles and raised. */
+async function growToSingle(gameViews: GameViews, views: Map<string, FakeView>, slotId: string) {
+  const placed = placeSingle(gameViews, slotId);
+  await coversDrawn();
+  views.get(slotId)?.finishSizing();
+  await placed;
+}
+
+function hasShownCovers(window: { cover: ReturnType<typeof vi.fn> }): boolean {
+  return window.cover.mock.calls.some(([covers]) => covers.areas.length > 0);
+}
+
 describe('GameViews switching without flicker', () => {
-  it('covers where a view leaves too, until it has moved', async () => {
+  it('covers the whole game area on the way to the tiles, and shows them all together', async () => {
     const { gameViews, window, views } = createGameViews();
     await placeGrid(gameViews);
-    const single = placeSingle(gameViews, 'slot-1');
-    await coversDrawn();
-    views.get('slot-1')?.finishSizing();
-    await single;
+    await growToSingle(gameViews, views, 'slot-1');
     window.cover.mockClear();
 
     const grid = placeGrid(gameViews);
-    expect(window.cover).toHaveBeenCalledWith([...TILES, FULL]);
+    // The tiles fill FULL, gaps included.
+    const whole = { areas: [FULL], holes: [], spinners: TILES };
+    expect(window.cover).toHaveBeenCalledWith(whole);
+    expect(views.get('slot-2')?.setBounds).not.toHaveBeenLastCalledWith(TILES[1]);
     await coversDrawn();
-    expect(window.cover).toHaveBeenLastCalledWith(TILES);
+    expect(views.get('slot-2')?.setBounds).toHaveBeenLastCalledWith(TILES[1]);
+    expect(window.cover).toHaveBeenLastCalledWith(whole);
+
+    views.get('slot-1')?.finishSizing();
+    await coversDrawn();
+    expect(window.cover).toHaveBeenLastCalledWith(whole);
     for (const view of views.values()) view.finishSizing();
     await grid;
-    expect(window.cover).toHaveBeenLastCalledWith([]);
+    expect(window.cover).toHaveBeenLastCalledWith(NO_COVERS);
   });
 
-  it('covers a view that changes zoom until it has drawn at its new size', async () => {
+  it('grows the chosen tile behind the others, then raises it in one step', async () => {
     const { gameViews, window, views } = createGameViews();
     await placeGrid(gameViews);
     window.cover.mockClear();
+    const chosen = views.get('slot-1');
 
     const placed = placeSingle(gameViews, 'slot-1');
-    expect(views.get('slot-1')?.setBounds).not.toHaveBeenCalledWith(FULL);
+    expect(window.cover).toHaveBeenCalledWith({
+      areas: [FULL],
+      holes: TILES.slice(1),
+      spinners: [TILE],
+    });
+    expect(chosen?.setBounds).not.toHaveBeenCalledWith(FULL);
     await coversDrawn();
 
-    expect(window.cover).toHaveBeenLastCalledWith([FULL]);
-    expect(views.get('slot-1')?.setBounds).toHaveBeenLastCalledWith(FULL);
-    views.get('slot-1')?.finishSizing();
-    await placed;
-    expect(window.cover).toHaveBeenLastCalledWith([]);
-  });
+    expect(chosen?.sendToBack).toHaveBeenCalledOnce();
+    expect(chosen?.setBounds).toHaveBeenLastCalledWith(FULL);
+    expect(chosen?.bringToFront).not.toHaveBeenCalled();
+    expect(views.get('slot-2')?.setBounds).toHaveBeenLastCalledWith(TILES[1]);
 
-  it('keeps the other views behind the shown one at its size, in front of none', async () => {
-    const { gameViews, window, views } = createGameViews();
-    await placeGrid(gameViews);
-    const placed = placeSingle(gameViews, 'slot-1');
-    await coversDrawn();
-    views.get('slot-1')?.finishSizing();
+    chosen?.finishSizing();
     await placed;
-
+    expect(chosen?.bringToFront).toHaveBeenCalledOnce();
+    expect(window.keepOnTop).toHaveBeenCalled();
     for (const slotId of ['slot-2', 'slot-3', 'slot-4']) {
       expect(views.get(slotId)?.setBounds).toHaveBeenLastCalledWith(FULL);
       expect(views.get(slotId)?.setVisible).toHaveBeenLastCalledWith(true);
     }
-    expect(views.get('slot-1')?.bringToFront).toHaveBeenCalledOnce();
-    expect(window.keepOnTop).toHaveBeenCalled();
+    expect(window.cover).toHaveBeenLastCalledWith(NO_COVERS);
   });
 
   it('switches between single panes by bringing one to the front, with no cover', async () => {
     const { gameViews, window, views } = createGameViews();
     await placeGrid(gameViews);
-    const placed = placeSingle(gameViews, 'slot-1');
-    await coversDrawn();
-    views.get('slot-1')?.finishSizing();
-    await placed;
+    await growToSingle(gameViews, views, 'slot-1');
     window.cover.mockClear();
 
     await placeSingle(gameViews, 'slot-3');
 
     expect(views.get('slot-3')?.bringToFront).toHaveBeenCalledOnce();
     expect(views.get('slot-3')?.waitForSize).not.toHaveBeenCalled();
-    expect(window.cover).toHaveBeenLastCalledWith([]);
+    expect(window.cover).toHaveBeenLastCalledWith(NO_COVERS);
   });
 
   it('shows a small resize as it happens (dragging the window edge)', async () => {
@@ -207,7 +236,7 @@ describe('GameViews switching without flicker', () => {
     await placeSingle(gameViews, 'slot-1');
     await gameViews.place([{ slotId: 'slot-1', bounds: { ...FULL, width: 1580 }, zoom: 1 }]);
 
-    expect(window.cover).not.toHaveBeenCalledWith([expect.anything()]);
+    expect(hasShownCovers(window)).toBe(false);
   });
 
   it('covers a view that was hidden, as Chromium only sizes it once shown', async () => {
@@ -228,10 +257,14 @@ describe('GameViews switching without flicker', () => {
     ]);
 
     await coversDrawn();
-    expect(window.cover).toHaveBeenLastCalledWith([TILES[1]]);
+    expect(window.cover).toHaveBeenLastCalledWith({
+      areas: [TILES[1]],
+      holes: [],
+      spinners: [TILES[1]],
+    });
     views.get('slot-2')?.finishSizing();
     await placed;
-    expect(window.cover).toHaveBeenLastCalledWith([]);
+    expect(window.cover).toHaveBeenLastCalledWith(NO_COVERS);
   });
 
   it('lets a newer placement replace one still waiting for its covers', async () => {
@@ -245,6 +278,31 @@ describe('GameViews switching without flicker', () => {
     expect(views.get('slot-1')?.waitForSize).toHaveBeenCalledOnce();
     views.get('slot-1')?.finishSizing();
     await Promise.all([first, second]);
-    expect(window.cover.mock.calls.filter(([areas]) => areas.length === 0)).toHaveLength(1);
+    expect(window.cover.mock.calls.filter(([covers]) => covers.areas.length === 0)).toHaveLength(1);
+  });
+
+  it('covers each tile with a spinner until its page has loaded and drawn', async () => {
+    const { gameViews, window, views } = createGameViews({ isLoading: true });
+    const grid = placeGrid(gameViews);
+    await coversDrawn();
+    expect(window.cover).toHaveBeenLastCalledWith({ areas: TILES, holes: [], spinners: TILES });
+    const first = views.get('slot-1');
+    expect(first?.waitForSize).not.toHaveBeenCalled();
+
+    first?.finishLoading();
+    await coversDrawn();
+    expect(first?.waitForSize).toHaveBeenCalledOnce();
+    first?.finishSizing();
+    await coversDrawn();
+    const rest = TILES.slice(1);
+    expect(window.cover).toHaveBeenLastCalledWith({ areas: rest, holes: [], spinners: rest });
+
+    for (const view of views.values()) {
+      view.finishLoading();
+      await coversDrawn();
+      view.finishSizing();
+    }
+    await grid;
+    expect(window.cover).toHaveBeenLastCalledWith(NO_COVERS);
   });
 });

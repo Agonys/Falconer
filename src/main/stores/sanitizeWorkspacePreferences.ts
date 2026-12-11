@@ -1,4 +1,5 @@
 import { isLayoutId } from '@shared/workspace/layoutIds';
+import { isTileOrder } from '@shared/workspace/tileOrder';
 import {
   DEFAULT_WORKSPACE_PREFERENCES,
   type WorkspacePreferences,
@@ -6,7 +7,7 @@ import {
 
 /** Valid preferences from anything: each field that is missing or wrong gets its default. */
 export function sanitizeWorkspacePreferences(stored: unknown): WorkspacePreferences {
-  const { layoutId, isRailCollapsed } = Object(stored) as Record<string, unknown>;
+  const { layoutId, isRailCollapsed, tileOrder } = Object(stored) as Record<string, unknown>;
 
   return {
     layoutId: isLayoutId(layoutId) ? layoutId : DEFAULT_WORKSPACE_PREFERENCES.layoutId,
@@ -14,5 +15,8 @@ export function sanitizeWorkspacePreferences(stored: unknown): WorkspacePreferen
       typeof isRailCollapsed === 'boolean'
         ? isRailCollapsed
         : DEFAULT_WORKSPACE_PREFERENCES.isRailCollapsed,
+    tileOrder: isTileOrder(tileOrder)
+      ? [...tileOrder]
+      : [...DEFAULT_WORKSPACE_PREFERENCES.tileOrder],
   };
 }

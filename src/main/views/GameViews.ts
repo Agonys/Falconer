@@ -7,11 +7,17 @@ import type { WindowSpots } from '@shared/windowSpots/WindowSpot';
 export interface GameView {
   /** Its page's `webContents.id`, to know a message comes from a game page. */
   pageId: number;
+  /** Whether the page has finished its first load: before that it has nothing to hide. */
+  hasLoaded(): boolean;
+  /** Resolves once the page's first load has finished or failed, or the page is gone. */
+  whenLoaded(): Promise<void>;
   setBounds(bounds: ViewBounds): void;
   setVisible(isVisible: boolean): void;
   setZoom(zoom: number): void;
   /** Above the other game views (still under the covers and the overlay). */
   bringToFront(): void;
+  /** Below every other view in the window: hidden by any game view over it. */
+  sendToBack(): void;
   /**
    * Resolves once the page has the view's size at its zoom and has drawn `frameCount` frames at
    * it, or after `timeoutMs`; at once if the page is gone.
@@ -29,20 +35,32 @@ export interface GameView {
   destroy(): void;
 }
 
+/** What the covers page draws above the game views. */
+export interface Covers {
+  /** Solid boxes in the app's background colour; none hides the covers. */
+  areas: ViewBounds[];
+  /** Cut out of the boxes: game views that must still show through. */
+  holes: ViewBounds[];
+  /** A spinner in the middle of each. */
+  spinners: ViewBounds[];
+}
+
+const NO_COVERS: Covers = { areas: [], holes: [], spinners: [] };
+
 export interface GameViewsWindow {
   createView(slotId: string): GameView;
   /** Gives the keyboard back to the window's own page. */
   focusShell(): void;
-  /** Solid covers over these areas, above the game views, resolved once drawn; none hides them. */
-  cover(areas: ViewBounds[]): Promise<void>;
+  /** Draws these covers above the game views, resolved once drawn; no areas hides them. */
+  cover(covers: Covers): Promise<void>;
   /** Puts the covers and the overlay back above a game view brought to the front. */
   keepOnTop(): void;
 }
 
 /** Frames a page draws at its new size before its cover goes (as in Multiview). */
 const READY_FRAMES = 3;
-/** The cover goes after this long anyway. */
-const READY_TIMEOUT_MS = 1000;
+/** The cover goes after this long anyway (Multiview's `OVERVIEW_LOADING.TIMEOUT_MS`). */
+const READY_TIMEOUT_MS = 1500;
 /**
  * A size change bigger than this, in either direction, is a layout change and is covered; a
  * smaller one (dragging the window's edge) is shown as it happens.
@@ -76,6 +94,16 @@ function isSizeJump(from: ViewBounds, to: ViewBounds): boolean {
   return changed(from.width, to.width) || changed(from.height, to.height);
 }
 
+/** The smallest box around them all: the game area, with the gaps between its tiles. */
+function enclose(boxes: ViewBounds[]): ViewBounds {
+  const left = Math.min(...boxes.map(({ x }) => x));
+  const top = Math.min(...boxes.map(({ y }) => y));
+  const right = Math.max(...boxes.map(({ x, width }) => x + width));
+  const bottom = Math.max(...boxes.map(({ y, height }) => y + height));
+
+  return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
 /**
  * - shown: in its pane.
  * - standby: behind the shown one, at its size, so showing it is only bringing it to the front.
@@ -90,6 +118,8 @@ interface Move {
   /** null: hidden. */
   target: ViewBounds | null;
   zoom: number;
+  /** Shown at a new size or zoom, or shown again: the layout changed under it. */
+  isResized: boolean;
 }
 
 interface PlacedView {
@@ -104,19 +134,32 @@ interface PlacedView {
  * One native view per slot that the window wants loaded, placed where the window measured its
  * pane. A view the window no longer lists is closed; one placed nowhere stays loaded.
  *
- * A view never shows while it changes size: its page lays itself out again and the map is black
- * until it has drawn. So a view that appears, changes zoom or jumps in size gets a cover over its
- * new pane first, and the cover goes once the page has drawn at the new size. In one pane, the
- * other views wait behind the shown one at its size, as in Multiview: switching between them
- * only brings one to the front (docs/layout.md, "Switching without flicker").
+ * A view never shows while it loads or changes size: its page lays itself out again and the map
+ * is black until it has drawn. So it gets a cover with a spinner over its pane first, and the
+ * cover goes once the page has drawn at the new size, as in Multiview:
+ * - first load: each tile stays covered until its page has loaded and drawn;
+ * - a layout change (to the tiles): the whole game area is covered, gaps between the tiles
+ *   included, every view changes size behind it, and all show again together;
+ * - from the tiles to one pane: the chosen view grows at the bottom of the stack, hidden by the
+ *   other tiles, with a spinner over its own tile; once drawn it goes on top in one step;
+ * - in one pane, the other views wait behind the shown one at its size: switching between them
+ *   only brings one to the front.
+ *
+ * See docs/layout.md, "Switching without flicker".
  */
 export class GameViews {
   private readonly views = new Map<string, PlacedView>();
 
-  /** The slots whose view is still getting its new size under a cover, with its bounds. */
+  /** The slots whose view is still loading or getting its new size under a cover. */
   private readonly settling = new Map<string, ViewBounds>();
 
-  /** Bumped on every placement: only the latest one takes the covers away. */
+  /** While a layout change settles: the game area it covers whole, shown again all at once. */
+  private wholeArea: ViewBounds | null = null;
+
+  /** While a view grows behind the tiles: what covers its tile and the gaps. */
+  private growing: Covers | null = null;
+
+  /** Bumped on every placement: only the latest one moves on after a wait. */
   private placementCount = 0;
 
   /** The focused pane's slot, as the window last said. */
@@ -129,7 +172,7 @@ export class GameViews {
 
   /**
    * Resolves once the covers this placement needed are gone. A newer placement that comes while
-   * this one waits for its covers to be drawn replaces it.
+   * this one waits replaces it.
    */
   async place(placements: GameViewPlacement[]): Promise<void> {
     const placement = ++this.placementCount;
@@ -138,6 +181,7 @@ export class GameViews {
       if (!listed.has(slotId)) this.close(slotId);
     }
 
+    const wasSettling = this.settling.size > 0;
     const shown = placements.filter(({ bounds }) => bounds !== null);
     // One game page on screen at full zoom: the others wait behind it, at its size.
     const standby =
@@ -145,24 +189,40 @@ export class GameViews {
         ? roundBounds(shown[0].bounds)
         : null;
     const moves = placements.map((placement) => this.planMove(placement, standby));
+    const front = moves.find(({ role }) => role === 'shown');
 
-    // Nothing moves until its new place is covered on screen, and its old one too: a view
-    // leaving a bigger pane would show in the gaps between the new ones.
+    const tiles = standby && front && !wasSettling ? this.otherTiles(front, moves) : [];
+    if (front && tiles.length > 0) {
+      await this.growBehind(placement, front, moves, tiles);
+      return;
+    }
+
+    this.growing = null;
+    // A view leaving a bigger pane would show in the gaps between the new ones.
+    const leaving = moves.flatMap(({ placed, target }) =>
+      placed.role === 'shown' && placed.bounds && !isSameBounds(placed.bounds, target)
+        ? [placed.bounds]
+        : [],
+    );
+    if (this.settling.size === 0) this.wholeArea = null;
+    else if (this.wholeArea || moves.some(({ isResized }) => isResized)) {
+      const previous = this.wholeArea ? [this.wholeArea] : [];
+      this.wholeArea = enclose([...previous, ...this.settling.values(), ...leaving]);
+    }
+
+    // Nothing moves until its new place is covered on screen, and its old one too.
     if (this.settling.size > 0) {
-      const leaving = moves.flatMap(({ placed, target }) =>
-        placed.role === 'shown' && placed.bounds && !isSameBounds(placed.bounds, target)
-          ? [placed.bounds]
-          : [],
+      const covers = this.currentCovers();
+      await this.window.cover(
+        this.wholeArea ? covers : { ...covers, areas: [...covers.areas, ...leaving] },
       );
-      await this.window.cover([...this.settling.values(), ...leaving]);
       if (placement !== this.placementCount) return;
     }
 
     for (const move of moves) this.applyMove(move);
     // Moved: only the new places stay covered.
-    if (this.settling.size > 0) void this.window.cover([...this.settling.values()]);
+    if (this.settling.size > 0) void this.window.cover(this.currentCovers());
 
-    const front = moves.find(({ role }) => role === 'shown');
     const hasRoleChange = moves.some(({ placed, role }) => placed.role !== role);
     if (standby && front && hasRoleChange) {
       front.placed.view.bringToFront();
@@ -218,23 +278,80 @@ export class GameViews {
     const target = bounds ? roundBounds(bounds) : standby;
     if (!target) {
       this.settling.delete(slotId);
-      return { slotId, placed, role: 'hidden', target: null, zoom: placed.zoom };
+      return { slotId, placed, role: 'hidden', target: null, zoom: placed.zoom, isResized: false };
     }
 
     const role: Role = bounds ? 'shown' : 'standby';
     const targetZoom = bounds ? zoom : 1;
-    // A new page is still loading: it has nothing to show at any size yet.
-    const isNew = placed.bounds === null;
-    const needsCover =
+    const isLoading = !placed.view.hasLoaded();
+    const isResized =
       role === 'shown' &&
-      !isNew &&
-      (placed.role === 'hidden' ||
-        placed.zoom !== targetZoom ||
-        isSizeJump(placed.bounds ?? target, target));
+      !isLoading &&
+      placed.bounds !== null &&
+      (placed.role === 'hidden' || placed.zoom !== targetZoom || isSizeJump(placed.bounds, target));
     if (role !== 'shown') this.settling.delete(slotId);
-    else if (needsCover || this.settling.has(slotId)) this.settling.set(slotId, target);
+    else if (isLoading || isResized || this.settling.has(slotId)) this.settling.set(slotId, target);
 
-    return { slotId, placed, role, target, zoom: targetZoom };
+    return { slotId, placed, role, target, zoom: targetZoom, isResized };
+  }
+
+  /**
+   * Going from the tiles to one pane: the other tiles' views still showing, which can hide the
+   * chosen one while it grows. None if it isn't coming from a tile.
+   */
+  private otherTiles(front: Move, moves: Move[]): ViewBounds[] {
+    if (!front.isResized || front.placed.role !== 'shown') return [];
+
+    return moves.flatMap(({ placed }) =>
+      placed !== front.placed &&
+      placed.role === 'shown' &&
+      placed.bounds !== null &&
+      placed.view.hasLoaded()
+        ? [placed.bounds]
+        : [],
+    );
+  }
+
+  /**
+   * The chosen view grows to its new size at the bottom of the stack, behind the other tiles,
+   * with a spinner over its own tile and the gaps covered; once drawn it goes on top in one step
+   * and the others take their places behind it (Multiview's `growBehindOverview`).
+   */
+  private async growBehind(
+    placement: number,
+    front: Move,
+    moves: Move[],
+    tiles: ViewBounds[],
+  ): Promise<void> {
+    const { placed } = front;
+    const tile = placed.bounds ?? front.target;
+    if (!tile || !front.target) return;
+
+    this.wholeArea = null;
+    this.growing = {
+      areas: [enclose([tile, front.target, ...tiles])],
+      holes: tiles,
+      spinners: [tile],
+    };
+    await this.window.cover(this.growing);
+    if (placement !== this.placementCount) return;
+
+    const started = Date.now();
+    placed.view.sendToBack();
+    this.applyMove(front);
+    await this.waitUntilReady(placed.view);
+    if (placement !== this.placementCount) return;
+
+    placed.view.bringToFront();
+    this.window.keepOnTop();
+    for (const move of moves) {
+      if (move !== front) this.applyMove(move);
+    }
+    for (const move of moves) move.placed.role = move.role;
+    this.settling.delete(front.slotId);
+    this.growing = null;
+    void this.window.cover(this.currentCovers());
+    this.logger.info(`game view grew behind the tiles in ${Date.now() - started} ms`, front.slotId);
   }
 
   private applyMove({ placed, role, target, zoom }: Move): void {
@@ -252,24 +369,51 @@ export class GameViews {
     placed.zoom = zoom;
   }
 
+  /** What the covers page draws now. */
+  private currentCovers(): Covers {
+    if (this.growing) return this.growing;
+
+    const settling = [...this.settling.values()];
+    if (settling.length === 0) return NO_COVERS;
+
+    return { areas: this.wholeArea ? [this.wholeArea] : settling, holes: [], spinners: settling };
+  }
+
+  /** Once the page has loaded, if it was still loading, and has drawn at its size. */
+  private async waitUntilReady(view: GameView): Promise<void> {
+    if (!view.hasLoaded()) await view.whenLoaded();
+    await view.waitForSize(READY_FRAMES, READY_TIMEOUT_MS);
+  }
+
+  /**
+   * Each tile's cover goes once its view is ready; after a layout change, all go together once
+   * every view is.
+   */
   private async uncoverWhenReady(placement: number): Promise<void> {
     if (this.settling.size === 0) {
-      void this.window.cover([]);
+      this.wholeArea = null;
+      void this.window.cover(NO_COVERS);
       return;
     }
 
     const started = Date.now();
     const slotIds = [...this.settling.keys()];
     await Promise.all(
-      slotIds.map((slotId) =>
-        this.views.get(slotId)?.view.waitForSize(READY_FRAMES, READY_TIMEOUT_MS),
-      ),
+      slotIds.map(async (slotId) => {
+        const view = this.views.get(slotId)?.view;
+        if (view) await this.waitUntilReady(view);
+        // A newer placement waits for its own, and takes the covers away then.
+        if (placement !== this.placementCount || this.wholeArea) return;
+
+        this.settling.delete(slotId);
+        void this.window.cover(this.currentCovers());
+      }),
     );
-    // A newer placement waits for its own, and takes the covers away then.
     if (placement !== this.placementCount) return;
 
     this.settling.clear();
-    void this.window.cover([]);
+    this.wholeArea = null;
+    void this.window.cover(NO_COVERS);
     this.logger.info(`game views ready under covers in ${Date.now() - started} ms`, slotIds);
   }
 

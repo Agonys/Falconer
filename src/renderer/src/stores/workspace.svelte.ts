@@ -8,6 +8,7 @@ import { log } from '@renderer/utils/log';
 import type { SiteAccount } from '@shared/views/GameViewAccount';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { LayoutId } from '@shared/workspace/layoutIds';
+import { SLOT_IDS } from '@shared/workspace/tileOrder';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
 
 /** A character that just entered the game from the slot's site page: the game fills in the rest. */
@@ -31,8 +32,8 @@ function createEnteredCharacter(slotId: string, name: string): Character {
 
 /** The four slots at start: each loads the site's page, and nothing is known until it says. */
 export function createEmptySlots(): Slot[] {
-  return [1, 2, 3, 4].map((number) => ({
-    id: `slot-${number}`,
+  return SLOT_IDS.map((slotId) => ({
+    id: slotId,
     character: null,
     isLoggedIn: false,
     rememberedName: null,
@@ -84,18 +85,38 @@ export class Workspace {
   get preferences(): WorkspacePreferences {
     const layoutId = this.layoutToReturnTo?.layoutId ?? this.layoutId;
 
-    return { layoutId, isRailCollapsed: this.isRailCollapsed };
+    return {
+      layoutId,
+      isRailCollapsed: this.isRailCollapsed,
+      tileOrder: this.slots.map((slot) => slot.id),
+    };
   }
 
   get isFullSize(): boolean {
     return this.layoutToReturnTo !== null;
   }
 
-  /** Puts back what was remembered, before the window first draws. */
+  /**
+   * Puts back what was remembered, before the window first draws. The tiles first, so the panes
+   * fill in that order and tile 1 has the focus.
+   */
   restore(preferences: WorkspacePreferences): void {
+    this.restoreTileOrder(preferences.tileOrder);
     this.setLayout(preferences.layoutId);
     this.isRailCollapsed = preferences.isRailCollapsed;
     log.info('workspace restored', preferences);
+  }
+
+  /** Slots the order doesn't name keep their place after the ones it does. */
+  private restoreTileOrder(tileOrder: string[]): void {
+    const tileIndex = (slot: Slot): number => {
+      const index = tileOrder.indexOf(slot.id);
+
+      return index < 0 ? tileOrder.length : index;
+    };
+    this.slots = [...this.slots].sort((first, second) => tileIndex(first) - tileIndex(second));
+    this.paneSlotIds = [this.slots[0].id];
+    this.focusedSlotId = this.slots[0].id;
   }
 
   get paneCount(): number {
