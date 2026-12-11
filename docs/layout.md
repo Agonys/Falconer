@@ -58,8 +58,9 @@ pane at a time has the **focus**: a coloured frame, and the same colour on its t
 
 - **Ctrl+1–4** shows the Nth tile's slot alone, in one pane, and focuses it. Another Ctrl+N
   meanwhile only changes the slot shown.
-- **Ctrl+`** goes back to the layout and panes from before (the physical key counts, since with
-  Ctrl a keyboard layout or a dead key may not type `` ` ``). The slot that was full size keeps
+- **Ctrl+`** or **Ctrl+0** goes back to the layout and panes from before (the physical key counts,
+  since with Ctrl a keyboard layout or a dead key may not type `` ` ``). With the 1-pane layout
+  chosen, that is one pane again, showing the slot it showed before full size. The slot that was full size keeps
   the focus if it's among them; otherwise the first pane takes it.
 - Full size is only for now: `workspace.json` keeps the layout it came from, so a restart opens
   that. Picking that layout in the picker is the same as Ctrl+`; picking another leaves full size

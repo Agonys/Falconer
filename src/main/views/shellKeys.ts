@@ -7,7 +7,7 @@ const DEV_TOOLS_KEY = 'F12';
 
 /**
  * For a page above the window's (a game view, the overlay): takes the window's shortcuts from it
- * (F1–F4, Ctrl+1–4, Ctrl+`), and lets Alt through while telling the window.
+ * (F1–F4, Ctrl+1–4, Ctrl+` or Ctrl+0), and lets Alt through while telling the window.
  */
 export function forwardShellKeys(page: WebContents, onKey: (key: GameViewKey) => void): void {
   page.on('before-input-event', (event, input) => {

@@ -31,6 +31,7 @@ describe('readShellShortcut', () => {
       keyPress: press({ key: 'Dead', code: 'Backquote', control: true }),
     },
     { case: 'the typed character', keyPress: press({ key: '`', code: 'IntlRo', control: true }) },
+    { case: 'Ctrl+0 instead', keyPress: press({ key: '0', code: 'Digit0', control: true }) },
   ])('Ctrl+` goes back to the layout, read by $case', ({ keyPress }) => {
     expect(readShellShortcut(keyPress)).toEqual({ action: 'back-to-layout' });
   });

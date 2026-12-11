@@ -17,9 +17,10 @@ export interface KeyPress {
 
 const TILE_KEYS = ['F1', 'F2', 'F3', 'F4'];
 const FULL_SIZE_CODES = ['Digit1', 'Digit2', 'Digit3', 'Digit4'];
-const BACK_CODE = 'Backquote';
+/** Ctrl+` and Ctrl+0, for keyboards where ` is awkward or doesn't arrive with Ctrl. */
+const BACK_CODES = ['Backquote', 'Digit0'];
 
-/** F1–F4: the Nth tile. Ctrl+1–4: the Nth tile full size. Ctrl+`: back to the layout. */
+/** F1–F4: the Nth tile. Ctrl+1–4: the Nth tile full size. Ctrl+` or Ctrl+0: back to the layout. */
 export function readShellShortcut({
   key,
   code,
@@ -36,7 +37,7 @@ export function readShellShortcut({
     return tileIndex < 0 ? null : { action: 'focus-tile', tileIndex };
   }
 
-  if (code === BACK_CODE || key === '`') return { action: 'back-to-layout' };
+  if (BACK_CODES.includes(code) || key === '`') return { action: 'back-to-layout' };
   const tileIndex = FULL_SIZE_CODES.indexOf(code);
 
   return tileIndex < 0 ? null : { action: 'full-size', tileIndex };

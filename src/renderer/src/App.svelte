@@ -64,7 +64,7 @@
     };
   });
 
-  /** F1–F4 the Nth tile, Ctrl+1–4 the Nth tile full size, Ctrl+` back; not under Settings. */
+  /** F1–F4 the Nth tile, Ctrl+1–4 the Nth tile full size, Ctrl+` or Ctrl+0 back; not under Settings. */
   function runShortcut(shortcut: ShellShortcut): void {
     if (settingsStore.isOpen) return;
 
