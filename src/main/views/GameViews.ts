@@ -77,16 +77,6 @@ function roundBounds({ x, y, width, height }: ViewBounds): ViewBounds {
   };
 }
 
-function isSameBounds(first: ViewBounds, second: ViewBounds | null): boolean {
-  return (
-    second !== null &&
-    first.x === second.x &&
-    first.y === second.y &&
-    first.width === second.width &&
-    first.height === second.height
-  );
-}
-
 function isSizeJump(from: ViewBounds, to: ViewBounds): boolean {
   const changed = (before: number, after: number): boolean =>
     Math.abs(after - before) > before * SIZE_JUMP_RATIO;
@@ -138,10 +128,11 @@ interface PlacedView {
  * is black until it has drawn. So it gets a cover with a spinner over its pane first, and the
  * cover goes once the page has drawn at the new size, as in Multiview:
  * - first load: each tile stays covered until its page has loaded and drawn;
- * - a layout change (to the tiles): the whole game area is covered, gaps between the tiles
- *   included, every view changes size behind it, and all show again together;
+ * - a layout change (to the tiles): each tile is covered, every view changes size behind its
+ *   cover, and all show again together;
  * - from the tiles to one pane: the chosen view grows at the bottom of the stack, hidden by the
- *   other tiles, with a spinner over its own tile; once drawn it goes on top in one step;
+ *   other tiles, with a spinner over its own tile; once drawn it goes on top under a cover,
+ *   which goes once it has drawn there too;
  * - in one pane, the other views wait behind the shown one at its size: switching between them
  *   only brings one to the front.
  *
@@ -153,8 +144,8 @@ export class GameViews {
   /** The slots whose view is still loading or getting its new size under a cover. */
   private readonly settling = new Map<string, ViewBounds>();
 
-  /** While a layout change settles: the game area it covers whole, shown again all at once. */
-  private wholeArea: ViewBounds | null = null;
+  /** While a layout change settles: its tiles are shown again all at once. */
+  private isLayoutChange = false;
 
   /** While a view grows behind the tiles: what covers its tile and the gaps. */
   private growing: Covers | null = null;
@@ -198,37 +189,37 @@ export class GameViews {
     }
 
     this.growing = null;
-    // A view leaving a bigger pane would show in the gaps between the new ones.
-    const leaving = moves.flatMap(({ placed, target }) =>
-      placed.role === 'shown' && placed.bounds && !isSameBounds(placed.bounds, target)
-        ? [placed.bounds]
-        : [],
-    );
-    if (this.settling.size === 0) this.wholeArea = null;
-    else if (this.wholeArea || moves.some(({ isResized }) => isResized)) {
-      const previous = this.wholeArea ? [this.wholeArea] : [];
-      this.wholeArea = enclose([...previous, ...this.settling.values(), ...leaving]);
-    }
+    if (this.settling.size === 0) this.isLayoutChange = false;
+    else if (moves.some(({ isResized }) => isResized)) this.isLayoutChange = true;
 
-    // Nothing moves until its new place is covered on screen, and its old one too.
+    // Nothing moves until its new place is covered on screen. In a layout change the gaps
+    // between the tiles are covered too: a view still in its old, bigger place shows there.
+    const covers = this.currentCovers();
+    const withGaps =
+      this.isLayoutChange && covers.areas.length > 0
+        ? { ...covers, areas: [this.gapArea(moves, covers.areas), ...covers.areas] }
+        : covers;
     if (this.settling.size > 0) {
-      const covers = this.currentCovers();
-      await this.window.cover(
-        this.wholeArea ? covers : { ...covers, areas: [...covers.areas, ...leaving] },
-      );
+      await this.window.cover(withGaps);
       if (placement !== this.placementCount) return;
     }
 
     for (const move of moves) this.applyMove(move);
-    // Moved: only the new places stay covered.
-    if (this.settling.size > 0) void this.window.cover(this.currentCovers());
-
     const hasRoleChange = moves.some(({ placed, role }) => placed.role !== role);
     if (standby && front && hasRoleChange) {
       front.placed.view.bringToFront();
       this.window.keepOnTop();
     }
     for (const move of moves) move.placed.role = move.role;
+
+    // A view can't draw outside its bounds: once a frame with the moved views has been drawn
+    // (the covers page draws in the same window), the gaps show the window's own tile borders.
+    if (withGaps !== covers) {
+      await this.window.cover(withGaps);
+      if (placement !== this.placementCount) return;
+    }
+    // Moved: only the new places stay covered.
+    if (this.settling.size > 0) void this.window.cover(this.currentCovers());
 
     await this.uncoverWhenReady(placement);
   }
@@ -327,7 +318,7 @@ export class GameViews {
     const tile = placed.bounds ?? front.target;
     if (!tile || !front.target) return;
 
-    this.wholeArea = null;
+    this.isLayoutChange = false;
     this.growing = {
       areas: [enclose([tile, front.target, ...tiles])],
       holes: tiles,
@@ -342,12 +333,22 @@ export class GameViews {
     await this.waitUntilReady(placed.view);
     if (placement !== this.placementCount) return;
 
+    // Drawn at the bottom of the stack isn't drawn on screen: Chromium may not have shown a
+    // frame of it at its new size yet. So it goes on top under a cover, which stays until it has
+    // drawn there, the game's map included.
+    this.growing = { areas: [front.target], holes: [], spinners: [front.target] };
+    await this.window.cover(this.growing);
+    if (placement !== this.placementCount) return;
+
     placed.view.bringToFront();
     this.window.keepOnTop();
     for (const move of moves) {
       if (move !== front) this.applyMove(move);
     }
     for (const move of moves) move.placed.role = move.role;
+    await placed.view.waitForSize(READY_FRAMES, READY_TIMEOUT_MS);
+    if (placement !== this.placementCount) return;
+
     this.settling.delete(front.slotId);
     this.growing = null;
     void this.window.cover(this.currentCovers());
@@ -369,6 +370,15 @@ export class GameViews {
     placed.zoom = zoom;
   }
 
+  /** Around the new tiles and the places the views leave: the gaps between them included. */
+  private gapArea(moves: Move[], tiles: ViewBounds[]): ViewBounds {
+    const leaving = moves.flatMap(({ placed }) =>
+      placed.role === 'shown' && placed.bounds ? [placed.bounds] : [],
+    );
+
+    return enclose([...tiles, ...leaving]);
+  }
+
   /** What the covers page draws now. */
   private currentCovers(): Covers {
     if (this.growing) return this.growing;
@@ -376,7 +386,7 @@ export class GameViews {
     const settling = [...this.settling.values()];
     if (settling.length === 0) return NO_COVERS;
 
-    return { areas: this.wholeArea ? [this.wholeArea] : settling, holes: [], spinners: settling };
+    return { areas: settling, holes: [], spinners: settling };
   }
 
   /** Once the page has loaded, if it was still loading, and has drawn at its size. */
@@ -391,7 +401,7 @@ export class GameViews {
    */
   private async uncoverWhenReady(placement: number): Promise<void> {
     if (this.settling.size === 0) {
-      this.wholeArea = null;
+      this.isLayoutChange = false;
       void this.window.cover(NO_COVERS);
       return;
     }
@@ -403,7 +413,7 @@ export class GameViews {
         const view = this.views.get(slotId)?.view;
         if (view) await this.waitUntilReady(view);
         // A newer placement waits for its own, and takes the covers away then.
-        if (placement !== this.placementCount || this.wholeArea) return;
+        if (placement !== this.placementCount || this.isLayoutChange) return;
 
         this.settling.delete(slotId);
         void this.window.cover(this.currentCovers());
@@ -412,7 +422,7 @@ export class GameViews {
     if (placement !== this.placementCount) return;
 
     this.settling.clear();
-    this.wholeArea = null;
+    this.isLayoutChange = false;
     void this.window.cover(NO_COVERS);
     this.logger.info(`game views ready under covers in ${Date.now() - started} ms`, slotIds);
   }

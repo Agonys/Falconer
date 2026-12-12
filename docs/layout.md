@@ -83,14 +83,19 @@ arrives after the size, and the map is black until it has drawn. As in Multiview
 - **First load: each tile has a cover with a spinner** until its page has finished loading and
   drawn 3 frames at its size. Each tile shows as soon as its own page is ready.
 - **To the tiles (a layout change):** a view that appears, changes zoom or jumps in size (by more
-  than a quarter, not dragging the window's edge) changes it behind a cover over the whole game
-  area, the gaps between tiles and where the old pane was included, with a spinner per tile.
-  Once the cover is drawn the views move; it goes for all of them together once each page has
-  drawn 3 frames at its new size (1.5 s at most).
+  than a quarter, not dragging the window's edge) changes it behind a cover with a spinner over
+  its own tile; the tile borders and the gaps between tiles stay the window's. Once the covers
+  are drawn the views move; all covers go together once each page has drawn 3 frames at its new
+  size (1.5 s at most). Until the views have moved, one box under the tile covers also hides
+  the gaps, where the old full-size view still is; it goes once the covers page has drawn a
+  frame after the move (a view can't draw outside its bounds), about 2 frames.
 - **From the tiles to one pane:** the chosen view moves to the bottom of the stack and grows to
   full size there, hidden by the other tiles. A cover hides its own tile (with a spinner) and the
-  gaps, with holes where the other tiles still show. Once it has drawn at full size it goes on
-  top in one step, and the others take their places behind it.
+  gaps, with holes where the other tiles still show. Once it has drawn at full size, a cover
+  with a spinner goes over the whole pane and it goes on top under it, the others behind it.
+  At the bottom of the stack its frames may not reach the screen, so the cover stays until it
+  has drawn 3 frames on top, the game's map included: no stale tile-sized picture, no black
+  map.
 - A newer placement replaces one still waiting, so a fast switch never ends in a mixed layout.
 - **The covers are a transparent page with solid boxes** in the app's background, cut where a
   game view must still show, and spinners (`createPaneCovers`), above the game views and below the overlay. A page under one is still on

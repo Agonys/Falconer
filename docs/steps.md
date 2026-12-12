@@ -18,7 +18,9 @@ request, for regular mode only:
 - Game views load the site in `persist:slot-N`, so a sign-in survives a restart (part of E2).
 - `PageTap` feeds a `GameSession` per game view (most of G2; the clientVersion cross-check is
   in). The tile shows name, level, vocation, health, mana, and the hunt or "In town"; the party
-  list shows the game's party (F4 and F5, regular mode only). Handlers so far: `welcome`,
+  list shows the game's party (F4 and F5, regular mode only), with a magic shield over the mana
+  bar for our own characters (the game sends a member's shield to nobody else, so it comes from
+  that character's own `player-vitals`: `manaShield`, `manaShieldMax`, `manaShieldMs`). Handlers so far: `welcome`,
   `creature-appear`, `player-stats`, `player-vitals`, `party-update`, `instance-enter`,
   `hunt-catalog`.
 - Not yet confirmed in game by the user: health, mana, hunt and party (`9407cb9`).

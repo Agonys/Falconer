@@ -76,8 +76,16 @@ describe('GameSession', () => {
     expect(play([{ type: 'party-update', leaderId: null, members: [] }]).party).toBeNull();
   });
 
-  it('takes the vitals from both player-stats and player-vitals', () => {
-    const vitals = { health: 10, maxHealth: 20, mana: 5, maxMana: 40 };
+  it('takes the vitals from both player-stats and player-vitals, magic shield included', () => {
+    const vitals = {
+      health: 10,
+      maxHealth: 20,
+      mana: 5,
+      maxMana: 40,
+      manaShield: 3,
+      manaShieldMax: 8,
+      manaShieldMs: 1_200,
+    };
     const state = play([
       { type: 'player-stats', level: 3, ...vitals },
       { type: 'player-vitals', ...vitals, health: 15 },

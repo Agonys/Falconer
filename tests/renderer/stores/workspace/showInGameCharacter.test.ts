@@ -11,6 +11,7 @@ function inGame(overrides: Partial<InGameCharacter> = {}): InGameCharacter {
     vocation: 'sorcerer',
     healthPercent: 80,
     manaPercent: 35,
+    manaShield: null,
     huntName: null,
     isInCity: true,
     party: null,
@@ -107,6 +108,14 @@ describe('partyMembers', () => {
     workspace.showInGameCharacter('slot-1', inGame());
 
     expect(workspace.partyMembers.map(({ name }) => name)).toEqual(['Sekional']);
+  });
+
+  it("shows our own characters' magic shield, from their own game page", () => {
+    const workspace = createTestWorkspace();
+    const shield = { percent: 30, endsAt: 5_000 };
+    workspace.showInGameCharacter('slot-1', inGame({ party: PARTY, manaShield: shield }));
+
+    expect(workspace.partyMembers.map(({ manaShield }) => manaShield)).toEqual([null, shield]);
   });
 
   it('is empty once the last character leaves', () => {

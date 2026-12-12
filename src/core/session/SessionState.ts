@@ -11,6 +11,13 @@ export interface Vitals {
   maxHealth: number;
   mana: number;
   maxMana: number;
+  /**
+   * Magic shield (sorcerers and druids): what it still absorbs, what it started with (0: none)
+   * and how long it lasts, in ms, from the message that said so.
+   */
+  manaShield: number;
+  manaShieldMax: number;
+  manaShieldMs: number;
 }
 
 export interface PartyMember {

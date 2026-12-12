@@ -173,6 +173,8 @@ export class Workspace {
       },
     ];
 
+    const own = Object.values(this.inGame);
+
     return members.map((member) => ({
       id: `${member.id}-${member.name}`,
       name: member.name,
@@ -180,6 +182,7 @@ export class Workspace {
       level: member.level,
       healthPercent: member.healthPercent,
       manaPercent: member.manaPercent,
+      manaShield: own.find(({ name }) => name === member.name)?.manaShield ?? null,
       isLeader: member.isLeader,
       isFocused: member.name === focusedName,
     }));

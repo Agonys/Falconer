@@ -153,6 +153,8 @@ async function growToSingle(gameViews: GameViews, views: Map<string, FakeView>, 
   const placed = placeSingle(gameViews, slotId);
   await coversDrawn();
   views.get(slotId)?.finishSizing();
+  await coversDrawn();
+  views.get(slotId)?.finishSizing();
   await placed;
 }
 
@@ -161,19 +163,21 @@ function hasShownCovers(window: { cover: ReturnType<typeof vi.fn> }): boolean {
 }
 
 describe('GameViews switching without flicker', () => {
-  it('covers the whole game area on the way to the tiles, and shows them all together', async () => {
+  it('covers each tile and the gaps on the way to the tiles, and shows them all together', async () => {
     const { gameViews, window, views } = createGameViews();
     await placeGrid(gameViews);
     await growToSingle(gameViews, views, 'slot-1');
     window.cover.mockClear();
 
     const grid = placeGrid(gameViews);
-    // The tiles fill FULL, gaps included.
-    const whole = { areas: [FULL], holes: [], spinners: TILES };
-    expect(window.cover).toHaveBeenCalledWith(whole);
+    // The gaps too (the tiles fill FULL), until a frame with the moved views has been drawn.
+    const withGaps = { areas: [FULL, ...TILES], holes: [], spinners: TILES };
+    const whole = { areas: TILES, holes: [], spinners: TILES };
+    expect(window.cover).toHaveBeenLastCalledWith(withGaps);
     expect(views.get('slot-2')?.setBounds).not.toHaveBeenLastCalledWith(TILES[1]);
     await coversDrawn();
     expect(views.get('slot-2')?.setBounds).toHaveBeenLastCalledWith(TILES[1]);
+    await coversDrawn();
     expect(window.cover).toHaveBeenLastCalledWith(whole);
 
     views.get('slot-1')?.finishSizing();
@@ -205,8 +209,16 @@ describe('GameViews switching without flicker', () => {
     expect(views.get('slot-2')?.setBounds).toHaveBeenLastCalledWith(TILES[1]);
 
     chosen?.finishSizing();
-    await placed;
+    await coversDrawn();
+    // On top, but covered until it has drawn there.
     expect(chosen?.bringToFront).toHaveBeenCalledOnce();
+    expect(window.cover).toHaveBeenLastCalledWith({
+      areas: [FULL],
+      holes: [],
+      spinners: [FULL],
+    });
+    chosen?.finishSizing();
+    await placed;
     expect(window.keepOnTop).toHaveBeenCalled();
     for (const slotId of ['slot-2', 'slot-3', 'slot-4']) {
       expect(views.get(slotId)?.setBounds).toHaveBeenLastCalledWith(FULL);
