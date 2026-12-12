@@ -2,7 +2,10 @@ import { Settings } from '@main/settings/Settings';
 import { type AppSettings, DEFAULT_APP_SETTINGS } from '@shared/settings/AppSettings';
 import { describe, expect, it, vi } from 'vitest';
 
-const UNLIT: AppSettings = { gameViews: { ...DEFAULT_APP_SETTINGS.gameViews, lighting: false } };
+const UNLIT: AppSettings = {
+  ...DEFAULT_APP_SETTINGS,
+  gameViews: { ...DEFAULT_APP_SETTINGS.gameViews, lighting: false },
+};
 
 function createSettings(save: (settings: AppSettings) => void = () => undefined) {
   const file = { load: vi.fn(() => DEFAULT_APP_SETTINGS), save: vi.fn(save) };
@@ -25,7 +28,7 @@ describe('Settings.replace', () => {
 
   it('does nothing when the settings are the same', () => {
     const { settings, file, listener } = createSettings();
-    settings.replace({ gameViews: { ...DEFAULT_APP_SETTINGS.gameViews } });
+    settings.replace({ ...DEFAULT_APP_SETTINGS, gameViews: { ...DEFAULT_APP_SETTINGS.gameViews } });
 
     expect(listener).not.toHaveBeenCalled();
     expect(file.save).not.toHaveBeenCalled();

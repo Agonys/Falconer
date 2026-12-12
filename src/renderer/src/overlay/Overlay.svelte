@@ -3,6 +3,7 @@
   import type { OverlayState } from '@shared/overlay/OverlayState';
   import { onMount } from 'svelte';
   import ArrangeCovers from './ArrangeCovers.svelte';
+  import ExitDialog from './ExitDialog.svelte';
   import SettingsDialog from './SettingsDialog.svelte';
 
   let overlayState = $state<OverlayState>({ kind: 'none' });
@@ -28,6 +29,8 @@
 
 {#if overlayState.kind === 'settings'}
   <SettingsDialog />
+{:else if overlayState.kind === 'exit'}
+  <ExitDialog />
 {:else if overlayState.kind === 'arrange'}
   <ArrangeCovers panes={overlayState.panes} />
 {/if}

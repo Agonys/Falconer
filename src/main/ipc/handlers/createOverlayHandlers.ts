@@ -2,14 +2,15 @@ import type { InvokeHandlers, OverlayChannel } from '@main/ipc/createInvokeHandl
 import type { InvokeHandler } from '@main/ipc/InvokeHandler';
 import { isAppSettings } from '@main/settings/isAppSettings';
 import type { Settings } from '@main/settings/Settings';
-import { isOverlayState, isPaneSwap } from '@main/views/isOverlayState';
+import { isExitAnswer, isOverlayState, isPaneSwap } from '@main/views/isOverlayState';
 import type { Overlay } from '@main/views/Overlay';
-import type { PaneSwap } from '@shared/overlay/OverlayState';
+import type { ExitAnswer, PaneSwap } from '@shared/overlay/OverlayState';
 
 /** What the overlay's buttons and drags ask the window to do. */
 export interface OverlayRequests {
   closeSettings(): void;
   swapPanes(swap: PaneSwap): void;
+  answerExit(answer: ExitAnswer): void;
 }
 
 const isNull = (request: unknown): request is null => request === null;
@@ -46,6 +47,14 @@ export function createOverlayHandlers(
       isValidRequest: isPaneSwap,
       handle: (swap) => {
         requests.swapPanes(swap);
+
+        return undefined;
+      },
+    },
+    'overlay:answer-exit': {
+      isValidRequest: isExitAnswer,
+      handle: (answer) => {
+        requests.answerExit(answer);
 
         return undefined;
       },

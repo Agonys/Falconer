@@ -65,15 +65,6 @@
   />
 </SettingsSection>
 
-<SettingsSection title="Top bar">
-  <ToggleSetting
-    title="Simple icons"
-    description="Plain line icons instead of the pictures on Character, Hunt, Prey, Party, Friends, Guild, Wiki, Ranking, Invite and Options."
-    isOn={settings.simpleNavIcons}
-    onToggle={(simpleNavIcons) => onChange({ simpleNavIcons })}
-  />
-</SettingsSection>
-
 <SettingsSection title="Performance">
   <ChoiceSetting
     title="Frame rate"

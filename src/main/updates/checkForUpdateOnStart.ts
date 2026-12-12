@@ -1,6 +1,7 @@
 import { createUpdateWindowHandlers } from '@main/ipc/handlers/createUpdateWindowHandlers';
 import { registerInvokeHandlers } from '@main/ipc/registerInvokeHandlers';
 import { logger } from '@main/logging/logger';
+import { confirmQuit } from '@main/views/askBeforeClosing';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import { app, type BrowserWindow } from 'electron';
 import { autoUpdater } from 'electron-updater';
@@ -130,7 +131,11 @@ export async function checkForUpdateOnStart(
     {
       // The download belongs to `updates`, so it outlives the update window after "Later".
       download: () => updates.download(outcome.version),
-      install: () => autoUpdater.quitAndInstall(true, true),
+      install: () => {
+        // Asked for already: no "Close the app?" in the way.
+        confirmQuit();
+        autoUpdater.quitAndInstall(true, true);
+      },
     },
     { showState: (state) => sendState(updateWindow, state), openApp },
     logger,

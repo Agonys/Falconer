@@ -28,6 +28,11 @@ const NONE: OverlayState = { kind: 'none' };
 export class Overlay {
   private state: OverlayState = NONE;
 
+  /** What the window last asked for: shown again once "Close the app?" is answered. */
+  private windowState: OverlayState = NONE;
+
+  private isAskingToClose = false;
+
   constructor(
     private readonly page: OverlayPage,
     private readonly host: OverlayHost,
@@ -38,7 +43,28 @@ export class Overlay {
     return this.state;
   }
 
+  /**
+   * What the window asks for. While "Close the app?" is up it only waits behind it: a close
+   * shortcut holding Alt (Alt+Shift+Q) would otherwise take the question away with Alt's key-up.
+   */
   show(state: OverlayState): void {
+    this.windowState = state;
+    if (!this.isAskingToClose) this.apply(state);
+  }
+
+  /** "Close the app?" over everything, until `stopAskingToClose`. */
+  askToClose(): void {
+    this.isAskingToClose = true;
+    this.apply({ kind: 'exit' });
+  }
+
+  /** Cancelled: back to what the window asks for. */
+  stopAskingToClose(): void {
+    this.isAskingToClose = false;
+    this.apply(this.windowState);
+  }
+
+  private apply(state: OverlayState): void {
     if (state.kind !== this.state.kind)
       this.logger.info(`overlay: ${this.state.kind} → ${state.kind}`);
     this.state = state;
@@ -51,6 +77,7 @@ export class Overlay {
         this.page.setVisible(false);
         return;
       case 'settings':
+      case 'exit':
         this.page.setBounds(this.host.getWindowBounds());
         this.page.setVisible(true);
         this.page.focus();
@@ -65,6 +92,7 @@ export class Overlay {
 
   /** The window changed size: a modal keeps covering all of it. */
   fitWindow(): void {
-    if (this.state.kind === 'settings') this.page.setBounds(this.host.getWindowBounds());
+    const isModal = this.state.kind === 'settings' || this.state.kind === 'exit';
+    if (isModal) this.page.setBounds(this.host.getWindowBounds());
   }
 }

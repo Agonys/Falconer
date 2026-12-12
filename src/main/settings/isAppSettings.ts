@@ -3,6 +3,7 @@ import {
   isFrameRateLimit,
   isSpellEffectOpacity,
 } from '@shared/settings/AppSettings';
+import { isTopBarSettings } from '@shared/settings/topBarItems';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -10,7 +11,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /** Strict: what the Settings window sends to be saved must already be complete and valid. */
 export function isAppSettings(value: unknown): value is AppSettings {
-  if (!isRecord(value) || !isRecord(value.gameViews)) return false;
+  if (!isRecord(value) || !isRecord(value.general) || !isRecord(value.gameViews)) return false;
+  if (typeof value.general.askBeforeClosing !== 'boolean') return false;
 
   const {
     floatingTexts,
@@ -21,6 +23,7 @@ export function isAppSettings(value: unknown): value is AppSettings {
     simpleNavIcons,
     frameRateLimit,
     showFrameRate,
+    topBar,
   } = value.gameViews;
 
   return (
@@ -31,6 +34,7 @@ export function isAppSettings(value: unknown): value is AppSettings {
     typeof minimizeButtons === 'boolean' &&
     typeof simpleNavIcons === 'boolean' &&
     isFrameRateLimit(frameRateLimit) &&
-    typeof showFrameRate === 'boolean'
+    typeof showFrameRate === 'boolean' &&
+    isTopBarSettings(topBar)
   );
 }

@@ -4,6 +4,7 @@ import { LightingController } from '@features/lighting/page/LightingController';
 import { MinimizeWindowsController } from '@features/minimizeWindows/page/MinimizeWindowsController';
 import { NavIconsController } from '@features/navIcons/page/NavIconsController';
 import { SpellEffectsController } from '@features/spellEffects/page/SpellEffectsController';
+import { TopBarController } from '@features/topBar/page/TopBarController';
 import { pageWindowSpots } from '@features/windowPositions/page/PageWindowSpots';
 import { WindowPositionsController } from '@features/windowPositions/page/WindowPositionsController';
 import type { GameViewSettings } from '@shared/settings/AppSettings';
@@ -11,6 +12,7 @@ import type { WindowSpots } from '@shared/windowSpots/WindowSpot';
 import { domObserver } from './dom/DomObserver';
 import { frameMonitor } from './frames/FrameMonitor';
 import { gameScene } from './game/GameSceneHook';
+import { gameState } from './game/GameStateHook';
 import { hookGameScene } from './game/hookGameScene';
 import { log } from './log';
 import { pageSettings } from './PageSettings';
@@ -38,6 +40,7 @@ function start(): void {
     applyZoom: (zoom) => pageZoom.apply(zoom),
   };
   hookGameScene(gameScene, log);
+  gameState.find(log);
 
   const registry = new Registry(log);
   registry.loadAll([
@@ -48,6 +51,7 @@ function start(): void {
     new WindowPositionsController(pageSettings, pageWindowSpots, domObserver),
     new MinimizeWindowsController(pageSettings, domObserver, log),
     new NavIconsController(pageSettings),
+    new TopBarController(pageSettings, domObserver, gameState),
   ]);
   log.info('started:', registry.names.join(', '));
 }
