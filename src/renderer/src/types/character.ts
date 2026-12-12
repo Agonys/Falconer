@@ -6,16 +6,16 @@ export interface Character {
   id: string;
   name: string;
   vocation: Vocation;
-  level: number;
+  /** Null until the game said. */
+  level: number | null;
   isPartyLeader: boolean;
   activity: string;
   place: string;
   mode: CharacterMode;
   viewId: string;
-  healthPercent: number;
-  manaPercent: number;
-  experiencePerHour: number;
-  profitPerHour: number;
-  wastePerHour: number;
-  sessionMinutes: number;
+  /** Null until something measures them (Insight, step H1). */
+  experiencePerHour: number | null;
+  profitPerHour: number | null;
+  wastePerHour: number | null;
+  sessionMinutes: number | null;
 }

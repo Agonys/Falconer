@@ -7,12 +7,14 @@ import { registerInvokeHandlers } from './ipc/registerInvokeHandlers';
 import { logger } from './logging/logger';
 import { namePage } from './logging/pageNames';
 import { startLogging } from './logging/startLogging';
+import { Settings } from './settings/Settings';
 import { createStores } from './stores/createStores';
 import type { BackgroundUpdates } from './updates/BackgroundUpdates';
 import { checkForUpdateOnStart } from './updates/checkForUpdateOnStart';
 import { createBackgroundUpdates } from './updates/createBackgroundUpdates';
 import { offerRestartToUpdate } from './updates/offerRestartToUpdate';
 import { createPageLayers } from './views/createPageLayers';
+import { SavedWindowSpots } from './windowSpots/SavedWindowSpots';
 
 const WINDOW_WIDTH_PX = 1440;
 const WINDOW_HEIGHT_PX = 900;
@@ -54,7 +56,9 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
   logWindowLife(window);
 
   const stores = createStores(app.getPath('userData'));
-  const { gameViews, overlay } = createPageLayers(window, app.isPackaged);
+  const settings = new Settings(stores.settings, logger);
+  const windowSpots = new SavedWindowSpots(stores.windowSpots, logger);
+  const { gameViews, overlay } = createPageLayers(window, app.isPackaged, settings, windowSpots);
   registerInvokeHandlers(
     window.webContents,
     createInvokeHandlers(

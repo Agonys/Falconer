@@ -140,6 +140,39 @@
       }
     },
     {
+      "includes": ["src/page/**", "src/features/*/page/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "electron",
+                      "svelte",
+                      "svelte/**",
+                      "@renderer/**",
+                      "@core/**",
+                      "@main/**",
+                      "@features/*/core/**",
+                      "@features/*/ui/**"
+                    ],
+                    "message": "Page tweaks run inside the game's page: only the page runtime, their own feature and shared."
+                  },
+                  {
+                    "group": ["../*", "../**"],
+                    "message": "Import across folders with an alias (@renderer/, @shared/\u2026), never ../ (AGENT.md, Folders)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["src/renderer/**"],
       "linter": {
         "rules": {

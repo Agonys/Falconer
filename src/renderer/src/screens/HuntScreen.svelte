@@ -6,33 +6,20 @@
   }
 
   let { character }: Props = $props();
-
-  /** Fake hunting places for the prototype. */
-  const PLACES = ['Rat Den', 'Orc Fortress', 'Dragon Lair', 'Cyclops Camp', 'Banshee Tower'];
 </script>
 
-<p class="text-ink-muted">
-  {character.name} is <strong>{character.activity.toLowerCase()}</strong> at
-  <strong>{character.place}</strong>.
-</p>
+<!-- Only what the game said: the hunt list itself comes with minimal mode (step F). -->
+{#if character.place}
+  <p class="text-ink-muted">
+    {character.name} is <strong>{character.activity.toLowerCase()}</strong> at
+    <strong>{character.place}</strong>.
+  </p>
+{:else if character.activity}
+  <p class="text-ink-muted">{character.name}: <strong>{character.activity.toLowerCase()}</strong>.</p>
+{/if}
 
-<ul class="flex flex-col gap-1">
-  {#each PLACES as place (place)}
-    <li
-      class={[
-        'flex items-center justify-between rounded-md border bg-surface-raised px-2.5 py-1.5 @max-[520px]:px-2 @max-[520px]:py-1',
-        place === character.place ? 'border-mode-minimal' : 'border-line',
-      ]}
-    >
-      <span>{place}</span>
-      <button
-        type="button"
-        class="rounded border border-line bg-surface px-2 py-0.5"
-        disabled
-        title="Prototype: nothing is sent"
-      >
-        Hunt here
-      </button>
-    </li>
-  {/each}
-</ul>
+<div
+  class="grid flex-1 place-items-center rounded-md border border-dashed border-line-strong p-4 text-center text-ink-muted"
+>
+  Our Hunt screen goes here, with minimal mode.
+</div>

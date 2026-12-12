@@ -8,14 +8,32 @@
     fromRight?: boolean;
     /** The 5px bar of the collapsed rail instead of 7px. */
     thin?: boolean;
+    /** A magic shield over the bar, in percents of the whole bar, as the game draws it. */
+    shieldPercent?: number | null;
   }
 
-  let { percent, color, label, fromRight = false, thin = false }: Props = $props();
+  let {
+    percent,
+    color,
+    label,
+    fromRight = false,
+    thin = false,
+    shieldPercent = null,
+  }: Props = $props();
 </script>
 
+<!-- The track is lighter than the rail, so the bar's end shows even when it's nearly empty. -->
 <div
-  class={['overflow-hidden rounded-[3px] bg-surface-sunken', thin ? 'h-[5px]' : 'h-[7px]']}
-  title="{label} {percent}%"
+  class={['relative overflow-hidden rounded-[3px] bg-line-strong', thin ? 'h-[5px]' : 'h-[7px]']}
+  title={shieldPercent === null ? `${label} ${percent}%` : `${label} ${percent}%, magic shield ${shieldPercent}%`}
 >
   <div class={['h-full', fromRight && 'ml-auto']} style:width="{percent}%" style:background={color}></div>
+  {#if shieldPercent !== null}
+    <!-- The game's colours, without its moving threads. -->
+    <div
+      class={['absolute inset-y-0', fromRight ? 'right-0' : 'left-0']}
+      style:width="{shieldPercent}%"
+      style:background="repeating-linear-gradient(135deg, #7ff0ff 0 3px, rgb(8 30 48 / 72%) 3px 6px)"
+    ></div>
+  {/if}
 </div>

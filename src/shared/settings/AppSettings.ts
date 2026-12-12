@@ -1,0 +1,58 @@
+/** Frame-rate limits offered in Settings; 0 leaves the game's own (60). */
+export const FRAME_RATE_LIMITS = [0, 30, 20, 15] as const;
+
+export type FrameRateLimit = (typeof FRAME_RATE_LIMITS)[number];
+
+/** The Spell effects slider, in whole percent. */
+export const SPELL_EFFECT_OPACITY_MIN = 0;
+export const SPELL_EFFECT_OPACITY_MAX = 100;
+
+/** What every game view gets: its page tweaks apply them. */
+export interface GameViewSettings {
+  /** Damage, healing and experience numbers, spell words and speech over the map. */
+  floatingTexts: boolean;
+  /** Darkness below ground and in caves, and the light of characters, items and spells. */
+  lighting: boolean;
+  /** Spell effects and missiles, in whole percent: 0 hides them, 100 is as the game draws them. */
+  spellEffectOpacity: number;
+  /** Windows the game forgets, and the inventory, open where they were left (window-spots.json). */
+  rememberWindowPositions: boolean;
+  /** A minimize button, like the game's own, on windows that have none (Chat, Session loot, Party…). */
+  minimizeButtons: boolean;
+  /** Line icons instead of the pictures on the game's top-bar buttons. */
+  simpleNavIcons: boolean;
+  frameRateLimit: FrameRateLimit;
+  /** A frames-per-second counter in the corner of every game view. */
+  showFrameRate: boolean;
+}
+
+/** settings.json in the data folder, changed in the Settings window. */
+export interface AppSettings {
+  gameViews: GameViewSettings;
+}
+
+/** A first start, or a file that can't be read. */
+export const DEFAULT_APP_SETTINGS: AppSettings = {
+  gameViews: {
+    floatingTexts: true,
+    lighting: true,
+    spellEffectOpacity: 100,
+    rememberWindowPositions: true,
+    minimizeButtons: true,
+    simpleNavIcons: false,
+    frameRateLimit: 0,
+    showFrameRate: false,
+  },
+};
+
+export function isSpellEffectOpacity(value: unknown): value is number {
+  return (
+    Number.isInteger(value) &&
+    (value as number) >= SPELL_EFFECT_OPACITY_MIN &&
+    (value as number) <= SPELL_EFFECT_OPACITY_MAX
+  );
+}
+
+export function isFrameRateLimit(value: unknown): value is FrameRateLimit {
+  return FRAME_RATE_LIMITS.some((limit) => limit === value);
+}

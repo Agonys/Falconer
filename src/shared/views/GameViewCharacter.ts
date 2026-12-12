@@ -10,6 +10,14 @@ export interface InGamePartyMember {
   isLeader: boolean;
 }
 
+/** A magic shield over the mana, drawn as the game draws it on its own mana bar. */
+export interface ManaShield {
+  /** What it still absorbs, in whole percents of the full mana bar (at most the mana left). */
+  percent: number;
+  /** When it runs out, in ms since 1970, to the second. */
+  endsAt: number;
+}
+
 /** Who is in the game in a game page, as its own socket says. */
 export interface InGameCharacter {
   name: string;
@@ -19,6 +27,8 @@ export interface InGameCharacter {
   /** Whole percents; null until the game said. */
   healthPercent: number | null;
   manaPercent: number | null;
+  /** The magic shield while it lasts; null without one. */
+  manaShield: ManaShield | null;
   /** The hunt's name while hunting; null anywhere else. */
   huntName: string | null;
   isInCity: boolean;

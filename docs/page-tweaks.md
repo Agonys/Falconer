@@ -1,0 +1,161 @@
+# Page tweaks (regular mode)
+
+Changes we make inside a game view's page, carried over from Multiview one at a time
+([module review](module-review.md)). They are a display aid only: they change what the page
+draws, never what it sends.
+
+## How they get into the page
+
+- `src/page/main.ts` and the tweaks it starts (`src/features/*/page/`) are built into one
+  self-contained script (an IIFE). Main imports it as a string (`virtual:page-script`, a plugin
+  in `electron.vite.config.mts`), so a packaged app carries no extra file.
+- `runPageTweaks` (`src/main/game/`) runs it in the game view on `dom-ready` of every page load
+  of the site, with `webContents.executeJavaScript`. That is the page's own world, where the game's
+  code can be reached through its chunks. Main sends the settings and the window spots in
+  (`window.falconerPage.applySettings`, `applyWindowSpots`); the log reads the page's console
+  (`[falconer] tweaks: …` lines under `game view slot-N`).
+- The page's one message back is a window it moved: the game view's preload (`preload/game.ts`)
+  puts only `falconerGame.saveWindowSpot` on the site's pages, which sends
+  `game-page:save-window-spot`. Main (`listenToGamePages`) takes it only from a game view and only
+  for a known window with a valid spot, logging anything else.
+- `Registry` starts each tweak (a `BaseController`); one that throws is logged and left out.
+
+## Settings
+
+`settings.json` in the data folder (`AppSettings`, `src/shared/settings/`), read through the
+`JsonFileStore` and held by `Settings` (`src/main/settings/`). The Settings window
+(`overlay/SettingsDialog.svelte`) reads them with `overlay:settings` and sends all of them back
+with `overlay:save-settings` on every change. Main applies them to every game view at once, then
+saves. The window is laid out as in Multiview: a side menu of pages, headed sections, and cards
+of rows (`SettingRow`) with the setting on the left and its control on the right, a switch
+(`ToggleSetting`) or buttons side by side (`ChoiceSetting`). Until C6 builds it from feature
+manifests, its pages are written by hand; General and About come with C6.
+
+## Finding game code
+
+Chunk names and minified names change with every deploy of the game, so nothing is looked up by
+name. The page's loaded chunks (`/chunk-HASH.js`, from `performance`) are imported again, which
+loads nothing new, and their exports are checked by shape.
+
+## The world scene
+
+The map is a Phaser scene. Its class has `showSayById`, `queueMergedFloat` and
+`showFloatingText`; its chunk may load only when a character enters the game, so the search
+repeats every 2 s (every 10 s after about 10 minutes, with a warning). The game keeps no
+reference to the instance: every method of the class is wrapped until the first call on a
+running scene (one with its Phaser `game.loop`), which hands over `this` and puts them all back.
+Phaser binds `update` when the scene starts, so wrapping it alone wouldn't work. The site's front
+page already loads the class and calls its methods on a scene that isn't set up, so a call
+without `game` hands nothing over. The tweaks' listeners run inside the game's own call, so the
+hook catches and logs anything they throw. (`GameSceneHook`, `hookGameScene`.)
+
+## Lighting
+
+Below ground and in caves the game covers the map with a dark layer and paints light onto it
+(around the character, equipment, creatures, lit items, spell effects). The setting turns all of
+it off with the game's own switch, not by skipping its methods:
+
+- The scene reads `devVisualFeatures.lighting` on every frame. When it's false, it hides the
+  dark layer and still drops the spell lights that ended. Skipping its lighting method instead
+  would leave the last dark layer on screen and let spell lights pile up.
+- `devVisualFeatures` is a frozen object the game only replaces in its developer mode. We give
+  the scene a copy with `lighting: false`, and put the game's own object back when the setting is
+  on again; both are kept per scene, so a new scene starts from what the game gave it.
+- Off also saves work: the dark layer is redrawn on every frame a light changes.
+
+## Frame rate
+
+Each game view draws 60 times a second, even when small. Every frame costs CPU, GPU and memory.
+
+- **The limit** is Phaser's own: `game.loop.setFPSLimit(n)`. "Game" puts back the limit the game
+  had (remembered per loop), not 0, which would mean as often as the screen refreshes. Set again
+  for a new scene, and only when it differs, because it restarts the loop.
+- **The counter** counts the game's real frames by wrapping `loop.callback` (the game's step).
+  Phaser's `actualFps` counts every screen refresh, also the ones its limit skips.
+- **In the tiles the counter is drawn 3 times bigger** (`transform: scale(3)` from its corner).
+  There the page is zoomed out to 0.5, which would leave it at half size. The page can't tell
+  that zoom from its own screen scale, so main sends it (`falconerPage.applyZoom`, on every load
+  and on every change), and anything zoomed out below 1 counts.
+
+## Floating texts
+
+Damage, healing and experience numbers, spell words and speech are drawn over the map. The game
+creates them in `queueMergedFloat` → `showFloatingText` and `showSayById`, and fades them out with
+tweens. These three methods are skipped (`GameSceneHook.skipMethods`):
+
+- **When the setting is off.** Only the drawing: the chat and the game's own logs still get
+  everything.
+- **While the view draws no frames, and for a second after** (`FrameMonitor`, `isCatchingUp`). A
+  hidden or covered view gets no animation frames, so the game stops too. The server's events
+  keep coming, and when the view draws again the game creates a text for each of them at once:
+  hundreds of them, and a jump of several hundred MB of memory. None of them would be seen
+  anyway.
+
+`showHitById` isn't skipped: it also plays the hit's effect.
+
+## Spell effects
+
+The game has its own option (Options → "Spell effects opacity"), but it only goes from 30 to 100 %
+in steps of 10, kept per slot in the page's `localStorage`. Ours goes from 0 to 100 % by 1 and
+applies to every game view.
+
+- The scene draws each new spell effect and missile with its `spellEffectAlpha`. On every scene,
+  that property becomes an accessor that reads our setting; what the game writes to it (its
+  option, at start and on every change) is kept but unused. The game's own option therefore has
+  no effect while the tweak runs.
+- Effects already on the map keep their alpha: they last well under a second. The game's own
+  option also sets those when it changes, briefly with its value.
+- 0 % hides them. Nothing is sent to the server: it only changes what the page draws.
+
+## Window positions
+
+The game saves where some windows were left (chat, loot, character, friends…), in pixels from the
+top left, on the server. About twenty have no saved spot (Party, Blessings, Quick sell, Hunt
+report, Minimap, Report…) and open in the game's default place every time. `WindowPositions`
+remembers those, and the inventory (`REMEMBERED_WINDOWS`, by class), as Multiview did:
+
+- **The game's own saving is left alone**, except for the inventory: its pixels from the top left
+  put a spot near the right edge of a ¼ view in the middle of a full one. Ours places it after the
+  game does, so ours wins; the game's stays on the server.
+- **Pixels from the nearer edge of the map**, per axis (`{edge: 'start' | 'end', offsetPx}`), so
+  a window against the right edge or under the top bar stays there at any size: going from ¼ to
+  full (the page's zoom changes too), resizing the app window. It's kept on the page.
+- **Saved at the end of a drag on the header**, read after the game's last move; nothing is sent
+  to the game.
+- **Placed a few times after opening and after the view changes size** (0–600 ms): the game may
+  still move a window next to its button, or back to its saved pixels once the map's canvas
+  resizes. Picking the window up stops the rest.
+- **Shared by every game view**: `window-spots.json` in the data folder, sent to every view when
+  one saves. Not on the game's phone layout (≤ 480 px).
+- **Settings → Game views → Remember window positions** turns it off; the spots stay.
+
+The windows the game saves itself still go back to its pixels from the top left at another size.
+
+## Minimize buttons
+
+The game minimizes a few windows itself: Hunt Analyzer and Friends with a − button that turns
+into ❐ (Expand), Twitch with its own. `MinimizeWindows` puts the same button on the windows that
+have none on a desktop (`MINIMIZABLE_WINDOWS`, by class: Chat, Session loot, Party, Minimap and
+the trackers), as Multiview's CollapsibleWindows did:
+
+- **The game's look:** the same characters, titles and place, first in the header's
+  `.window-actions`, so the game's own button styles apply.
+- **A minimized window keeps only its header** (`falconer-minimized`, CSS only). A double click on
+  the header, off its buttons, does the same. The header still drags it.
+- **Kept per slot** in the page's `localStorage` (`falconer:minimized-windows`), so per character
+  as in Multiview. Nothing is sent to the game.
+- **Not on the game's phone layout** (≤ 480 px), which folds windows its own way.
+- **Settings → Game views → Minimize buttons** removes the buttons and expands the windows; what
+  was minimized comes back when it's turned on again.
+
+## Simple icons
+
+Settings → Top bar → "Simple icons" swaps the pictures of the game's top-bar buttons for Lucide
+line icons, as in Multiview:
+
+- **CSS `content: url(…)` on the game's `<img class="nav-glyph-art">`**, scoped by a class on
+  `<html>`: whatever the game renders follows, with no DOM write or observer.
+- **By button id** (`#nav-character`…): stable, unlike the pictures' paths.
+- Twitch, Float and Discord keep theirs (already line icons, or hidden; Lucide has no brands).
+- The icons are in the code, not fetched. Their ISC licence is kept in a `/*! */` comment, so the
+  page build minifies with legal comments kept (`electron.vite.config.mts`).

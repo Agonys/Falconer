@@ -1,14 +1,50 @@
 import { getLayout } from '@renderer/definitions/layouts';
 import { getViewAfterModeSwitch } from '@renderer/definitions/views';
-import { createFixtureSlots } from '@renderer/fixtures/createFixtureSlots';
 import { readGameVocation } from '@renderer/game/vocations';
 import type { Character } from '@renderer/types/character';
 import type { PartyMember } from '@renderer/types/partyMember';
 import type { Slot } from '@renderer/types/slot';
 import { log } from '@renderer/utils/log';
+import type { SiteAccount } from '@shared/views/GameViewAccount';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { LayoutId } from '@shared/workspace/layoutIds';
+import { SLOT_IDS } from '@shared/workspace/tileOrder';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
+
+/** A character that just entered the game from the slot's site page: the game fills in the rest. */
+function createEnteredCharacter(slotId: string, name: string): Character {
+  return {
+    id: `character-${slotId}`,
+    name,
+    vocation: 'None',
+    level: null,
+    isPartyLeader: false,
+    activity: '',
+    place: '',
+    mode: 'regular',
+    viewId: 'game',
+    experiencePerHour: null,
+    profitPerHour: null,
+    wastePerHour: null,
+    sessionMinutes: null,
+  };
+}
+
+/** The four slots at start: each loads the site's page, and nothing is known until it says. */
+export function createEmptySlots(): Slot[] {
+  return SLOT_IDS.map((slotId) => ({
+    id: slotId,
+    character: null,
+    isLoggedIn: false,
+    rememberedName: null,
+  }));
+}
+
+/** What Ctrl+` goes back to after Ctrl+1–4. */
+interface LayoutToReturnTo {
+  layoutId: LayoutId;
+  paneSlotIds: string[];
+}
 
 /**
  * The four slots, which of them the panes show, which one has the focus, and what each shows.
@@ -16,7 +52,7 @@ import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreference
  * pane shows, never the tiles (docs/layout.md).
  */
 export class Workspace {
-  /** In tile order. Always four: a slot with no character waits for the player to open the site. */
+  /** In tile order. Always four: a slot with no character shows the site's page. */
   slots = $state<Slot[]>([]);
 
   /** The slot each pane shows, pane by pane: always in tile order, so tile 2 is pane 2 in 2×2. */
@@ -32,6 +68,9 @@ export class Workspace {
   /** Only the player collapses the rail; no layout does it for them. */
   isRailCollapsed = $state(false);
 
+  /** Set while one slot is shown full size (Ctrl+1–4): the layout Ctrl+` brings back. */
+  layoutToReturnTo = $state<LayoutToReturnTo | null>(null);
+
   /** Starts in one pane, showing and focusing the first slot. */
   constructor(slots: Slot[]) {
     this.slots = slots;
@@ -39,16 +78,45 @@ export class Workspace {
     this.focusedSlotId = slots[0].id;
   }
 
-  /** What's remembered between starts (A8): read by the window's save effect. */
+  /**
+   * What's remembered between starts (A8): read by the window's save effect. Full size is only
+   * for now: the layout it came from is the one remembered.
+   */
   get preferences(): WorkspacePreferences {
-    return { layoutId: this.layoutId, isRailCollapsed: this.isRailCollapsed };
+    const layoutId = this.layoutToReturnTo?.layoutId ?? this.layoutId;
+
+    return {
+      layoutId,
+      isRailCollapsed: this.isRailCollapsed,
+      tileOrder: this.slots.map((slot) => slot.id),
+    };
   }
 
-  /** Puts back what was remembered, before the window first draws. */
+  get isFullSize(): boolean {
+    return this.layoutToReturnTo !== null;
+  }
+
+  /**
+   * Puts back what was remembered, before the window first draws. The tiles first, so the panes
+   * fill in that order and tile 1 has the focus.
+   */
   restore(preferences: WorkspacePreferences): void {
+    this.restoreTileOrder(preferences.tileOrder);
     this.setLayout(preferences.layoutId);
     this.isRailCollapsed = preferences.isRailCollapsed;
     log.info('workspace restored', preferences);
+  }
+
+  /** Slots the order doesn't name keep their place after the ones it does. */
+  private restoreTileOrder(tileOrder: string[]): void {
+    const tileIndex = (slot: Slot): number => {
+      const index = tileOrder.indexOf(slot.id);
+
+      return index < 0 ? tileOrder.length : index;
+    };
+    this.slots = [...this.slots].sort((first, second) => tileIndex(first) - tileIndex(second));
+    this.paneSlotIds = [this.slots[0].id];
+    this.focusedSlotId = this.slots[0].id;
   }
 
   get paneCount(): number {
@@ -82,29 +150,15 @@ export class Workspace {
   }
 
   /**
-   * The rail's party list. Once a character is in the game it's the game's own party (the
-   * focused slot's, else the first in the game's), or that character alone when solo. Before
-   * that, the fixture characters stand in for it.
+   * The rail's party list: the game's own party (the focused slot's, else the first in the
+   * game's), or that character alone when solo. Empty while nobody is in the game.
    */
   get partyMembers(): PartyMember[] {
     const focusedName = this.focusedCharacter?.name;
     const slotId = this.inGame[this.focusedSlotId]
       ? this.focusedSlotId
       : Object.keys(this.inGame)[0];
-    if (!slotId) {
-      return [...this.characters]
-        .sort((first, second) => first.id.localeCompare(second.id))
-        .map((character) => ({
-          id: character.id,
-          name: character.name,
-          vocation: character.vocation,
-          level: character.level,
-          healthPercent: character.healthPercent,
-          manaPercent: character.manaPercent,
-          isLeader: character.isPartyLeader,
-          isFocused: character.name === focusedName,
-        }));
-    }
+    if (!slotId) return [];
 
     const inGame = this.inGame[slotId];
     const members = inGame.party ?? [
@@ -119,6 +173,8 @@ export class Workspace {
       },
     ];
 
+    const own = Object.values(this.inGame);
+
     return members.map((member) => ({
       id: `${member.id}-${member.name}`,
       name: member.name,
@@ -126,6 +182,7 @@ export class Workspace {
       level: member.level,
       healthPercent: member.healthPercent,
       manaPercent: member.manaPercent,
+      manaShield: own.find(({ name }) => name === member.name)?.manaShield ?? null,
       isLeader: member.isLeader,
       isFocused: member.name === focusedName,
     }));
@@ -151,9 +208,16 @@ export class Workspace {
 
   /**
    * Panes that stay keep their slots. A larger layout fills the new panes with slots not on
-   * screen, in tile order; a smaller one keeps the focused slot on screen.
+   * screen, in tile order; a smaller one keeps the focused slot on screen. Picked while a slot is
+   * full size, the layout it came from is the same as Ctrl+`; any other leaves full size behind.
    */
   setLayout(layoutId: LayoutId): void {
+    if (this.layoutToReturnTo?.layoutId === layoutId) {
+      this.backToLayout();
+      return;
+    }
+
+    this.layoutToReturnTo = null;
     const paneCount = getLayout(layoutId).paneCount;
     const kept = this.paneSlotIds.slice(0, paneCount);
     if (!kept.includes(this.focusedSlotId)) {
@@ -196,6 +260,41 @@ export class Workspace {
   }
 
   /**
+   * Ctrl+1–4: the Nth tile's slot alone, in one pane, focused. The layout it came from is kept
+   * for Ctrl+`; another Ctrl+N meanwhile only changes the slot shown.
+   */
+  showFullSize(tileIndex: number): void {
+    const slot = this.slots.at(tileIndex);
+    if (!slot) return;
+
+    const isSameSlot = this.isFullSize && this.paneSlotIds[0] === slot.id;
+    if (isSameSlot) return;
+
+    this.layoutToReturnTo ??= { layoutId: this.layoutId, paneSlotIds: [...this.paneSlotIds] };
+    this.layoutId = 'single';
+    this.paneSlotIds = [slot.id];
+    this.focusedSlotId = slot.id;
+    log.info(`full size → ${this.describeSlot(slot.id)}`, {
+      returnsTo: this.layoutToReturnTo.layoutId,
+    });
+  }
+
+  /**
+   * Ctrl+`: the layout and panes from before full size. The slot that was full size keeps the
+   * focus if it's among them; otherwise the first pane takes it.
+   */
+  backToLayout(): void {
+    const layoutToReturnTo = this.layoutToReturnTo;
+    if (!layoutToReturnTo) return;
+
+    this.layoutToReturnTo = null;
+    this.layoutId = layoutToReturnTo.layoutId;
+    this.showInTileOrder(layoutToReturnTo.paneSlotIds);
+    if (!this.isOnScreen(this.focusedSlotId)) this.focusedSlotId = this.paneSlotIds[0];
+    log.info(`back to ${this.layoutId}`, { panes: this.describePanes() });
+  }
+
+  /**
    * Swaps two tiles (tile drag), and the panes showing them swap too. If only one of them is on
    * screen, its pane now shows the other. The focus stays on the same pane.
    */
@@ -213,15 +312,21 @@ export class Workspace {
 
     const focusedPane = this.paneSlotIds.indexOf(this.focusedSlotId);
 
-    this.showInTileOrder(
-      this.paneSlotIds.map((slotId) => {
-        if (slotId === firstSlotId) return secondSlotId;
-        if (slotId === secondSlotId) return firstSlotId;
+    const swap = (slotId: string): string => {
+      if (slotId === firstSlotId) return secondSlotId;
+      if (slotId === secondSlotId) return firstSlotId;
 
-        return slotId;
-      }),
-    );
+      return slotId;
+    };
+    this.showInTileOrder(this.paneSlotIds.map(swap));
     this.focusedSlotId = this.paneSlotIds[focusedPane];
+    // The layout to go back to shows the swap too.
+    if (this.layoutToReturnTo) {
+      this.layoutToReturnTo = {
+        layoutId: this.layoutToReturnTo.layoutId,
+        paneSlotIds: this.sortInTileOrder(this.layoutToReturnTo.paneSlotIds.map(swap)),
+      };
+    }
 
     log.info(`swapped ${this.describeSlot(firstSlotId)} ⇄ ${this.describeSlot(secondSlotId)}`, {
       tiles: this.slots.map((slot) => slot.id),
@@ -243,19 +348,14 @@ export class Workspace {
 
   /** Panes show their slots in the same order as the tiles. */
   private showInTileOrder(slotIds: string[]): void {
+    this.paneSlotIds = this.sortInTileOrder(slotIds);
+  }
+
+  private sortInTileOrder(slotIds: string[]): string[] {
     const tileIndex = (slotId: string): number =>
       this.slots.findIndex((slot) => slot.id === slotId);
 
-    this.paneSlotIds = [...slotIds].sort((first, second) => tileIndex(first) - tileIndex(second));
-  }
-
-  /**
-   * Loads the site's page in the slot's own partition: the character list if it's still logged
-   * in, the login form if not. Logging out to use another account happens on that page.
-   */
-  openSitePage(slotId: string): void {
-    this.getSlot(slotId).isSitePageOpen = true;
-    log.info(`site page opened in ${this.describeSlot(slotId)}`);
+    return [...slotIds].sort((first, second) => tileIndex(first) - tileIndex(second));
   }
 
   /**
@@ -274,18 +374,34 @@ export class Workspace {
     if (!wasInGame || wasInGame.name !== inGame.name)
       log.info(`${slotId}: in game as ${inGame.name}`);
 
-    const character = this.getSlot(slotId).character;
-    if (!character) return;
+    const slot = this.getSlot(slotId);
+    // Played from the site's page: the slot now has a character, on the same native view.
+    slot.character ??= createEnteredCharacter(slotId, inGame.name);
+    const { character } = slot;
 
     character.name = inGame.name;
     character.level = inGame.level ?? character.level;
     character.vocation = readGameVocation(inGame.vocation, character.level);
-    character.healthPercent = inGame.healthPercent ?? character.healthPercent;
-    character.manaPercent = inGame.manaPercent ?? character.manaPercent;
     character.isPartyLeader = inGame.isPartyLeader;
     character.activity = inGame.huntName ? 'Hunting' : inGame.isInCity ? 'In town' : '';
     character.place = inGame.huntName ?? '';
-    this.getSlot(slotId).rememberedName = inGame.name;
+    slot.rememberedName = inGame.name;
+    slot.isLoggedIn = true;
+  }
+
+  /**
+   * The slot's page is on the site's character list (its last character is shown until one
+   * enters the game), or on its login page (signed out: the name is no longer shown).
+   */
+  showAccount(slotId: string, account: SiteAccount | null): void {
+    const slot = this.getSlot(slotId);
+    slot.isLoggedIn = account !== null;
+    if (account?.lastPlayedName) slot.rememberedName = account.lastPlayedName;
+    log.info(
+      account
+        ? `${slotId}: logged in, last played ${account.lastPlayedName ?? 'nobody'}`
+        : `${slotId}: signed out`,
+    );
   }
 
   toggleMode(characterId: string): void {
@@ -315,4 +431,4 @@ export class Workspace {
   }
 }
 
-export const workspace = new Workspace(createFixtureSlots());
+export const workspace = new Workspace(createEmptySlots());

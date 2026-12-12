@@ -1,4 +1,6 @@
+import { Workspace } from '@renderer/stores/workspace.svelte';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
+import { buildSlot } from '@tests/renderer/support/buildSlot';
 import { createTestWorkspace } from '@tests/renderer/support/createTestWorkspace';
 import { describe, expect, it } from 'vitest';
 
@@ -9,6 +11,7 @@ function inGame(overrides: Partial<InGameCharacter> = {}): InGameCharacter {
     vocation: 'sorcerer',
     healthPercent: 80,
     manaPercent: 35,
+    manaShield: null,
     huntName: null,
     isInCity: true,
     party: null,
@@ -47,11 +50,32 @@ describe('showInGameCharacter', () => {
       name: 'Sekional',
       level: 226,
       vocation: 'Master Sorcerer',
-      healthPercent: 80,
-      manaPercent: 35,
       activity: 'Hunting',
       place: 'Rat Cellars',
     });
+  });
+
+  it('gives a slot played from its site page a regular character on the game page', () => {
+    const workspace = new Workspace([buildSlot({ id: 'slot-4', isLoggedIn: false })]);
+    workspace.showInGameCharacter('slot-4', inGame());
+
+    const slot = workspace.getSlot('slot-4');
+    expect(slot.character).toMatchObject({
+      name: 'Sekional',
+      level: 226,
+      vocation: 'Master Sorcerer',
+      mode: 'regular',
+      viewId: 'game',
+    });
+    expect(slot).toMatchObject({ rememberedName: 'Sekional', isLoggedIn: true });
+  });
+
+  it('keeps the character when it leaves the game', () => {
+    const workspace = new Workspace([buildSlot({ id: 'slot-4' })]);
+    workspace.showInGameCharacter('slot-4', inGame());
+    workspace.showInGameCharacter('slot-4', null);
+
+    expect(workspace.getSlot('slot-4').character?.name).toBe('Sekional');
   });
 
   it('keeps the base vocation below the promotion level', () => {
@@ -86,13 +110,19 @@ describe('partyMembers', () => {
     expect(workspace.partyMembers.map(({ name }) => name)).toEqual(['Sekional']);
   });
 
-  it('goes back to the stand-ins when the last character leaves', () => {
+  it("shows our own characters' magic shield, from their own game page", () => {
+    const workspace = createTestWorkspace();
+    const shield = { percent: 30, endsAt: 5_000 };
+    workspace.showInGameCharacter('slot-1', inGame({ party: PARTY, manaShield: shield }));
+
+    expect(workspace.partyMembers.map(({ manaShield }) => manaShield)).toEqual([null, shield]);
+  });
+
+  it('is empty once the last character leaves', () => {
     const workspace = createTestWorkspace();
     workspace.showInGameCharacter('slot-1', inGame());
     workspace.showInGameCharacter('slot-1', null);
 
-    const characterIds = workspace.characters.map(({ id }) => id).sort();
-
-    expect(workspace.partyMembers.map(({ id }) => id)).toEqual(characterIds);
+    expect(workspace.partyMembers).toEqual([]);
   });
 });

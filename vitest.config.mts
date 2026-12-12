@@ -9,7 +9,9 @@ export default defineConfig({
   resolve: {
     alias: {
       '@core': resolve('src/core'),
+      '@features': resolve('src/features'),
       '@main': resolve('src/main'),
+      '@page': resolve('src/page'),
       '@renderer': resolve('src/renderer/src'),
       '@shared': resolve('src/shared'),
       '@scripts': resolve('scripts'),

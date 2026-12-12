@@ -4,11 +4,11 @@ One step = one branch, reviewed and merged before the next one that depends on i
 small enough to review in one sitting and leaves the app working. Steps without a dependency
 between them can be done in any order.
 
-**Real game?** marks steps that need a check against the live game. Those use a **test account**
-only, never the user's characters (entering logs a character out where it's played). A check of
-the game's networking may run the app on the user's display with their own slots, after they
-close their running copy and confirm; they enter the game themselves (`AGENT.md`, "Checking in
-the real app").
+**Real game?** marks steps that need a check against the live game. Those run the app on the
+user's display with their own slots, after they close their running copy and confirm. A check
+enters the game only with the most recently active character (the top of the character list),
+unless the user names another: entering with any other logs the one in game off (`AGENT.md`,
+"Rules" and "Checking in the real app").
 
 ## Where things stand
 
@@ -18,7 +18,9 @@ request, for regular mode only:
 - Game views load the site in `persist:slot-N`, so a sign-in survives a restart (part of E2).
 - `PageTap` feeds a `GameSession` per game view (most of G2; the clientVersion cross-check is
   in). The tile shows name, level, vocation, health, mana, and the hunt or "In town"; the party
-  list shows the game's party (F4 and F5, regular mode only). Handlers so far: `welcome`,
+  list shows the game's party (F4 and F5, regular mode only), with a magic shield over the mana
+  bar for our own characters (the game sends a member's shield to nobody else, so it comes from
+  that character's own `player-vitals`: `manaShield`, `manaShieldMax`, `manaShieldMs`). Handlers so far: `welcome`,
   `creature-appear`, `player-stats`, `player-vitals`, `party-update`, `instance-enter`,
   `hunt-catalog`.
 - Not yet confirmed in game by the user: health, mana, hunt and party (`9407cb9`).
@@ -43,7 +45,7 @@ Waiting on the user, 2026-12-11:
 | A5  | ✅ Typed IPC: channel names in `shared/`, `window.falconer` with typed `invoke` / `subscribe`, arguments checked in main                                              | A ping round-trip from the window, typed at both ends                       | A4    |            |
 | A6  | ✅ Session log: `logs/recent.log`, the window's console, uncaught errors, `crash-*.log` after an unclean end                                                          | A thrown error in main and in the window both land in the log               | A1    |            |
 | A7  | ✅ Packaging: electron-builder, AppImage + Windows installer, `pnpm dist` / `pnpm dist:linux`, icon                                                                   | Both build; the AppImage starts                                             | A1    |            |
-| A8  | ✅ Store in the data folder: `JsonFileStore` (atomic write, sanitised read); `workspace.json` remembers the layout and the rail                                       | Layout and rail survive a restart; a broken file falls back to the defaults | A5    |            |
+| A8  | ✅ Store in the data folder: `JsonFileStore` (atomic write, sanitised read); `workspace.json` remembers the layout, the rail and the tile order                       | Layout and rail survive a restart; a broken file falls back to the defaults | A5    |            |
 
 ## B. Updates
 
@@ -104,6 +106,10 @@ Waiting on the user, 2026-12-11:
 | G4  | Mode switch minimal → regular; our own 4000–4002 not shown as an error                                      | Same                                               | G3         | test account |
 | G5  | "Keep game page loaded" setting; open question 9 (memory)                                                   | Decide keep or drop the setting from the numbers   | G3, C6     | test account |
 | G6  | Page runtime: `page.js` injected into the game view, `BaseController`, `Registry`, `domObserver`, no tweaks | An empty controller logs once per load             | G1         |              |
+
+G6 started early, with the first tweaks (FloatingTexts, Lighting, FrameRate) and their settings: the runtime
+is in `src/page/` without `domObserver` yet, and `settings.json` exists, with a Settings window
+written by hand until C5/C6 build it from manifests. See [page-tweaks.md](page-tweaks.md).
 
 ## H. Insight (both modes)
 

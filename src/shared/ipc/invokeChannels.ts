@@ -1,4 +1,5 @@
 import type { OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
+import type { AppSettings } from '@shared/settings/AppSettings';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import type { GameViewPlacement } from '@shared/views/GameViewPlacement';
@@ -39,6 +40,12 @@ export interface InvokeChannels {
 
   /** A pane dropped on another under the Alt covers: the same swap as a tile drag. */
   'overlay:swap-panes': { request: PaneSwap; response: undefined };
+
+  /** The settings, when the Settings window opens. */
+  'overlay:settings': { request: null; response: AppSettings };
+
+  /** A setting changed in the Settings window: all of them, applied to the game views and saved. */
+  'overlay:save-settings': { request: AppSettings; response: undefined };
 
   /** The update badge's status when the window loads; changes come as `app:update-status-changed`. */
   'app:update-status': { request: null; response: AppUpdateStatus };

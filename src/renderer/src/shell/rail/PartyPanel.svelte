@@ -4,6 +4,7 @@
   import { healthColor } from '@renderer/game/healthColor';
   import { abbreviateVocation } from '@renderer/game/vocations';
   import { workspace } from '@renderer/stores/workspace.svelte';
+  import type { ManaShield } from '@shared/views/GameViewCharacter';
 
   interface Props {
     expanded: boolean;
@@ -15,6 +16,20 @@
 
   // The game's party list, in the game's order (not the tiles').
   const members = $derived(workspace.partyMembers);
+
+  // A shield runs out by itself, without a message saying so.
+  let now = $state(Date.now());
+  $effect(() => {
+    const timer = setInterval(() => {
+      now = Date.now();
+    }, 1000);
+
+    return () => clearInterval(timer);
+  });
+
+  function shieldPercent(shield: ManaShield | null): number | null {
+    return shield && shield.endsAt > now ? shield.percent : null;
+  }
 </script>
 
 <section class="flex flex-col gap-2.5 pb-1.5" aria-label="Party">
@@ -81,6 +96,7 @@
                 color="var(--color-mana)"
                 label="Mana"
                 fromRight
+                shieldPercent={shieldPercent(member.manaShield)}
               />
             </div>
             <div class="flex min-w-0 justify-between gap-1.5 text-xs text-ink-muted tabular-nums">
@@ -98,7 +114,13 @@
               label="Health"
               thin
             />
-            <VitalBar percent={member.manaPercent} color="var(--color-mana)" label="Mana" thin />
+            <VitalBar
+              percent={member.manaPercent}
+              color="var(--color-mana)"
+              label="Mana"
+              thin
+              shieldPercent={shieldPercent(member.manaShield)}
+            />
           </li>
         {/if}
       {/each}

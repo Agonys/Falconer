@@ -1,6 +1,13 @@
+import { join } from 'node:path';
+
+import { attachDevTools } from '@main/game/attachDevTools';
+import { followAccount } from '@main/game/followAccount';
 import { followCharacter } from '@main/game/followCharacter';
+import { keepSignInSaved } from '@main/game/keepSignInSaved';
+import { type PageTweaksState, runPageTweaks } from '@main/game/runPageTweaks';
 import { logger } from '@main/logging/logger';
 import { namePage } from '@main/logging/pageNames';
+import type { SiteAccount } from '@shared/views/GameViewAccount';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import { type BrowserWindow, shell, WebContentsView } from 'electron';
@@ -11,12 +18,52 @@ const SITE_URL = 'https://huntera.com.br';
 
 const BACKGROUND_COLOR = '#0b0d10';
 
+/** innerWidth and innerHeight round the view's size over the zoom. */
+const SIZE_TOLERANCE_PX = 2;
+/** Its own world: the page's scripts can't wrap what it calls. */
+const MEASURE_WORLD_ID = 1001;
+
+/**
+ * Once the page has the view's size at its zoom and has drawn `frameCount` frames at it, as in
+ * Multiview (`waitForViewSize`); or after `timeoutMs`, or at once for a page that is gone.
+ */
+function waitForSize(view: WebContentsView, frameCount: number, timeoutMs: number): Promise<void> {
+  const { webContents } = view;
+  if (webContents.isDestroyed()) return Promise.resolve();
+
+  const { width, height } = view.getBounds();
+  const zoom = webContents.getZoomFactor();
+  const code = `new Promise((resolve) => {
+    let framesAtSize = 0;
+    const isSized = () =>
+      Math.abs(innerWidth - ${width / zoom}) <= ${SIZE_TOLERANCE_PX} &&
+      Math.abs(innerHeight - ${height / zoom}) <= ${SIZE_TOLERANCE_PX};
+    const onFrame = () => {
+      framesAtSize = isSized() ? framesAtSize + 1 : 0;
+      if (framesAtSize >= ${frameCount}) resolve();
+      else requestAnimationFrame(onFrame);
+    };
+    requestAnimationFrame(onFrame);
+  })`;
+  const sized = webContents.executeJavaScriptInIsolatedWorld(MEASURE_WORLD_ID, [{ code }]).then(
+    () => undefined,
+    () => undefined,
+  );
+  const timedOut = new Promise<void>((resolve) => setTimeout(resolve, timeoutMs));
+
+  return Promise.race([sized, timedOut]);
+}
+
 export interface GameViewEvents {
   /** A click in the page: its pane takes the focus. */
   onClick(): void;
   onKey(key: GameViewKey): void;
   /** Who entered or left the game in the page. */
   onCharacter(character: InGameCharacter | null): void;
+  /** The account's last character from the site's list, or null once signed out. */
+  onAccount(account: SiteAccount | null): void;
+  /** What the page's tweaks start with. */
+  getTweaksState(): Omit<PageTweaksState, 'zoom'>;
 }
 
 /**
@@ -33,6 +80,8 @@ export function createGameView(
   const view = new WebContentsView({
     webPreferences: {
       partition: `persist:${slotId}`,
+      // Only `falconerGame.saveWindowSpot`, on the site (docs/page-tweaks.md).
+      preload: join(__dirname, '../preload/game.js'),
       sandbox: true,
       contextIsolation: true,
       backgroundThrottling: false,
@@ -58,6 +107,11 @@ export function createGameView(
   });
   // What the window last asked for. A navigation resets the page's zoom, so it is set again.
   let zoom = 1;
+  let hasLoaded = false;
+  let markLoaded = (): void => undefined;
+  const loaded = new Promise<void>((resolve) => {
+    markLoaded = resolve;
+  });
   const applyZoom = (): void => {
     if (webContents.isDestroyed() || webContents.getZoomFactor() === zoom) return;
 
@@ -66,10 +120,37 @@ export function createGameView(
   };
   webContents.on('did-finish-load', () => {
     logger.info(`game view ${slotId} loaded`, webContents.getURL());
+    hasLoaded = true;
+    markLoaded();
     applyZoom();
   });
+  // A page that can't load shows Chromium's error page: nothing more to wait for.
+  webContents.once('did-fail-load', (_event, _code, _description, _url, isMainFrame) => {
+    if (isMainFrame) markLoaded();
+  });
+  webContents.once('destroyed', () => markLoaded());
   forwardShellKeys(webContents, events.onKey);
-  followCharacter(webContents, `game view ${slotId}`, logger, events.onCharacter);
+  keepSignInSaved(webContents.session, `slot ${slotId}`, logger);
+  const devTools = attachDevTools(webContents, `game view ${slotId}`, logger);
+  followCharacter(webContents, devTools, `game view ${slotId}`, logger, events.onCharacter);
+  followAccount(
+    {
+      devTools,
+      onRouteChange: (listener) =>
+        webContents.on('did-navigate-in-page', (_event, url, isMainFrame) => {
+          if (isMainFrame) listener(url);
+        }),
+    },
+    `game view ${slotId}`,
+    logger,
+    events.onAccount,
+  );
+  const tweaks = runPageTweaks(
+    webContents,
+    `game view ${slotId}`,
+    () => ({ ...events.getTweaksState(), zoom }),
+    logger,
+  );
   if (!isPackaged) addDevToolsHotkey(webContents);
 
   // The page's own failure is logged by did-fail-load; this only keeps the rejection handled.
@@ -79,9 +160,23 @@ export function createGameView(
     setBounds: (bounds) => view.setBounds(bounds),
     setVisible: (isVisible) => view.setVisible(isVisible),
     setZoom: (nextZoom) => {
+      if (nextZoom !== zoom) tweaks.applyZoom(nextZoom);
       zoom = nextZoom;
       applyZoom();
     },
+    pageId: webContents.id,
+    hasLoaded: () => hasLoaded,
+    whenLoaded: () => loaded,
+    bringToFront: () => {
+      if (!window.isDestroyed()) window.contentView.addChildView(view);
+    },
+    sendToBack: () => {
+      // Index 0 is the bottom of the window's views; a view already there only moves.
+      if (!window.isDestroyed()) window.contentView.addChildView(view, 0);
+    },
+    waitForSize: (frameCount, timeoutMs) => waitForSize(view, frameCount, timeoutMs),
+    applySettings: (settings) => tweaks.applySettings(settings),
+    applyWindowSpots: (spots) => tweaks.applyWindowSpots(spots),
     isFocused: () => webContents.isFocused(),
     focus: () => webContents.focus(),
     destroy: () => {

@@ -7,6 +7,7 @@ const EVENT_CHANNEL_NAMES: Record<EventChannel, true> = {
   'game-views:focused': true,
   'game-views:key': true,
   'game-views:character': true,
+  'game-views:account': true,
   'overlay:state-changed': true,
   'shell:settings-closed': true,
   'shell:panes-swapped': true,

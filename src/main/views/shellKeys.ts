@@ -1,14 +1,13 @@
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
+import { readShellShortcut } from '@shared/views/readShellShortcut';
 import type { WebContents } from 'electron';
 
-/** The window acts on these even while another page has the keyboard (docs/layout.md). */
-const TILE_KEYS = ['F1', 'F2', 'F3', 'F4'];
 const ARRANGE_KEY = 'Alt';
 const DEV_TOOLS_KEY = 'F12';
 
 /**
- * For a page above the window's (a game view, the overlay): takes F1–F4 from it, and lets Alt
- * through while telling the window.
+ * For a page above the window's (a game view, the overlay): takes the window's shortcuts from it
+ * (F1–F4, Ctrl+1–4, Ctrl+` or Ctrl+0), and lets Alt through while telling the window.
  */
 export function forwardShellKeys(page: WebContents, onKey: (key: GameViewKey) => void): void {
   page.on('before-input-event', (event, input) => {
@@ -21,11 +20,11 @@ export function forwardShellKeys(page: WebContents, onKey: (key: GameViewKey) =>
 
     if (input.type !== 'keyDown') return;
 
-    const hasModifier = input.control || input.alt || input.shift || input.meta;
-    if (TILE_KEYS.includes(input.key) && !hasModifier) {
-      event.preventDefault();
-      onKey({ key: input.key, isDown: true });
-    }
+    const shortcut = readShellShortcut(input);
+    if (!shortcut) return;
+
+    event.preventDefault();
+    if (!input.isAutoRepeat) onKey({ key: 'shortcut', shortcut });
   });
 }
 

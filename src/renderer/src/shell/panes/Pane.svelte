@@ -4,7 +4,6 @@
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Slot } from '@renderer/types/slot';
-  import EmptySlot from './EmptySlot.svelte';
   import GamePagePlaceholder from './GamePagePlaceholder.svelte';
   import InsightSidePanel from './InsightSidePanel.svelte';
   import SitePagePlaceholder from './SitePagePlaceholder.svelte';
@@ -29,10 +28,8 @@
   onpointerdown={() => workspace.focusSlot(slot.id)}
   {@attach overlayLayer.trackPane(slot.id)}
 >
-  {#if !character && slot.isSitePageOpen}
-    <SitePagePlaceholder {slot} />
-  {:else if !character}
-    <EmptySlot {slot} />
+  {#if !character}
+    <SitePagePlaceholder slotId={slot.id} />
   {:else}
     {@const view = getView(character.viewId)}
     {@const isRegular = character.mode === 'regular'}

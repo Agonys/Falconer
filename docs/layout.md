@@ -6,9 +6,11 @@ The behaviour below is what the prototype (`src/renderer/src/`, step C0) shows.
 
 There are always four **slots**, one tile each, and each is one account (see
 `sessions-and-modes.md`, "Four accounts, one per slot"). A slot with no character in game shows
-our own screen: **Open the character list** if its account is still logged in, **Sign in** if
-not (Enter does the same). The site's page loads only after that, so an idle slot costs
-nothing. Using another account in a slot means logging out on the site's page. The window shows 1, 2 or 4 **panes**; each shows one slot. A character's pane
+the site's page from the start: its login form, or its character list if the account is still
+logged in. The site's page is light, and even minimal mode signs in through it. It's the same
+native view as a game page: Play there goes on into the game, and the
+character who enters takes the slot. Using another account in a slot means logging out on the
+site's page. The window shows 1, 2 or 4 **panes**; each shows one slot. A character's pane
 is in its own mode: a regular pane shows the game page, a minimal pane shows our screen. One
 pane at a time has the **focus**: a coloured frame, and the same colour on its tile.
 
@@ -34,8 +36,9 @@ pane at a time has the **focus**: a coloured frame, and the same colour on its t
   the one you're on; there are no pane numbers or names.
 - Layouts: **1**, **2 side by side**, **4** (the picker at the end of the tile row). Uneven
   layouts (one large pane with 2 or 3 small ones) may come later.
-- Only the layout and the rail are remembered. After a restart the panes show the first slots in
-  tile order and tile 1 has the focus: no pane assignment is saved, per layout or otherwise.
+- The layout, the rail and the tile order are remembered. After a restart the panes show the
+  first slots in the remembered tile order and tile 1 has the focus: no pane assignment is
+  saved, per layout or otherwise. Each slot keeps its own storage partition whatever its tile.
 - Every start is a fresh one: no "where you left off". Each character opens on its mode's first
   view (**Game** when regular, **Hunt** when minimal), whatever it showed before; the party list
   is open. Decided 2026-12-11: players find their way back themselves.
@@ -53,6 +56,55 @@ pane at a time has the **focus**: a coloured frame, and the same colour on its t
   focuses it. The tiles don't move; in 2 panes the two sides may trade places to keep tile order.
 - A larger layout keeps what the panes showed and fills the new panes with the slots not on
   screen, in tile order. A smaller one keeps the focused slot on screen.
+
+## Full size
+
+- **Ctrl+1–4** shows the Nth tile's slot alone, in one pane, and focuses it. Another Ctrl+N
+  meanwhile only changes the slot shown.
+- **Ctrl+`** or **Ctrl+0** goes back to the layout and panes from before (the physical key counts,
+  since with Ctrl a keyboard layout or a dead key may not type `` ` ``). With the 1-pane layout
+  chosen, that is one pane again, showing the slot it showed before full size. The slot that was full size keeps
+  the focus if it's among them; otherwise the first pane takes it.
+- Full size is only for now: `workspace.json` keeps the layout it came from, so a restart opens
+  that. Picking that layout in the picker is the same as Ctrl+`; picking another leaves full size
+  behind. A tile drag or an Alt swap meanwhile shows in the layout it goes back to.
+- Like F1–F4, these work wherever the keyboard is (game views and the overlay pass them on), but
+  not while Settings is open. One shared function reads them (`readShellShortcut`). The game
+  itself uses none of them. Ctrl+5 (Multiview's Live page) has no counterpart yet.
+
+## Switching without flicker
+
+A game view must never be seen while it changes size: its page lays itself out again, the zoom
+arrives after the size, and the map is black until it has drawn. As in Multiview
+(`docs/decisions/app/stacked-game-views.md` there), `GameViews` in main does:
+
+- **In one pane, the other views wait behind the shown one**, at its size and full zoom. Picking
+  another slot (a tile, F1–F4, Ctrl+1–4) only brings its view to the front: nothing resizes.
+- **First load: each tile has a cover with a spinner** until its page has finished loading and
+  drawn 3 frames at its size. Each tile shows as soon as its own page is ready.
+- **To the tiles (a layout change):** a view that appears, changes zoom or jumps in size (by more
+  than a quarter, not dragging the window's edge) changes it behind a cover with a spinner over
+  its own tile; the tile borders and the gaps between tiles stay the window's. Once the covers
+  are drawn the views move; all covers go together once each page has drawn 3 frames at its new
+  size (1.5 s at most). Until the views have moved, one box under the tile covers also hides
+  the gaps, where the old full-size view still is; it goes once the covers page has drawn a
+  frame after the move (a view can't draw outside its bounds), about 2 frames.
+- **From the tiles to one pane:** the chosen view moves to the bottom of the stack and grows to
+  full size there, hidden by the other tiles. A cover hides its own tile (with a spinner) and the
+  gaps, with holes where the other tiles still show. Once it has drawn at full size, a cover
+  with a spinner goes over the whole pane and it goes on top under it, the others behind it.
+  At the bottom of the stack its frames may not reach the screen, so the cover stays until it
+  has drawn 3 frames on top, the game's map included: no stale tile-sized picture, no black
+  map.
+- A newer placement replaces one still waiting, so a fast switch never ends in a mixed layout.
+- **The covers are a transparent page with solid boxes** in the app's background, cut where a
+  game view must still show, and spinners (`createPaneCovers`), above the game views and below the overlay. A page under one is still on
+  screen for Chromium, so it gets its new size; a hidden page, or one outside the window, only
+  gets it once shown, which is the flicker this avoids. A plain native view draws nothing over a
+  game view on Linux.
+
+Measured under Xvfb (software drawing): 200–300 ms covered going to or from full size, none
+between full-size slots.
 
 ## Tiles (top row)
 
@@ -113,8 +165,8 @@ changes size or moves the party when focus moves between a minimal and a regular
 
 - The rail shows labels. « at its bottom shrinks it to icons (hover shows the label), » brings the
   labels back. Only the player does this: changing the layout never collapses it.
-- The layout and the rail's state are remembered between starts (`workspace.json` in the data
-  folder, step A8).
+- The layout, the rail's state and the tile order are remembered between starts
+  (`workspace.json` in the data folder, step A8).
 
 ## Settings
 

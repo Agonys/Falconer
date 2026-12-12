@@ -16,15 +16,31 @@ function pinDataFolder(): void {
   app.setPath('userData', join(app.getPath('appData'), DATA_FOLDER_NAME));
 }
 
-/** The installed app will hold logged-in accounts: nothing may attach to it from outside. */
-function removeDebugSwitches(): void {
-  if (!app.isPackaged) return;
+/**
+ * The installed app will hold logged-in accounts: nothing may attach to it from outside. From
+ * source, `FALCONER_DEBUG_PORT=9301` opens a DevTools port to every page, the game views included.
+ */
+function configureDebugging(): void {
+  if (app.isPackaged) {
+    for (const name of DEBUG_SWITCHES) app.commandLine.removeSwitch(name);
+    return;
+  }
 
-  for (const name of DEBUG_SWITCHES) app.commandLine.removeSwitch(name);
+  const debugPort = process.env.FALCONER_DEBUG_PORT;
+  if (debugPort) app.commandLine.appendSwitch('remote-debugging-port', debugPort);
+}
+
+/**
+ * Smaller image and GPU caches, released sooner. Always on, packaged or not, as in Multiview: with
+ * four game views it was its biggest memory saving (about 5 GB down to 2.5 GB), with no lag noticed.
+ */
+function useLowEndDeviceMode(): void {
+  app.commandLine.appendSwitch('enable-low-end-device-mode');
 }
 
 /** Runs before anything uses the data folder, the single-instance lock included. */
 export function configureApp(): void {
   pinDataFolder();
-  removeDebugSwitches();
+  configureDebugging();
+  useLowEndDeviceMode();
 }
