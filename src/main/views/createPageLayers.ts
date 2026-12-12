@@ -6,6 +6,7 @@ import type { Settings } from '@main/settings/Settings';
 import type { SavedWindowSpots } from '@main/windowSpots/SavedWindowSpots';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import type { BrowserWindow } from 'electron';
+import { askBeforeClosing } from './askBeforeClosing';
 import { createGameView } from './createGameView';
 import { createOverlayView } from './createOverlayView';
 import { createPaneCovers } from './createPaneCovers';
@@ -92,6 +93,8 @@ export function createPageLayers(
     logger,
   );
 
+  const exitQuestion = askBeforeClosing(window, overlay, settings, logger);
+
   registerInvokeHandlers(
     overlayView.page,
     createOverlayHandlers(overlay, settings, {
@@ -100,6 +103,7 @@ export function createPageLayers(
         logger.info('overlay: panes swapped', swap);
         send('shell:panes-swapped', swap);
       },
+      answerExit: (answer) => exitQuestion.answer(answer),
     }),
   );
 

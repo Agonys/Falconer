@@ -1,4 +1,5 @@
 import { isAppSettings } from '@main/settings/isAppSettings';
+import { DEFAULT_TOP_BAR } from '@shared/settings/topBarItems';
 import { describe, expect, it } from 'vitest';
 
 const VALID_GAME_VIEWS = {
@@ -10,11 +11,14 @@ const VALID_GAME_VIEWS = {
   simpleNavIcons: false,
   frameRateLimit: 30,
   showFrameRate: false,
+  topBar: DEFAULT_TOP_BAR,
 };
+
+const GENERAL = { askBeforeClosing: true };
 
 describe('isAppSettings', () => {
   it('accepts complete, valid settings', () => {
-    expect(isAppSettings({ gameViews: VALID_GAME_VIEWS })).toBe(true);
+    expect(isAppSettings({ general: GENERAL, gameViews: VALID_GAME_VIEWS })).toBe(true);
   });
 
   it.each([
@@ -32,8 +36,19 @@ describe('isAppSettings', () => {
       case: 'a spell effect opacity that is not whole',
       gameViews: { ...VALID_GAME_VIEWS, spellEffectOpacity: 42.5 },
     },
+    {
+      case: 'a top bar item that is not a boolean',
+      gameViews: { ...VALID_GAME_VIEWS, topBar: { ...DEFAULT_TOP_BAR, store: 'yes' } },
+    },
     { case: 'no game view settings', gameViews: null },
   ])('refuses $case', ({ gameViews }) => {
-    expect(isAppSettings({ gameViews })).toBe(false);
+    expect(isAppSettings({ general: GENERAL, gameViews })).toBe(false);
+  });
+
+  it('refuses general settings that are missing or wrong', () => {
+    expect(isAppSettings({ gameViews: VALID_GAME_VIEWS })).toBe(false);
+    expect(
+      isAppSettings({ general: { askBeforeClosing: 'yes' }, gameViews: VALID_GAME_VIEWS }),
+    ).toBe(false);
   });
 });

@@ -107,6 +107,10 @@ Waiting on the user, 2026-12-11:
 | G5  | "Keep game page loaded" setting; open question 9 (memory)                                                   | Decide keep or drop the setting from the numbers   | G3, C6     | test account |
 | G6  | Page runtime: `page.js` injected into the game view, `BaseController`, `Registry`, `domObserver`, no tweaks | An empty controller logs once per load             | G1         |              |
 
+C6 started early too: Settings has a General page with "Ask before closing". Closing the window
+asks "Close the app?" in the overlay, as Multiview does (`askBeforeClosing`), with a "Don't ask
+again" checkbox that turns the setting off; Restart to update never asks.
+
 G6 started early, with the first tweaks (FloatingTexts, Lighting, FrameRate) and their settings: the runtime
 is in `src/page/` without `domObserver` yet, and `settings.json` exists, with a Settings window
 written by hand until C5/C6 build it from manifests. See [page-tweaks.md](page-tweaks.md).

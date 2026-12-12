@@ -1,10 +1,12 @@
 import { sanitizeAppSettings } from '@main/settings/sanitizeAppSettings';
 import { DEFAULT_APP_SETTINGS } from '@shared/settings/AppSettings';
+import { DEFAULT_TOP_BAR } from '@shared/settings/topBarItems';
 import { describe, expect, it } from 'vitest';
 
 describe('sanitizeAppSettings', () => {
   it('keeps valid stored settings', () => {
     const stored = {
+      general: { askBeforeClosing: false },
       gameViews: {
         floatingTexts: false,
         lighting: false,
@@ -14,6 +16,7 @@ describe('sanitizeAppSettings', () => {
         simpleNavIcons: true,
         frameRateLimit: 20,
         showFrameRate: true,
+        topBar: { ...DEFAULT_TOP_BAR, logo: true, store: false },
       },
     };
 
@@ -43,6 +46,7 @@ describe('sanitizeAppSettings', () => {
       simpleNavIcons: true,
       frameRateLimit: DEFAULT_APP_SETTINGS.gameViews.frameRateLimit,
       showFrameRate: true,
+      topBar: DEFAULT_TOP_BAR,
     });
   });
 
@@ -52,5 +56,12 @@ describe('sanitizeAppSettings', () => {
     { case: 'game view settings that are not an object', stored: { gameViews: 'off' } },
   ])('gives the defaults for $case', ({ stored }) => {
     expect(sanitizeAppSettings(stored)).toEqual(DEFAULT_APP_SETTINGS);
+  });
+
+  it('asks before closing unless the file says not to', () => {
+    expect(sanitizeAppSettings({}).general).toEqual({ askBeforeClosing: true });
+    expect(sanitizeAppSettings({ general: { askBeforeClosing: false } }).general).toEqual({
+      askBeforeClosing: false,
+    });
   });
 });

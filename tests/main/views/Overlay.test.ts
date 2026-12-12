@@ -19,6 +19,20 @@ function createOverlay() {
 }
 
 describe('Overlay', () => {
+  it('keeps "Close the app?" up when Alt is let go, and shows the latest window state after', () => {
+    const { overlay, page } = createOverlay();
+    overlay.show({ kind: 'arrange', area: PANES_AREA, panes: [] });
+    overlay.askToClose();
+    overlay.show({ kind: 'none' });
+
+    expect(overlay.currentState).toEqual({ kind: 'exit' });
+    expect(page.setVisible).toHaveBeenLastCalledWith(true);
+
+    overlay.stopAskingToClose();
+    expect(overlay.currentState).toEqual({ kind: 'none' });
+    expect(page.setVisible).toHaveBeenLastCalledWith(false);
+  });
+
   it('covers the whole window for Settings and takes the keyboard', () => {
     const { overlay, page } = createOverlay();
     overlay.show({ kind: 'settings' });

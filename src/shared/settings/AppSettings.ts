@@ -1,3 +1,5 @@
+import { DEFAULT_TOP_BAR, type TopBarSettings } from './topBarItems';
+
 /** Frame-rate limits offered in Settings; 0 leaves the game's own (60). */
 export const FRAME_RATE_LIMITS = [0, 30, 20, 15] as const;
 
@@ -24,15 +26,25 @@ export interface GameViewSettings {
   frameRateLimit: FrameRateLimit;
   /** A frames-per-second counter in the corner of every game view. */
   showFrameRate: boolean;
+  /** Which buttons and counters the game's top bar shows (Settings → Top bar). */
+  topBar: TopBarSettings;
+}
+
+/** The app itself. */
+export interface GeneralSettings {
+  /** Asks "Close the app?" before the window closes; off from its "Don't ask again". */
+  askBeforeClosing: boolean;
 }
 
 /** settings.json in the data folder, changed in the Settings window. */
 export interface AppSettings {
+  general: GeneralSettings;
   gameViews: GameViewSettings;
 }
 
 /** A first start, or a file that can't be read. */
 export const DEFAULT_APP_SETTINGS: AppSettings = {
+  general: { askBeforeClosing: true },
   gameViews: {
     floatingTexts: true,
     lighting: true,
@@ -42,6 +54,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
     simpleNavIcons: false,
     frameRateLimit: 0,
     showFrameRate: false,
+    topBar: DEFAULT_TOP_BAR,
   },
 };
 

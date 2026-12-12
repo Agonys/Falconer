@@ -15,8 +15,17 @@ export interface OverlayPane {
 export type OverlayState =
   | { kind: 'none' }
   | { kind: 'settings' }
+  /** "Close the app?": main shows it when the window is about to close. */
+  | { kind: 'exit' }
   /** `area`: the panes' area in the window; `panes` are relative to it. */
   | { kind: 'arrange'; area: ViewBounds; panes: OverlayPane[] };
+
+/** The answer to "Close the app?". */
+export interface ExitAnswer {
+  shouldClose: boolean;
+  /** Ticked "Don't ask again": closes at once from now on. */
+  dontAskAgain: boolean;
+}
 
 export interface PaneSwap {
   firstSlotId: string;

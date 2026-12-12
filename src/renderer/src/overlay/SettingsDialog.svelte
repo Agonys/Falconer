@@ -1,13 +1,26 @@
 <script lang="ts">
   import Gamepad from '@lucide/svelte/icons/gamepad-2';
+  import PanelTop from '@lucide/svelte/icons/panel-top';
+  import SettingsIcon from '@lucide/svelte/icons/settings';
   import X from '@lucide/svelte/icons/x';
   import { log } from '@renderer/utils/log';
-  import type { AppSettings, GameViewSettings } from '@shared/settings/AppSettings';
+  import type {
+    AppSettings,
+    GameViewSettings,
+    GeneralSettings,
+  } from '@shared/settings/AppSettings';
+  import type { TopBarSettings } from '@shared/settings/topBarItems';
   import { onMount } from 'svelte';
   import GameViewSettingsPage from './settings/GameViewSettingsPage.svelte';
+  import GeneralSettingsPage from './settings/GeneralSettingsPage.svelte';
+  import TopBarSettingsPage from './settings/TopBarSettingsPage.svelte';
 
-  /** The side menu. General and About come with C6 (docs/steps.md). */
-  const PAGES = [{ id: 'game-views', label: 'Game views', icon: Gamepad }] as const;
+  /** The side menu. About comes with C6 (docs/steps.md). */
+  const PAGES = [
+    { id: 'general', label: 'General', icon: SettingsIcon },
+    { id: 'game-views', label: 'Game views', icon: Gamepad },
+    { id: 'top-bar', label: 'Top bar', icon: PanelTop },
+  ] as const;
 
   type PageId = (typeof PAGES)[number]['id'];
 
@@ -33,16 +46,30 @@
       .catch((error: unknown) => log.error('settings could not be closed', error));
   }
 
-  /** Shown at once; main applies it to every game view and saves it. */
-  function changeGameViews(change: Partial<GameViewSettings>): void {
-    if (!settings) return;
-
-    const next: AppSettings = { ...settings, gameViews: { ...settings.gameViews, ...change } };
+  /** Shown at once; main applies it and saves it. */
+  function save(next: AppSettings, change: object): void {
     settings = next;
     log.info('setting changed', change);
     window.falconer
       .invoke('overlay:save-settings', $state.snapshot(next))
       .catch((error: unknown) => log.error('settings could not be saved', error));
+  }
+
+  function changeGeneral(change: Partial<GeneralSettings>): void {
+    if (settings) save({ ...settings, general: { ...settings.general, ...change } }, change);
+  }
+
+  /** Applied to every game view. */
+  function changeGameViews(change: Partial<GameViewSettings>): void {
+    if (settings) save({ ...settings, gameViews: { ...settings.gameViews, ...change } }, change);
+  }
+
+  /** Applied to every game view's top bar. */
+  function changeTopBar(change: Partial<TopBarSettings>): void {
+    if (settings) {
+      const topBar = { ...settings.gameViews.topBar, ...change };
+      save({ ...settings, gameViews: { ...settings.gameViews, topBar } }, change);
+    }
   }
 </script>
 
@@ -90,8 +117,17 @@
     </nav>
 
     <div class="min-h-0 overflow-y-auto px-6 pt-2 pb-6">
-      {#if settings && openPageId === 'game-views'}
+      {#if settings && openPageId === 'general'}
+        <GeneralSettingsPage settings={settings.general} onChange={changeGeneral} />
+      {:else if settings && openPageId === 'game-views'}
         <GameViewSettingsPage settings={settings.gameViews} onChange={changeGameViews} />
+      {:else if settings && openPageId === 'top-bar'}
+        <TopBarSettingsPage
+          settings={settings.gameViews.topBar}
+          simpleNavIcons={settings.gameViews.simpleNavIcons}
+          onChange={changeTopBar}
+          onSimpleNavIconsChange={(simpleNavIcons) => changeGameViews({ simpleNavIcons })}
+        />
       {/if}
     </div>
   </div>

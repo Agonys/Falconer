@@ -1,4 +1,4 @@
-import type { OverlayPane, OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
+import type { ExitAnswer, OverlayPane, OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
 import type { ViewBounds } from '@shared/views/GameViewPlacement';
 
 const MAX_PANES = 4;
@@ -19,7 +19,7 @@ function isPane(value: unknown): value is OverlayPane {
 
 export function isOverlayState(value: unknown): value is OverlayState {
   const { kind, area, panes } = Object(value) as Record<string, unknown>;
-  if (kind === 'none' || kind === 'settings') return true;
+  if (kind === 'none' || kind === 'settings' || kind === 'exit') return true;
   if (kind !== 'arrange' || !isBounds(area) || !Array.isArray(panes)) return false;
 
   return panes.length <= MAX_PANES && panes.every(isPane);
@@ -29,4 +29,10 @@ export function isPaneSwap(value: unknown): value is PaneSwap {
   const { firstSlotId, secondSlotId } = Object(value) as Record<string, unknown>;
 
   return typeof firstSlotId === 'string' && typeof secondSlotId === 'string';
+}
+
+export function isExitAnswer(value: unknown): value is ExitAnswer {
+  const { shouldClose, dontAskAgain } = Object(value) as Record<string, unknown>;
+
+  return typeof shouldClose === 'boolean' && typeof dontAskAgain === 'boolean';
 }

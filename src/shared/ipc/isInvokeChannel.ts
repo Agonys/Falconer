@@ -13,6 +13,7 @@ const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
   'overlay:swap-panes': true,
   'overlay:settings': true,
   'overlay:save-settings': true,
+  'overlay:answer-exit': true,
   'app:update-status': true,
   'app:restart-to-update': true,
   'update:state': true,

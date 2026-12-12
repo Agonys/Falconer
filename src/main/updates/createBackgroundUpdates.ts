@@ -1,4 +1,5 @@
 import { logger } from '@main/logging/logger';
+import { confirmQuit } from '@main/views/askBeforeClosing';
 import type { BrowserWindow } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import { type BackgroundUpdater, BackgroundUpdates } from './BackgroundUpdates';
@@ -14,7 +15,11 @@ const SAMPLE_PERCENT = 42;
 const electronUpdater: BackgroundUpdater = {
   check: () => checkForUpdate(() => autoUpdater.checkForUpdates(), RUNNING_CHECK_TIMEOUT_MS),
   download: () => autoUpdater.downloadUpdate(),
-  install: () => autoUpdater.quitAndInstall(true, true),
+  install: () => {
+    // Asked for already: no "Close the app?" in the way.
+    confirmQuit();
+    autoUpdater.quitAndInstall(true, true);
+  },
 };
 
 /** Downloads that never end or end at once, and a restart that only logs. */

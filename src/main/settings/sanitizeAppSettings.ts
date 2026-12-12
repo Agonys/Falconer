@@ -2,9 +2,11 @@ import {
   type AppSettings,
   DEFAULT_APP_SETTINGS,
   type GameViewSettings,
+  type GeneralSettings,
   isFrameRateLimit,
   isSpellEffectOpacity,
 } from '@shared/settings/AppSettings';
+import { sanitizeTopBarSettings } from '@shared/settings/topBarItems';
 
 function sanitizeGameViewSettings(stored: unknown): GameViewSettings {
   const {
@@ -16,6 +18,7 @@ function sanitizeGameViewSettings(stored: unknown): GameViewSettings {
     simpleNavIcons,
     frameRateLimit,
     showFrameRate,
+    topBar,
   } = Object(stored) as Record<string, unknown>;
   const defaults = DEFAULT_APP_SETTINGS.gameViews;
 
@@ -34,12 +37,27 @@ function sanitizeGameViewSettings(stored: unknown): GameViewSettings {
     simpleNavIcons: typeof simpleNavIcons === 'boolean' ? simpleNavIcons : defaults.simpleNavIcons,
     frameRateLimit: isFrameRateLimit(frameRateLimit) ? frameRateLimit : defaults.frameRateLimit,
     showFrameRate: typeof showFrameRate === 'boolean' ? showFrameRate : defaults.showFrameRate,
+    topBar: sanitizeTopBarSettings(topBar),
+  };
+}
+
+function sanitizeGeneralSettings(stored: unknown): GeneralSettings {
+  const { askBeforeClosing } = Object(stored) as Record<string, unknown>;
+
+  return {
+    askBeforeClosing:
+      typeof askBeforeClosing === 'boolean'
+        ? askBeforeClosing
+        : DEFAULT_APP_SETTINGS.general.askBeforeClosing,
   };
 }
 
 /** Valid settings from anything: each field that is missing or wrong gets its default. */
 export function sanitizeAppSettings(stored: unknown): AppSettings {
-  const { gameViews } = Object(stored) as Record<string, unknown>;
+  const { general, gameViews } = Object(stored) as Record<string, unknown>;
 
-  return { gameViews: sanitizeGameViewSettings(gameViews) };
+  return {
+    general: sanitizeGeneralSettings(general),
+    gameViews: sanitizeGameViewSettings(gameViews),
+  };
 }
