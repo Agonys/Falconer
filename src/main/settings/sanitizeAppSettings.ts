@@ -63,10 +63,12 @@ function sanitizeGeneralSettings(stored: unknown): GeneralSettings {
 }
 
 function sanitizeDevModeSettings(stored: unknown): DevModeSettings {
-  const { debugLog } = Object(stored) as Record<string, unknown>;
+  const { debugLog, recordMessages } = Object(stored) as Record<string, unknown>;
+  const defaults = DEFAULT_APP_SETTINGS.devMode;
 
   return {
-    debugLog: typeof debugLog === 'boolean' ? debugLog : DEFAULT_APP_SETTINGS.devMode.debugLog,
+    debugLog: typeof debugLog === 'boolean' ? debugLog : defaults.debugLog,
+    recordMessages: typeof recordMessages === 'boolean' ? recordMessages : defaults.recordMessages,
   };
 }
 

@@ -37,7 +37,7 @@ describe('sanitizeAppSettings', () => {
           },
         },
       },
-      devMode: { debugLog: true },
+      devMode: { debugLog: true, recordMessages: true },
     };
 
     expect(sanitizeAppSettings(stored)).toEqual(stored);

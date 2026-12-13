@@ -59,6 +59,9 @@ export interface InvokeChannels {
   /** Settings → Dev mode's test button: a sample notification with its sound. */
   'overlay:test-notification': { request: null; response: undefined };
 
+  /** Settings → Dev mode: the system's file manager on logs/messages/. */
+  'overlay:open-recordings': { request: null; response: undefined };
+
   /** "Close the app?" answered: close, and with `dontAskAgain` never ask again; or cancel. */
   'overlay:answer-exit': { request: ExitAnswer; response: undefined };
 

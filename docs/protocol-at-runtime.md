@@ -49,6 +49,10 @@ everything). Its output is never imported by the app. The extractor's unit test 
 shapes it reads from the live chunk, with made-up names and numbers: the game's own code isn't
 kept in the repo, which is public.
 
+`docs/protocol/messages.md` (local, gitignored) is what each message holds, made by `pnpm message-catalog` from the
+recordings of Settings → Dev mode → Record game messages (AGENT.md, "Learning the game's
+messages").
+
 ## Cross-check from regular mode
 
 The page tap sees the page's own `authenticate`, including its `clientVersion`. If it differs

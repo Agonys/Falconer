@@ -48,6 +48,8 @@ export interface GeneralSettings {
 export interface DevModeSettings {
   /** `debug` lines in logs/recent.log; from source they're always kept. */
   debugLog: boolean;
+  /** Every game message, both ways, to logs/messages/ (`pnpm message-catalog` reads them). */
+  recordMessages: boolean;
 }
 
 /** settings.json in the data folder, changed in the Settings window. */
@@ -77,7 +79,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
     lootColors: DEFAULT_LOOT_COLORS,
   },
   notifications: DEFAULT_NOTIFICATIONS,
-  devMode: { debugLog: false },
+  devMode: { debugLog: false, recordMessages: false },
 };
 
 export function isSpellEffectOpacity(value: unknown): value is number {

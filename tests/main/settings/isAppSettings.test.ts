@@ -21,7 +21,7 @@ const VALID_GAME_VIEWS = {
 
 const GENERAL = { askBeforeClosing: true };
 const NOTIFICATIONS = DEFAULT_NOTIFICATIONS;
-const DEV_MODE = { debugLog: true };
+const DEV_MODE = { debugLog: true, recordMessages: false };
 
 describe('isAppSettings', () => {
   it('accepts complete, valid settings', () => {

@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-
+import { MessageRecorder } from '@main/game/MessageRecorder';
 import { app, BrowserWindow, shell } from 'electron';
 import { configureApp } from './configureApp';
 import { createInvokeHandlers } from './ipc/createInvokeHandlers';
@@ -59,7 +59,11 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
   const stores = createStores(app.getPath('userData'));
   const settings = new Settings(stores.settings);
   Logger.keepDebugLines(settings.current.devMode.debugLog);
-  settings.onChange(({ devMode }) => Logger.keepDebugLines(devMode.debugLog));
+  MessageRecorder.turn(settings.current.devMode.recordMessages);
+  settings.onChange(({ devMode }) => {
+    Logger.keepDebugLines(devMode.debugLog);
+    MessageRecorder.turn(devMode.recordMessages);
+  });
   const windowSpots = new SavedWindowSpots(stores.windowSpots);
   const customSounds = new CustomSounds(app.getPath('userData'));
   const { gameViews, overlay } = createPageLayers(

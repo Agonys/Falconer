@@ -17,6 +17,7 @@ export function isAppSettings(value: unknown): value is AppSettings {
   if (typeof value.general.askBeforeClosing !== 'boolean') return false;
   if (!isNotificationSettings(value.notifications)) return false;
   if (!isRecord(value.devMode) || typeof value.devMode.debugLog !== 'boolean') return false;
+  if (typeof value.devMode.recordMessages !== 'boolean') return false;
 
   const {
     floatingTexts,

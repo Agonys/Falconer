@@ -1,5 +1,8 @@
+import { mkdirSync } from 'node:fs';
+import { MessageRecorder } from '@main/game/MessageRecorder';
 import type { InvokeHandlers, OverlayChannel } from '@main/ipc/createInvokeHandlers';
 import type { InvokeHandler } from '@main/ipc/InvokeHandler';
+import { Logger } from '@main/logging/Logger';
 import type { CustomSounds } from '@main/notifications/CustomSounds';
 import { isAppSettings } from '@main/settings/isAppSettings';
 import type { Settings } from '@main/settings/Settings';
@@ -11,7 +14,7 @@ import {
   NOTIFICATION_EVENTS,
   type NotificationEventId,
 } from '@shared/settings/notificationSettings';
-import type { BrowserWindow } from 'electron';
+import { type BrowserWindow, shell } from 'electron';
 
 /** What the overlay's buttons and drags ask the window to do. */
 export interface OverlayRequests {
@@ -90,6 +93,17 @@ export function createOverlayHandlers(
       isValidRequest: isNull,
       handle: () => {
         requests.testNotification();
+
+        return undefined;
+      },
+    },
+    'overlay:open-recordings': {
+      isValidRequest: isNull,
+      handle: async () => {
+        const folder = MessageRecorder.recordingsFolder;
+        mkdirSync(folder, { recursive: true });
+        const failure = await shell.openPath(folder);
+        if (failure) Logger.warn('recordings folder not opened:', failure);
 
         return undefined;
       },

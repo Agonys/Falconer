@@ -1,5 +1,6 @@
 <script lang="ts">
   import BellRing from '@lucide/svelte/icons/bell-ring';
+  import FolderOpen from '@lucide/svelte/icons/folder-open';
   import { Logger } from '@renderer/utils/Logger';
   import type { DevModeSettings } from '@shared/settings/AppSettings';
   import SettingRow from './SettingRow.svelte';
@@ -18,6 +19,15 @@
       .invoke('overlay:test-notification', null)
       .catch((error: unknown) => Logger.error('test notification failed', error));
   }
+
+  function openRecordings(): void {
+    window.falconer
+      .invoke('overlay:open-recordings', null)
+      .catch((error: unknown) => Logger.error('recordings folder not opened', error));
+  }
+
+  const button =
+    'flex h-7 items-center gap-1.5 rounded-md border border-line-strong bg-surface px-2.5 text-xs text-ink hover:border-focus';
 </script>
 
 <SettingsSection title="Logging">
@@ -29,16 +39,27 @@
   />
 </SettingsSection>
 
+<SettingsSection title="Game messages">
+  <ToggleSetting
+    title="Record game messages"
+    description="Every message between each game view and the game's server, both ways, to logs/messages/: a new file each time it's turned on. Tickets and other secrets are left out; very frequent messages (moves, vitals) are thinned out after the first 300. For pnpm message-catalog, which lists what each message holds and which are still missing."
+    isOn={settings.recordMessages}
+    onToggle={(recordMessages) => onChange({ recordMessages })}
+  />
+  <SettingRow title="Recordings" description="The folder with the recorded messages.">
+    <button type="button" class={button} onclick={openRecordings}>
+      <FolderOpen size={14} aria-hidden="true" />
+      Open folder
+    </button>
+  </SettingRow>
+</SettingsSection>
+
 <SettingsSection title="Notifications">
   <SettingRow
     title="Test notification"
     description="Shows a sample &quot;Out of capacity&quot; notification and plays its sound, as set in Notifications: nothing while it's off there."
   >
-    <button
-      type="button"
-      class="flex h-7 items-center gap-1.5 rounded-md border border-line-strong bg-surface px-2.5 text-xs text-ink hover:border-focus"
-      onclick={testNotification}
-    >
+    <button type="button" class={button} onclick={testNotification}>
       <BellRing size={14} aria-hidden="true" />
       Send
     </button>

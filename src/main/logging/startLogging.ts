@@ -1,3 +1,4 @@
+import { MessageRecorder } from '@main/game/MessageRecorder';
 import { app } from 'electron';
 import { getLogsFolder } from './getLogsFolder';
 import { Logger } from './Logger';
@@ -9,6 +10,7 @@ import { logPageMessages } from './logPageMessages';
 export function startLogging(): void {
   const logsFolder = getLogsFolder();
   Logger.open(logsFolder);
+  MessageRecorder.setFolder(logsFolder);
 
   Logger.info('session started', {
     app: app.getVersion(),

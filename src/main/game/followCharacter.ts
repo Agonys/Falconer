@@ -1,6 +1,7 @@
 import { extractProtocol } from '@core/protocol/extractProtocol';
 import { GameSession } from '@core/session/GameSession';
 import type { HuntReturn } from '@core/session/SessionState';
+import { MessageRecorder } from '@main/game/MessageRecorder';
 import { Logger } from '@main/logging/Logger';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { WebContents } from 'electron';
@@ -121,6 +122,8 @@ export function followCharacter(
       });
     },
     onExit: () => report(null),
+    onDecoded: (isSent, message) =>
+      MessageRecorder.record(name, isSent ? 'sent' : 'received', message),
   });
   page.on('did-navigate', () => tap.leave('the page navigated'));
 }

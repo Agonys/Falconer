@@ -17,6 +17,8 @@ export interface PageTapOptions {
   /** The page's game socket opened: one entry into the game, until `onExit`. */
   onEntry(source: MessageSource): void;
   onExit(): void;
+  /** Every decoded message, both ways (Dev mode's recorder). */
+  onDecoded?(isSent: boolean, message: GameMessage): void;
 }
 
 /** Frames kept while the tables are being read; a game entry sends a few hundred. */
@@ -109,11 +111,14 @@ class Entry implements MessageSource {
     const codec = this.codec as FrameCodec;
     const bytes = Buffer.from(payload, 'base64');
     if (isSent) {
-      this.checkClientVersion(codec.decodeClientFrame(bytes));
+      const sent = codec.decodeClientFrame(bytes);
+      this.checkClientVersion(sent);
+      for (const message of sent) this.options.onDecoded?.(true, message);
       return;
     }
 
     const messages = codec.decodeFrame(bytes);
+    for (const message of messages) this.options.onDecoded?.(false, message);
     // Prototype: a frame that decodes to nothing could be a message we can't read yet.
     if (messages.length === 0) {
       Logger.debug(`${this.options.name}: a frame of ${bytes.length} bytes decoded to no message`);
