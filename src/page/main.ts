@@ -3,6 +3,7 @@ import { FrameRateController } from '@features/frameRate/page/FrameRateControlle
 import { HuntLootListController } from '@features/huntLoot/page/HuntLootListController';
 import { LightingController } from '@features/lighting/page/LightingController';
 import { LootColorsController } from '@features/lootColors/page/LootColorsController';
+import { MarketResizeController } from '@features/marketWindow/page/MarketResizeController';
 import { MinimizeWindowsController } from '@features/minimizeWindows/page/MinimizeWindowsController';
 import { NavIconsController } from '@features/navIcons/page/NavIconsController';
 import { PortraitController } from '@features/portrait/page/PortraitController';
@@ -56,6 +57,7 @@ function start(): void {
     new FrameRateController(gameScene, pageSettings, pageZoom),
     new WindowPositionsController(pageSettings, pageWindowSpots, domObserver),
     new MinimizeWindowsController(pageSettings, domObserver),
+    new MarketResizeController(pageSettings, domObserver),
     new NavIconsController(pageSettings),
     new TopBarController(pageSettings, domObserver, gameState),
     new TwitchKeepPlayingController(),

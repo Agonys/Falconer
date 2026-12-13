@@ -23,6 +23,8 @@ export interface GameViewSettings {
   rememberWindowPositions: boolean;
   /** A minimize button, like the game's own, on windows that have none (Chat, Session loot, Party…). */
   minimizeButtons: boolean;
+  /** A grip in the market's bottom right corner resizes it; the size is kept per game view. */
+  resizableMarket: boolean;
   /** A hunt's possible loot as Multiview had it: rows toggle Take, Sell | Depot | Guild buttons. */
   huntLootList: boolean;
   /** Line icons instead of the pictures on the game's top-bar buttons. */
@@ -66,6 +68,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
     spellEffectOpacity: 100,
     rememberWindowPositions: true,
     minimizeButtons: true,
+    resizableMarket: true,
     huntLootList: true,
     simpleNavIcons: false,
     frameRateLimit: 0,

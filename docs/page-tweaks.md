@@ -156,6 +156,23 @@ Twitch and the trackers), as Multiview's CollapsibleWindows did:
 - **Settings → Game views → Minimize buttons** removes the buttons and expands the windows; what
   was minimized comes back when it's turned on again.
 
+## Resizable market
+
+Settings → Game views → Resizable market (`marketWindow/page/MarketResizeController.ts`, setting
+`gameViews.resizableMarket`, on by default): the market (`section.trade-window`: Store, NPC,
+Valuables, Auction, RMT) gets a grip in its bottom right corner. Multiview only made it bigger
+(1480 × 900); here it's dragged to any size.
+
+- **The grip is the game's own** (`resize-handle grip-bottom-right`, as on Chat): same look and
+  cursor. Not on the game's phone layout (≤ 640 px wide or ≤ 480 px high), which fills the screen.
+- **The top left stays put:** the game centres the market with a transform until it's dragged, so
+  a resize first places it where it is, as the game does when a drag starts.
+- **Sizes in the page's pixels** (`currentCSSZoom` divides out the game's `--ui-zoom`), at least
+  640 × 400, never past the screen's right or bottom edge; `max-height: 96vh` when ours.
+- **Kept per game view** in the page's `localStorage` (`falconer:market-size`), saved at the end of
+  a drag; double-clicking the grip forgets it and gives the game's size back. Off: the game's size.
+- Nothing is sent to the game.
+
 ## Simple icons
 
 Settings → Top bar → "Simple icons" swaps the pictures of the game's top-bar buttons for Lucide

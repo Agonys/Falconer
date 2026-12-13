@@ -18,6 +18,7 @@ function sanitizeGameViewSettings(stored: unknown): GameViewSettings {
     spellEffectOpacity,
     rememberWindowPositions,
     minimizeButtons,
+    resizableMarket,
     huntLootList,
     simpleNavIcons,
     frameRateLimit,
@@ -39,6 +40,8 @@ function sanitizeGameViewSettings(stored: unknown): GameViewSettings {
         : defaults.rememberWindowPositions,
     minimizeButtons:
       typeof minimizeButtons === 'boolean' ? minimizeButtons : defaults.minimizeButtons,
+    resizableMarket:
+      typeof resizableMarket === 'boolean' ? resizableMarket : defaults.resizableMarket,
     huntLootList: typeof huntLootList === 'boolean' ? huntLootList : defaults.huntLootList,
     simpleNavIcons: typeof simpleNavIcons === 'boolean' ? simpleNavIcons : defaults.simpleNavIcons,
     frameRateLimit: isFrameRateLimit(frameRateLimit) ? frameRateLimit : defaults.frameRateLimit,

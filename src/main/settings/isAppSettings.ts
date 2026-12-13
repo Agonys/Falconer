@@ -24,6 +24,7 @@ export function isAppSettings(value: unknown): value is AppSettings {
     spellEffectOpacity,
     rememberWindowPositions,
     minimizeButtons,
+    resizableMarket,
     huntLootList,
     simpleNavIcons,
     frameRateLimit,
@@ -38,6 +39,7 @@ export function isAppSettings(value: unknown): value is AppSettings {
     isSpellEffectOpacity(spellEffectOpacity) &&
     typeof rememberWindowPositions === 'boolean' &&
     typeof minimizeButtons === 'boolean' &&
+    typeof resizableMarket === 'boolean' &&
     typeof huntLootList === 'boolean' &&
     typeof simpleNavIcons === 'boolean' &&
     isFrameRateLimit(frameRateLimit) &&

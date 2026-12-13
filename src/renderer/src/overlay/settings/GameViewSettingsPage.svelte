@@ -63,6 +63,12 @@
     isOn={settings.minimizeButtons}
     onToggle={(minimizeButtons) => onChange({ minimizeButtons })}
   />
+  <ToggleSetting
+    title="Resizable market"
+    description="Drag the market's bottom right corner (Store, NPC, Valuables, Auction, RMT) to make it bigger or smaller. Each game view keeps its own size; double-clicking the corner puts the game's size back."
+    isOn={settings.resizableMarket}
+    onToggle={(resizableMarket) => onChange({ resizableMarket })}
+  />
 </SettingsSection>
 
 <SettingsSection title="Performance">
