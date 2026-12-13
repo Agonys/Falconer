@@ -6,6 +6,7 @@ import {
   isFrameRateLimit,
   isSpellEffectOpacity,
 } from '@shared/settings/AppSettings';
+import { sanitizeLootColorSettings } from '@shared/settings/lootColors';
 import { sanitizeTopBarSettings } from '@shared/settings/topBarItems';
 
 function sanitizeGameViewSettings(stored: unknown): GameViewSettings {
@@ -19,6 +20,7 @@ function sanitizeGameViewSettings(stored: unknown): GameViewSettings {
     frameRateLimit,
     showFrameRate,
     topBar,
+    lootColors,
   } = Object(stored) as Record<string, unknown>;
   const defaults = DEFAULT_APP_SETTINGS.gameViews;
 
@@ -38,6 +40,7 @@ function sanitizeGameViewSettings(stored: unknown): GameViewSettings {
     frameRateLimit: isFrameRateLimit(frameRateLimit) ? frameRateLimit : defaults.frameRateLimit,
     showFrameRate: typeof showFrameRate === 'boolean' ? showFrameRate : defaults.showFrameRate,
     topBar: sanitizeTopBarSettings(topBar),
+    lootColors: sanitizeLootColorSettings(lootColors),
   };
 }
 

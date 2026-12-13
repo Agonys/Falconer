@@ -4,10 +4,32 @@ import { getLoadedChunkUrls, importChunk } from './gameChunks';
 /** A trade window tab, as the game names them. */
 export type TradeTab = 'store' | 'npc' | 'valuables' | 'auction';
 
-/** What the tweaks call on the game's state: only the game's own methods. */
+/** An item in the inventory, as the game keeps it (only what the tweaks read). */
+export interface GameItem {
+  itemId: number;
+}
+
+/** The game's inventory: the backpack, the satchel and what's worn. */
+export interface GameInventory {
+  slots?: (GameItem | null)[];
+  satchel?: (GameItem | null)[];
+  equipment?: Record<string, GameItem | null | undefined>;
+}
+
+/** Each item's choice in its menu → Analyzer value (`npc` when never set). */
+export interface AnalyzerValue {
+  mode: 'npc' | 'auction' | 'custom';
+  value?: number;
+}
+
+/** What the tweaks call on the game's state: only the game's own methods and signals. */
 export interface GameState {
   /** Opens the trade window on a tab; sends one message if the tab isn't loaded yet. */
   selectTradeTab(tab: TradeTab): void;
+  inventory?: () => GameInventory | null;
+  /** What the NPCs pay, by item id. */
+  npcSellPrices?: () => ReadonlyMap<number, number>;
+  analyzerValues?: () => ReadonlyMap<number, AnalyzerValue>;
 }
 
 type StatePrototype = GameState & {

@@ -3,6 +3,7 @@ import {
   isFrameRateLimit,
   isSpellEffectOpacity,
 } from '@shared/settings/AppSettings';
+import { isLootColorSettings } from '@shared/settings/lootColors';
 import { isTopBarSettings } from '@shared/settings/topBarItems';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -24,6 +25,7 @@ export function isAppSettings(value: unknown): value is AppSettings {
     frameRateLimit,
     showFrameRate,
     topBar,
+    lootColors,
   } = value.gameViews;
 
   return (
@@ -35,6 +37,7 @@ export function isAppSettings(value: unknown): value is AppSettings {
     typeof simpleNavIcons === 'boolean' &&
     isFrameRateLimit(frameRateLimit) &&
     typeof showFrameRate === 'boolean' &&
-    isTopBarSettings(topBar)
+    isTopBarSettings(topBar) &&
+    isLootColorSettings(lootColors)
   );
 }

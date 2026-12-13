@@ -1,6 +1,7 @@
 import { FloatingTextsController } from '@features/floatingTexts/page/FloatingTextsController';
 import { FrameRateController } from '@features/frameRate/page/FrameRateController';
 import { LightingController } from '@features/lighting/page/LightingController';
+import { LootColorsController } from '@features/lootColors/page/LootColorsController';
 import { MinimizeWindowsController } from '@features/minimizeWindows/page/MinimizeWindowsController';
 import { NavIconsController } from '@features/navIcons/page/NavIconsController';
 import { SpellEffectsController } from '@features/spellEffects/page/SpellEffectsController';
@@ -12,6 +13,7 @@ import type { GameViewSettings } from '@shared/settings/AppSettings';
 import type { WindowSpots } from '@shared/windowSpots/WindowSpot';
 import { domObserver } from './dom/DomObserver';
 import { frameMonitor } from './frames/FrameMonitor';
+import { auctionPrices } from './game/AuctionPrices';
 import { gameScene } from './game/GameSceneHook';
 import { gameState } from './game/GameStateHook';
 import { hookGameScene } from './game/hookGameScene';
@@ -42,6 +44,7 @@ function start(): void {
   };
   hookGameScene(gameScene, log);
   gameState.find(log);
+  auctionPrices.find(log);
 
   const registry = new Registry(log);
   registry.loadAll([
@@ -54,6 +57,7 @@ function start(): void {
     new NavIconsController(pageSettings),
     new TopBarController(pageSettings, domObserver, gameState),
     new TwitchKeepPlayingController(log),
+    new LootColorsController(pageSettings, domObserver, gameState, auctionPrices),
   ]);
   log.info('started:', registry.names.join(', '));
 }

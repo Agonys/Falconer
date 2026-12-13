@@ -1,3 +1,4 @@
+import { DEFAULT_LOOT_COLORS, type LootColorSettings } from './lootColors';
 import { DEFAULT_TOP_BAR, type TopBarSettings } from './topBarItems';
 
 /** Frame-rate limits offered in Settings; 0 leaves the game's own (60). */
@@ -28,6 +29,8 @@ export interface GameViewSettings {
   showFrameRate: boolean;
   /** Which buttons and counters the game's top bar shows (Settings → Top bar). */
   topBar: TopBarSettings;
+  /** Inventory slots coloured by their item's value (Settings → Loot). */
+  lootColors: LootColorSettings;
 }
 
 /** The app itself. */
@@ -55,6 +58,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
     frameRateLimit: 0,
     showFrameRate: false,
     topBar: DEFAULT_TOP_BAR,
+    lootColors: DEFAULT_LOOT_COLORS,
   },
 };
 

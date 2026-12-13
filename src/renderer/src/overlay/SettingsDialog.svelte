@@ -1,5 +1,6 @@
 <script lang="ts">
   import Gamepad from '@lucide/svelte/icons/gamepad-2';
+  import Gem from '@lucide/svelte/icons/gem';
   import PanelTop from '@lucide/svelte/icons/panel-top';
   import SettingsIcon from '@lucide/svelte/icons/settings';
   import X from '@lucide/svelte/icons/x';
@@ -9,10 +10,12 @@
     GameViewSettings,
     GeneralSettings,
   } from '@shared/settings/AppSettings';
+  import type { LootColorSettings } from '@shared/settings/lootColors';
   import type { TopBarSettings } from '@shared/settings/topBarItems';
   import { onMount } from 'svelte';
   import GameViewSettingsPage from './settings/GameViewSettingsPage.svelte';
   import GeneralSettingsPage from './settings/GeneralSettingsPage.svelte';
+  import LootSettingsPage from './settings/LootSettingsPage.svelte';
   import TopBarSettingsPage from './settings/TopBarSettingsPage.svelte';
 
   /** The side menu. About comes with C6 (docs/steps.md). */
@@ -20,6 +23,7 @@
     { id: 'general', label: 'General', icon: SettingsIcon },
     { id: 'game-views', label: 'Game views', icon: Gamepad },
     { id: 'top-bar', label: 'Top bar', icon: PanelTop },
+    { id: 'loot', label: 'Loot', icon: Gem },
   ] as const;
 
   type PageId = (typeof PAGES)[number]['id'];
@@ -62,6 +66,14 @@
   /** Applied to every game view. */
   function changeGameViews(change: Partial<GameViewSettings>): void {
     if (settings) save({ ...settings, gameViews: { ...settings.gameViews, ...change } }, change);
+  }
+
+  /** Applied to every game view's inventory. */
+  function changeLootColors(change: Partial<LootColorSettings>): void {
+    if (settings) {
+      const lootColors = { ...settings.gameViews.lootColors, ...change };
+      save({ ...settings, gameViews: { ...settings.gameViews, lootColors } }, change);
+    }
   }
 
   /** Applied to every game view's top bar. */
@@ -128,6 +140,8 @@
           onChange={changeTopBar}
           onSimpleNavIconsChange={(simpleNavIcons) => changeGameViews({ simpleNavIcons })}
         />
+      {:else if settings && openPageId === 'loot'}
+        <LootSettingsPage settings={settings.gameViews.lootColors} onChange={changeLootColors} />
       {/if}
     </div>
   </div>

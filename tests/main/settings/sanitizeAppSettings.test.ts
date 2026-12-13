@@ -1,5 +1,6 @@
 import { sanitizeAppSettings } from '@main/settings/sanitizeAppSettings';
 import { DEFAULT_APP_SETTINGS } from '@shared/settings/AppSettings';
+import { DEFAULT_LOOT_COLORS } from '@shared/settings/lootColors';
 import { DEFAULT_TOP_BAR } from '@shared/settings/topBarItems';
 import { describe, expect, it } from 'vitest';
 
@@ -17,6 +18,10 @@ describe('sanitizeAppSettings', () => {
         frameRateLimit: 20,
         showFrameRate: true,
         topBar: { ...DEFAULT_TOP_BAR, logo: true, store: false },
+        lootColors: {
+          isOn: false,
+          rules: [{ id: 'cheap', color: '#112233', min: null, max: 500 }],
+        },
       },
     };
 
@@ -47,6 +52,7 @@ describe('sanitizeAppSettings', () => {
       frameRateLimit: DEFAULT_APP_SETTINGS.gameViews.frameRateLimit,
       showFrameRate: true,
       topBar: DEFAULT_TOP_BAR,
+      lootColors: DEFAULT_LOOT_COLORS,
     });
   });
 
