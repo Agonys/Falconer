@@ -10,6 +10,7 @@ export const MINIMIZABLE_WINDOWS = [
   'imbuement-tracker',
   'bestiary-tracker',
   'boss-route-tracker',
+  'twitch-window',
 ] as const;
 
 export type MinimizableWindow = (typeof MINIMIZABLE_WINDOWS)[number];

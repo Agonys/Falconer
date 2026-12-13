@@ -19,6 +19,7 @@ export const TOP_BAR_ITEMS = [
     description: 'Opens the shop on its Auction tab (added by Falconer).',
   },
   { id: 'discord', label: 'Discord', description: '"Talk to us on Discord".' },
+  { id: 'twitch', label: 'Twitch', description: 'Opens the Twitch player window.' },
   {
     id: 'pictureInPicture',
     label: 'Float',
@@ -34,7 +35,7 @@ export type TopBarItemId = (typeof TOP_BAR_ITEMS)[number]['id'];
 /** Whether each item shows. */
 export type TopBarSettings = Record<TopBarItemId, boolean>;
 
-/** As Multiview: the logo, the coins, Discord and Float hidden; everything else shown. */
+/** As Multiview, but Twitch shown: the logo, the coins, Discord and Float hidden. */
 export const DEFAULT_TOP_BAR: TopBarSettings = {
   logo: false,
   premiumCurrency: false,
@@ -42,6 +43,7 @@ export const DEFAULT_TOP_BAR: TopBarSettings = {
   npcShop: true,
   auction: true,
   discord: false,
+  twitch: true,
   pictureInPicture: false,
   referral: true,
   ranking: true,

@@ -1,6 +1,6 @@
 {
   "name": "falconer",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Desktop client for huntera.com.br: up to 4 characters, each in the game's own page or in a light view of our own.",
   "main": "out/main/index.js",
@@ -20,7 +20,9 @@
     "dist": "pnpm build && electron-builder --config electron-builder.config.mjs --win --publish never",
     "dist:linux": "pnpm build && electron-builder --config electron-builder.config.mjs --linux --publish never",
     "release": "node scripts/release.mts",
-    "protocol": "node scripts/protocol.mts"
+    "protocol": "node scripts/protocol.mts",
+    "page": "node scripts/page.mts",
+    "find-in-game": "node scripts/findInGame.mts"
   },
   "author": "Agonys",
   "devDependencies": {

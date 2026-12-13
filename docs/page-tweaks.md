@@ -134,9 +134,10 @@ The windows the game saves itself still go back to its pixels from the top left 
 ## Minimize buttons
 
 The game minimizes a few windows itself: Hunt Analyzer and Friends with a − button that turns
-into ❐ (Expand), Twitch with its own. `MinimizeWindows` puts the same button on the windows that
-have none on a desktop (`MINIMIZABLE_WINDOWS`, by class: Chat, Session loot, Party, Minimap and
-the trackers), as Multiview's CollapsibleWindows did:
+into ❐ (Expand); Twitch has a − that shrinks it to a mini player, shown only while the video
+is on. `MinimizeWindows` puts the same button on the windows that
+have none on a desktop (`MINIMIZABLE_WINDOWS`, by class: Chat, Session loot, Party, Minimap,
+Twitch and the trackers), as Multiview's CollapsibleWindows did:
 
 - **The game's look:** the same characters, titles and place, first in the header's
   `.window-actions`, so the game's own button styles apply.
@@ -145,6 +146,11 @@ the trackers), as Multiview's CollapsibleWindows did:
 - **Kept per slot** in the page's `localStorage` (`falconer:minimized-windows`), so per character
   as in Multiview. Nothing is sent to the game.
 - **Not on the game's phone layout** (≤ 480 px), which folds windows its own way.
+- **Twitch too**, clipped rather than hidden, so its player keeps its size: it keeps playing (see
+  "Twitch"). Minimized, the whole window is clipped away
+  and a square button with its logo goes last in the game's city actions (`.hud-city-actions`),
+  with the game's `hud-city-action` class for its look and height, 1:1; it expands the window.
+  Without that row, the window folds to its header (`.twitch-body` at height 0) like the others.
 - **Settings → Game views → Minimize buttons** removes the buttons and expands the windows; what
   was minimized comes back when it's turned on again.
 
@@ -156,15 +162,18 @@ line icons, as in Multiview:
 - **CSS `content: url(…)` on the game's `<img class="nav-glyph-art">`**, scoped by a class on
   `<html>`: whatever the game renders follows, with no DOM write or observer.
 - **By button id** (`#nav-character`…): stable, unlike the pictures' paths.
-- Twitch, Float and Discord keep theirs (already line icons, or hidden; Lucide has no brands).
+- Twitch and Discord get their logos from Simple Icons (CC0; Lucide has no brands), filled in
+  the same gold. Twitch's picture is an inline `<svg>`, which `content` can't replace: for the
+  brands the logo is the glyph box's background, with the game's picture hidden. Float keeps its
+  own (already a line icon).
 - The icons are in the code, not fetched. Their ISC licence is kept in a `/*! */` comment, so the
   page build minifies with legal comments kept (`electron.vite.config.mts`).
 
 ## Top bar
 
 Settings → Top bar shows or hides, in every game view: the logo, Huntera Coins, Store, NPC Shop,
-Auction, Discord, Float, Invite, Ranking and Players online. Defaults as in Multiview (the logo,
-the coins, Discord and Float hidden).
+Auction, Discord, Twitch, Float, Invite, Ranking and Players online. Defaults as in Multiview
+(the logo, the coins, Discord and Float hidden), except Twitch, shown.
 
 - **Hiding:** one class per item on `<html>` (`falconer-hide-<id>`) and a `display: none` rule by
   selector (`topBarSelectors.ts`): whatever the game renders follows.
@@ -175,3 +184,35 @@ the coins, Discord and Float hidden).
 - **The game's state** (`src/page/game/GameStateHook.ts`): its class is found by its methods
   (`dispatch`, `configureQuickSellItem`, `selectTradeTab`), and its `dispatch`, run for every
   server message, gives the live instance. The two buttons stay hidden until it is found.
+
+## Twitch
+
+The game gives a viewer bonus (stamina ×1.5, the `twitch-stamina` status) while its own Twitch
+player plays: its code sends `twitch-watching` while the player is playing. Twitch's embedded
+player pauses itself out of sight: an IntersectionObserver (`trackVisibility`, 1 s delay) on its
+page, with rules from Twitch's settings (`embed_ap_enforcement_*`: covered, less than half in
+view, or under 300 × 150), checked in its own frame. Minimized, the game stops counting.
+
+Minimized (see "Minimize buttons"), the Twitch window is clipped away but keeps its place and
+size, and its player keeps playing, always: no setting. Who doesn't want it closes it with ×. The
+square button in the city actions brings it back. (A setting, and a "background" mode toggled by
+the top bar's Twitch button, came first; the minimize square replaced them.)
+
+- **In the player's frame** (`preload/keepTwitchPlaying.ts`): the game views' preload also runs
+  in their frames (`nodeIntegrationInSubFrames`; no Node either way). In `player.twitch.tv` it
+  puts, before Twitch's scripts, an IntersectionObserver that always reports the player fully in
+  view at its last real size (a clipped frame is reported as 0 × 0, which breaks the size rule).
+  Shown, that's what the browser sees anyway. Only the game embeds a Twitch player in a game view.
+- **Resuming while minimized** (`twitchPlayer/page/TwitchKeepPlayingController.ts`): the game
+  retries `play()` after any pause (a stall, an ad) only while its player isn't covered
+  (`elementFromPoint` at its centre), which a minimized one always is. So while minimized, a
+  player that reports `Idle` (Twitch's `UPDATE_STATE`) gets the embed's own play command
+  (`{namespace: 'twitch-embed-player-proxy', eventName: 3}`) every 2 s; the game reports
+  watching itself once it plays.
+- **Nothing is sent to the game from Falconer:** the game's own player plays the stream, and the
+  game's own code reports it, as when the window is open.
+- **Cost:** minimized, Chrome doesn't paint the frame, but the stream still downloads and decodes
+  at the player's size (about 480 × 270). Forcing 160p would save more, but Twitch reads its
+  quality only when the player loads, so it would stay low when shown.
+- Tried with a live channel: hidden by `overflow` or `clip-path`, the player paused within
+  seconds without the observer and kept playing with it.

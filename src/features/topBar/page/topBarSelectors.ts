@@ -11,6 +11,7 @@ export const TOP_BAR_SELECTORS: Record<TopBarItemId, string> = {
   npcShop: `#${NPC_SHOP_BUTTON_ID}`,
   auction: `#${AUCTION_BUTTON_ID}`,
   discord: '#nav-ticket',
+  twitch: '#nav-twitch',
   pictureInPicture: '#nav-pip',
   referral: '#nav-referral',
   ranking: '#nav-highscores',

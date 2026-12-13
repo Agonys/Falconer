@@ -16,7 +16,7 @@
 <SettingsSection title="Look">
   <ToggleSetting
     title="Simple icons"
-    description="Plain line icons instead of the pictures on Character, Hunt, Prey, Party, Friends, Guild, Wiki, Ranking, Invite and Options."
+    description="Plain line icons instead of the pictures on Character, Hunt, Prey, Party, Friends, Guild, Wiki, Ranking, Invite and Options, and Twitch and Discord logos in the same gold."
     isOn={simpleNavIcons}
     onToggle={onSimpleNavIconsChange}
   />

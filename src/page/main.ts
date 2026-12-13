@@ -5,6 +5,7 @@ import { MinimizeWindowsController } from '@features/minimizeWindows/page/Minimi
 import { NavIconsController } from '@features/navIcons/page/NavIconsController';
 import { SpellEffectsController } from '@features/spellEffects/page/SpellEffectsController';
 import { TopBarController } from '@features/topBar/page/TopBarController';
+import { TwitchKeepPlayingController } from '@features/twitchPlayer/page/TwitchKeepPlayingController';
 import { pageWindowSpots } from '@features/windowPositions/page/PageWindowSpots';
 import { WindowPositionsController } from '@features/windowPositions/page/WindowPositionsController';
 import type { GameViewSettings } from '@shared/settings/AppSettings';
@@ -52,6 +53,7 @@ function start(): void {
     new MinimizeWindowsController(pageSettings, domObserver, log),
     new NavIconsController(pageSettings),
     new TopBarController(pageSettings, domObserver, gameState),
+    new TwitchKeepPlayingController(log),
   ]);
   log.info('started:', registry.names.join(', '));
 }

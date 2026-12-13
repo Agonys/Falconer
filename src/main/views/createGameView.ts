@@ -85,6 +85,9 @@ export function createGameView(
       sandbox: true,
       contextIsolation: true,
       backgroundThrottling: false,
+      // The preload also runs in the game's Twitch player frame (keepTwitchPlaying.ts); it
+      // gives frames no Node either way.
+      nodeIntegrationInSubFrames: true,
       // Nothing here needs it, and it loads dictionaries into every page.
       spellcheck: false,
     },

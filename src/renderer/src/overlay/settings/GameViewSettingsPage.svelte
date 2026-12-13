@@ -59,7 +59,7 @@
   />
   <ToggleSetting
     title="Minimize buttons"
-    description="A minimize button, like the Hunt Analyzer's, on Chat, Session loot, Party, Minimap and the trackers: the window folds to its header. Double-clicking the header does the same."
+    description="A minimize button, like the Hunt Analyzer's, on Chat, Session loot, Party, Minimap, Twitch and the trackers: the window folds to its header. Double-clicking the header does the same. Minimized, Twitch hides completely and keeps playing (the viewer bonus keeps counting); a square button with its logo, after the city buttons, brings it back."
     isOn={settings.minimizeButtons}
     onToggle={(minimizeButtons) => onChange({ minimizeButtons })}
   />

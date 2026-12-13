@@ -1,3 +1,4 @@
+import { BRAND_NAV_ICONS } from '@features/navIcons/page/brandNavIcons';
 import { BaseController } from '@page/BaseController';
 import { addStyles } from '@page/dom/addStyles';
 import type { DomObserver } from '@page/dom/DomObserver';
@@ -12,6 +13,14 @@ import {
 
 const MINIMIZED_CLASS = 'falconer-minimized';
 const BUTTON_CLASS = 'falconer-minimize';
+const DOCKED_CLASS = 'falconer-docked';
+const DOCK_BUTTON_CLASS = 'falconer-dock';
+/** The game's row of city buttons (Depot, Imbuements…), shown in and out of hunts. */
+const DOCK_SELECTOR = '.hud-city-actions';
+/** Minimized, Twitch hides whole and gets a square button there instead of its header. */
+const DOCKED_WINDOW: MinimizableWindow = 'twitch-window';
+const DOCK_ICON = BRAND_NAV_ICONS.find(({ slug }) => slug === 'twitch')?.path ?? '';
+const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 const STORAGE_KEY = 'falconer:minimized-windows';
 /** The game's own minimize buttons (Hunt Analyzer, Friends) show these. */
 const MINIMIZE_TEXT = '−';
@@ -38,7 +47,14 @@ export class MinimizeWindowsController extends BaseController {
 
   init(): void {
     this.minimized = parseMinimizedWindows(this.readStorage());
-    addStyles(getMinimizeStyles(MINIMIZED_CLASS, BUTTON_CLASS));
+    addStyles(
+      getMinimizeStyles({
+        minimizedClass: MINIMIZED_CLASS,
+        buttonClass: BUTTON_CLASS,
+        dockedClass: DOCKED_CLASS,
+        dockButtonClass: DOCK_BUTTON_CLASS,
+      }),
+    );
     this.domObserver.onChangedFrame(() => this.update());
     this.settings.onChange(() => this.update());
   }
@@ -69,6 +85,60 @@ export class MinimizeWindowsController extends BaseController {
       if (!button) button = this.addButton(header, name);
       this.render(element, button, this.minimized.has(name));
     }
+
+    this.updateDock(isEnabled);
+  }
+
+  /**
+   * Twitch minimized: a square button with its logo, last in the city actions, the same height as
+   * the game's; the window hides whole (still playing, see getMinimizeStyles). The button expands
+   * it. Without the city actions it folds to its header, as the others do.
+   */
+  private updateDock(isEnabled: boolean): void {
+    const element = document.querySelector<HTMLElement>(`section.${DOCKED_WINDOW}`);
+    const dock = document.querySelector<HTMLElement>(DOCK_SELECTOR);
+    let dockButton = document.querySelector<HTMLButtonElement>(`.${DOCK_BUTTON_CLASS}`);
+    const isDocked =
+      isEnabled &&
+      element !== null &&
+      !element.hidden &&
+      dock !== null &&
+      this.minimized.has(DOCKED_WINDOW);
+
+    if (!isDocked) {
+      dockButton?.remove();
+      if (element?.classList.contains(DOCKED_CLASS)) element.classList.remove(DOCKED_CLASS);
+      return;
+    }
+
+    dockButton ??= this.createDockButton();
+    // Writes only on a change: the observer sees these.
+    if (dock.lastElementChild !== dockButton) dock.append(dockButton);
+    if (!element.classList.contains(DOCKED_CLASS)) element.classList.add(DOCKED_CLASS);
+  }
+
+  private createDockButton(): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.type = 'button';
+    // The game's own class gives the look and the height.
+    button.className = `hud-city-action ${DOCK_BUTTON_CLASS}`;
+    button.title = 'Twitch (minimized): expand';
+    button.setAttribute('aria-label', button.title);
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (this.minimized.has(DOCKED_WINDOW)) this.toggle(DOCKED_WINDOW);
+    });
+
+    const icon = document.createElementNS(SVG_NAMESPACE, 'svg');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(SVG_NAMESPACE, 'path');
+    path.setAttribute('d', DOCK_ICON);
+    icon.append(path);
+    button.append(icon);
+
+    return button;
   }
 
   private addButton(header: HTMLElement, name: MinimizableWindow): HTMLButtonElement {
