@@ -1,4 +1,4 @@
-import type { Logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 import type { Settings } from '@main/settings/Settings';
 import type { ExitAnswer } from '@shared/overlay/OverlayState';
 import type { BrowserWindow } from 'electron';
@@ -25,7 +25,6 @@ export function askBeforeClosing(
   window: BrowserWindow,
   overlay: Overlay,
   settings: Settings,
-  logger: Logger,
 ): ExitQuestion {
   window.on('close', (event) => {
     if (isQuitConfirmed || !settings.current.general.askBeforeClosing) return;
@@ -33,14 +32,14 @@ export function askBeforeClosing(
     event.preventDefault();
     if (overlay.currentState.kind === 'exit') return;
 
-    logger.info('close asked: "Close the app?"');
+    Logger.info('close asked: "Close the app?"');
     overlay.askToClose();
   });
 
   return {
     answer({ shouldClose, dontAskAgain }) {
       if (!shouldClose) {
-        logger.info('close cancelled');
+        Logger.info('close cancelled');
         overlay.stopAskingToClose();
         return;
       }
@@ -49,7 +48,7 @@ export function askBeforeClosing(
         const { current } = settings;
         settings.replace({ ...current, general: { ...current.general, askBeforeClosing: false } });
       }
-      logger.info('close confirmed', { dontAskAgain });
+      Logger.info('close confirmed', { dontAskAgain });
       confirmQuit();
       window.close();
     },

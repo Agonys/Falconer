@@ -1,4 +1,5 @@
 import { DEFAULT_LOOT_COLORS, type LootColorSettings } from './lootColors';
+import { DEFAULT_NOTIFICATIONS, type NotificationSettings } from './notificationSettings';
 import { DEFAULT_TOP_BAR, type TopBarSettings } from './topBarItems';
 
 /** Frame-rate limits offered in Settings; 0 leaves the game's own (60). */
@@ -39,10 +40,19 @@ export interface GeneralSettings {
   askBeforeClosing: boolean;
 }
 
+/** Settings → Dev mode: for following a problem, in the packaged app too. */
+export interface DevModeSettings {
+  /** `debug` lines in logs/recent.log; from source they're always kept. */
+  debugLog: boolean;
+}
+
 /** settings.json in the data folder, changed in the Settings window. */
 export interface AppSettings {
   general: GeneralSettings;
   gameViews: GameViewSettings;
+  /** Settings → Notifications: main shows them and the window plays their sounds. */
+  notifications: NotificationSettings;
+  devMode: DevModeSettings;
 }
 
 /** A first start, or a file that can't be read. */
@@ -60,6 +70,8 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
     topBar: DEFAULT_TOP_BAR,
     lootColors: DEFAULT_LOOT_COLORS,
   },
+  notifications: DEFAULT_NOTIFICATIONS,
+  devMode: { debugLog: false },
 };
 
 export function isSpellEffectOpacity(value: unknown): value is number {

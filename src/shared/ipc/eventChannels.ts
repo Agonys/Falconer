@@ -1,4 +1,5 @@
 import type { OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
+import type { PlaySoundRequest } from '@shared/sounds/PlaySoundRequest';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import type { GameViewAccount } from '@shared/views/GameViewAccount';
@@ -27,6 +28,9 @@ export interface EventChannels {
 
   /** To the window: Settings was closed in the overlay. */
   'shell:settings-closed': null;
+
+  /** To the window: a notification's sound, at its volume. */
+  'shell:play-sound': PlaySoundRequest;
 
   /** To the window: two panes were swapped under the Alt covers. */
   'shell:panes-swapped': PaneSwap;

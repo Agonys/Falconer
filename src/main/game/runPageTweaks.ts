@@ -1,5 +1,5 @@
 import PAGE_SCRIPT from 'virtual:page-script';
-import type { Logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 import type { GameViewSettings } from '@shared/settings/AppSettings';
 import type { WindowSpots } from '@shared/windowSpots/WindowSpot';
 import type { WebContents } from 'electron';
@@ -47,13 +47,12 @@ export function runPageTweaks(
   webContents: WebContents,
   pageName: string,
   getState: () => PageTweaksState,
-  logger: Logger,
 ): PageTweaks {
   let isRunning = false;
   const run = (script: string, what: string): void => {
     webContents
       .executeJavaScript(script)
-      .catch((error: unknown) => logger.error(`${pageName}: ${what} failed`, error));
+      .catch((error: unknown) => Logger.error(`${pageName}: ${what} failed`, error));
   };
   const send = (method: PageMethod, value: unknown): void => {
     if (!isRunning || webContents.isDestroyed()) return;
@@ -78,7 +77,7 @@ export function runPageTweaks(
       ].join('\n'),
       'tweaks',
     );
-    logger.info(`${pageName}: tweaks started`);
+    Logger.info(`${pageName}: tweaks started`);
   });
 
   return {

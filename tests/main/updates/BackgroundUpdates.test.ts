@@ -16,8 +16,7 @@ function createUpdates(outcome: UpdateCheckOutcome = AVAILABLE) {
       }),
     install: vi.fn(),
   };
-  const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
-  const updates = new BackgroundUpdates(updater, vi.fn(), logger);
+  const updates = new BackgroundUpdates(updater, vi.fn());
 
   // The download's promise settles on the next microtask.
   const settle = () => new Promise((resolve) => setTimeout(resolve));

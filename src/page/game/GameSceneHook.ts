@@ -1,4 +1,4 @@
-import { log, type PageLog } from '@page/log';
+import { Logger } from '@page/Logger';
 import type { GameScene } from './GameScene';
 
 type SceneMethod = (this: GameScene, ...args: unknown[]) => unknown;
@@ -43,8 +43,6 @@ export class GameSceneHook {
 
   private readonly skips: Skip[] = [];
 
-  constructor(private readonly log: PageLog) {}
-
   get instance(): GameScene | null {
     return this.scene;
   }
@@ -79,7 +77,7 @@ export class GameSceneHook {
     for (const name of methodNames) {
       const method = prototype[name];
       if (typeof method !== 'function') {
-        this.log.warn('the game scene has no method to skip', name);
+        Logger.warn('the game scene has no method to skip', name);
         continue;
       }
 
@@ -128,10 +126,10 @@ export class GameSceneHook {
       try {
         listener(scene);
       } catch (error) {
-        this.log.error('a tweak failed on the new game scene', error);
+        Logger.error('a tweak failed on the new game scene', error);
       }
     }
   }
 }
 
-export const gameScene = new GameSceneHook(log);
+export const gameScene = new GameSceneHook();

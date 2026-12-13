@@ -1,19 +1,36 @@
 import type { InvokeHandlers, OverlayChannel } from '@main/ipc/createInvokeHandlers';
 import type { InvokeHandler } from '@main/ipc/InvokeHandler';
+import type { CustomSounds } from '@main/notifications/CustomSounds';
 import { isAppSettings } from '@main/settings/isAppSettings';
 import type { Settings } from '@main/settings/Settings';
 import { isExitAnswer, isOverlayState, isPaneSwap } from '@main/views/isOverlayState';
 import type { Overlay } from '@main/views/Overlay';
 import type { ExitAnswer, PaneSwap } from '@shared/overlay/OverlayState';
+import {
+  isCustomSoundFile,
+  NOTIFICATION_EVENTS,
+  type NotificationEventId,
+} from '@shared/settings/notificationSettings';
+import type { BrowserWindow } from 'electron';
 
 /** What the overlay's buttons and drags ask the window to do. */
 export interface OverlayRequests {
   closeSettings(): void;
   swapPanes(swap: PaneSwap): void;
   answerExit(answer: ExitAnswer): void;
+  testNotification(): void;
 }
 
 const isNull = (request: unknown): request is null => request === null;
+
+function isSoundEventRequest(request: unknown): request is { eventId: NotificationEventId } {
+  const eventId = (Object(request) as { eventId?: unknown }).eventId;
+  return NOTIFICATION_EVENTS.some(({ id }) => id === eventId);
+}
+
+function isSoundFileRequest(request: unknown): request is { file: string } {
+  return isCustomSoundFile((Object(request) as { file?: unknown }).file);
+}
 
 /** The window sets what the overlay shows. */
 export function createSetOverlayHandler(overlay: Overlay): InvokeHandler<'shell:set-overlay'> {
@@ -32,6 +49,7 @@ export function createOverlayHandlers(
   overlay: Overlay,
   settings: Settings,
   requests: OverlayRequests,
+  sounds: { window: BrowserWindow; customSounds: CustomSounds },
 ): InvokeHandlers<OverlayChannel> {
   return {
     'overlay:state': { isValidRequest: isNull, handle: () => overlay.currentState },
@@ -60,6 +78,22 @@ export function createOverlayHandlers(
       },
     },
     'overlay:settings': { isValidRequest: isNull, handle: () => settings.current },
+    'overlay:choose-sound': {
+      isValidRequest: isSoundEventRequest,
+      handle: ({ eventId }) => sounds.customSounds.choose(sounds.window, eventId),
+    },
+    'overlay:read-sound': {
+      isValidRequest: isSoundFileRequest,
+      handle: ({ file }) => sounds.customSounds.read(file),
+    },
+    'overlay:test-notification': {
+      isValidRequest: isNull,
+      handle: () => {
+        requests.testNotification();
+
+        return undefined;
+      },
+    },
     'overlay:save-settings': {
       isValidRequest: isAppSettings,
       handle: (nextSettings) => {

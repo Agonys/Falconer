@@ -17,7 +17,7 @@ import { auctionPrices } from './game/AuctionPrices';
 import { gameScene } from './game/GameSceneHook';
 import { gameState } from './game/GameStateHook';
 import { hookGameScene } from './game/hookGameScene';
-import { log } from './log';
+import { Logger } from './Logger';
 import { pageSettings } from './PageSettings';
 import { pageZoom } from './PageZoom';
 import { Registry } from './Registry';
@@ -42,26 +42,26 @@ function start(): void {
     applyWindowSpots: (spots) => pageWindowSpots.apply(spots),
     applyZoom: (zoom) => pageZoom.apply(zoom),
   };
-  hookGameScene(gameScene, log);
-  gameState.find(log);
-  auctionPrices.find(log);
+  hookGameScene(gameScene);
+  gameState.find();
+  auctionPrices.find();
 
-  const registry = new Registry(log);
+  const registry = new Registry();
   registry.loadAll([
     new FloatingTextsController(gameScene, pageSettings, frameMonitor),
-    new LightingController(gameScene, pageSettings, log),
-    new SpellEffectsController(gameScene, pageSettings, log),
+    new LightingController(gameScene, pageSettings),
+    new SpellEffectsController(gameScene, pageSettings),
     new FrameRateController(gameScene, pageSettings, pageZoom),
     new WindowPositionsController(pageSettings, pageWindowSpots, domObserver),
-    new MinimizeWindowsController(pageSettings, domObserver, log),
+    new MinimizeWindowsController(pageSettings, domObserver),
     new NavIconsController(pageSettings),
     new TopBarController(pageSettings, domObserver, gameState),
-    new TwitchKeepPlayingController(log),
+    new TwitchKeepPlayingController(),
     new LootColorsController(pageSettings, domObserver, gameState, auctionPrices),
   ]);
-  log.info('started:', registry.names.join(', '));
+  Logger.info('started:', registry.names.join(', '));
 }
 
 // Main runs it once per page load; a second copy would wrap the game twice.
-if (window.falconerPage) log.warn('already running; second copy skipped');
+if (window.falconerPage) Logger.warn('already running; second copy skipped');
 else start();

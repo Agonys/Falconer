@@ -1,4 +1,4 @@
-import type { Logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 import type { WindowSpotSave } from '@shared/ipc/gamePageChannels';
 import type { WindowSpots } from '@shared/windowSpots/WindowSpot';
 
@@ -16,10 +16,7 @@ export class SavedWindowSpots {
 
   private readonly listeners: SpotsListener[] = [];
 
-  constructor(
-    private readonly file: WindowSpotsFile,
-    private readonly logger: Logger,
-  ) {
+  constructor(private readonly file: WindowSpotsFile) {
     this.spots = file.load();
   }
 
@@ -34,7 +31,7 @@ export class SavedWindowSpots {
   /** Every game view gets it at once, then it's saved; a save error goes to the caller. */
   save({ name, spot }: WindowSpotSave): void {
     this.spots = { ...this.spots, [name]: spot };
-    this.logger.info(`window spot saved: ${name}`, spot);
+    Logger.info(`window spot saved: ${name}`, spot);
     for (const listener of this.listeners) listener(this.spots);
     this.file.save(this.spots);
   }

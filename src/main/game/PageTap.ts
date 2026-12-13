@@ -2,7 +2,7 @@ import { FrameCodec } from '@core/protocol/FrameCodec';
 import type { GameMessage } from '@core/protocol/messageTypes';
 import type { ProtocolTables } from '@core/protocol/ProtocolTables';
 import type { MessageSource } from '@core/session/GameSession';
-import type { Logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 
 /** A game page's network events, as the DevTools protocol reports them. */
 export interface DevToolsPage {
@@ -14,7 +14,6 @@ export interface PageTapOptions {
   page: DevToolsPage;
   /** The live game's tables, read fresh for every entry (docs/protocol-at-runtime.md). */
   readProtocol(): Promise<ProtocolTables>;
-  logger: Logger;
   /** The page's game socket opened: one entry into the game, until `onExit`. */
   onEntry(source: MessageSource): void;
   onExit(): void;
@@ -63,7 +62,7 @@ class Entry implements MessageSource {
   }
 
   async start(): Promise<void> {
-    const { name, logger } = this.options;
+    const { name } = this.options;
     const startedAt = Date.now();
     try {
       const tables = await this.options.readProtocol();
@@ -71,11 +70,11 @@ class Entry implements MessageSource {
 
       this.codec = new FrameCodec(tables);
       this.clientVersion = tables.clientVersion;
-      logger.info(
+      Logger.info(
         `${name}: protocol read in ${Date.now() - startedAt} ms, client ${tables.clientVersion}`,
       );
     } catch (error) {
-      logger.error(`${name}: the game's protocol could not be read, the tap stays blind`, error);
+      Logger.error(`${name}: the game's protocol could not be read, the tap stays blind`, error);
       this.pending = null;
       return;
     }
@@ -95,9 +94,7 @@ class Entry implements MessageSource {
 
     if (this.pending.length < MAX_PENDING_FRAMES) this.pending.push(frame);
     else if (this.pending.length === MAX_PENDING_FRAMES) {
-      this.options.logger.warn(
-        `${this.options.name}: too many frames before the protocol was read, dropping`,
-      );
+      Logger.warn(`${this.options.name}: too many frames before the protocol was read, dropping`);
       this.pending.push(frame);
     }
   }
@@ -116,7 +113,12 @@ class Entry implements MessageSource {
       return;
     }
 
-    for (const message of codec.decodeFrame(bytes)) {
+    const messages = codec.decodeFrame(bytes);
+    // Prototype: a frame that decodes to nothing could be a message we can't read yet.
+    if (messages.length === 0) {
+      Logger.debug(`${this.options.name}: a frame of ${bytes.length} bytes decoded to no message`);
+    }
+    for (const message of messages) {
       for (const listener of this.listeners) listener(message);
     }
   }
@@ -126,7 +128,7 @@ class Entry implements MessageSource {
     const authenticate = messages.find(({ type }) => type === 'authenticate');
     const version = authenticate?.clientVersion;
     if (authenticate && version !== this.clientVersion) {
-      this.options.logger.warn(
+      Logger.warn(
         `${this.options.name}: the page sent client ${String(version)}, the extractor read ${this.clientVersion}`,
       );
     }
@@ -171,7 +173,7 @@ export class PageTap {
 
     const entry = new Entry(requestId, this.options);
     this.entry = entry;
-    this.options.logger.info(`${this.options.name}: game socket opened`);
+    Logger.info(`${this.options.name}: game socket opened`);
     this.options.onEntry(entry);
     void entry.start();
   }
@@ -179,7 +181,7 @@ export class PageTap {
   private exit(why: string): void {
     this.entry?.end();
     this.entry = null;
-    this.options.logger.info(`${this.options.name}: left the game (${why})`);
+    Logger.info(`${this.options.name}: left the game (${why})`);
     this.options.onExit();
   }
 

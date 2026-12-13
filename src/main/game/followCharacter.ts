@@ -1,6 +1,7 @@
 import { extractProtocol } from '@core/protocol/extractProtocol';
 import { GameSession } from '@core/session/GameSession';
-import type { Logger } from '@main/logging/logger';
+import type { HuntReturn } from '@core/session/SessionState';
+import { Logger } from '@main/logging/Logger';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { WebContents } from 'electron';
 import type { DevToolsClient } from './attachDevTools';
@@ -10,20 +11,21 @@ import { toInGameCharacter } from './toInGameCharacter';
 const SITE_URL = 'https://huntera.com.br';
 
 const MIN_REPORT_INTERVAL_MS = 250;
+/** Logged as they come: the hunt's end, and dying. */
+const WATCHED_TYPES = /^(hunt-report|hunt-leave-pending|player-died)$/;
 
 /** Entering, leaving and party changes; not every hit point. */
 function logChanges(
   name: string,
-  logger: Logger,
   before: InGameCharacter | null,
   after: InGameCharacter | null,
 ): void {
-  if (after && before?.name !== after.name) logger.info(`${name}: in game as ${after.name}`);
+  if (after && before?.name !== after.name) Logger.info(`${name}: in game as ${after.name}`);
 
   const partyBefore = before?.party?.length ?? 0;
   const partyAfter = after?.party?.length ?? 0;
   if (after && partyBefore !== partyAfter) {
-    logger.info(
+    Logger.info(
       `${name}: party of ${partyAfter}`,
       after.party?.map((member) => member.name),
     );
@@ -32,7 +34,7 @@ function logChanges(
   const placeBefore = before?.huntName ?? (before?.isInCity ? 'the city' : null);
   const placeAfter = after?.huntName ?? (after?.isInCity ? 'the city' : null);
   if (after && placeBefore !== placeAfter)
-    logger.info(`${name}: now in ${placeAfter ?? 'an unknown place'}`);
+    Logger.info(`${name}: now in ${placeAfter ?? 'an unknown place'}`);
 }
 
 /**
@@ -43,8 +45,9 @@ export function followCharacter(
   page: WebContents,
   devTools: DevToolsClient,
   name: string,
-  logger: Logger,
   onCharacter: (character: InGameCharacter | null) => void,
+  /** Each "… heading back to the city" line, with who got it and the hunt they were on. */
+  onHuntReturn: (line: HuntReturn, characterName: string, huntName: string | null) => void,
 ): void {
   let lastSent: InGameCharacter | null = null;
   let lastMessage = 'null';
@@ -54,7 +57,7 @@ export function followCharacter(
     const message = JSON.stringify(character);
     if (message === lastMessage) return;
 
-    logChanges(name, logger, lastSent, character);
+    logChanges(name, lastSent, character);
     lastSent = character;
     lastMessage = message;
     lastSentAt = Date.now();
@@ -85,8 +88,38 @@ export function followCharacter(
     name,
     page: devTools,
     readProtocol: () => extractProtocol(fetchText),
-    logger,
-    onEntry: (source) => new GameSession(source, (state) => report(toInGameCharacter(state))),
+    onEntry: (source) => {
+      // Prototype: what the game sends around a hunt's end, to see the real shapes and timing.
+      source.onMessage((message) => {
+        if (!WATCHED_TYPES.test(message.type)) return;
+
+        const { type, report, ...fields } = message;
+        Logger.debug(`${name}: message ${type}`, {
+          ...fields,
+          ...(report && typeof report === 'object'
+            ? { reportKeys: Object.keys(report), reason: (report as { reason?: unknown }).reason }
+            : {}),
+        });
+      });
+      let lastReturn: HuntReturn | null = null;
+      return new GameSession(source, (state) => {
+        report(toInGameCharacter(state));
+        if (state.huntReturn === lastReturn) return;
+
+        lastReturn = state.huntReturn;
+        if (lastReturn && state.player.name) {
+          const huntName = state.scenarioId
+            ? (state.huntNames[state.scenarioId] ?? state.scenarioId)
+            : null;
+          Logger.info(`${name}: heading back`, {
+            ...lastReturn,
+            character: state.player.name,
+            huntName,
+          });
+          onHuntReturn(lastReturn, state.player.name, huntName);
+        }
+      });
+    },
     onExit: () => report(null),
   });
   page.on('did-navigate', () => tap.leave('the page navigated'));

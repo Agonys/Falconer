@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Arrangement } from '@renderer/stores/arrangement.svelte';
-  import { log } from '@renderer/utils/log';
+  import { Logger } from '@renderer/utils/Logger';
   import type { OverlayPane } from '@shared/overlay/OverlayState';
 
   interface Props {
@@ -31,7 +31,7 @@
       const swap = { firstSlotId: draggedSlotId, secondSlotId: slotId };
       window.falconer
         .invoke('overlay:swap-panes', swap)
-        .catch((error: unknown) => log.error('overlay: panes could not be swapped', swap, error));
+        .catch((error: unknown) => Logger.error('overlay: panes could not be swapped', swap, error));
     }
 
     arrangement.endDrag();
@@ -60,7 +60,7 @@
     style:height="{pane.bounds.height}px"
     draggable="true"
     ondragstart={(event) => {
-      log.info('overlay: dragging the pane of', pane.slotId);
+      Logger.info('overlay: dragging the pane of', pane.slotId);
       arrangement.startDrag(pane.slotId, 'pane');
       if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
     }}

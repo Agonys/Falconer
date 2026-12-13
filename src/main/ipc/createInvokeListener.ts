@@ -1,4 +1,4 @@
-import type { Logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 import type { InvokeChannel, InvokeResponse } from '@shared/ipc/invokeChannels';
 import type { WebContents } from 'electron';
 import type { InvokeHandler } from './InvokeHandler';
@@ -17,10 +17,9 @@ export function createInvokeListener<Channel extends InvokeChannel>(
   channel: Channel,
   handler: InvokeHandler<Channel>,
   isTrustedSender: (sender: WebContents) => boolean,
-  logger: Logger,
 ): InvokeListener<Channel> {
   const refuse = (reason: string, details: unknown): never => {
-    logger.warn(`${channel}: refused, ${reason}`, details);
+    Logger.warn(`${channel}: refused, ${reason}`, details);
     throw new Error(`${channel}: ${reason}`);
   };
 
@@ -35,7 +34,7 @@ export function createInvokeListener<Channel extends InvokeChannel>(
     try {
       return await handler.handle(request as Parameters<typeof handler.handle>[0]);
     } catch (error) {
-      logger.error(`${channel}: failed`, error);
+      Logger.error(`${channel}: failed`, error);
       throw error;
     }
   };

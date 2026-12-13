@@ -1,4 +1,4 @@
-import { logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 import { logPageMessages } from '@main/logging/logPageMessages';
 import { namePage } from '@main/logging/pageNames';
 import type { WebContents } from 'electron';
@@ -36,13 +36,13 @@ afterEach(() => {
 
 describe('logPageMessages', () => {
   it("logs the window's own messages at every level, without the prefix", () => {
-    const page = vi.spyOn(logger, 'page');
+    const page = vi.spyOn(Logger, 'page');
     createPage().print({ level: 'info', message: '[falconer] layout single → grid' });
     expect(page).toHaveBeenCalledWith('info', 'window', 'layout single → grid');
   });
 
   it("logs anyone else's warnings and errors with their place in the code", () => {
-    const page = vi.spyOn(logger, 'page');
+    const page = vi.spyOn(Logger, 'page');
     createPage().print({
       level: 'error',
       message: 'Uncaught TypeError: x is undefined',
@@ -57,13 +57,13 @@ describe('logPageMessages', () => {
   });
 
   it("skips anyone else's plain messages", () => {
-    const page = vi.spyOn(logger, 'page');
+    const page = vi.spyOn(Logger, 'page');
     createPage().print({ level: 'info', message: 'Download the Svelte devtools' });
     expect(page).not.toHaveBeenCalled();
   });
 
   it('skips messages from frames inside the page', () => {
-    const page = vi.spyOn(logger, 'page');
+    const page = vi.spyOn(Logger, 'page');
     createPage().print({ level: 'error', message: 'ad blocked', frame: {} });
     expect(page).not.toHaveBeenCalled();
   });

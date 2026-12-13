@@ -1,6 +1,7 @@
 import { sanitizeAppSettings } from '@main/settings/sanitizeAppSettings';
 import { DEFAULT_APP_SETTINGS } from '@shared/settings/AppSettings';
 import { DEFAULT_LOOT_COLORS } from '@shared/settings/lootColors';
+import { DEFAULT_NOTIFICATIONS } from '@shared/settings/notificationSettings';
 import { DEFAULT_TOP_BAR } from '@shared/settings/topBarItems';
 import { describe, expect, it } from 'vitest';
 
@@ -23,6 +24,18 @@ describe('sanitizeAppSettings', () => {
           rules: [{ id: 'cheap', color: '#112233', min: null, max: 500 }],
         },
       },
+      notifications: {
+        masterVolume: 40,
+        events: {
+          ...DEFAULT_NOTIFICATIONS.events,
+          died: {
+            isOn: false,
+            volume: 55,
+            sound: { kind: 'custom', file: 'died-1765601234567.ogg', name: 'my alarm.ogg' },
+          },
+        },
+      },
+      devMode: { debugLog: true },
     };
 
     expect(sanitizeAppSettings(stored)).toEqual(stored);

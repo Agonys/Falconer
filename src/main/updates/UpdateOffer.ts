@@ -1,4 +1,4 @@
-import type { Logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 
 /** What the offer needs from electron-updater. */
@@ -32,7 +32,6 @@ export class UpdateOffer {
     private readonly version: string,
     private readonly downloader: UpdateDownloader,
     private readonly actions: UpdateOfferActions,
-    private readonly logger: Logger,
   ) {
     this.state = { kind: 'downloading', version, percent: 0 };
   }
@@ -42,7 +41,7 @@ export class UpdateOffer {
   }
 
   start(): void {
-    this.logger.info('update download started', this.version);
+    Logger.info('update download started', this.version);
     this.actions.showState(this.state);
     this.downloader.download().then(
       () => this.finishDownload(),
@@ -60,27 +59,27 @@ export class UpdateOffer {
 
   later(): void {
     const whatHappens = this.state.kind === 'ready' ? 'installs' : 'keeps downloading, installs';
-    this.logger.info(`update later: opening the app; ${this.version} ${whatHappens} on quit`);
+    Logger.info(`update later: opening the app; ${this.version} ${whatHappens} on quit`);
     this.openApp();
   }
 
   install(): void {
     if (this.state.kind !== 'ready') {
-      this.logger.warn('update install asked before the download finished: ignored');
+      Logger.warn('update install asked before the download finished: ignored');
       return;
     }
 
-    this.logger.info('update install: restarting into', this.version);
+    Logger.info('update install: restarting into', this.version);
     this.downloader.install();
   }
 
   private finishDownload(): void {
-    this.logger.info('update downloaded', this.version);
+    Logger.info('update downloaded', this.version);
     this.setState({ kind: 'ready', version: this.version });
   }
 
   private failDownload(error: unknown): void {
-    this.logger.warn('update download failed: opening the app anyway:', describeError(error));
+    Logger.warn('update download failed: opening the app anyway:', describeError(error));
     this.openApp();
   }
 

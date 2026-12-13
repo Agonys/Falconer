@@ -13,8 +13,7 @@ function createOffer() {
     install: vi.fn(),
   };
   const actions = { showState: vi.fn(), openApp: vi.fn() };
-  const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
-  const offer = new UpdateOffer('0.3.0', downloader, actions, logger);
+  const offer = new UpdateOffer('0.3.0', downloader, actions);
   offer.start();
 
   // The download's promise settles on the next microtask.

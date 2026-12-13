@@ -7,7 +7,8 @@
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
   import { settingsStore } from '@renderer/stores/settings.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
-  import { log } from '@renderer/utils/log';
+  import { Logger } from '@renderer/utils/Logger';
+  import { playSound } from '@renderer/utils/playSound';
   import { readShellShortcut, type ShellShortcut } from '@shared/views/readShellShortcut';
 
   const ARRANGE_KEY = 'Alt';
@@ -17,7 +18,7 @@
     const preferences = workspace.preferences;
     window.falconer
       .invoke('workspace:save', preferences)
-      .catch((error: unknown) => log.error('workspace could not be saved', preferences, error));
+      .catch((error: unknown) => Logger.error('workspace could not be saved', preferences, error));
   });
 
   // Native game views follow their panes.
@@ -32,10 +33,12 @@
     const stopSwaps = window.falconer.subscribe('shell:panes-swapped', (swap) =>
       workspace.swapSlots(swap.firstSlotId, swap.secondSlotId),
     );
+    const stopSounds = window.falconer.subscribe('shell:play-sound', playSound);
 
     return () => {
       stopSettings();
       stopSwaps();
+      stopSounds();
     };
   });
 
@@ -56,8 +59,10 @@
         return;
       }
 
+      if (arrangement.isAltHeld === pressed.isDown) return;
+
       arrangement.isAltHeld = pressed.isDown;
-      log.info(`Alt ${pressed.isDown ? 'held' : 'let go'} in a game page`);
+      Logger.debug(`Alt ${pressed.isDown ? 'held' : 'let go'} in a game page`);
     });
 
     return () => {

@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-import { logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 import { namePage } from '@main/logging/pageNames';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import { type BrowserWindow, WebContentsView } from 'electron';
@@ -45,7 +45,7 @@ export function createOverlayView(
     : webContents.loadFile(join(__dirname, '../renderer/overlay.html'));
   // The page's own failure is logged by did-fail-load; this only keeps the rejection handled.
   loading.catch(() => undefined);
-  logger.info('overlay created');
+  Logger.info('overlay created');
 
   return {
     page: webContents,

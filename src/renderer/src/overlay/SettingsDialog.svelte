@@ -1,21 +1,27 @@
 <script lang="ts">
+  import Bell from '@lucide/svelte/icons/bell';
+  import Bug from '@lucide/svelte/icons/bug';
   import Gamepad from '@lucide/svelte/icons/gamepad-2';
   import Gem from '@lucide/svelte/icons/gem';
   import PanelTop from '@lucide/svelte/icons/panel-top';
   import SettingsIcon from '@lucide/svelte/icons/settings';
   import X from '@lucide/svelte/icons/x';
-  import { log } from '@renderer/utils/log';
+  import { Logger } from '@renderer/utils/Logger';
   import type {
     AppSettings,
+    DevModeSettings,
     GameViewSettings,
     GeneralSettings,
   } from '@shared/settings/AppSettings';
   import type { LootColorSettings } from '@shared/settings/lootColors';
+  import type { NotificationSettings } from '@shared/settings/notificationSettings';
   import type { TopBarSettings } from '@shared/settings/topBarItems';
   import { onMount } from 'svelte';
+  import DevModeSettingsPage from './settings/DevModeSettingsPage.svelte';
   import GameViewSettingsPage from './settings/GameViewSettingsPage.svelte';
   import GeneralSettingsPage from './settings/GeneralSettingsPage.svelte';
   import LootSettingsPage from './settings/LootSettingsPage.svelte';
+  import NotificationsSettingsPage from './settings/NotificationsSettingsPage.svelte';
   import TopBarSettingsPage from './settings/TopBarSettingsPage.svelte';
 
   /** The side menu. About comes with C6 (docs/steps.md). */
@@ -24,6 +30,9 @@
     { id: 'game-views', label: 'Game views', icon: Gamepad },
     { id: 'top-bar', label: 'Top bar', icon: PanelTop },
     { id: 'loot', label: 'Loot', icon: Gem },
+    { id: 'notifications', label: 'Notifications', icon: Bell },
+    // Last, apart from the rest: at the bottom of the side menu.
+    { id: 'dev-mode', label: 'Dev mode', icon: Bug },
   ] as const;
 
   type PageId = (typeof PAGES)[number]['id'];
@@ -40,23 +49,23 @@
       .then((loaded) => {
         settings = loaded;
       })
-      .catch((error: unknown) => log.error('settings could not be loaded', error));
+      .catch((error: unknown) => Logger.error('settings could not be loaded', error));
   });
 
   /** The window owns whether Settings is open: it hides the overlay once told. */
   function close(): void {
     window.falconer
       .invoke('overlay:close-settings', null)
-      .catch((error: unknown) => log.error('settings could not be closed', error));
+      .catch((error: unknown) => Logger.error('settings could not be closed', error));
   }
 
   /** Shown at once; main applies it and saves it. */
   function save(next: AppSettings, change: object): void {
     settings = next;
-    log.info('setting changed', change);
+    Logger.info('setting changed', change);
     window.falconer
       .invoke('overlay:save-settings', $state.snapshot(next))
-      .catch((error: unknown) => log.error('settings could not be saved', error));
+      .catch((error: unknown) => Logger.error('settings could not be saved', error));
   }
 
   function changeGeneral(change: Partial<GeneralSettings>): void {
@@ -66,6 +75,18 @@
   /** Applied to every game view. */
   function changeGameViews(change: Partial<GameViewSettings>): void {
     if (settings) save({ ...settings, gameViews: { ...settings.gameViews, ...change } }, change);
+  }
+
+  /** Main shows them; the window plays their sounds. */
+  function changeNotifications(change: Partial<NotificationSettings>): void {
+    if (settings) {
+      save({ ...settings, notifications: { ...settings.notifications, ...change } }, change);
+    }
+  }
+
+  /** Main reads it at once: debug lines in the log from the next line on. */
+  function changeDevMode(change: Partial<DevModeSettings>): void {
+    if (settings) save({ ...settings, devMode: { ...settings.devMode, ...change } }, change);
   }
 
   /** Applied to every game view's inventory. */
@@ -115,6 +136,7 @@
           type="button"
           class={[
             'flex h-[34px] items-center gap-2.5 rounded-md px-2.5 text-left',
+            page.id === 'dev-mode' && 'mt-auto',
             openPageId === page.id
               ? 'bg-line text-ink'
               : 'text-ink-muted hover:bg-surface-raised',
@@ -142,6 +164,13 @@
         />
       {:else if settings && openPageId === 'loot'}
         <LootSettingsPage settings={settings.gameViews.lootColors} onChange={changeLootColors} />
+      {:else if settings && openPageId === 'notifications'}
+        <NotificationsSettingsPage
+          settings={settings.notifications}
+          onChange={changeNotifications}
+        />
+      {:else if settings && openPageId === 'dev-mode'}
+        <DevModeSettingsPage settings={settings.devMode} onChange={changeDevMode} />
       {/if}
     </div>
   </div>

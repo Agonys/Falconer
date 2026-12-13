@@ -4,7 +4,7 @@ import { readGameVocation } from '@renderer/game/vocations';
 import type { Character } from '@renderer/types/character';
 import type { PartyMember } from '@renderer/types/partyMember';
 import type { Slot } from '@renderer/types/slot';
-import { log } from '@renderer/utils/log';
+import { Logger } from '@renderer/utils/Logger';
 import type { SiteAccount } from '@shared/views/GameViewAccount';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { LayoutId } from '@shared/workspace/layoutIds';
@@ -104,7 +104,7 @@ export class Workspace {
     this.restoreTileOrder(preferences.tileOrder);
     this.setLayout(preferences.layoutId);
     this.isRailCollapsed = preferences.isRailCollapsed;
-    log.info('workspace restored', preferences);
+    Logger.info('workspace restored', preferences);
   }
 
   /** Slots the order doesn't name keep their place after the ones it does. */
@@ -232,7 +232,7 @@ export class Workspace {
 
     if (layoutId === previousLayoutId) return;
 
-    log.info(`layout ${previousLayoutId} → ${layoutId}`, { panes: this.describePanes() });
+    Logger.info(`layout ${previousLayoutId} → ${layoutId}`, { panes: this.describePanes() });
   }
 
   /** On screen: takes the focus. Off screen: replaces what the focused pane shows. */
@@ -250,7 +250,7 @@ export class Workspace {
     this.focusedSlotId = slotId;
 
     const brought = wasOnScreen ? '' : ', brought on screen';
-    log.info(`focus → ${this.describeSlot(slotId)}${brought}`, { panes: this.describePanes() });
+    Logger.info(`focus → ${this.describeSlot(slotId)}${brought}`, { panes: this.describePanes() });
   }
 
   /** Same as clicking the Nth tile. */
@@ -274,7 +274,7 @@ export class Workspace {
     this.layoutId = 'single';
     this.paneSlotIds = [slot.id];
     this.focusedSlotId = slot.id;
-    log.info(`full size → ${this.describeSlot(slot.id)}`, {
+    Logger.info(`full size → ${this.describeSlot(slot.id)}`, {
       returnsTo: this.layoutToReturnTo.layoutId,
     });
   }
@@ -291,7 +291,7 @@ export class Workspace {
     this.layoutId = layoutToReturnTo.layoutId;
     this.showInTileOrder(layoutToReturnTo.paneSlotIds);
     if (!this.isOnScreen(this.focusedSlotId)) this.focusedSlotId = this.paneSlotIds[0];
-    log.info(`back to ${this.layoutId}`, { panes: this.describePanes() });
+    Logger.info(`back to ${this.layoutId}`, { panes: this.describePanes() });
   }
 
   /**
@@ -302,7 +302,7 @@ export class Workspace {
     const firstTile = this.slots.findIndex((slot) => slot.id === firstSlotId);
     const secondTile = this.slots.findIndex((slot) => slot.id === secondSlotId);
     if (firstTile < 0 || secondTile < 0 || firstTile === secondTile) {
-      log.warn('swap ignored', { firstSlotId, secondSlotId });
+      Logger.warn('swap ignored', { firstSlotId, secondSlotId });
       return;
     }
 
@@ -328,7 +328,7 @@ export class Workspace {
       };
     }
 
-    log.info(`swapped ${this.describeSlot(firstSlotId)} ⇄ ${this.describeSlot(secondSlotId)}`, {
+    Logger.info(`swapped ${this.describeSlot(firstSlotId)} ⇄ ${this.describeSlot(secondSlotId)}`, {
       tiles: this.slots.map((slot) => slot.id),
       panes: this.describePanes(),
     });
@@ -365,14 +365,14 @@ export class Workspace {
   showInGameCharacter(slotId: string, inGame: InGameCharacter | null): void {
     const wasInGame = this.inGame[slotId];
     if (!inGame) {
-      if (wasInGame) log.info(`${slotId}: ${wasInGame.name} left the game`);
+      if (wasInGame) Logger.info(`${slotId}: ${wasInGame.name} left the game`);
       delete this.inGame[slotId];
       return;
     }
 
     this.inGame[slotId] = inGame;
     if (!wasInGame || wasInGame.name !== inGame.name)
-      log.info(`${slotId}: in game as ${inGame.name}`);
+      Logger.info(`${slotId}: in game as ${inGame.name}`);
 
     const slot = this.getSlot(slotId);
     // Played from the site's page: the slot now has a character, on the same native view.
@@ -397,7 +397,7 @@ export class Workspace {
     const slot = this.getSlot(slotId);
     slot.isLoggedIn = account !== null;
     if (account?.lastPlayedName) slot.rememberedName = account.lastPlayedName;
-    log.info(
+    Logger.info(
       account
         ? `${slotId}: logged in, last played ${account.lastPlayedName ?? 'nobody'}`
         : `${slotId}: signed out`,
@@ -412,7 +412,7 @@ export class Workspace {
     character.mode = nextMode;
     character.viewId = getViewAfterModeSwitch(character.viewId, nextMode);
 
-    log.info(`${character.name}: ${nextMode} mode`, {
+    Logger.info(`${character.name}: ${nextMode} mode`, {
       view: `${previousViewId} → ${character.viewId}`,
     });
   }
@@ -421,13 +421,13 @@ export class Workspace {
     const character = this.getCharacter(characterId);
     if (character.viewId === viewId) return;
 
-    log.info(`${character.name}: view ${character.viewId} → ${viewId}`);
+    Logger.info(`${character.name}: view ${character.viewId} → ${viewId}`);
     character.viewId = viewId;
   }
 
   toggleRailCollapsed(): void {
     this.isRailCollapsed = !this.isRailCollapsed;
-    log.info(this.isRailCollapsed ? 'rail collapsed' : 'rail expanded');
+    Logger.info(this.isRailCollapsed ? 'rail collapsed' : 'rail expanded');
   }
 }
 

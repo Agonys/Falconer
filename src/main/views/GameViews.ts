@@ -1,4 +1,4 @@
-import type { Logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 import type { GameViewSettings } from '@shared/settings/AppSettings';
 import type { GameViewPlacement, ViewBounds } from '@shared/views/GameViewPlacement';
 import type { WindowSpots } from '@shared/windowSpots/WindowSpot';
@@ -156,10 +156,7 @@ export class GameViews {
   /** The focused pane's slot, as the window last said. */
   private focusedSlotId: string | null = null;
 
-  constructor(
-    private readonly window: GameViewsWindow,
-    private readonly logger: Logger,
-  ) {}
+  constructor(private readonly window: GameViewsWindow) {}
 
   /**
    * Resolves once the covers this placement needed are gone. A newer placement that comes while
@@ -352,7 +349,7 @@ export class GameViews {
     this.settling.delete(front.slotId);
     this.growing = null;
     void this.window.cover(this.currentCovers());
-    this.logger.info(`game view grew behind the tiles in ${Date.now() - started} ms`, front.slotId);
+    Logger.info(`game view grew behind the tiles in ${Date.now() - started} ms`, front.slotId);
   }
 
   private applyMove({ placed, role, target, zoom }: Move): void {
@@ -424,7 +421,7 @@ export class GameViews {
     this.settling.clear();
     this.isLayoutChange = false;
     void this.window.cover(NO_COVERS);
-    this.logger.info(`game views ready under covers in ${Date.now() - started} ms`, slotIds);
+    Logger.info(`game views ready under covers in ${Date.now() - started} ms`, slotIds);
   }
 
   private open(slotId: string): PlacedView {
@@ -435,7 +432,7 @@ export class GameViews {
       zoom: 1,
     };
     this.views.set(slotId, placed);
-    this.logger.info('game view opened for', slotId);
+    Logger.info('game view opened for', slotId);
 
     return placed;
   }
@@ -448,6 +445,6 @@ export class GameViews {
     view.destroy();
     this.views.delete(slotId);
     this.settling.delete(slotId);
-    this.logger.info('game view closed for', slotId);
+    Logger.info('game view closed for', slotId);
   }
 }

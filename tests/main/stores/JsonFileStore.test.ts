@@ -1,7 +1,7 @@
 import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 import { JsonFileStore } from '@main/stores/JsonFileStore';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -31,7 +31,7 @@ afterEach(() => {
 describe('JsonFileStore', () => {
   describe('load', () => {
     it('gives the defaults on a first start, without a warning', () => {
-      const warn = vi.spyOn(logger, 'warn');
+      const warn = vi.spyOn(Logger, 'warn');
       const store = new JsonFileStore(join(dataFolder, 'counter.json'), sanitizeCounter);
 
       expect(store.load()).toEqual(DEFAULT_COUNTER);
@@ -39,7 +39,7 @@ describe('JsonFileStore', () => {
     });
 
     it('gives the defaults and warns when the file is not valid JSON', () => {
-      const warn = vi.spyOn(logger, 'warn');
+      const warn = vi.spyOn(Logger, 'warn');
       const file = join(dataFolder, 'counter.json');
       writeFileSync(file, '{ "count": 3');
       const store = new JsonFileStore(file, sanitizeCounter);

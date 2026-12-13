@@ -35,6 +35,18 @@ export interface Party {
   members: PartyMember[];
 }
 
+/** The last "… heading back to the city" line the server sent. */
+export interface HuntReturn {
+  /** `capacity`, `died`, `left`, `loggedOut`, `gold`, `stamina`, `routed`, `removed`. */
+  reason: string;
+  /** Who it's about; null: the character who got it. */
+  name: string | null;
+  /** The line as the server wrote it. */
+  text: string;
+  /** How many came this session: a new one even when the line is the same. */
+  count: number;
+}
+
 /**
  * Everything one game session knows. Plain data only: it is copied to the window as it is.
  */
@@ -48,6 +60,8 @@ export interface SessionState {
   scenarioId: string | null;
   /** Hunt id → its name, from the game's hunt catalog. */
   huntNames: Record<string, string>;
+  /** null until one came. */
+  huntReturn: HuntReturn | null;
   /** Messages received per type that no handler reads yet: the to-do list of the client. */
   unhandledCounts: Record<string, number>;
 }
@@ -64,6 +78,7 @@ export function createSessionState(): SessionState {
     party: null,
     scenarioId: null,
     huntNames: {},
+    huntReturn: null,
     unhandledCounts: {},
   };
 }

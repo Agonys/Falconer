@@ -1,4 +1,4 @@
-import { log } from '@renderer/utils/log';
+import { Logger } from '@renderer/utils/Logger';
 
 /**
  * Whether the Settings window is open. Its pages and values come with the feature manifests
@@ -9,14 +9,14 @@ class SettingsStore {
 
   open(): void {
     this.isOpen = true;
-    log.info('settings opened');
+    Logger.info('settings opened');
   }
 
   close(): void {
     if (!this.isOpen) return;
 
     this.isOpen = false;
-    log.info('settings closed');
+    Logger.info('settings closed');
   }
 }
 

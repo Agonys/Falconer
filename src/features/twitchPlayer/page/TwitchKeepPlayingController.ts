@@ -1,5 +1,5 @@
 import { BaseController } from '@page/BaseController';
-import type { PageLog } from '@page/log';
+import { Logger } from '@page/Logger';
 import { TWITCH_PLAYER_ORIGIN } from '@shared/twitch/twitchOrigins';
 
 const WINDOW_SELECTOR = 'section.twitch-window';
@@ -31,10 +31,6 @@ export class TwitchKeepPlayingController extends BaseController {
   /** What the player last said: `Playing`, `Buffering`, `Idle` (paused or stopped)… */
   private playback: string | null = null;
   private isResuming = false;
-
-  constructor(private readonly log: PageLog) {
-    super();
-  }
 
   init(): void {
     window.addEventListener('message', (event) => {
@@ -76,7 +72,7 @@ export class TwitchKeepPlayingController extends BaseController {
       this.isResuming = false;
       return;
     }
-    if (!this.isResuming) this.log.info('twitch: paused out of sight, resuming');
+    if (!this.isResuming) Logger.info('twitch: paused out of sight, resuming');
     this.isResuming = true;
     frame.contentWindow?.postMessage(
       { namespace: EMBED_NAMESPACE, eventName: PLAY_COMMAND, params: null },

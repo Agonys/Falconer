@@ -1,4 +1,4 @@
-import { log, type PageLog } from '@page/log';
+import { Logger } from '@page/Logger';
 
 type FrameListener = () => void;
 
@@ -17,8 +17,6 @@ export class DomObserver {
   private readonly frameListeners = new Set<FrameListener>();
   private observer: MutationObserver | null = null;
   private isFrameQueued = false;
-
-  constructor(private readonly log: PageLog) {}
 
   onChangedFrame(listener: FrameListener): void {
     this.frameListeners.add(listener);
@@ -45,10 +43,10 @@ export class DomObserver {
       try {
         listener();
       } catch (error) {
-        this.log.warn('a page change listener failed', error);
+        Logger.warn('a page change listener failed', error);
       }
     }
   }
 }
 
-export const domObserver = new DomObserver(log);
+export const domObserver = new DomObserver();

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { log } from '@renderer/utils/log';
+  import { Logger } from '@renderer/utils/Logger';
   import type { ExitAnswer } from '@shared/overlay/OverlayState';
   import { onMount } from 'svelte';
 
@@ -17,10 +17,10 @@
 
   function answer(shouldClose: boolean): void {
     const exitAnswer: ExitAnswer = { shouldClose, dontAskAgain: shouldClose && dontAskAgain };
-    log.info('close the app answered', exitAnswer);
+    Logger.info('close the app answered', exitAnswer);
     window.falconer
       .invoke('overlay:answer-exit', exitAnswer)
-      .catch((error: unknown) => log.error('close the app could not be answered', error));
+      .catch((error: unknown) => Logger.error('close the app could not be answered', error));
   }
 </script>
 

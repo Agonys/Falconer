@@ -1,16 +1,16 @@
 import { app } from 'electron';
 import { getLogsFolder } from './getLogsFolder';
+import { Logger } from './Logger';
 import { logAppFailures } from './logAppFailures';
-import { logger } from './logger';
 import { logPageFailures } from './logPageFailures';
 import { logPageMessages } from './logPageMessages';
 
 /** Call it after the single-instance check: opening clears the previous session's log. */
 export function startLogging(): void {
   const logsFolder = getLogsFolder();
-  logger.open(logsFolder);
+  Logger.open(logsFolder);
 
-  logger.info('session started', {
+  Logger.info('session started', {
     app: app.getVersion(),
     electron: process.versions.electron,
     chrome: process.versions.chrome,
@@ -27,5 +27,5 @@ export function startLogging(): void {
     logPageFailures(contents);
   });
 
-  app.on('will-quit', () => logger.close());
+  app.on('will-quit', () => Logger.close());
 }

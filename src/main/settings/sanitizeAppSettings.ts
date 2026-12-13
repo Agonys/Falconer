@@ -1,12 +1,14 @@
 import {
   type AppSettings,
   DEFAULT_APP_SETTINGS,
+  type DevModeSettings,
   type GameViewSettings,
   type GeneralSettings,
   isFrameRateLimit,
   isSpellEffectOpacity,
 } from '@shared/settings/AppSettings';
 import { sanitizeLootColorSettings } from '@shared/settings/lootColors';
+import { sanitizeNotificationSettings } from '@shared/settings/notificationSettings';
 import { sanitizeTopBarSettings } from '@shared/settings/topBarItems';
 
 function sanitizeGameViewSettings(stored: unknown): GameViewSettings {
@@ -55,12 +57,22 @@ function sanitizeGeneralSettings(stored: unknown): GeneralSettings {
   };
 }
 
+function sanitizeDevModeSettings(stored: unknown): DevModeSettings {
+  const { debugLog } = Object(stored) as Record<string, unknown>;
+
+  return {
+    debugLog: typeof debugLog === 'boolean' ? debugLog : DEFAULT_APP_SETTINGS.devMode.debugLog,
+  };
+}
+
 /** Valid settings from anything: each field that is missing or wrong gets its default. */
 export function sanitizeAppSettings(stored: unknown): AppSettings {
-  const { general, gameViews } = Object(stored) as Record<string, unknown>;
+  const { general, gameViews, notifications, devMode } = Object(stored) as Record<string, unknown>;
 
   return {
     general: sanitizeGeneralSettings(general),
     gameViews: sanitizeGameViewSettings(gameViews),
+    notifications: sanitizeNotificationSettings(notifications),
+    devMode: sanitizeDevModeSettings(devMode),
   };
 }

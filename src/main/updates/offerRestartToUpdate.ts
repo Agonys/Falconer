@@ -1,4 +1,4 @@
-import { logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 import { type BrowserWindow, dialog } from 'electron';
 import type { BackgroundUpdates } from './BackgroundUpdates';
 
@@ -26,14 +26,14 @@ export async function offerRestartToUpdate(
 ): Promise<void> {
   const status = updates.currentStatus;
   if (status.kind !== 'ready') {
-    logger.warn('restart to update asked with nothing downloaded: ignored');
+    Logger.warn('restart to update asked with nothing downloaded: ignored');
     return;
   }
 
-  logger.info('restart to update: asking the player', status.version);
+  Logger.info('restart to update: asking the player', status.version);
   const isConfirmed = await confirmRestartToUpdate(window, status.version);
   if (!isConfirmed) {
-    logger.info('restart to update: put off until the app quits');
+    Logger.info('restart to update: put off until the app quits');
     return;
   }
 

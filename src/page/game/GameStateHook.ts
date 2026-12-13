@@ -1,4 +1,4 @@
-import type { PageLog } from '@page/log';
+import { Logger } from '@page/Logger';
 import { getLoadedChunkUrls, importChunk } from './gameChunks';
 
 /** A trade window tab, as the game names them. */
@@ -81,7 +81,7 @@ export class GameStateHook {
   }
 
   /** Looks through the page's chunks until the state's class is there. */
-  find(log: PageLog): void {
+  find(): void {
     const tryFind = async (attempt: number): Promise<void> => {
       for (const url of getLoadedChunkUrls()) {
         const chunk = await importChunk(url);
@@ -90,13 +90,13 @@ export class GameStateHook {
           if (!prototype) continue;
 
           this.attach(prototype);
-          log.info('game state found', { attempt });
+          Logger.info('game state found', { attempt });
           return;
         }
       }
 
       if (attempt >= MAX_ATTEMPTS) {
-        log.warn('game state not found: NPC Shop and Auction buttons stay hidden');
+        Logger.warn('game state not found: NPC Shop and Auction buttons stay hidden');
         return;
       }
       setTimeout(() => void tryFind(attempt + 1), RETRY_MS);

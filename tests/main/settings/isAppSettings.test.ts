@@ -1,5 +1,6 @@
 import { isAppSettings } from '@main/settings/isAppSettings';
 import { DEFAULT_LOOT_COLORS } from '@shared/settings/lootColors';
+import { DEFAULT_NOTIFICATIONS } from '@shared/settings/notificationSettings';
 import { DEFAULT_TOP_BAR } from '@shared/settings/topBarItems';
 import { describe, expect, it } from 'vitest';
 
@@ -17,10 +18,19 @@ const VALID_GAME_VIEWS = {
 };
 
 const GENERAL = { askBeforeClosing: true };
+const NOTIFICATIONS = DEFAULT_NOTIFICATIONS;
+const DEV_MODE = { debugLog: true };
 
 describe('isAppSettings', () => {
   it('accepts complete, valid settings', () => {
-    expect(isAppSettings({ general: GENERAL, gameViews: VALID_GAME_VIEWS })).toBe(true);
+    expect(
+      isAppSettings({
+        general: GENERAL,
+        gameViews: VALID_GAME_VIEWS,
+        notifications: NOTIFICATIONS,
+        devMode: DEV_MODE,
+      }),
+    ).toBe(true);
   });
 
   it.each([
@@ -51,13 +61,69 @@ describe('isAppSettings', () => {
     },
     { case: 'no game view settings', gameViews: null },
   ])('refuses $case', ({ gameViews }) => {
-    expect(isAppSettings({ general: GENERAL, gameViews })).toBe(false);
+    expect(
+      isAppSettings({
+        general: GENERAL,
+        gameViews,
+        notifications: NOTIFICATIONS,
+        devMode: DEV_MODE,
+      }),
+    ).toBe(false);
   });
 
   it('refuses general settings that are missing or wrong', () => {
-    expect(isAppSettings({ gameViews: VALID_GAME_VIEWS })).toBe(false);
     expect(
-      isAppSettings({ general: { askBeforeClosing: 'yes' }, gameViews: VALID_GAME_VIEWS }),
+      isAppSettings({
+        gameViews: VALID_GAME_VIEWS,
+        notifications: NOTIFICATIONS,
+        devMode: DEV_MODE,
+      }),
+    ).toBe(false);
+    expect(
+      isAppSettings({
+        general: { askBeforeClosing: 'yes' },
+        gameViews: VALID_GAME_VIEWS,
+        notifications: NOTIFICATIONS,
+        devMode: DEV_MODE,
+      }),
+    ).toBe(false);
+  });
+
+  it.each([
+    { case: 'no notification settings', notifications: undefined },
+    { case: 'a master volume over 100', notifications: { ...NOTIFICATIONS, masterVolume: 101 } },
+    {
+      case: 'a sound file outside the app’s names',
+      notifications: {
+        ...NOTIFICATIONS,
+        events: {
+          ...NOTIFICATIONS.events,
+          died: {
+            ...NOTIFICATIONS.events.died,
+            sound: { kind: 'custom', file: '../../etc/passwd', name: 'x' },
+          },
+        },
+      },
+    },
+  ])('refuses $case', ({ notifications }) => {
+    expect(
+      isAppSettings({
+        general: GENERAL,
+        gameViews: VALID_GAME_VIEWS,
+        notifications,
+        devMode: DEV_MODE,
+      }),
+    ).toBe(false);
+  });
+
+  it('refuses a Dev mode without its debug log switch', () => {
+    expect(
+      isAppSettings({
+        general: GENERAL,
+        gameViews: VALID_GAME_VIEWS,
+        notifications: NOTIFICATIONS,
+        devMode: {},
+      }),
     ).toBe(false);
   });
 });

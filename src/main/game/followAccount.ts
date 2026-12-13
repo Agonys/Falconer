@@ -1,4 +1,4 @@
-import type { Logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 import type { SiteAccount } from '@shared/views/GameViewAccount';
 import type { DevToolsClient } from './attachDevTools';
 import { describeFailedAuthCheck } from './describeFailedAuthCheck';
@@ -46,7 +46,6 @@ export interface AccountPage {
 export function followAccount(
   page: AccountPage,
   name: string,
-  logger: Logger,
   onAccount: (account: SiteAccount | null) => void,
 ): void {
   const listRequests = new Set<string>();
@@ -56,7 +55,7 @@ export function followAccount(
     if (message === lastSent) return;
 
     lastSent = message;
-    logger.info(
+    Logger.info(
       account
         ? `${name}: account's last character ${account.lastPlayedName}`
         : `${name}: signed out`,
@@ -89,7 +88,7 @@ export function followAccount(
     if (!check) return;
 
     const text = body ?? (await readBody(requestId).catch(() => null));
-    logger.warn(
+    Logger.warn(
       `${name}: the site's sign-in check failed, its page shows the login form:`,
       describeFailedAuthCheck(check.status, check.retryAfter, text),
     );
@@ -126,7 +125,7 @@ export function followAccount(
     } else if (method === 'Network.loadingFinished') {
       if (listRequests.delete(requestId)) {
         readList(requestId).catch((error: unknown) => {
-          logger.warn(`${name}: the character list could not be read`, error);
+          Logger.warn(`${name}: the character list could not be read`, error);
         });
       }
       authRequests.delete(requestId);
@@ -136,7 +135,7 @@ export function followAccount(
       const { errorText } = params as { errorText?: unknown };
       if (failedChecks.has(requestId)) void reportFailedCheck(requestId, '');
       else if (authRequests.has(requestId)) {
-        logger.warn(
+        Logger.warn(
           `${name}: the site's sign-in check got no answer, its page shows the login form:`,
           typeof errorText === 'string' ? errorText : 'unknown error',
         );

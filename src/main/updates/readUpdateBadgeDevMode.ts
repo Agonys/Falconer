@@ -1,4 +1,4 @@
-import { logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 import { app } from 'electron';
 
 /**
@@ -21,7 +21,7 @@ export function readUpdateBadgeDevMode(): UpdateBadgeDevMode | null {
   const devMode = DEV_MODES.find((mode) => mode === value);
   if (!devMode) {
     const known = DEV_MODES.join(', ');
-    logger.warn(`${UPDATE_BADGE_DEV_VARIABLE}: unknown value ${value}, expected one of ${known}`);
+    Logger.warn(`${UPDATE_BADGE_DEV_VARIABLE}: unknown value ${value}, expected one of ${known}`);
     return null;
   }
 

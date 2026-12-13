@@ -10,8 +10,7 @@ const OTHER_SPOT: WindowSpot = {
 
 function createSpots(stored: WindowSpots = {}) {
   const file = { load: vi.fn(() => stored), save: vi.fn() };
-  const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
-  const spots = new SavedWindowSpots(file, logger);
+  const spots = new SavedWindowSpots(file);
   const listener = vi.fn();
   spots.onChange(listener);
 

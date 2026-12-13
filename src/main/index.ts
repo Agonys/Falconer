@@ -4,9 +4,10 @@ import { app, BrowserWindow, shell } from 'electron';
 import { configureApp } from './configureApp';
 import { createInvokeHandlers } from './ipc/createInvokeHandlers';
 import { registerInvokeHandlers } from './ipc/registerInvokeHandlers';
-import { logger } from './logging/logger';
+import { Logger } from './logging/Logger';
 import { namePage } from './logging/pageNames';
 import { startLogging } from './logging/startLogging';
+import { CustomSounds } from './notifications/CustomSounds';
 import { Settings } from './settings/Settings';
 import { createStores } from './stores/createStores';
 import type { BackgroundUpdates } from './updates/BackgroundUpdates';
@@ -34,9 +35,9 @@ function addDevToolsHotkey(window: BrowserWindow): void {
 }
 
 function logWindowLife(window: BrowserWindow): void {
-  window.once('ready-to-show', () => logger.info('window shown'));
-  window.webContents.on('did-finish-load', () => logger.info('window loaded'));
-  window.on('closed', () => logger.info('window closed'));
+  window.once('ready-to-show', () => Logger.info('window shown'));
+  window.webContents.on('did-finish-load', () => Logger.info('window loaded'));
+  window.on('closed', () => Logger.info('window closed'));
 }
 
 function createWindow(updates: BackgroundUpdates): BrowserWindow {
@@ -56,9 +57,18 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
   logWindowLife(window);
 
   const stores = createStores(app.getPath('userData'));
-  const settings = new Settings(stores.settings, logger);
-  const windowSpots = new SavedWindowSpots(stores.windowSpots, logger);
-  const { gameViews, overlay } = createPageLayers(window, app.isPackaged, settings, windowSpots);
+  const settings = new Settings(stores.settings);
+  Logger.keepDebugLines(settings.current.devMode.debugLog);
+  settings.onChange(({ devMode }) => Logger.keepDebugLines(devMode.debugLog));
+  const windowSpots = new SavedWindowSpots(stores.windowSpots);
+  const customSounds = new CustomSounds(app.getPath('userData'));
+  const { gameViews, overlay } = createPageLayers(
+    window,
+    app.isPackaged,
+    settings,
+    windowSpots,
+    customSounds,
+  );
   registerInvokeHandlers(
     window.webContents,
     createInvokeHandlers(
@@ -67,7 +77,7 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
         getStatus: () => updates.currentStatus,
         restartToUpdate: () => {
           offerRestartToUpdate(window, updates).catch((error: unknown) =>
-            logger.error('restart to update failed', error),
+            Logger.error('restart to update failed', error),
           );
         },
       },
@@ -82,7 +92,7 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
   if (!app.isPackaged) addDevToolsHotkey(window);
 
   window.webContents.setWindowOpenHandler(({ url }) => {
-    logger.info('link opened in the browser', url);
+    Logger.info('link opened in the browser', url);
     void shell.openExternal(url);
 
     return { action: 'deny' };
@@ -95,7 +105,7 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
   // The page's own failure is logged by did-fail-load; this only keeps the rejection handled.
   loading.catch(() => undefined);
 
-  logger.info('window created', { widthPx: WINDOW_WIDTH_PX, heightPx: WINDOW_HEIGHT_PX });
+  Logger.info('window created', { widthPx: WINDOW_WIDTH_PX, heightPx: WINDOW_HEIGHT_PX });
 
   return window;
 }
@@ -104,7 +114,7 @@ function start(): void {
   startLogging();
 
   app.on('second-instance', () => {
-    logger.info('second launch: showing the open window instead');
+    Logger.info('second launch: showing the open window instead');
     if (!mainWindow) return;
 
     if (mainWindow.isMinimized()) mainWindow.restore();
@@ -112,20 +122,20 @@ function start(): void {
   });
 
   app.on('window-all-closed', () => {
-    logger.info('all windows closed: quitting');
+    Logger.info('all windows closed: quitting');
     app.quit();
   });
 
   app
     .whenReady()
     .then(async () => {
-      logger.info('Electron ready');
+      Logger.info('Electron ready');
       const updates = createBackgroundUpdates(() => mainWindow);
       await checkForUpdateOnStart(updates, () => {
         mainWindow = createWindow(updates);
       });
     })
-    .catch((error: unknown) => logger.crash('start failed', error));
+    .catch((error: unknown) => Logger.crash('start failed', error));
 }
 
 configureApp();

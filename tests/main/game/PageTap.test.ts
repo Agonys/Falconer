@@ -1,8 +1,17 @@
 import { FrameCodec } from '@core/protocol/FrameCodec';
 import type { GameMessage } from '@core/protocol/messageTypes';
 import { isGameSocketUrl, PageTap } from '@main/game/PageTap';
+import { Logger } from '@main/logging/Logger';
 import { createServerFrame, TEST_TABLES } from '@tests/core/protocol/createServerFrame';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+beforeEach(() => {
+  for (const level of ['info', 'warn', 'error'] as const) vi.spyOn(Logger, level);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const GAME_SOCKET = 'wss://w1.huntera.com.br/ws/7173/';
 
@@ -18,13 +27,11 @@ function toPayload(frame: Uint8Array): string {
 function createTap(readProtocol = vi.fn(async () => TEST_TABLES)) {
   let emit: (method: string, params: Record<string, unknown>) => void = () => undefined;
   const received: GameMessage[] = [];
-  const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   const onExit = vi.fn();
   const tap = new PageTap({
     name: 'game view slot-1',
     page: { listen: (onEvent) => (emit = onEvent) },
     readProtocol,
-    logger,
     onEntry: (source) => source.onMessage((message) => received.push(message)),
     onExit,
   });
@@ -42,7 +49,7 @@ function createTap(readProtocol = vi.fn(async () => TEST_TABLES)) {
     });
   const close = () => emit('Network.webSocketClosed', { requestId: 'socket-1' });
 
-  return { tap, open, receive, sent, close, received, logger, onExit, readProtocol };
+  return { tap, open, receive, sent, close, received, onExit, readProtocol };
 }
 
 describe('PageTap', () => {
@@ -82,7 +89,7 @@ describe('PageTap', () => {
   });
 
   it('warns when the page authenticates with another client version than the extractor read', async () => {
-    const { open, sent, logger } = createTap();
+    const { open, sent } = createTap();
     open();
     await settle();
     sent(
@@ -93,11 +100,11 @@ describe('PageTap', () => {
       }),
     );
 
-    expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('the page sent client 9.9.9'));
+    expect(Logger.warn).toHaveBeenCalledWith(expect.stringContaining('the page sent client 9.9.9'));
   });
 
   it('stays blind, without throwing, when the protocol cannot be read', async () => {
-    const { open, receive, received, logger } = createTap(
+    const { open, receive, received } = createTap(
       vi.fn(async () => Promise.reject(new Error('HTTP 503'))),
     );
     open();
@@ -105,7 +112,7 @@ describe('PageTap', () => {
     await settle();
 
     expect(received).toEqual([]);
-    expect(logger.error).toHaveBeenCalledOnce();
+    expect(Logger.error).toHaveBeenCalledOnce();
   });
 });
 

@@ -1,11 +1,11 @@
 import { join } from 'node:path';
-
+import type { HuntReturn } from '@core/session/SessionState';
 import { attachDevTools } from '@main/game/attachDevTools';
 import { followAccount } from '@main/game/followAccount';
 import { followCharacter } from '@main/game/followCharacter';
 import { keepSignInSaved } from '@main/game/keepSignInSaved';
 import { type PageTweaksState, runPageTweaks } from '@main/game/runPageTweaks';
-import { logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 import { namePage } from '@main/logging/pageNames';
 import type { SiteAccount } from '@shared/views/GameViewAccount';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
@@ -60,6 +60,8 @@ export interface GameViewEvents {
   onKey(key: GameViewKey): void;
   /** Who entered or left the game in the page. */
   onCharacter(character: InGameCharacter | null): void;
+  /** A "… heading back to the city" line from the page's socket. */
+  onHuntReturn(line: HuntReturn, characterName: string, huntName: string | null): void;
   /** The account's last character from the site's list, or null once signed out. */
   onAccount(account: SiteAccount | null): void;
   /** What the page's tweaks start with. */
@@ -99,7 +101,7 @@ export function createGameView(
   window.contentView.addChildView(view);
 
   webContents.setWindowOpenHandler(({ url }) => {
-    logger.info(`game view ${slotId}: link opened in the browser`, url);
+    Logger.info(`game view ${slotId}: link opened in the browser`, url);
     if (/^https?:/.test(url)) void shell.openExternal(url);
 
     return { action: 'deny' };
@@ -119,10 +121,10 @@ export function createGameView(
     if (webContents.isDestroyed() || webContents.getZoomFactor() === zoom) return;
 
     webContents.setZoomFactor(zoom);
-    logger.info(`game view ${slotId}: zoom ${zoom}`);
+    Logger.info(`game view ${slotId}: zoom ${zoom}`);
   };
   webContents.on('did-finish-load', () => {
-    logger.info(`game view ${slotId} loaded`, webContents.getURL());
+    Logger.info(`game view ${slotId} loaded`, webContents.getURL());
     hasLoaded = true;
     markLoaded();
     applyZoom();
@@ -133,9 +135,15 @@ export function createGameView(
   });
   webContents.once('destroyed', () => markLoaded());
   forwardShellKeys(webContents, events.onKey);
-  keepSignInSaved(webContents.session, `slot ${slotId}`, logger);
-  const devTools = attachDevTools(webContents, `game view ${slotId}`, logger);
-  followCharacter(webContents, devTools, `game view ${slotId}`, logger, events.onCharacter);
+  keepSignInSaved(webContents.session, `slot ${slotId}`);
+  const devTools = attachDevTools(webContents, `game view ${slotId}`);
+  followCharacter(
+    webContents,
+    devTools,
+    `game view ${slotId}`,
+    events.onCharacter,
+    events.onHuntReturn,
+  );
   followAccount(
     {
       devTools,
@@ -145,15 +153,12 @@ export function createGameView(
         }),
     },
     `game view ${slotId}`,
-    logger,
     events.onAccount,
   );
-  const tweaks = runPageTweaks(
-    webContents,
-    `game view ${slotId}`,
-    () => ({ ...events.getTweaksState(), zoom }),
-    logger,
-  );
+  const tweaks = runPageTweaks(webContents, `game view ${slotId}`, () => ({
+    ...events.getTweaksState(),
+    zoom,
+  }));
   if (!isPackaged) addDevToolsHotkey(webContents);
 
   // The page's own failure is logged by did-fail-load; this only keeps the rejection handled.

@@ -1,7 +1,7 @@
 import { arrangement } from '@renderer/stores/arrangement.svelte';
 import { settingsStore } from '@renderer/stores/settings.svelte';
 import { workspace } from '@renderer/stores/workspace.svelte';
-import { log } from '@renderer/utils/log';
+import { Logger } from '@renderer/utils/Logger';
 import type { OverlayState } from '@shared/overlay/OverlayState';
 import type { ViewBounds } from '@shared/views/GameViewPlacement';
 import type { Attachment } from 'svelte/attachments';
@@ -69,7 +69,7 @@ class OverlayLayer {
     this.lastSent = message;
     window.falconer
       .invoke('shell:set-overlay', state)
-      .catch((error: unknown) => log.error('the overlay could not be set', state, error));
+      .catch((error: unknown) => Logger.error('the overlay could not be set', state, error));
   }
 
   private decide(): OverlayState {

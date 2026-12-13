@@ -1,24 +1,32 @@
 import { SpellEffectsController } from '@features/spellEffects/page/SpellEffectsController';
 import type { GameScene } from '@page/game/GameScene';
 import { GameSceneHook } from '@page/game/GameSceneHook';
+import { Logger } from '@page/Logger';
 import { PageSettings } from '@page/PageSettings';
 import { DEFAULT_APP_SETTINGS } from '@shared/settings/AppSettings';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+beforeEach(() => {
+  for (const level of ['info', 'warn', 'error'] as const) vi.spyOn(Logger, level);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 function startSpellEffects(scene: Partial<GameScene>) {
   const prototype = { update: () => undefined };
-  const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
-  const hook = new GameSceneHook(log);
+  const hook = new GameSceneHook();
   hook.attach(prototype);
   const settings = new PageSettings();
-  new SpellEffectsController(hook, settings, log).init();
+  new SpellEffectsController(hook, settings).init();
   Object.assign(scene, { game: { loop: {} } });
   Object.setPrototypeOf(scene, prototype);
   (scene as typeof prototype).update();
   const setOpacity = (spellEffectOpacity: number): void =>
     settings.apply({ ...DEFAULT_APP_SETTINGS.gameViews, spellEffectOpacity });
 
-  return { setOpacity, log };
+  return { setOpacity };
 }
 
 describe('SpellEffectsController', () => {
@@ -42,10 +50,10 @@ describe('SpellEffectsController', () => {
   describe('when the scene has no spell effect alpha', () => {
     it('leaves the scene alone and warns once', () => {
       const scene: Partial<GameScene> = {};
-      const { log } = startSpellEffects(scene);
+      startSpellEffects(scene);
 
       expect(scene.spellEffectAlpha).toBeUndefined();
-      expect(log.warn).toHaveBeenCalledOnce();
+      expect(Logger.warn).toHaveBeenCalledOnce();
     });
   });
 });

@@ -1,4 +1,4 @@
-import { logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import { app } from 'electron';
 
@@ -34,7 +34,7 @@ export function readUpdateWindowDevMode(): UpdateWindowDevMode | null {
   const devMode = Object.hasOwn(DEV_MODES, value) ? DEV_MODES[value] : undefined;
   if (!devMode) {
     const known = Object.keys(DEV_MODES).join(', ');
-    logger.warn(`${UPDATE_WINDOW_DEV_VARIABLE}: unknown value ${value}, expected one of ${known}`);
+    Logger.warn(`${UPDATE_WINDOW_DEV_VARIABLE}: unknown value ${value}, expected one of ${known}`);
     return null;
   }
 

@@ -1,7 +1,7 @@
 import { BaseController } from '@page/BaseController';
 import type { GameScene } from '@page/game/GameScene';
 import type { GameSceneHook } from '@page/game/GameSceneHook';
-import type { PageLog } from '@page/log';
+import { Logger } from '@page/Logger';
 import type { PageSettings } from '@page/PageSettings';
 
 const ALPHA_PROPERTY = 'spellEffectAlpha';
@@ -21,7 +21,6 @@ export class SpellEffectsController extends BaseController {
   constructor(
     private readonly gameScene: GameSceneHook,
     private readonly settings: PageSettings,
-    private readonly log: PageLog,
   ) {
     super();
   }
@@ -49,14 +48,14 @@ export class SpellEffectsController extends BaseController {
       },
     });
     this.takenScenes.add(scene);
-    this.log.info('spell effects follow the setting', { gameAlpha });
+    Logger.info('spell effects follow the setting', { gameAlpha });
   }
 
   private warnOnce(): void {
     if (this.hasWarned) return;
 
     this.hasWarned = true;
-    this.log.warn(
+    Logger.warn(
       'the game scene has no spell effect alpha; spell effects stay as the game has them',
     );
   }

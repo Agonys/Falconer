@@ -6,7 +6,7 @@
   import Plus from '@lucide/svelte/icons/plus';
   import Trash from '@lucide/svelte/icons/trash-2';
   import Upload from '@lucide/svelte/icons/upload';
-  import { log } from '@renderer/utils/log';
+  import { Logger } from '@renderer/utils/Logger';
   import {
     decodeLootColors,
     encodeLootColors,
@@ -41,7 +41,7 @@
       isCopied = true;
       setTimeout(() => (isCopied = false), COPIED_MS);
     } catch (error) {
-      log.error('loot colour code not copied', error);
+      Logger.error('loot colour code not copied', error);
     }
   }
 

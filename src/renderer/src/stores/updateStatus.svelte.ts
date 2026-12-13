@@ -1,4 +1,4 @@
-import { log } from '@renderer/utils/log';
+import { Logger } from '@renderer/utils/Logger';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 
 /** An update found while the app runs, as main sends it; the tile row's badge shows it. */
@@ -11,7 +11,7 @@ class UpdateStatusStore {
     window.falconer.subscribe('app:update-status-changed', (status) => {
       hasChanged = true;
       this.status = status;
-      log.info('update status changed', status);
+      Logger.info('update status changed', status);
     });
 
     window.falconer
@@ -20,15 +20,15 @@ class UpdateStatusStore {
         // A change that came in meanwhile is newer.
         if (!hasChanged) this.status = status;
       })
-      .catch((error: unknown) => log.error('update status could not be loaded', error));
+      .catch((error: unknown) => Logger.error('update status could not be loaded', error));
   }
 
   /** Main asks the player to confirm first. */
   restart(): void {
-    log.info('restart to update clicked');
+    Logger.info('restart to update clicked');
     window.falconer
       .invoke('app:restart-to-update', null)
-      .catch((error: unknown) => log.error('restart to update failed', error));
+      .catch((error: unknown) => Logger.error('restart to update failed', error));
   }
 }
 

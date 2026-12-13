@@ -1,7 +1,16 @@
 import type { DevToolsClient } from '@main/game/attachDevTools';
 import { followAccount, isCharacterListUrl, isSignedOutUrl } from '@main/game/followAccount';
+import { Logger } from '@main/logging/Logger';
 import type { SiteAccount } from '@shared/views/GameViewAccount';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+beforeEach(() => {
+  for (const level of ['info', 'warn', 'error'] as const) vi.spyOn(Logger, level);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const LIST_URL = 'https://huntera.com.br/api/characters';
 const LIST_BODY = JSON.stringify({ characters: [{ name: 'Sekional' }, { name: 'Otag' }] });
@@ -16,11 +25,9 @@ function setUp(body = LIST_BODY) {
     send: vi.fn(async () => ({ body, base64Encoded: false })),
   };
   const accounts: (SiteAccount | null)[] = [];
-  const loggerRef = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   followAccount(
     { devTools, onRouteChange: (listener) => (changeRoute = listener) },
     'game view slot-1',
-    loggerRef,
     (account) => accounts.push(account),
   );
 
@@ -31,12 +38,10 @@ function setUp(body = LIST_BODY) {
     await vi.waitFor(() => undefined);
   };
 
-  const logger = loggerRef;
   return {
     devTools,
     accounts,
     loadList,
-    logger,
     emit: (method: string, params: Record<string, unknown>) => emit(method, params),
     changeRoute: (url: string) => changeRoute(url),
   };
@@ -85,7 +90,7 @@ describe("followAccount, the site's sign-in check", () => {
   const AUTH_URL = 'https://huntera.com.br/api/auth/me';
 
   it('logs why a failed check puts the page on its login form', async () => {
-    const { devTools, emit, logger } = setUp('{"error":"rate_limited"}');
+    const { devTools, emit } = setUp('{"error":"rate_limited"}');
     emit('Network.requestWillBeSent', {
       requestId: 'me',
       request: { url: AUTH_URL, method: 'GET' },
@@ -96,30 +101,30 @@ describe("followAccount, the site's sign-in check", () => {
     });
     emit('Network.loadingFinished', { requestId: 'me' });
 
-    await vi.waitFor(() => expect(logger.warn).toHaveBeenCalled());
+    await vi.waitFor(() => expect(Logger.warn).toHaveBeenCalled());
     expect(devTools.send).toHaveBeenCalledWith('Network.getResponseBody', { requestId: 'me' });
-    expect(logger.warn).toHaveBeenCalledWith(
+    expect(Logger.warn).toHaveBeenCalledWith(
       expect.stringContaining('sign-in check failed'),
       'HTTP 429, error "rate_limited", retry after 30 s',
     );
   });
 
   it('logs a check that got no answer', () => {
-    const { emit, logger } = setUp();
+    const { emit } = setUp();
     emit('Network.requestWillBeSent', {
       requestId: 'me',
       request: { url: AUTH_URL, method: 'GET' },
     });
     emit('Network.loadingFailed', { requestId: 'me', errorText: 'net::ERR_CONNECTION_RESET' });
 
-    expect(logger.warn).toHaveBeenCalledWith(
+    expect(Logger.warn).toHaveBeenCalledWith(
       expect.stringContaining('got no answer'),
       'net::ERR_CONNECTION_RESET',
     );
   });
 
   it('reads nothing of a check that passed', async () => {
-    const { devTools, emit, logger } = setUp();
+    const { devTools, emit } = setUp();
     emit('Network.requestWillBeSent', {
       requestId: 'me',
       request: { url: AUTH_URL, method: 'GET' },
@@ -129,7 +134,7 @@ describe("followAccount, the site's sign-in check", () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(devTools.send).not.toHaveBeenCalled();
-    expect(logger.warn).not.toHaveBeenCalled();
+    expect(Logger.warn).not.toHaveBeenCalled();
   });
 });
 

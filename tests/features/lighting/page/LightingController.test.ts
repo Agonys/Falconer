@@ -1,24 +1,32 @@
 import { LightingController } from '@features/lighting/page/LightingController';
 import type { GameScene } from '@page/game/GameScene';
 import { GameSceneHook } from '@page/game/GameSceneHook';
+import { Logger } from '@page/Logger';
 import { PageSettings } from '@page/PageSettings';
 import { DEFAULT_APP_SETTINGS } from '@shared/settings/AppSettings';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+beforeEach(() => {
+  for (const level of ['info', 'warn', 'error'] as const) vi.spyOn(Logger, level);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 function startLighting(scene: Partial<GameScene>) {
   const prototype = { update: () => undefined };
-  const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
-  const hook = new GameSceneHook(log);
+  const hook = new GameSceneHook();
   hook.attach(prototype);
   const settings = new PageSettings();
-  new LightingController(hook, settings, log).init();
+  new LightingController(hook, settings).init();
   Object.assign(scene, { game: { loop: {} } });
   Object.setPrototypeOf(scene, prototype);
   (scene as { update(): void }).update();
   const setLighting = (lighting: boolean): void =>
     settings.apply({ ...DEFAULT_APP_SETTINGS.gameViews, lighting });
 
-  return { setLighting, log };
+  return { setLighting };
 }
 
 describe('LightingController', () => {
@@ -44,12 +52,12 @@ describe('LightingController', () => {
   describe('when the scene has no lighting switch', () => {
     it('leaves the scene alone and warns once', () => {
       const scene: Partial<GameScene> = {};
-      const { setLighting, log } = startLighting(scene);
+      const { setLighting } = startLighting(scene);
       setLighting(false);
       setLighting(true);
 
       expect(scene.devVisualFeatures).toBeUndefined();
-      expect(log.warn).toHaveBeenCalledOnce();
+      expect(Logger.warn).toHaveBeenCalledOnce();
     });
   });
 });

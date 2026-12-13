@@ -1,5 +1,6 @@
 import type { ExitAnswer, OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
 import type { AppSettings } from '@shared/settings/AppSettings';
+import type { NotificationEventId, SoundChoice } from '@shared/settings/notificationSettings';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import type { GameViewPlacement } from '@shared/views/GameViewPlacement';
@@ -46,6 +47,18 @@ export interface InvokeChannels {
 
   /** A setting changed in the Settings window: all of them, applied to the game views and saved. */
   'overlay:save-settings': { request: AppSettings; response: undefined };
+  /** Settings → Notifications' upload button: the system's file dialog, the file copied in. */
+  'overlay:choose-sound': {
+    request: { eventId: NotificationEventId };
+    response: Extract<SoundChoice, { kind: 'custom' }> | null;
+  };
+
+  /** A custom sound's bytes, for its preview; null when it's gone. */
+  'overlay:read-sound': { request: { file: string }; response: Uint8Array | null };
+
+  /** Settings → Dev mode's test button: a sample notification with its sound. */
+  'overlay:test-notification': { request: null; response: undefined };
+
   /** "Close the app?" answered: close, and with `dontAskAgain` never ask again; or cancel. */
   'overlay:answer-exit': { request: ExitAnswer; response: undefined };
 

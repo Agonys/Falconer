@@ -26,7 +26,7 @@ const CONTINUATION_INDENT = '    ';
 const CLEAN_END = '[info] [app] session ended';
 const CRASHED_END = '[info] [app] session ended after a crash';
 
-export type LogLevel = 'info' | 'warning' | 'error';
+export type LogLevel = 'debug' | 'info' | 'warning' | 'error';
 
 // Continuation lines are indented, so a message can't pass for a line of its own.
 function createLine(level: LogLevel, source: string, message: string): string {

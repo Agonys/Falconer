@@ -1,6 +1,15 @@
 import type { GameScene } from '@page/game/GameScene';
 import { GameSceneHook, type ScenePrototype } from '@page/game/GameSceneHook';
-import { describe, expect, it, vi } from 'vitest';
+import { Logger } from '@page/Logger';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+beforeEach(() => {
+  for (const level of ['info', 'warn', 'error'] as const) vi.spyOn(Logger, level);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 type TestScene = GameScene & { update(): string; draw(): void };
 
@@ -15,9 +24,7 @@ function createSceneClass() {
 }
 
 function createHook() {
-  const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
-
-  return { hook: new GameSceneHook(log), log };
+  return { hook: new GameSceneHook() };
 }
 
 describe('GameSceneHook', () => {
@@ -73,7 +80,7 @@ describe('GameSceneHook', () => {
   describe('when a listener throws', () => {
     it('logs it, and the game’s call still runs', () => {
       const { prototype, update, createScene } = createSceneClass();
-      const { hook, log } = createHook();
+      const { hook } = createHook();
       hook.onInstance(() => {
         throw new Error('broken tweak');
       });
@@ -82,7 +89,7 @@ describe('GameSceneHook', () => {
 
       expect(result).toBe('updated');
       expect(update).toHaveBeenCalledOnce();
-      expect(log.error).toHaveBeenCalledOnce();
+      expect(Logger.error).toHaveBeenCalledOnce();
     });
   });
 

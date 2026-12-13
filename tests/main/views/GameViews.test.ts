@@ -64,8 +64,7 @@ function createGameViews({ isLoading = false } = {}) {
     cover: vi.fn((_covers: Covers) => Promise.resolve()),
     keepOnTop: vi.fn(),
   };
-  const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
-  const gameViews = new GameViews(window, logger);
+  const gameViews = new GameViews(window);
 
   return { gameViews, window, views };
 }

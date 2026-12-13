@@ -9,8 +9,7 @@ const UNLIT: AppSettings = {
 
 function createSettings(save: (settings: AppSettings) => void = () => undefined) {
   const file = { load: vi.fn(() => DEFAULT_APP_SETTINGS), save: vi.fn(save) };
-  const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
-  const settings = new Settings(file, logger);
+  const settings = new Settings(file);
   const listener = vi.fn();
   settings.onChange(listener);
 

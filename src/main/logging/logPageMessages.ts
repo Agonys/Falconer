@@ -1,6 +1,6 @@
 import { WINDOW_LOG_PREFIX } from '@shared/logging/windowLogPrefix';
 import type { WebContents } from 'electron';
-import { logger } from './logger';
+import { Logger } from './Logger';
 import { getPageName } from './pageNames';
 
 /**
@@ -18,6 +18,6 @@ export function logPageMessages(contents: WebContents): void {
 
     const text = isOurs ? message.slice(WINDOW_LOG_PREFIX.length).trimStart() : message;
     const place = !isOurs && sourceId ? ` (${sourceId}:${lineNumber})` : '';
-    logger.page(isProblem ? level : 'info', getPageName(contents), text + place);
+    Logger.page(level, getPageName(contents), text + place);
   });
 }

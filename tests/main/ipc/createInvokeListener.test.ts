@@ -1,7 +1,16 @@
 import { createInvokeListener } from '@main/ipc/createInvokeListener';
 import type { InvokeHandler } from '@main/ipc/InvokeHandler';
+import { Logger } from '@main/logging/Logger';
 import type { WebContents } from 'electron';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+beforeEach(() => {
+  for (const level of ['info', 'warn', 'error'] as const) vi.spyOn(Logger, level);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const APP_WINDOW = { id: 1 } as WebContents;
 const GAME_PAGE = { id: 2 } as WebContents;
@@ -14,12 +23,8 @@ function createPingHandler(): InvokeHandler<'app:ping'> {
   };
 }
 
-function createFakeLogger() {
-  return { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
-}
-
-function createListener(handler: InvokeHandler<'app:ping'>, logger = createFakeLogger()) {
-  return createInvokeListener('app:ping', handler, (sender) => sender.id === APP_WINDOW.id, logger);
+function createListener(handler: InvokeHandler<'app:ping'>) {
+  return createInvokeListener('app:ping', handler, (sender) => sender.id === APP_WINDOW.id);
 }
 
 describe('createInvokeListener', () => {
@@ -32,26 +37,24 @@ describe('createInvokeListener', () => {
   describe('refuses, without running the handler, and logs a warning for', () => {
     it('a request from any other web content', async () => {
       const handler = createPingHandler();
-      const logger = createFakeLogger();
-      const listener = createListener(handler, logger);
+      const listener = createListener(handler);
 
       await expect(listener({ sender: GAME_PAGE }, { sentAtMs: 10 })).rejects.toThrow(
         'app:ping: not from its window',
       );
       expect(handler.handle).not.toHaveBeenCalled();
-      expect(logger.warn).toHaveBeenCalledOnce();
+      expect(Logger.warn).toHaveBeenCalledOnce();
     });
 
     it('a request that does not match the channel', async () => {
       const handler = createPingHandler();
-      const logger = createFakeLogger();
-      const listener = createListener(handler, logger);
+      const listener = createListener(handler);
 
       await expect(listener({ sender: APP_WINDOW }, { sentAtMs: 'soon' })).rejects.toThrow(
         'app:ping: invalid request',
       );
       expect(handler.handle).not.toHaveBeenCalled();
-      expect(logger.warn).toHaveBeenCalledOnce();
+      expect(Logger.warn).toHaveBeenCalledOnce();
     });
   });
 
@@ -60,10 +63,9 @@ describe('createInvokeListener', () => {
     vi.mocked(handler.handle).mockImplementation(() => {
       throw new Error('disk full');
     });
-    const logger = createFakeLogger();
-    const listener = createListener(handler, logger);
+    const listener = createListener(handler);
 
     await expect(listener({ sender: APP_WINDOW }, { sentAtMs: 10 })).rejects.toThrow('disk full');
-    expect(logger.error).toHaveBeenCalledWith('app:ping: failed', expect.any(Error));
+    expect(Logger.error).toHaveBeenCalledWith('app:ping: failed', expect.any(Error));
   });
 });

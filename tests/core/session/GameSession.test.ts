@@ -110,4 +110,32 @@ describe('GameSession', () => {
 
     expect(state.unhandledCounts).toEqual({ 'world-effect': 2 });
   });
+
+  it('reads who heads back to the city and why from the server line', () => {
+    const state = play([
+      {
+        type: 'system-message',
+        text: 'Agonys died — heading back to the city.',
+        template: '{name} died — heading back to the city.',
+        params: { name: 'Agonys' },
+      },
+    ]);
+
+    expect(state.huntReturn).toEqual({
+      reason: 'died',
+      name: 'Agonys',
+      text: 'Agonys died — heading back to the city.',
+      count: 1,
+    });
+  });
+
+  it('reads a line without a template by its text, counts it twice, and ignores others', () => {
+    const line = {
+      type: 'system-message',
+      text: 'Out of capacity — heading back to the city.',
+    };
+    const state = play([line, { type: 'system-message', text: 'You see a rat.' }, line]);
+
+    expect(state.huntReturn).toEqual({ reason: 'capacity', name: null, text: line.text, count: 2 });
+  });
 });

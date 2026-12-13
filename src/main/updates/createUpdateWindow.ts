@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 import { namePage } from '@main/logging/pageNames';
 import { BrowserWindow } from 'electron';
 
@@ -35,7 +35,7 @@ export function createUpdateWindow(): BrowserWindow {
   // The page's own failure is logged by did-fail-load; this only keeps the rejection handled.
   loading.catch(() => undefined);
 
-  logger.info('update window created');
+  Logger.info('update window created');
 
   return window;
 }

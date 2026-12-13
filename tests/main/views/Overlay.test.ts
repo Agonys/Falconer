@@ -13,9 +13,8 @@ function createOverlay() {
     showState: vi.fn(),
   };
   const host = { getWindowBounds: vi.fn(() => WINDOW), restoreKeyboard: vi.fn() };
-  const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
 
-  return { overlay: new Overlay(page, host, logger), page, host };
+  return { overlay: new Overlay(page, host), page, host };
 }
 
 describe('Overlay', () => {

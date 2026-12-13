@@ -1,4 +1,4 @@
-import type { PageLog } from '@page/log';
+import { Logger } from '@page/Logger';
 import { getLoadedChunkUrls, importChunk } from './gameChunks';
 
 type PriceGetter = (itemId: number) => number | undefined;
@@ -43,7 +43,7 @@ export class AuctionPrices {
     return typeof price === 'number' ? price : null;
   }
 
-  find(log: PageLog): void {
+  find(): void {
     const tryFind = async (attempt: number): Promise<void> => {
       for (const url of getLoadedChunkUrls()) {
         const chunk = await importChunk(url);
@@ -53,12 +53,12 @@ export class AuctionPrices {
         if (!getter) continue;
 
         this.getter = getter;
-        log.info('auction prices found', { attempt });
+        Logger.info('auction prices found', { attempt });
         return;
       }
 
       if (attempt >= MAX_ATTEMPTS) {
-        log.warn('auction prices not found: "Auction Value" items use their NPC price');
+        Logger.warn('auction prices not found: "Auction Value" items use their NPC price');
         return;
       }
       setTimeout(() => void tryFind(attempt + 1), RETRY_MS);

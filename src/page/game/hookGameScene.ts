@@ -1,4 +1,4 @@
-import type { PageLog } from '@page/log';
+import { Logger } from '@page/Logger';
 import type { GameSceneHook, ScenePrototype } from './GameSceneHook';
 import { getLoadedChunkUrls, importChunk } from './gameChunks';
 
@@ -39,17 +39,17 @@ async function findScenePrototype(): Promise<ScenePrototype | null> {
  * Looks through the page's chunks for the world scene's class until it's there: its chunk may
  * load only once a character enters the game.
  */
-export function hookGameScene(hook: GameSceneHook, log: PageLog): void {
+export function hookGameScene(hook: GameSceneHook): void {
   const tryHook = async (attempt: number): Promise<void> => {
     const prototype = await findScenePrototype();
     if (prototype) {
       hook.attach(prototype);
-      log.info('game scene found', { attempt });
+      Logger.info('game scene found', { attempt });
       return;
     }
 
     if (attempt === WARN_AFTER_ATTEMPTS) {
-      log.warn(
+      Logger.warn(
         'game scene not found yet; floating texts, lighting and frame rate stay as the game has them',
       );
     }

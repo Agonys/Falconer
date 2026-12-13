@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { log } from '@renderer/utils/log';
+  import { Logger } from '@renderer/utils/Logger';
   import type { OverlayState } from '@shared/overlay/OverlayState';
   import { onMount } from 'svelte';
   import ArrangeCovers from './ArrangeCovers.svelte';
@@ -21,7 +21,7 @@
         // A change that came in meanwhile is newer.
         if (!hasChanged) overlayState = state;
       })
-      .catch((error: unknown) => log.error('overlay: state could not be loaded', error));
+      .catch((error: unknown) => Logger.error('overlay: state could not be loaded', error));
 
     return stopListening;
   });

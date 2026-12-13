@@ -2,7 +2,7 @@ import { BRAND_NAV_ICONS } from '@features/navIcons/page/brandNavIcons';
 import { BaseController } from '@page/BaseController';
 import { addStyles } from '@page/dom/addStyles';
 import type { DomObserver } from '@page/dom/DomObserver';
-import type { PageLog } from '@page/log';
+import { Logger } from '@page/Logger';
 import type { PageSettings } from '@page/PageSettings';
 import { getMinimizeStyles } from './getMinimizeStyles';
 import {
@@ -40,7 +40,6 @@ export class MinimizeWindowsController extends BaseController {
   constructor(
     private readonly settings: PageSettings,
     private readonly domObserver: DomObserver,
-    private readonly log: PageLog,
   ) {
     super();
   }
@@ -196,7 +195,7 @@ export class MinimizeWindowsController extends BaseController {
     try {
       return localStorage.getItem(STORAGE_KEY);
     } catch (error) {
-      this.log.warn('minimized windows not read', error);
+      Logger.warn('minimized windows not read', error);
       return null;
     }
   }
@@ -205,7 +204,7 @@ export class MinimizeWindowsController extends BaseController {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify([...this.minimized]));
     } catch (error) {
-      this.log.warn('minimized windows not saved', error);
+      Logger.warn('minimized windows not saved', error);
     }
   }
 }

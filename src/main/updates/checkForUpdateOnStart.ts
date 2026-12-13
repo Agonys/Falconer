@@ -1,6 +1,6 @@
 import { createUpdateWindowHandlers } from '@main/ipc/handlers/createUpdateWindowHandlers';
 import { registerInvokeHandlers } from '@main/ipc/registerInvokeHandlers';
-import { logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 import { confirmQuit } from '@main/views/askBeforeClosing';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import { app, type BrowserWindow } from 'electron';
@@ -23,23 +23,23 @@ const CHECKING: UpdateWindowState = { kind: 'checking' };
 function logOutcome(outcome: UpdateCheckOutcome): void {
   switch (outcome.kind) {
     case 'up-to-date':
-      logger.info('update check: up to date');
+      Logger.info('update check: up to date');
       return;
     case 'available':
-      logger.info('update check: found', outcome.version);
+      Logger.info('update check: found', outcome.version);
       return;
     case 'inactive':
-      logger.info('update check: the updater is turned off');
+      Logger.info('update check: the updater is turned off');
       return;
     case 'failed': {
       // The updater has logged the whole error just before: its first line is enough here.
       const { error } = outcome;
       const reason = error instanceof Error ? error.message.split('\n')[0] : error;
-      logger.warn('update check failed: opening the app anyway:', reason);
+      Logger.warn('update check failed: opening the app anyway:', reason);
       return;
     }
     case 'timed-out':
-      logger.warn(`update check took over ${UPDATE_CHECK_TIMEOUT_MS} ms: opening the app anyway`);
+      Logger.warn(`update check took over ${UPDATE_CHECK_TIMEOUT_MS} ms: opening the app anyway`);
       return;
   }
 }
@@ -56,11 +56,11 @@ function holdUpdateWindow(updateWindow: BrowserWindow, state: UpdateWindowState)
     updateWindow.webContents,
     createUpdateWindowHandlers({
       getState: () => state,
-      later: () => logger.info('held update window: Later pressed'),
-      install: () => logger.info('held update window: Update & restart pressed'),
+      later: () => Logger.info('held update window: Later pressed'),
+      install: () => Logger.info('held update window: Update & restart pressed'),
     }),
   );
-  logger.info(`update window held open by ${UPDATE_WINDOW_DEV_VARIABLE}: closing it quits`, state);
+  Logger.info(`update window held open by ${UPDATE_WINDOW_DEV_VARIABLE}: closing it quits`, state);
 }
 
 /**
@@ -75,7 +75,7 @@ export async function checkForUpdateOnStart(
 ): Promise<void> {
   const devMode = readUpdateWindowDevMode();
   if (!app.isPackaged && !devMode) {
-    logger.info(
+    Logger.info(
       `update check skipped: running from source (${UPDATE_WINDOW_DEV_VARIABLE}=check runs it)`,
     );
     openMainWindow();
@@ -90,14 +90,14 @@ export async function checkForUpdateOnStart(
 
   const openApp = (): void => {
     if (updateWindow.isDestroyed()) {
-      logger.info('update window was closed by the player: not opening the app');
+      Logger.info('update window was closed by the player: not opening the app');
       return;
     }
 
     // The main window first: closing the only window would quit the app.
     openMainWindow();
     updateWindow.close();
-    logger.info('update window closed');
+    Logger.info('update window closed');
     updates.checkEvery(UPDATE_CHECK_INTERVAL_MS);
   };
 
@@ -112,7 +112,7 @@ export async function checkForUpdateOnStart(
   );
 
   configureUpdater(devMode?.kind === 'check');
-  logger.info('update check started', {
+  Logger.info('update check started', {
     version: app.getVersion(),
     timeoutMs: UPDATE_CHECK_TIMEOUT_MS,
   });
@@ -138,7 +138,6 @@ export async function checkForUpdateOnStart(
       },
     },
     { showState: (state) => sendState(updateWindow, state), openApp },
-    logger,
   );
   autoUpdater.on('download-progress', ({ percent }) => startedOffer.showProgress(percent));
   offer = startedOffer;

@@ -1,7 +1,7 @@
 import { BaseController } from '@page/BaseController';
 import type { GameScene, VisualFeatures } from '@page/game/GameScene';
 import type { GameSceneHook } from '@page/game/GameSceneHook';
-import type { PageLog } from '@page/log';
+import { Logger } from '@page/Logger';
 import type { PageSettings } from '@page/PageSettings';
 
 /**
@@ -20,7 +20,6 @@ export class LightingController extends BaseController {
   constructor(
     private readonly gameScene: GameSceneHook,
     private readonly settings: PageSettings,
-    private readonly log: PageLog,
   ) {
     super();
   }
@@ -62,6 +61,6 @@ export class LightingController extends BaseController {
     if (this.hasWarned) return;
 
     this.hasWarned = true;
-    this.log.warn('the game scene has no lighting switch; lighting stays as the game has it');
+    Logger.warn('the game scene has no lighting switch; lighting stays as the game has it');
   }
 }

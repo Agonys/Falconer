@@ -1,4 +1,4 @@
-import type { Logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 import type { Session } from 'electron';
 
 /** The site's login cookie (docs/sessions-and-modes.md). */
@@ -12,7 +12,7 @@ const watched = new WeakSet<Session>();
  * the login form again. So a change to the login cookie is written at once. Only that cookie's
  * name is looked at, never its value.
  */
-export function keepSignInSaved(session: Session, name: string, logger: Logger): void {
+export function keepSignInSaved(session: Session, name: string): void {
   if (watched.has(session)) return;
 
   watched.add(session);
@@ -21,9 +21,9 @@ export function keepSignInSaved(session: Session, name: string, logger: Logger):
 
     session.cookies
       .flushStore()
-      .then(() => logger.info(`${name}: login cookie ${cause}, saved to disk`))
+      .then(() => Logger.info(`${name}: login cookie ${cause}, saved to disk`))
       .catch((error: unknown) =>
-        logger.warn(`${name}: the login cookie could not be saved`, error),
+        Logger.warn(`${name}: the login cookie could not be saved`, error),
       );
   });
 }

@@ -1,4 +1,4 @@
-import { logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 import { confirmQuit } from '@main/views/askBeforeClosing';
 import type { BrowserWindow } from 'electron';
 import { autoUpdater } from 'electron-updater';
@@ -27,7 +27,7 @@ function createSampleUpdater(isReady: boolean): BackgroundUpdater {
   return {
     check: () => Promise.resolve({ kind: 'up-to-date' }),
     download: () => (isReady ? Promise.resolve() : new Promise(() => undefined)),
-    install: () => logger.info('held update badge: restart confirmed'),
+    install: () => Logger.info('held update badge: restart confirmed'),
   };
 }
 
@@ -35,20 +35,16 @@ function createSampleUpdater(isReady: boolean): BackgroundUpdater {
 export function createBackgroundUpdates(getWindow: () => BrowserWindow | null): BackgroundUpdates {
   const devMode = readUpdateBadgeDevMode();
   const updater = devMode ? createSampleUpdater(devMode === 'ready') : electronUpdater;
-  const updates = new BackgroundUpdates(
-    updater,
-    (status) => {
-      const window = getWindow();
-      if (!window || window.isDestroyed()) return;
+  const updates = new BackgroundUpdates(updater, (status) => {
+    const window = getWindow();
+    if (!window || window.isDestroyed()) return;
 
-      window.webContents.send('app:update-status-changed', status);
-    },
-    logger,
-  );
+    window.webContents.send('app:update-status-changed', status);
+  });
   autoUpdater.on('download-progress', ({ percent }) => updates.showProgress(percent));
 
   if (devMode) {
-    logger.info(`update badge held by ${UPDATE_BADGE_DEV_VARIABLE}:`, devMode);
+    Logger.info(`update badge held by ${UPDATE_BADGE_DEV_VARIABLE}:`, devMode);
     void updates.download(SAMPLE_VERSION);
     updates.showProgress(SAMPLE_PERCENT);
   }

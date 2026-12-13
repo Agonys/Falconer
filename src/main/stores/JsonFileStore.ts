@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
-import { logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 
 /**
  * One JSON file in the data folder. Whatever is read goes through `sanitize`, which turns
@@ -18,13 +18,13 @@ export class JsonFileStore<Value> {
 
     try {
       const value = this.sanitize(JSON.parse(readFileSync(this.file, 'utf8')));
-      logger.info(`${name} loaded`, value);
+      Logger.info(`${name} loaded`, value);
 
       return value;
     } catch (error) {
       const isFirstStart = (error as NodeJS.ErrnoException).code === 'ENOENT';
-      if (isFirstStart) logger.info(`${name} not there yet: using the defaults`);
-      else logger.warn(`${name} unreadable: using the defaults`, error);
+      if (isFirstStart) Logger.info(`${name} not there yet: using the defaults`);
+      else Logger.warn(`${name} unreadable: using the defaults`, error);
 
       return this.sanitize(undefined);
     }
@@ -40,6 +40,6 @@ export class JsonFileStore<Value> {
     mkdirSync(dirname(this.file), { recursive: true });
     writeFileSync(temporaryFile, JSON.stringify(value, null, 2));
     renameSync(temporaryFile, this.file);
-    logger.info(`${basename(this.file)} saved`, value);
+    Logger.info(`${basename(this.file)} saved`, value);
   }
 }

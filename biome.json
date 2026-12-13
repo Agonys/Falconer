@@ -30,6 +30,9 @@
     "enabled": true,
     "rules": {
       "preset": "recommended",
+      "complexity": {
+        "noStaticOnlyClass": "off"
+      },
       "style": {
         "noNonNullAssertion": "error",
         "useBlockStatements": "off"

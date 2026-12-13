@@ -1,6 +1,6 @@
 <script lang="ts">
   import falconerMark from '@renderer/assets/falconer-mark.svg';
-  import { log } from '@renderer/utils/log';
+  import { Logger } from '@renderer/utils/Logger';
   import type { InvokeChannel } from '@shared/ipc/invokeChannels';
   import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
   import { onMount } from 'svelte';
@@ -22,7 +22,7 @@
         // A change that came in meanwhile is newer.
         if (!hasChanged) updateState = state;
       })
-      .catch((error: unknown) => log.error('update window: state could not be loaded', error));
+      .catch((error: unknown) => Logger.error('update window: state could not be loaded', error));
 
     return stopListening;
   });
@@ -30,7 +30,7 @@
   function answer(channel: Extract<InvokeChannel, 'update:later' | 'update:install'>): void {
     isAnswered = true;
     window.falconer.invoke(channel, null).catch((error: unknown) => {
-      log.error(`update window: ${channel} failed`, error);
+      Logger.error(`update window: ${channel} failed`, error);
       isAnswered = false;
     });
   }

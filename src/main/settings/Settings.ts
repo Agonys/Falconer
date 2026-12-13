@@ -1,4 +1,3 @@
-import type { Logger } from '@main/logging/logger';
 import type { AppSettings } from '@shared/settings/AppSettings';
 
 /** What `Settings` needs from its file. */
@@ -15,10 +14,7 @@ export class Settings {
 
   private readonly listeners: SettingsListener[] = [];
 
-  constructor(
-    private readonly file: SettingsFile,
-    private readonly logger: Logger,
-  ) {
+  constructor(private readonly file: SettingsFile) {
     this.settings = file.load();
   }
 
@@ -37,7 +33,6 @@ export class Settings {
   replace(settings: AppSettings): void {
     if (JSON.stringify(settings) === JSON.stringify(this.settings)) return;
 
-    this.logger.info('settings changed', settings);
     this.settings = settings;
     for (const listener of this.listeners) listener(settings);
     this.file.save(settings);

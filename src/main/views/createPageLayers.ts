@@ -1,9 +1,16 @@
 import { createOverlayHandlers } from '@main/ipc/handlers/createOverlayHandlers';
 import { listenToGamePages } from '@main/ipc/listenToGamePages';
 import { registerInvokeHandlers } from '@main/ipc/registerInvokeHandlers';
-import { logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
+import type { CustomSounds } from '@main/notifications/CustomSounds';
+import {
+  HuntReturnNotices,
+  type HuntReturnNotification,
+} from '@main/notifications/HuntReturnNotices';
+import { showHuntReturnNotification } from '@main/notifications/showHuntReturnNotification';
 import type { Settings } from '@main/settings/Settings';
 import type { SavedWindowSpots } from '@main/windowSpots/SavedWindowSpots';
+import { type NotificationEventId, soundVolume } from '@shared/settings/notificationSettings';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import type { BrowserWindow } from 'electron';
 import { askBeforeClosing } from './askBeforeClosing';
@@ -36,83 +43,140 @@ export function createPageLayers(
   isPackaged: boolean,
   settings: Settings,
   windowSpots: SavedWindowSpots,
+  customSounds: CustomSounds,
 ): PageLayers {
   const send: Electron.WebContents['send'] = (channel, ...payload) => {
     if (!window.isDestroyed()) window.webContents.send(channel, ...payload);
   };
+  // Whether a page above said Alt is held: the release is logged only then. It's sent anyway, since
+  // Alt may be held in the window's own page, which main doesn't hear of; the window ignores a
+  // release that changes nothing.
+  let isAltDown = false;
   const forwardKey = (from: string) => (key: GameViewKey) => {
-    logger.info(`${from}: ${describeKey(key)} → window`);
+    if (key.key === 'Alt') isAltDown = key.isDown;
+    // Alt only moves panes around (Alt-drag): worth reading while working on that, not otherwise.
+    const logKey = key.key === 'Alt' ? Logger.debug : Logger.info;
+    logKey(`${from}: ${describeKey(key)} → window`);
     send('game-views:key', key);
   };
   const letGoOfAlt = (why: string): void => {
-    logger.info(`Alt up (${why}) → window`);
+    if (isAltDown) Logger.debug(`Alt up (${why}) → window`);
+    isAltDown = false;
     send('game-views:key', { key: 'Alt', isDown: false });
   };
 
+  const bringWindowForward = (): void => {
+    if (window.isDestroyed()) return;
+    if (window.isMinimized()) window.restore();
+    window.show();
+    window.focus();
+  };
+  // The app's own sound, played by the window: the same on every system.
+  const playSound = async (eventId: NotificationEventId): Promise<void> => {
+    const { masterVolume, events } = settings.current.notifications;
+    const { sound, volume: eventVolume } = events[eventId];
+    const volume = soundVolume(masterVolume, eventVolume);
+    if (sound.kind === 'built-in') {
+      send('shell:play-sound', { kind: 'built-in', id: sound.id, volume });
+      return;
+    }
+
+    const bytes = await customSounds.read(sound.file);
+    if (bytes) send('shell:play-sound', { kind: 'bytes', bytes, volume });
+  };
+  const notifyHuntReturn = (notification: HuntReturnNotification): void => {
+    showHuntReturnNotification(notification, bringWindowForward);
+    playSound(notification.eventId).catch((error: unknown) =>
+      Logger.error(`sound for ${notification.eventId} failed`, error),
+    );
+  };
+  const huntReturnNotices = new HuntReturnNotices(
+    notifyHuntReturn,
+    (eventId) => settings.current.notifications.events[eventId].isOn,
+  );
+  // Settings → Dev mode: past the gathering, but as Notifications' switch for it says.
+  const testNotification = (): void => {
+    if (!settings.current.notifications.events.capacity.isOn) {
+      Logger.info('test notification: "Out of capacity" is off in Notifications, nothing shown');
+      return;
+    }
+
+    Logger.info('test notification asked for in Settings');
+    notifyHuntReturn({
+      title: 'Heading back to the city',
+      body: 'Out of capacity — heading back to the city. · Test',
+      slotId: '1',
+      eventId: 'capacity',
+    });
+  };
+  void customSounds.prune(settings.current);
   const overlayView = createOverlayView(window, isPackaged, forwardKey('overlay'));
   // Above the game views, below the overlay (`keepOnTop`).
   const covers = createPaneCovers(window);
   overlayView.raise();
-  const gameViews = new GameViews(
-    {
-      createView: (slotId) => {
-        const view = createGameView(window, slotId, isPackaged, {
-          onClick: () => send('game-views:focused', { slotId }),
-          onKey: forwardKey(`game view ${slotId}`),
-          onCharacter: (character) => send('game-views:character', { slotId, character }),
-          onAccount: (account) => send('game-views:account', { slotId, account }),
-          getTweaksState: () => ({
-            settings: settings.current.gameViews,
-            windowSpots: windowSpots.current,
-          }),
-        });
-        covers.raise();
-        overlayView.raise();
+  const gameViews = new GameViews({
+    createView: (slotId) => {
+      const view = createGameView(window, slotId, isPackaged, {
+        onClick: () => send('game-views:focused', { slotId }),
+        onKey: forwardKey(`game view ${slotId}`),
+        onCharacter: (character) => send('game-views:character', { slotId, character }),
+        onAccount: (account) => send('game-views:account', { slotId, account }),
+        onHuntReturn: (line, characterName, huntName) =>
+          huntReturnNotices.add(slotId, characterName, line, huntName),
+        getTweaksState: () => ({
+          settings: settings.current.gameViews,
+          windowSpots: windowSpots.current,
+        }),
+      });
+      covers.raise();
+      overlayView.raise();
 
-        return view;
-      },
-      focusShell: () => window.webContents.focus(),
-      cover: (plan) => covers.show(plan),
-      keepOnTop: () => {
-        covers.raise();
-        overlayView.raise();
-      },
+      return view;
     },
-    logger,
-  );
-  const overlay = new Overlay(
-    overlayView,
-    {
-      getWindowBounds: () => {
-        const { width, height } = window.getContentBounds();
-
-        return { x: 0, y: 0, width, height };
-      },
-      restoreKeyboard: () => gameViews.refocus(),
+    focusShell: () => window.webContents.focus(),
+    cover: (plan) => covers.show(plan),
+    keepOnTop: () => {
+      covers.raise();
+      overlayView.raise();
     },
-    logger,
-  );
+  });
+  const overlay = new Overlay(overlayView, {
+    getWindowBounds: () => {
+      const { width, height } = window.getContentBounds();
 
-  const exitQuestion = askBeforeClosing(window, overlay, settings, logger);
+      return { x: 0, y: 0, width, height };
+    },
+    restoreKeyboard: () => gameViews.refocus(),
+  });
+
+  const exitQuestion = askBeforeClosing(window, overlay, settings);
 
   registerInvokeHandlers(
     overlayView.page,
-    createOverlayHandlers(overlay, settings, {
-      closeSettings: () => send('shell:settings-closed', null),
-      swapPanes: (swap) => {
-        logger.info('overlay: panes swapped', swap);
-        send('shell:panes-swapped', swap);
+    createOverlayHandlers(
+      overlay,
+      settings,
+      {
+        closeSettings: () => send('shell:settings-closed', null),
+        swapPanes: (swap) => {
+          Logger.info('overlay: panes swapped', swap);
+          send('shell:panes-swapped', swap);
+        },
+        answerExit: (answer) => exitQuestion.answer(answer),
+        testNotification,
       },
-      answerExit: (answer) => exitQuestion.answer(answer),
-    }),
+      { window, customSounds },
+    ),
   );
 
-  settings.onChange((changed) => gameViews.applySettings(changed.gameViews));
+  settings.onChange((changed) => {
+    gameViews.applySettings(changed.gameViews);
+    void customSounds.prune(changed);
+  });
   windowSpots.onChange((spots) => gameViews.applyWindowSpots(spots));
   const stopListening = listenToGamePages(
     (pageId) => gameViews.ownsPage(pageId),
     (save) => windowSpots.save(save),
-    logger,
   );
   window.on('resize', () => overlay.fitWindow());
   // The key-up goes to another program: letting go of the window counts as letting go of Alt.

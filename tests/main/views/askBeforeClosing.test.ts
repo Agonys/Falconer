@@ -19,14 +19,12 @@ function setUp() {
     }),
     stopAskingToClose: vi.fn(),
   };
-  const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   const file = { load: () => DEFAULT_APP_SETTINGS, save: vi.fn() };
-  const settings = new Settings(file, logger);
+  const settings = new Settings(file);
   const question = askBeforeClosing(
     window as unknown as BrowserWindow,
     overlay as unknown as Overlay,
     settings,
-    logger,
   );
   const close = () => {
     const event = { preventDefault: vi.fn() };

@@ -1,4 +1,4 @@
-import type { Logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateCheckOutcome } from './checkForUpdate';
 
@@ -30,7 +30,6 @@ export class BackgroundUpdates {
   constructor(
     private readonly updater: BackgroundUpdater,
     private readonly showStatus: (status: AppUpdateStatus) => void,
-    private readonly logger: Logger,
   ) {}
 
   get currentStatus(): AppUpdateStatus {
@@ -61,17 +60,17 @@ export class BackgroundUpdates {
   /** The start just checked, so the first check waits a whole interval. */
   checkEvery(intervalMs: number): void {
     setInterval(() => void this.check(), intervalMs);
-    this.logger.info('update checks while running: every', `${intervalMs / 60_000} min`);
+    Logger.info('update checks while running: every', `${intervalMs / 60_000} min`);
   }
 
   async check(): Promise<void> {
     if (this.isChecking) {
-      this.logger.warn('update check skipped: the last one is still running');
+      Logger.warn('update check skipped: the last one is still running');
       return;
     }
 
     if (this.status.kind !== 'none') {
-      this.logger.info(`update check skipped: ${this.status.version} is ${this.status.kind}`);
+      Logger.info(`update check skipped: ${this.status.version} is ${this.status.kind}`);
       return;
     }
 
@@ -83,38 +82,35 @@ export class BackgroundUpdates {
 
     try {
       await this.download(outcome.version);
-      this.logger.info(
-        'update downloaded while running: the badge offers a restart',
-        outcome.version,
-      );
+      Logger.info('update downloaded while running: the badge offers a restart', outcome.version);
     } catch (error) {
-      this.logger.warn('update download failed: the next check tries again:', describeError(error));
+      Logger.warn('update download failed: the next check tries again:', describeError(error));
     }
   }
 
   install(): void {
     if (this.status.kind !== 'ready') {
-      this.logger.warn('restart to update asked with nothing downloaded: ignored');
+      Logger.warn('restart to update asked with nothing downloaded: ignored');
       return;
     }
 
-    this.logger.info('restart to update: installing', this.status.version);
+    Logger.info('restart to update: installing', this.status.version);
     this.updater.install();
   }
 
   private logOutcome(outcome: UpdateCheckOutcome): void {
     if (outcome.kind === 'available') {
-      this.logger.info('update check while running: found', outcome.version);
+      Logger.info('update check while running: found', outcome.version);
       return;
     }
 
     if (outcome.kind === 'failed') {
       const reason = describeError(outcome.error);
-      this.logger.warn('update check while running failed: trying again later:', reason);
+      Logger.warn('update check while running failed: trying again later:', reason);
       return;
     }
 
-    this.logger.info('update check while running:', outcome.kind);
+    Logger.info('update check while running:', outcome.kind);
   }
 
   private setStatus(status: AppUpdateStatus): void {

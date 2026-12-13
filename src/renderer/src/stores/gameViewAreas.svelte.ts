@@ -1,5 +1,5 @@
 import { workspace } from '@renderer/stores/workspace.svelte';
-import { log } from '@renderer/utils/log';
+import { Logger } from '@renderer/utils/Logger';
 import type { GameViewPlacement, ViewBounds } from '@shared/views/GameViewPlacement';
 import type { Attachment } from 'svelte/attachments';
 import { SvelteMap } from 'svelte/reactivity';
@@ -69,7 +69,7 @@ class GameViewAreas {
     this.lastSent = message;
     window.falconer
       .invoke('game-views:place', placements)
-      .catch((error: unknown) => log.error('game views could not be placed', placements, error));
+      .catch((error: unknown) => Logger.error('game views could not be placed', placements, error));
   }
 }
 
@@ -81,7 +81,9 @@ export function syncKeyboard(): void {
   const slotId = workspace.focusedSlotId;
   window.falconer
     .invoke('game-views:focus', { slotId })
-    .catch((error: unknown) => log.error('the keyboard could not follow the focus', slotId, error));
+    .catch((error: unknown) =>
+      Logger.error('the keyboard could not follow the focus', slotId, error),
+    );
 }
 
 export const gameViewAreas = new GameViewAreas();

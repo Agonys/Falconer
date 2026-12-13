@@ -1,4 +1,4 @@
-import type { Logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 import type { WebContents } from 'electron';
 import type { DevToolsPage } from './PageTap';
 
@@ -15,7 +15,7 @@ export interface DevToolsClient extends DevToolsPage {
  * The page's network events through Electron's debugger, the same DevTools protocol a DevTools
  * window uses. The page can't see it. Attached on the first `listen`.
  */
-export function attachDevTools(page: WebContents, name: string, logger: Logger): DevToolsClient {
+export function attachDevTools(page: WebContents, name: string): DevToolsClient {
   const listeners: DevToolsListener[] = [];
   let isAttached = false;
 
@@ -24,7 +24,7 @@ export function attachDevTools(page: WebContents, name: string, logger: Logger):
     try {
       devTools.attach(PROTOCOL_VERSION);
     } catch (error) {
-      logger.error(`${name}: the debugger could not attach, the game can't be read`, error);
+      Logger.error(`${name}: the debugger could not attach, the game can't be read`, error);
       return;
     }
 
@@ -32,10 +32,10 @@ export function attachDevTools(page: WebContents, name: string, logger: Logger):
       for (const listener of listeners) listener(method, params ?? {});
     });
     devTools.on('detach', (_event, reason) => {
-      logger.warn(`${name}: the debugger detached (${reason}), the game can't be read`);
+      Logger.warn(`${name}: the debugger detached (${reason}), the game can't be read`);
     });
     devTools.sendCommand('Network.enable').catch((error: unknown) => {
-      logger.error(`${name}: the page's network events could not be turned on`, error);
+      Logger.error(`${name}: the page's network events could not be turned on`, error);
     });
   };
 

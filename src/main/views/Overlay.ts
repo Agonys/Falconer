@@ -1,4 +1,4 @@
-import type { Logger } from '@main/logging/logger';
+import { Logger } from '@main/logging/Logger';
 import type { OverlayState } from '@shared/overlay/OverlayState';
 import type { ViewBounds } from '@shared/views/GameViewPlacement';
 
@@ -36,7 +36,6 @@ export class Overlay {
   constructor(
     private readonly page: OverlayPage,
     private readonly host: OverlayHost,
-    private readonly logger: Logger,
   ) {}
 
   get currentState(): OverlayState {
@@ -65,8 +64,11 @@ export class Overlay {
   }
 
   private apply(state: OverlayState): void {
-    if (state.kind !== this.state.kind)
-      this.logger.info(`overlay: ${this.state.kind} → ${state.kind}`);
+    if (state.kind !== this.state.kind) {
+      // Arranging comes and goes with Alt: only worth reading while working on it.
+      const isArranging = state.kind === 'arrange' || this.state.kind === 'arrange';
+      (isArranging ? Logger.debug : Logger.info)(`overlay: ${this.state.kind} → ${state.kind}`);
+    }
     this.state = state;
     this.page.showState(state);
 

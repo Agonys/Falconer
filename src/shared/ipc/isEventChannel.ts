@@ -11,6 +11,7 @@ const EVENT_CHANNEL_NAMES: Record<EventChannel, true> = {
   'overlay:state-changed': true,
   'shell:settings-closed': true,
   'shell:panes-swapped': true,
+  'shell:play-sound': true,
 };
 
 export function isEventChannel(name: string): name is EventChannel {

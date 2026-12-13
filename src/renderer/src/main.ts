@@ -2,7 +2,7 @@ import './app.css';
 
 import { updateStatus } from '@renderer/stores/updateStatus.svelte';
 import { workspace } from '@renderer/stores/workspace.svelte';
-import { log } from '@renderer/utils/log';
+import { Logger } from '@renderer/utils/Logger';
 import { DEFAULT_WORKSPACE_PREFERENCES } from '@shared/workspace/WorkspacePreferences';
 import { mount } from 'svelte';
 import App from './App.svelte';
@@ -12,7 +12,7 @@ async function loadWorkspacePreferences() {
   try {
     return await window.falconer.invoke('workspace:load', null);
   } catch (error) {
-    log.error('workspace could not be loaded: using the defaults', error);
+    Logger.error('workspace could not be loaded: using the defaults', error);
 
     return DEFAULT_WORKSPACE_PREFERENCES;
   }
@@ -20,7 +20,7 @@ async function loadWorkspacePreferences() {
 
 /** Puts back the remembered layout and rail first, so the window never draws the defaults. */
 async function start(): Promise<void> {
-  log.info('window starting');
+  Logger.info('window starting');
 
   const target = document.getElementById('app');
   if (!target) throw new Error('No #app element');
@@ -28,7 +28,7 @@ async function start(): Promise<void> {
   workspace.restore(await loadWorkspacePreferences());
   updateStatus.follow();
   mount(App, { target });
-  log.info('window ready');
+  Logger.info('window ready');
 }
 
-start().catch((error: unknown) => log.error('window failed to start', error));
+start().catch((error: unknown) => Logger.error('window failed to start', error));
