@@ -10,6 +10,7 @@ const VALID_GAME_VIEWS = {
   spellEffectOpacity: 70,
   rememberWindowPositions: true,
   minimizeButtons: true,
+  huntLootList: false,
   simpleNavIcons: false,
   frameRateLimit: 30,
   showFrameRate: false,

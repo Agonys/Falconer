@@ -1,5 +1,6 @@
 import { FloatingTextsController } from '@features/floatingTexts/page/FloatingTextsController';
 import { FrameRateController } from '@features/frameRate/page/FrameRateController';
+import { HuntLootListController } from '@features/huntLoot/page/HuntLootListController';
 import { LightingController } from '@features/lighting/page/LightingController';
 import { LootColorsController } from '@features/lootColors/page/LootColorsController';
 import { MinimizeWindowsController } from '@features/minimizeWindows/page/MinimizeWindowsController';
@@ -60,6 +61,7 @@ function start(): void {
     new TwitchKeepPlayingController(),
     new PortraitController(domObserver),
     new LootColorsController(pageSettings, domObserver, gameState, auctionPrices),
+    new HuntLootListController(pageSettings, domObserver),
   ]);
   Logger.info('started:', registry.names.join(', '));
 }

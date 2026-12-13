@@ -22,9 +22,12 @@
   interface Props {
     settings: LootColorSettings;
     onChange(change: Partial<LootColorSettings>): void;
+    /** A hunt's possible loot as Multiview had it (a game view setting of its own). */
+    huntLootList: boolean;
+    onHuntLootList(isOn: boolean): void;
   }
 
-  let { settings, onChange }: Props = $props();
+  let { settings, onChange, huntLootList, onHuntLootList }: Props = $props();
 
   const textButton =
     'flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-line-strong bg-surface px-2.5 text-xs text-ink hover:border-focus disabled:pointer-events-none disabled:opacity-40';
@@ -94,6 +97,15 @@
     onChange({ rules: [...settings.rules, rule] });
   }
 </script>
+
+<SettingsSection title="Hunt loot list">
+  <ToggleSetting
+    title="Simpler loot list"
+    description="In a hunt's possible loot, clicking a row toggles Take (rows not taken are dimmed), the rarity sits under the name, and Sell, Depot and Guild buttons replace the dispatch dropdown. Clicking the chosen one again sets it back to Don't dispatch."
+    isOn={huntLootList}
+    onToggle={onHuntLootList}
+  />
+</SettingsSection>
 
 <SettingsSection title="Inventory">
   <ToggleSetting

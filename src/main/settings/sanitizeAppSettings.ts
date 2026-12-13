@@ -18,6 +18,7 @@ function sanitizeGameViewSettings(stored: unknown): GameViewSettings {
     spellEffectOpacity,
     rememberWindowPositions,
     minimizeButtons,
+    huntLootList,
     simpleNavIcons,
     frameRateLimit,
     showFrameRate,
@@ -38,6 +39,7 @@ function sanitizeGameViewSettings(stored: unknown): GameViewSettings {
         : defaults.rememberWindowPositions,
     minimizeButtons:
       typeof minimizeButtons === 'boolean' ? minimizeButtons : defaults.minimizeButtons,
+    huntLootList: typeof huntLootList === 'boolean' ? huntLootList : defaults.huntLootList,
     simpleNavIcons: typeof simpleNavIcons === 'boolean' ? simpleNavIcons : defaults.simpleNavIcons,
     frameRateLimit: isFrameRateLimit(frameRateLimit) ? frameRateLimit : defaults.frameRateLimit,
     showFrameRate: typeof showFrameRate === 'boolean' ? showFrameRate : defaults.showFrameRate,

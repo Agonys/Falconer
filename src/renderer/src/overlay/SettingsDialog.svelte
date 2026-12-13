@@ -163,7 +163,12 @@
           onSimpleNavIconsChange={(simpleNavIcons) => changeGameViews({ simpleNavIcons })}
         />
       {:else if settings && openPageId === 'loot'}
-        <LootSettingsPage settings={settings.gameViews.lootColors} onChange={changeLootColors} />
+        <LootSettingsPage
+          settings={settings.gameViews.lootColors}
+          onChange={changeLootColors}
+          huntLootList={settings.gameViews.huntLootList}
+          onHuntLootList={(huntLootList) => changeGameViews({ huntLootList })}
+        />
       {:else if settings && openPageId === 'notifications'}
         <NotificationsSettingsPage
           settings={settings.notifications}
