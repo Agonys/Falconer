@@ -14,10 +14,12 @@ draws, never what it sends.
   code can be reached through its chunks. Main sends the settings and the window spots in
   (`window.falconerPage.applySettings`, `applyWindowSpots`); the log reads the page's console
   (`[falconer] tweaks: …` lines under `game view slot-N`).
-- The page's one message back is a window it moved: the game view's preload (`preload/game.ts`)
-  puts only `falconerGame.saveWindowSpot` on the site's pages, which sends
-  `game-page:save-window-spot`. Main (`listenToGamePages`) takes it only from a game view and only
-  for a known window with a valid spot, logging anything else.
+- The page's messages back: the game view's preload (`preload/game.ts`) puts only
+  `falconerGame.saveWindowSpot` and `showPortrait` on the site's pages. A window it moved sends
+  `game-page:save-window-spot`; main (`listenToGamePages`) takes it only from a game view and only
+  for a known window with a valid spot. The portrait sends `game-page:portrait`; the game view
+  takes it only from its own main frame and only as a PNG data URL of a sensible size
+  (`isPortrait`). Anything else is refused and logged.
 - `Registry` starts each tweak (a `BaseController`); one that throws is logged and left out.
 
 ## Settings
@@ -243,4 +245,23 @@ ranges in settings.json for every game view instead of a window in each page.
   `decodeLootColors`). Export copies it; Import opens a field whose Confirm replaces the ranges
   (Escape or Cancel closes it). A code that doesn't read, or with more than 12 ranges, is
   refused. The switch isn't in the code. Kept small: the Loot page will hold more sections.
+- Read only: nothing is sent to the game.
+
+## Portrait
+
+The top bar's tile shows the character as the game draws it in its header (`#header-portrait
+canvas`, 88×88, transparent), in place of the vocation's letters (`portrait/page/`).
+
+- **Read with `toDataURL`**, a PNG of about 2 kB. The game draws it once and again only when the
+  outfit or its colours change, which is done in character details (`section.outfit-window`).
+- **When it's read:** canvas pixels don't show in the DOM, so a MutationObserver can't see a new
+  drawing. The canvas is in the page before the game draws in it, so once it's there it's read
+  every 0.5 s until it holds a drawing (at most 5 min): that's the portrait once the game is
+  loaded. After that, read when character details closes (its `hidden` comes back) and on any
+  click inside it, each time at 0.3, 1.5 and 4 s, as the game may draw a moment later. Only a
+  portrait that changed, and not a blank canvas, is sent.
+- Another name in the header (back through the character list on the same canvas) reads it again
+  at 0.3, 1.5 and 4 s.
+- The window keeps it per slot, through leaving and coming back; another character entering drops
+  it until their own comes, with the letters meanwhile.
 - Read only: nothing is sent to the game.

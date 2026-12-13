@@ -4,6 +4,7 @@ import { LightingController } from '@features/lighting/page/LightingController';
 import { LootColorsController } from '@features/lootColors/page/LootColorsController';
 import { MinimizeWindowsController } from '@features/minimizeWindows/page/MinimizeWindowsController';
 import { NavIconsController } from '@features/navIcons/page/NavIconsController';
+import { PortraitController } from '@features/portrait/page/PortraitController';
 import { SpellEffectsController } from '@features/spellEffects/page/SpellEffectsController';
 import { TopBarController } from '@features/topBar/page/TopBarController';
 import { TwitchKeepPlayingController } from '@features/twitchPlayer/page/TwitchKeepPlayingController';
@@ -57,6 +58,7 @@ function start(): void {
     new NavIconsController(pageSettings),
     new TopBarController(pageSettings, domObserver, gameState),
     new TwitchKeepPlayingController(),
+    new PortraitController(domObserver),
     new LootColorsController(pageSettings, domObserver, gameState, auctionPrices),
   ]);
   Logger.info('started:', registry.names.join(', '));

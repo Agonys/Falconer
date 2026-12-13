@@ -20,6 +20,9 @@ export interface EventChannels {
   /** The account in this slot's page: its last character from the site's list, or signed out. */
   'game-views:account': GameViewAccount;
 
+  /** The character's portrait in this slot's game page, as the game drew it (a PNG data URL). */
+  'game-views:portrait': { slotId: string; portrait: string };
+
   /** F1–F4 and Alt from a game page that has the keyboard. */
   'game-views:key': GameViewKey;
 

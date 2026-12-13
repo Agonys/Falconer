@@ -7,9 +7,11 @@ import { keepSignInSaved } from '@main/game/keepSignInSaved';
 import { type PageTweaksState, runPageTweaks } from '@main/game/runPageTweaks';
 import { Logger } from '@main/logging/Logger';
 import { namePage } from '@main/logging/pageNames';
+import { PORTRAIT_CHANNEL } from '@shared/ipc/gamePageChannels';
 import type { SiteAccount } from '@shared/views/GameViewAccount';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
+import { isPortrait } from '@shared/views/portrait';
 import { type BrowserWindow, shell, WebContentsView } from 'electron';
 import type { GameView } from './GameViews';
 import { addDevToolsHotkey, forwardShellKeys } from './shellKeys';
@@ -64,6 +66,8 @@ export interface GameViewEvents {
   onHuntReturn(line: HuntReturn, characterName: string, huntName: string | null): void;
   /** The account's last character from the site's list, or null once signed out. */
   onAccount(account: SiteAccount | null): void;
+  /** The character's portrait, as the game drew it in its header (a PNG data URL). */
+  onPortrait(portrait: string): void;
   /** What the page's tweaks start with. */
   getTweaksState(): Omit<PageTweaksState, 'zoom'>;
 }
@@ -82,7 +86,7 @@ export function createGameView(
   const view = new WebContentsView({
     webPreferences: {
       partition: `persist:${slotId}`,
-      // Only `falconerGame.saveWindowSpot`, on the site (docs/page-tweaks.md).
+      // Only `falconerGame.saveWindowSpot` and `showPortrait`, on the site (docs/page-tweaks.md).
       preload: join(__dirname, '../preload/game.js'),
       sandbox: true,
       contextIsolation: true,
@@ -96,6 +100,15 @@ export function createGameView(
   });
   const { webContents } = view;
   namePage(webContents, `game view ${slotId}`);
+  // This page's own messages only: the slot is known without asking which page sent it.
+  webContents.ipc.on(PORTRAIT_CHANNEL, (event, portrait: unknown) => {
+    if (event.senderFrame !== webContents.mainFrame || !isPortrait(portrait)) {
+      Logger.warn(`${PORTRAIT_CHANNEL}: refused, not a portrait from game view ${slotId}`);
+      return;
+    }
+    Logger.info(`game view ${slotId}: portrait updated`);
+    events.onPortrait(portrait);
+  });
   view.setBackgroundColor(BACKGROUND_COLOR);
   view.setVisible(false);
   window.contentView.addChildView(view);

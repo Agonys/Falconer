@@ -64,6 +64,10 @@ export class Workspace {
 
   /** What each slot's game page last said, for the slots in the game (`showInGameCharacter`). */
   inGame = $state<Record<string, InGameCharacter>>({});
+  /** Each slot's portrait as its game page drew it (a PNG data URL), until another character enters. */
+  portraits = $state<Record<string, string>>({});
+  /** Whose portrait each slot holds; null when it came before the page said who's in the game. */
+  private portraitNames: Record<string, string | null> = {};
 
   /** Only the player collapses the rail; no layout does it for them. */
   isRailCollapsed = $state(false);
@@ -358,6 +362,12 @@ export class Workspace {
     return [...slotIds].sort((first, second) => tileIndex(first) - tileIndex(second));
   }
 
+  /** The game page drew the character, on entering or after an outfit change. */
+  showPortrait(slotId: string, portrait: string): void {
+    this.portraits[slotId] = portrait;
+    this.portraitNames[slotId] = this.inGame[slotId]?.name ?? null;
+  }
+
   /**
    * The slot's game page says who is in the game and how they are: its tile shows that. Leaving
    * keeps the last name shown, as the tile still stands for that account.
@@ -371,8 +381,13 @@ export class Workspace {
     }
 
     this.inGame[slotId] = inGame;
-    if (!wasInGame || wasInGame.name !== inGame.name)
+    if (!wasInGame || wasInGame.name !== inGame.name) {
       Logger.info(`${slotId}: in game as ${inGame.name}`);
+      // Someone else: their portrait comes once their page draws it. The same character back keeps it.
+      const holder = this.portraitNames[slotId];
+      if (holder === null) this.portraitNames[slotId] = inGame.name;
+      else if (holder !== inGame.name) delete this.portraits[slotId];
+    }
 
     const slot = this.getSlot(slotId);
     // Played from the site's page: the slot now has a character, on the same native view.

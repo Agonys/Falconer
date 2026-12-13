@@ -121,6 +121,7 @@ export function createPageLayers(
         onKey: forwardKey(`game view ${slotId}`),
         onCharacter: (character) => send('game-views:character', { slotId, character }),
         onAccount: (account) => send('game-views:account', { slotId, account }),
+        onPortrait: (portrait) => send('game-views:portrait', { slotId, portrait }),
         onHuntReturn: (line, characterName, huntName) =>
           huntReturnNotices.add(slotId, characterName, line, huntName),
         getTweaksState: () => ({

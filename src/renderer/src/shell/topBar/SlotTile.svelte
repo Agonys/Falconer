@@ -81,7 +81,14 @@
         .join(', ')}
       onclick={() => workspace.focusSlot(slot.id)}
     >
-      <span class={portraitClass}>{abbreviateVocation(character.vocation)}</span>
+      <span class={portraitClass}>
+        {#if workspace.portraits[slot.id]}
+          <!-- The game's own drawing, scaled in whole pixels like the game does. -->
+          <img src={workspace.portraits[slot.id]} alt="" class="size-full [image-rendering:pixelated]" />
+        {:else}
+          {abbreviateVocation(character.vocation)}
+        {/if}
+      </span>
       <span class={textColumnClass}>
         <span class={nameClass}>{character.name}</span>
         {#if character.level !== null}
