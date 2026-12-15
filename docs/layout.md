@@ -68,6 +68,8 @@ pane at a time has the **focus**: a coloured frame, and the same colour on its t
 - Full size is only for now: `workspace.json` keeps the layout it came from, so a restart opens
   that. Picking that layout in the picker is the same as Ctrl+`; picking another leaves full size
   behind. A tile drag or an Alt swap meanwhile shows in the layout it goes back to.
+- **Ctrl+R** loads the selected tile's game page again (the physical key counts). Nothing while
+  an Insight page is open, since no tile is selected then.
 - Like F1–F4, these work wherever the keyboard is (game views and the overlay pass them on), but
   not while Settings is open. One shared function reads them (`readShellShortcut`). The game
   itself uses none of them. Ctrl+5 (Multiview's Live page) has no counterpart yet.
@@ -153,13 +155,17 @@ keeps F12 for DevTools.
 
 Top to bottom:
 
-| Group                                                                    | Focused pane is minimal                                              | Focused pane is regular                                                                                                   |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Insight** (Session, Drops, Analysis, Loot presets)                     | Opens in the pane                                                    | 1 pane: a side panel next to the game. 2/4 panes: the pane shows it instead of the game (the game stays loaded behind it) |
-| **Game** (Game, Hunt, Prey, Guild, Bestiary, Cyclopedia, Market, Social) | Our screens; **Game** greyed out                                     | **Game**: the page itself. Our screens greyed out (they're in the game)                                                   |
-| **Party** (bottom)                                                       | Live, all characters, in the game's party order (not the tile order) | Same                                                                                                                      |
+| Group                                                                    | Focused pane is minimal                                              | Focused pane is regular                                                 |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **Insight** (Overview, Drops, Analysis, Loot presets)                    | A page of its own, in place of the panes (below)                     | Same                                                                    |
+| **Game** (Game, Hunt, Prey, Guild, Bestiary, Cyclopedia, Market, Social) | Our screens; **Game** greyed out                                     | **Game**: the page itself. Our screens greyed out (they're in the game) |
+| **Party** (bottom)                                                       | Live, all characters, in the game's party order (not the tile order) | Same                                                                    |
 
-Insight is on top because it's the same in both modes. The Game group always lists every item and
+**Insight is a separate page, not a character's view.** It's about every character at once, so
+it opens in place of the whole pane area, whatever the layout; the game pages stay loaded and
+hidden behind it (the keyboard goes to the window). A tile, F1–F4, Ctrl+1–4, a layout change, a
+Game item, × or Escape goes back to the panes as they were. The Game group isn't highlighted
+while it's open. Insight is on top because it's the same in both modes. The Game group always lists every item and
 greys out the ones the focused character's mode can't use (hover says why), so the rail never
 changes size or moves the party when focus moves between a minimal and a regular pane.
 
@@ -188,8 +194,8 @@ for now: settings are ported from the current app later, with the features they 
 - **Native views.** A regular character's game page is a `WebContentsView`, drawn above the
   window's page. The window marks the area the page covers in its pane, measures it
   (`ResizeObserver`, and again whenever the panes change) and sends the rectangles; main places
-  one view per regular character (`GameViews`). A regular character off screen, or behind an
-  Insight view in 2/4 panes, keeps its page loaded and hidden; a character switched to minimal
+  one view per regular character (`GameViews`). A regular character off screen, or behind the
+  Insight page, keeps its page loaded and hidden; a character switched to minimal
   closes it. The focus frame is drawn _around_ the view (padding), never over it.
 - **Focus and keys with native views.** A click in a game page (`before-mouse-event`, not the
   `focus` event: a page also takes the keyboard by itself when it loads) focuses its pane. The

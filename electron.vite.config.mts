@@ -73,8 +73,13 @@ export default defineConfig({
     // Sandboxed preloads must be CommonJS.
     build: {
       rollupOptions: {
-        // The app's own pages, and the game views' (send only, docs/page-tweaks.md).
-        input: { index: resolve('src/preload/index.ts'), game: resolve('src/preload/game.ts') },
+        // The app's own pages, the game views' (send only, docs/page-tweaks.md), the Twitch player's.
+        input: {
+          index: resolve('src/preload/index.ts'),
+          game: resolve('src/preload/game.ts'),
+          // Minimal mode's Twitch player (`TwitchPlayer`).
+          twitchPlayer: resolve('src/preload/twitchPlayer.ts'),
+        },
         output: { format: 'cjs', entryFileNames: '[name].js' },
       },
     },

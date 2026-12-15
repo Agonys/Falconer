@@ -1,7 +1,7 @@
 import { Logger } from '@main/logging/Logger';
 import type { Settings } from '@main/settings/Settings';
 import type { ExitAnswer } from '@shared/overlay/OverlayState';
-import type { BrowserWindow } from 'electron';
+import { app, type BrowserWindow } from 'electron';
 import type { Overlay } from './Overlay';
 
 /** Set by a quit the player already asked for (Restart to update): nothing more to confirm. */
@@ -14,6 +14,8 @@ export function confirmQuit(): void {
 
 export interface ExitQuestion {
   answer(answer: ExitAnswer): void;
+  /** Settings' "Restart now": the same close, with the app opening again once it's gone. */
+  restart(): void;
 }
 
 /**
@@ -25,21 +27,38 @@ export function askBeforeClosing(
   window: BrowserWindow,
   overlay: Overlay,
   settings: Settings,
+  relaunch: () => void = () => app.relaunch(),
 ): ExitQuestion {
+  /** Set by "Restart now" until the close goes ahead or is cancelled. */
+  let isRestartAsked = false;
+
   window.on('close', (event) => {
-    if (isQuitConfirmed || !settings.current.general.askBeforeClosing) return;
+    if (isQuitConfirmed || !settings.current.general.askBeforeClosing) {
+      if (isRestartAsked) {
+        Logger.info('restarting: the app opens again once closed');
+        relaunch();
+      }
+      return;
+    }
 
     event.preventDefault();
     if (overlay.currentState.kind === 'exit') return;
 
-    Logger.info('close asked: "Close the app?"');
-    overlay.askToClose();
+    Logger.info(
+      isRestartAsked ? 'restart asked: "Restart the app?"' : 'close asked: "Close the app?"',
+    );
+    overlay.askToClose(isRestartAsked);
   });
 
   return {
+    restart() {
+      isRestartAsked = true;
+      window.close();
+    },
     answer({ shouldClose, dontAskAgain }) {
       if (!shouldClose) {
-        Logger.info('close cancelled');
+        Logger.info(isRestartAsked ? 'restart cancelled' : 'close cancelled');
+        isRestartAsked = false;
         overlay.stopAskingToClose();
         return;
       }

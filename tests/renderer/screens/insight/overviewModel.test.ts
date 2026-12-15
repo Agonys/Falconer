@@ -1,0 +1,116 @@
+import {
+  groupByParty,
+  longestTally,
+  type OverviewCharacter,
+  partyExperience,
+  perHour,
+} from '@renderer/screens/insight/overview/overviewModel';
+import type {
+  InGameCharacter,
+  InGameHunt,
+  InGamePartyMember,
+} from '@shared/views/GameViewCharacter';
+import { buildCharacter } from '@tests/renderer/support/buildCharacter';
+import { describe, expect, it } from 'vitest';
+
+function member(id: number): InGamePartyMember {
+  return {
+    id,
+    name: `m${id}`,
+    level: 1,
+    vocation: 'knight',
+    healthPercent: 100,
+    manaPercent: 100,
+    damage: 0,
+    healing: 0,
+    damagePerSecond: 0,
+    healingPerSecond: 0,
+    staminaMinutes: null,
+    spentGold: null,
+    isLeader: false,
+  };
+}
+
+function hunt(overrides: Partial<InGameHunt> = {}): InGameHunt {
+  return {
+    startedAt: 0,
+    countingSince: 0,
+    endedAt: null,
+    experienceByPlayer: {},
+    damage: 0,
+    damageBySource: {},
+    healingBySource: {},
+    lootValue: 0,
+    waste: 0,
+    ...overrides,
+  };
+}
+
+function entry(
+  slotId: string,
+  playerId: number,
+  party: { leaderId: number | null; ids: number[] } | null,
+): OverviewCharacter {
+  const inGame: InGameCharacter = {
+    playerId,
+    name: slotId,
+    level: 1,
+    vocation: 'knight',
+    healthPercent: 100,
+    manaPercent: 100,
+    stats: null,
+    manaShield: null,
+    huntName: null,
+    isInCity: true,
+    party: party ? party.ids.map(member) : null,
+    partyLeaderId: party?.leaderId ?? null,
+    isPartyLeader: false,
+    hunt: null,
+    weapon: null,
+    ammoItemIds: [],
+  };
+
+  return { slotId, character: buildCharacter({ name: slotId }), inGame };
+}
+
+describe('groupByParty', () => {
+  it('puts ours in the same party together, each once, a character alone in its own', () => {
+    const groups = groupByParty([
+      entry('slot-1', 1, { leaderId: 1, ids: [1, 2, 9] }),
+      entry('slot-2', 4, null),
+      entry('slot-3', 2, { leaderId: 1, ids: [1, 2, 9] }),
+      entry('slot-4', 3, { leaderId: null, ids: [3, 8] }),
+    ]);
+
+    expect(
+      groups.map(({ characters, members }) => ({
+        slots: characters.map(({ slotId }) => slotId),
+        members: members?.length ?? null,
+      })),
+    ).toEqual([
+      { slots: ['slot-1', 'slot-3'], members: 3 },
+      { slots: ['slot-2'], members: null },
+      { slots: ['slot-4'], members: 2 },
+    ]);
+  });
+});
+
+describe('rates', () => {
+  it('is per hour of counting, nothing before a minute, and stops with the hunt', () => {
+    const counting = hunt({ countingSince: 0 });
+    expect(perHour(100, counting, 59_000)).toBeNull();
+    expect(perHour(100, counting, 1_800_000)).toBe(200);
+    expect(perHour(100, hunt({ endedAt: 900_000 }), 99_000_000)).toBe(400);
+  });
+
+  it("adds up the party's experience from the tally that counted longest", () => {
+    const early = entry('slot-1', 1, { leaderId: 1, ids: [1, 2] });
+    early.inGame.hunt = hunt({ countingSince: 10, experienceByPlayer: { 1: 5, 2: 7, 3: 100 } });
+    const late = entry('slot-2', 2, { leaderId: 1, ids: [1, 2] });
+    late.inGame.hunt = hunt({ countingSince: 20 });
+
+    const tally = longestTally([late, early]);
+    expect(tally?.countingSince).toBe(10);
+    expect(partyExperience([member(1), member(2)], tally as InGameHunt)).toBe(12);
+  });
+});

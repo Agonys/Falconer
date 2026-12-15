@@ -7,7 +7,41 @@ export interface InGamePartyMember {
   vocation: string;
   healthPercent: number;
   manaPercent: number;
+  /** The game's party counters: totals since the party's hunt began, and per second over it. */
+  damage: number;
+  healing: number;
+  damagePerSecond: number;
+  healingPerSecond: number;
+  staminaMinutes: number | null;
+  /** Gold spent on supplies, while the party shares its costs; null when it doesn't. */
+  spentGold: number | null;
   isLeader: boolean;
+}
+
+/** The current or last hunt, as we counted it (Insight → Overview). */
+export interface InGameHunt {
+  /** ms since 1970, on this machine's clock. */
+  startedAt: number;
+  /** When we began counting: the rates are over this. */
+  countingSince: number;
+  /** null while the hunt goes on. */
+  endedAt: number | null;
+  /** Experience each player near us gained since `countingSince`, by player id. */
+  experienceByPlayer: Record<number, number>;
+  /** What the player's own hits did since `countingSince`. */
+  damage: number;
+  /**
+   * By source: `spell:<spellId>`, `rune:<itemId>`, `potion:<itemId>`, `attack:<projectile>`,
+   * `melee`, and for healing, `other` (regeneration, leech). Health only.
+   */
+  damageBySource: Record<string, number>;
+  healingBySource: Record<string, number>;
+  /**
+   * In gold since `countingSince`, as the game's analyzer prices items (NPC price, or the
+   * player's choice): what the player looted, and the potions and runes they used.
+   */
+  lootValue: number;
+  waste: number;
 }
 
 /** A magic shield over the mana, drawn as the game draws it on its own mana bar. */
@@ -18,8 +52,32 @@ export interface ManaShield {
   endsAt: number;
 }
 
+/** The numbers behind the bars (TEMPORARY: minimal mode's Hunt screen shows them for now). */
+export interface CharacterStats {
+  health: number;
+  maxHealth: number;
+  mana: number;
+  maxMana: number;
+  /** Into the current level, out of `experienceNeeded` for the next; null until said. */
+  experience: number | null;
+  experienceNeeded: number | null;
+  /** Whole minutes, so its countdown doesn't send the character every second. */
+  staminaMinutes: number | null;
+  isStaminaDraining: boolean;
+  /** The Twitch viewer bonus: stamina ×1.5. */
+  hasTwitchStamina: boolean;
+  /**
+   * In hundredths of an oz, as the game counts: all it can carry, and what's left once the
+   * backpack and equipment are counted (below 0 when overloaded). null until the game said.
+   */
+  capacity: number | null;
+  freeCapacity: number | null;
+}
+
 /** Who is in the game in a game page, as its own socket says. */
 export interface InGameCharacter {
+  /** The game's id for the player: the party lists members by it. */
+  playerId: number | null;
   name: string;
   level: number | null;
   /** As the game writes it: `knight`, `paladin`, `sorcerer`, `druid`. */
@@ -27,6 +85,8 @@ export interface InGameCharacter {
   /** Whole percents; null until the game said. */
   healthPercent: number | null;
   manaPercent: number | null;
+  /** null until the game said its health and mana. */
+  stats: CharacterStats | null;
   /** The magic shield while it lasts; null without one. */
   manaShield: ManaShield | null;
   /** The hunt's name while hunting; null anywhere else. */
@@ -34,7 +94,14 @@ export interface InGameCharacter {
   isInCity: boolean;
   /** In the game's order; null when not in a party. */
   party: InGamePartyMember[] | null;
+  /** Who leads the party: two of our characters with the same leader are in one party. */
+  partyLeaderId: number | null;
   isPartyLeader: boolean;
+  hunt: InGameHunt | null;
+  /** The weapon in hand: its picture stands for auto attacks. null with none. */
+  weapon: { itemId: number; name: string; usesAmmo: boolean } | null;
+  /** The ammo a bow's or crossbow's shots may be, as item ids: each shot is one of them. */
+  ammoItemIds: number[];
 }
 
 export interface GameViewCharacter {

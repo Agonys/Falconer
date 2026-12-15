@@ -19,7 +19,7 @@ const VALID_GAME_VIEWS = {
   lootColors: DEFAULT_LOOT_COLORS,
 };
 
-const GENERAL = { askBeforeClosing: true };
+const GENERAL = { askBeforeClosing: true, lowEndDeviceMode: true };
 const NOTIFICATIONS = DEFAULT_NOTIFICATIONS;
 const DEV_MODE = { debugLog: true, recordMessages: false };
 
@@ -84,6 +84,14 @@ describe('isAppSettings', () => {
     expect(
       isAppSettings({
         general: { askBeforeClosing: 'yes' },
+        gameViews: VALID_GAME_VIEWS,
+        notifications: NOTIFICATIONS,
+        devMode: DEV_MODE,
+      }),
+    ).toBe(false);
+    expect(
+      isAppSettings({
+        general: { askBeforeClosing: true },
         gameViews: VALID_GAME_VIEWS,
         notifications: NOTIFICATIONS,
         devMode: DEV_MODE,

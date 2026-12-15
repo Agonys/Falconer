@@ -1,0 +1,55 @@
+import { Logger } from '@main/logging/Logger';
+import type { WebContents } from 'electron';
+
+/** Long enough for Chromium to let go of the dead process, short enough not to be noticed. */
+export const RESTART_DELAY_MS = 2_000;
+/** A page that keeps crashing is left alone: at most this many restarts… */
+export const MAX_RESTARTS = 3;
+/** …within this long. */
+export const RESTART_WINDOW_MS = 10 * 60_000;
+
+/** Whether a crash may restart the page: not when it crashed too often lately. */
+export class RestartBudget {
+  private readonly restarts: number[] = [];
+
+  constructor(
+    private readonly maxRestarts = MAX_RESTARTS,
+    private readonly windowMs = RESTART_WINDOW_MS,
+  ) {}
+
+  take(now: number): boolean {
+    while (this.restarts.length > 0 && now - this.restarts[0] >= this.windowMs)
+      this.restarts.shift();
+    if (this.restarts.length >= this.maxRestarts) return false;
+
+    this.restarts.push(now);
+    return true;
+  }
+}
+
+/**
+ * A game page whose process died (a crash, out of memory, killed) loads the site again, as at
+ * start: its character list, where the player enters again (Chromium otherwise leaves the view
+ * blank for good). A page crashing over and over is left as it is. Logging the crash itself is
+ * `logPageFailures`'s.
+ */
+export function restartCrashedPage(page: WebContents, name: string, url: string): void {
+  const budget = new RestartBudget();
+
+  page.on('render-process-gone', (_event, { reason }) => {
+    if (reason === 'clean-exit') return;
+    if (!budget.take(Date.now())) {
+      Logger.error(
+        `${name}: crashed ${MAX_RESTARTS + 1} times in ${RESTART_WINDOW_MS / 60_000} minutes, not restarted`,
+      );
+      return;
+    }
+
+    Logger.warn(`${name}: restarting in ${RESTART_DELAY_MS / 1000} s, back to ${url}`);
+    setTimeout(() => {
+      if (page.isDestroyed()) return;
+      // A failure shows in did-fail-load (logPageFailures); this only keeps it handled.
+      page.loadURL(url).catch(() => undefined);
+    }, RESTART_DELAY_MS);
+  });
+}

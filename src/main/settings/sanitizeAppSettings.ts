@@ -52,13 +52,14 @@ function sanitizeGameViewSettings(stored: unknown): GameViewSettings {
 }
 
 function sanitizeGeneralSettings(stored: unknown): GeneralSettings {
-  const { askBeforeClosing } = Object(stored) as Record<string, unknown>;
+  const { askBeforeClosing, lowEndDeviceMode } = Object(stored) as Record<string, unknown>;
+  const defaults = DEFAULT_APP_SETTINGS.general;
 
   return {
     askBeforeClosing:
-      typeof askBeforeClosing === 'boolean'
-        ? askBeforeClosing
-        : DEFAULT_APP_SETTINGS.general.askBeforeClosing,
+      typeof askBeforeClosing === 'boolean' ? askBeforeClosing : defaults.askBeforeClosing,
+    lowEndDeviceMode:
+      typeof lowEndDeviceMode === 'boolean' ? lowEndDeviceMode : defaults.lowEndDeviceMode,
   };
 }
 

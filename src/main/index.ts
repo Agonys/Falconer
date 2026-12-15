@@ -1,9 +1,11 @@
 import { join } from 'node:path';
 import { MessageRecorder } from '@main/game/MessageRecorder';
-import { app, BrowserWindow, shell } from 'electron';
+import { app, BrowserWindow, net, shell } from 'electron';
 import { configureApp } from './configureApp';
 import { createInvokeHandlers } from './ipc/createInvokeHandlers';
 import { registerInvokeHandlers } from './ipc/registerInvokeHandlers';
+import { GameLibrary } from './library/GameLibrary';
+import { serveLibrary } from './library/registerLibraryProtocol';
 import { Logger } from './logging/Logger';
 import { namePage } from './logging/pageNames';
 import { startLogging } from './logging/startLogging';
@@ -66,12 +68,18 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
   });
   const windowSpots = new SavedWindowSpots(stores.windowSpots);
   const customSounds = new CustomSounds(app.getPath('userData'));
-  const { gameViews, overlay } = createPageLayers(
+  const library = new GameLibrary(join(app.getPath('userData'), 'library'), (url) =>
+    net.fetch(url),
+  );
+  serveLibrary(library);
+  const pageLayers = createPageLayers(
     window,
     app.isPackaged,
     settings,
     windowSpots,
     customSounds,
+    library,
+    restartSettings,
   );
   registerInvokeHandlers(
     window.webContents,
@@ -85,7 +93,8 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
           );
         },
       },
-      { gameViews, overlay },
+      pageLayers,
+      library,
     ),
   );
   window.once('ready-to-show', () => window.show());
@@ -142,7 +151,8 @@ function start(): void {
     .catch((error: unknown) => Logger.crash('start failed', error));
 }
 
-configureApp();
+/** What the app runs with of the settings read only at start. */
+const restartSettings = configureApp();
 
 // A second launch only brings the first one forward, and never touches its log.
 if (app.requestSingleInstanceLock()) start();

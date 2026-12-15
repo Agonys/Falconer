@@ -15,8 +15,11 @@ export interface OverlayPane {
 export type OverlayState =
   | { kind: 'none' }
   | { kind: 'settings' }
-  /** "Close the app?": main shows it when the window is about to close. */
-  | { kind: 'exit' }
+  /**
+   * "Close the app?": main shows it when the window is about to close. `isRestart`: Settings'
+   * "Restart now" closed it, and the app opens again.
+   */
+  | { kind: 'exit'; isRestart?: boolean }
   /** `area`: the panes' area in the window; `panes` are relative to it. */
   | { kind: 'arrange'; area: ViewBounds; panes: OverlayPane[] };
 

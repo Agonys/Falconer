@@ -12,6 +12,10 @@ They can change with any game deploy. **Falconer never has them built in**, and 
 between entries. A built-in copy would need a Falconer release after every game deploy, and
 someone watching the game to ship it in time.
 
+The same goes for the Map screen's stairs: which appearances change floors (automap colour 210)
+is read from the game's appearances file (`/things/<n>/appearances-*.dat`, found through the
+client's `"/things/<n>"` constant and its `catalog-content.json`), once per run, never kept.
+
 ## How
 
 Read fresh on **every entry** into the game: every minimal-mode connect, reconnect and switch to

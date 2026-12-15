@@ -62,8 +62,15 @@ export function readProtocolTables(source: string): ProtocolTables {
   };
 }
 
-/** Walks the site's scripts, from the page's `main-*.js`, to the chunk that opens the socket. */
-async function findSocketChunk(fetchText: FetchText): Promise<string> {
+/**
+ * Walks the site's scripts, from the page's `main-*.js` through every chunk it links, to the
+ * first one `isWanted` picks.
+ */
+export async function findSiteChunk(
+  fetchText: FetchText,
+  isWanted: (source: string) => boolean,
+  wanted: string,
+): Promise<string> {
   const entryName = (await fetchText('')).match(ENTRY_PATTERN)?.[1];
   if (!entryName) throw new Error('No main-*.js in the game page');
 
@@ -75,14 +82,14 @@ async function findSocketChunk(fetchText: FetchText): Promise<string> {
 
     visited.add(name);
     const source = await fetchText(name);
-    if (source.includes(SOCKET_CHUNK_MARKER)) return source;
+    if (isWanted(source)) return source;
 
     for (const linked of source.match(CHUNK_PATTERN) ?? []) {
       if (!visited.has(linked)) queue.push(linked);
     }
   }
 
-  throw new Error(`No chunk with ${SOCKET_CHUNK_MARKER} among ${visited.size} files`);
+  throw new Error(`No chunk with ${wanted} among ${visited.size} files`);
 }
 
 /**
@@ -90,5 +97,11 @@ async function findSocketChunk(fetchText: FetchText): Promise<string> {
  * fresh from the site (docs/protocol-at-runtime.md). Throws when the site's code changed shape.
  */
 export async function extractProtocol(fetchText: FetchText): Promise<ProtocolTables> {
-  return readProtocolTables(await findSocketChunk(fetchText));
+  const source = await findSiteChunk(
+    fetchText,
+    (text) => text.includes(SOCKET_CHUNK_MARKER),
+    SOCKET_CHUNK_MARKER,
+  );
+
+  return readProtocolTables(source);
 }

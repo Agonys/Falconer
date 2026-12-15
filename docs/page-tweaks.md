@@ -236,6 +236,31 @@ the top bar's Twitch button, came first; the minimize square replaced them.)
 - Tried with a live channel: hidden by `overflow` or `clip-path`, the player paused within
   seconds without the observer and kept playing with it.
 
+### Minimal mode
+
+The game page is taken over in minimal mode, and the stamina bonus counts only while the client
+sends `twitch-watching { on: true }`: the game's own window sends it as its player starts playing
+and again every minute (`setTwitchWatching`; once a minute in the recordings), and `on: false`
+once it pauses, ends or goes offline. So in minimal mode each character in the game has its own
+player (`TwitchPlayers`, one `TwitchPlayer` per slot), as each game page has its own: the game's
+channel, muted, the same embed URL the game uses, in a native view over a spot in the bottom
+right corner of that character's pane (`TwitchCorner`, measured by `twitchPlayers` as the game
+pages' areas are), under a header with the character's name. It opens once the character is in
+the game in minimal mode and closes when it switches back or leaves.
+
+- The header's − minimizes it to a round Twitch icon in the pane's corner (purple with a red dot
+  while live), which brings it back. Minimized, or with its pane off screen (another layout, an
+  Insight page), it moves out of the window at the same size and keeps playing (a top-level page
+  has no IntersectionObserver rule to break); a pause is resumed every 2 s, as the game resumes
+  its own.
+- Whether it plays is read from its video (playing, not ended, enough data), sent to main on
+  every change (`preload/twitchPlayer.ts`). Its character then says `twitch-watching` as the game
+  page would (`TwitchWatching`): `on: true` at once and every minute while it plays, `on: false`
+  when it stops or the character switches back to regular. Nothing is said while the player
+  doesn't really play.
+- Tried in a hidden test window: the stream played at its size and kept playing moved out of the
+  window.
+
 ## Loot colours
 
 Settings → Loot (`lootColors/page/LootColorsController.ts`, rules in

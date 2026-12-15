@@ -1,7 +1,19 @@
 import type { MessageHandler } from '@core/messages/defineHandler';
 import { creatureAppear } from './creatureAppear';
+import { ammoRules, inventoryDelta, playerInventory } from './equipment';
 import { huntCatalog } from './huntCatalog';
+import {
+  creatureHit,
+  creatureRestore,
+  creatureSay,
+  experienceGain,
+  huntAnalyzerSession,
+  huntEnd,
+  lootDrop,
+  projectileMove,
+} from './huntTally';
 import { instanceEnter } from './instanceEnter';
+import { analyzerValues, itemValues } from './itemValues';
 import { partyUpdate } from './partyUpdate';
 import { playerStats } from './playerStats';
 import { playerVitals } from './playerVitals';
@@ -16,6 +28,19 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   playerVitals,
   partyUpdate,
   instanceEnter,
+  huntAnalyzerSession,
+  huntEnd,
+  experienceGain,
+  creatureHit,
+  creatureRestore,
+  creatureSay,
+  projectileMove,
+  lootDrop,
+  itemValues,
+  analyzerValues,
+  playerInventory,
+  inventoryDelta,
+  ammoRules,
   huntCatalog,
   systemMessage,
 ];

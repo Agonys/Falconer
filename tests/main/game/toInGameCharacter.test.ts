@@ -24,6 +24,34 @@ describe('toInGameCharacter', () => {
     expect(toInGameCharacter(state)).toMatchObject({ healthPercent: 67, manaPercent: 0 });
   });
 
+  it('gives the numbers behind the bars, stamina in whole minutes', () => {
+    const state = playing();
+    state.vitals = { ...NO_SHIELD, health: 2985, maxHealth: 3000, mana: 10, maxMana: 4557 };
+    state.progress = {
+      experience: 3_764_992,
+      experienceNeeded: 4_104_200,
+      staminaMs: 8_830_222,
+      isStaminaDraining: true,
+    };
+    state.statusIds = ['haste', 'twitch-stamina'];
+    state.capacity = 529_561;
+    state.carried = { backpack: { 0: 2000, 3: 61 }, equipment: { armor: 12_000 } };
+
+    expect(toInGameCharacter(state)?.stats).toEqual({
+      health: 2985,
+      maxHealth: 3000,
+      mana: 10,
+      maxMana: 4557,
+      experience: 3_764_992,
+      experienceNeeded: 4_104_200,
+      staminaMinutes: 147,
+      isStaminaDraining: true,
+      hasTwitchStamina: true,
+      capacity: 529_561,
+      freeCapacity: 515_500,
+    });
+  });
+
   it('names the hunt from the catalog, and the city as no hunt', () => {
     const state = playing();
     state.huntNames = { 'rat-hunt': 'Rat Cellars' };
@@ -38,7 +66,18 @@ describe('toInGameCharacter', () => {
 
   it('marks the leader, and whether the player is it', () => {
     const state = playing();
-    const member = { level: 1, vocation: 'knight', healthPercent: 100, manaPercent: 100 };
+    const member = {
+      level: 1,
+      vocation: 'knight',
+      healthPercent: 100,
+      manaPercent: 100,
+      damage: 0,
+      healing: 0,
+      damagePerSecond: 0,
+      healingPerSecond: 0,
+      staminaMinutes: null,
+      spentGold: null,
+    };
     state.party = {
       leaderId: 2,
       members: [

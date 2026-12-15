@@ -7,4 +7,14 @@ export const playerStats = defineHandler('player-stats', (message, state) => {
   if (isFiniteNumber(level)) state.player.level = level;
   if (isString(vocation)) state.player.vocation = vocation;
   readVitals(message, state);
+  if (isFiniteNumber(message.capacity)) state.capacity = message.capacity;
+
+  const { experience, experienceNeeded, staminaMs, staminaDraining } = message;
+  if ([experience, experienceNeeded, staminaMs].every(isFiniteNumber))
+    state.progress = {
+      experience: experience as number,
+      experienceNeeded: experienceNeeded as number,
+      staminaMs: staminaMs as number,
+      isStaminaDraining: staminaDraining === true,
+    };
 });

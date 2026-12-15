@@ -36,6 +36,19 @@ describe('readShellShortcut', () => {
     expect(readShellShortcut(keyPress)).toEqual({ action: 'back-to-layout' });
   });
 
+  it('Ctrl+R reloads, by the physical key', () => {
+    expect(readShellShortcut(press({ key: 'r', code: 'KeyR', control: true }))).toEqual({
+      action: 'reload',
+    });
+    expect(readShellShortcut(press({ key: 'p', code: 'KeyR', control: true }))).toEqual({
+      action: 'reload',
+    });
+    expect(readShellShortcut(press({ key: 'r', code: 'KeyR' }))).toBeNull();
+    expect(
+      readShellShortcut(press({ key: 'R', code: 'KeyR', control: true, shift: true })),
+    ).toBeNull();
+  });
+
   it.each([
     { case: 'a digit without Ctrl', keyPress: press({ key: '2', code: 'Digit2' }) },
     { case: 'Ctrl+5', keyPress: press({ key: '5', code: 'Digit5', control: true }) },

@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 describe('sanitizeAppSettings', () => {
   it('keeps valid stored settings', () => {
     const stored = {
-      general: { askBeforeClosing: false },
+      general: { askBeforeClosing: false, lowEndDeviceMode: false },
       gameViews: {
         floatingTexts: false,
         lighting: false,
@@ -84,9 +84,20 @@ describe('sanitizeAppSettings', () => {
   });
 
   it('asks before closing unless the file says not to', () => {
-    expect(sanitizeAppSettings({}).general).toEqual({ askBeforeClosing: true });
-    expect(sanitizeAppSettings({ general: { askBeforeClosing: false } }).general).toEqual({
-      askBeforeClosing: false,
+    expect(sanitizeAppSettings({}).general.askBeforeClosing).toBe(true);
+    expect(
+      sanitizeAppSettings({ general: { askBeforeClosing: false } }).general.askBeforeClosing,
+    ).toBe(false);
+  });
+
+  it('keeps low-end device mode on unless the file says not to', () => {
+    expect(sanitizeAppSettings({}).general.lowEndDeviceMode).toBe(true);
+    expect(sanitizeAppSettings({ general: { lowEndDeviceMode: 'no' } }).general).toEqual({
+      askBeforeClosing: true,
+      lowEndDeviceMode: true,
     });
+    expect(
+      sanitizeAppSettings({ general: { lowEndDeviceMode: false } }).general.lowEndDeviceMode,
+    ).toBe(false);
   });
 });

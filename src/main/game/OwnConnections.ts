@@ -1,0 +1,429 @@
+import { type GameSocket, OwnSocket } from '@core/connection/OwnSocket';
+import { TwitchWatching } from '@core/connection/TwitchWatching';
+import { readFloorChanges } from '@core/map/readFloorChanges';
+import { WorldMap } from '@core/map/WorldMap';
+import { extractProtocol } from '@core/protocol/extractProtocol';
+import { GameSession } from '@core/session/GameSession';
+import { Logger } from '@main/logging/Logger';
+import type { InGameCharacter } from '@shared/views/GameViewCharacter';
+import type {
+  OwnConnectionCloser,
+  OwnConnectionState,
+  OwnConnectionStatus,
+} from '@shared/views/OwnConnectionStatus';
+import type { MapCreature, MapTerrain, SlotMap } from '@shared/views/SlotMap';
+import { CharacterReporter, type HuntReturnListener } from './CharacterReporter';
+import type { SiteAccess, SiteResponse } from './createSiteAccess';
+import { MessageRecorder } from './MessageRecorder';
+
+const SITE_ORIGIN = 'https://huntera.com.br';
+/** Steps take 100–350 ms: the Map screen gets the creatures at most this often. */
+const CREATURES_INTERVAL_MS = 40;
+
+/** The slots' ways to the site, as the game views have them now. */
+export type SlotSites = () => Array<{ slotId: string; site: SiteAccess }>;
+
+/** What our sockets tell the window, by slot. */
+export interface OwnConnectionEvents {
+  /** The connection's state changed, or a ping came back. */
+  onStatus(status: OwnConnectionStatus): void;
+  onCharacter(slotId: string, character: InGameCharacter | null): void;
+  onHuntReturn(slotId: string, ...line: Parameters<HuntReturnListener>): void;
+  /** The slot's Twitch player is wanted (its character is in the game in minimal mode), or not. */
+  onTwitchWanted(slotId: string, isWanted: boolean): void;
+  /** The Map screen's terrain changed (another instance, or none once closed). */
+  onMapTerrain(slotId: string, terrain: MapTerrain | null): void;
+  onMapCreatures(slotId: string, creatures: MapCreature[]): void;
+}
+
+interface Connection {
+  status: OwnConnectionStatus;
+  /**
+   * Back to regular mode: the socket stays until the slot's page enters again, and its takeover
+   * then is what we asked for.
+   */
+  isHandedBack: boolean;
+  socket: OwnSocket | null;
+  /** While the socket is open: where everything is, for the Map screen. */
+  map: WorldMap | null;
+  /** Bumped by every connect and disconnect: an older attempt still running stops there. */
+  attempt: number;
+  /** What it tells the game of the slot's Twitch player, while the socket is open. */
+  twitch: TwitchWatching | null;
+  /** The slot's Twitch player plays (`setTwitchPlaying`). */
+  isTwitchPlaying: boolean;
+  /** Its player is open: the character is in the game in minimal mode. */
+  isTwitchWanted: boolean;
+}
+
+const CLOSE_REASONS: Record<OwnConnectionCloser, string> = {
+  us: 'closed by us',
+  'game-page': 'the game page entered again',
+  elsewhere: 'taken over by another login',
+  server: 'closed by the server',
+};
+
+/** Not closed or failed: on its way in, or in. */
+function isOpen(state: OwnConnectionState): boolean {
+  return state !== 'closed' && state !== 'failed';
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+/** What a failed answer says, without anything secret: its error fields, else its keys. */
+function describeAnswer({ status, body }: SiteResponse): string {
+  if (!isRecord(body)) return `HTTP ${status}`;
+
+  const said = ['error', 'code', 'message', 'reason']
+    .map((key) => body[key])
+    .filter((value) => typeof value === 'string');
+  if (said.length > 0) return `HTTP ${status}: ${said.join(', ')}`;
+
+  return `HTTP ${status} (${Object.keys(body).join(', ') || 'empty'})`;
+}
+
+function findCharacterId(body: unknown, name: string): string | number | null {
+  const characters = isRecord(body) ? body.characters : null;
+  if (!Array.isArray(characters)) return null;
+
+  const wanted = name.trim().toLowerCase();
+  const found = characters.find(
+    (character) =>
+      isRecord(character) &&
+      typeof character.name === 'string' &&
+      character.name.toLowerCase() === wanted,
+  ) as Record<string, unknown> | undefined;
+  const id = found?.id;
+
+  return typeof id === 'string' || typeof id === 'number' ? id : null;
+}
+
+type NodeWebSocketConstructor = new (
+  url: string,
+  options: { headers: Record<string, string> },
+) => GameSocket;
+
+/** A socket from Node with the headers the game's page sends with its own. */
+function createNodeSocket(url: string, userAgent: string): GameSocket {
+  // Node's own WebSocket (undici) takes headers; the DOM's typing, seen by the tests, doesn't.
+  const NodeWebSocket = WebSocket as unknown as NodeWebSocketConstructor;
+
+  return new NodeWebSocket(url, {
+    headers: {
+      origin: SITE_ORIGIN,
+      'user-agent': userAgent,
+      'cache-control': 'no-cache',
+      pragma: 'no-cache',
+    },
+  });
+}
+
+/**
+ * Minimal mode's sockets, one per slot. Switching a character to minimal asks the site for a
+ * ticket from that slot's page (as Play does), then keeps `OwnSocket` in the game:
+ * `authenticate`, pings. The slot's game page is taken over, as by any newer login; the
+ * character keeps playing. Switching back hands the character to the page: our socket stays
+ * until the page enters again (the player's click there), and that takeover is expected.
+ * See docs/sessions-and-modes.md.
+ */
+export class OwnConnections {
+  private readonly connections = new Map<string, Connection>();
+  /** The game's floor-change appearances, read once a run (4 MB); asked again after a failure. */
+  private floorChanges: Promise<ReadonlySet<number>> | null = null;
+
+  constructor(
+    private readonly slotSites: SlotSites,
+    private readonly events: OwnConnectionEvents,
+  ) {}
+
+  /** The slot's map from our socket in it; empty without one. */
+  mapOf(slotId: string): SlotMap {
+    const map = this.connections.get(slotId)?.map;
+
+    return { terrain: map?.terrain ?? null, creatures: map?.creatureList ?? [] };
+  }
+
+  /** Every slot's connection, as it is now: for a window that loads again. */
+  get statuses(): OwnConnectionStatus[] {
+    return [...this.connections.values()].map(({ status }) => ({ ...status }));
+  }
+
+  /**
+   * Minimal mode for the slot's character. Our socket still there from switching back (the page
+   * hasn't entered again) is simply kept; anything else connects anew.
+   */
+  async connect(slotId: string, characterName: string): Promise<void> {
+    const wanted = characterName.trim();
+    if (!wanted) return;
+
+    const previous = this.connections.get(slotId);
+    if (
+      previous?.isHandedBack &&
+      previous.status.characterName.toLowerCase() === wanted.toLowerCase() &&
+      isOpen(previous.status.state)
+    ) {
+      previous.isHandedBack = false;
+      Logger.info(`own ${previous.status.characterName}: kept, back to minimal mode`);
+      this.followTwitch(previous);
+      return;
+    }
+
+    const connection: Connection = {
+      status: {
+        characterName: wanted,
+        slotId,
+        state: 'finding',
+        latencyMs: null,
+        pongs: 0,
+        detail: null,
+        closedBy: null,
+        isWatchingTwitch: false,
+        since: Date.now(),
+      },
+      isHandedBack: false,
+      socket: null,
+      map: null,
+      twitch: null,
+      isTwitchPlaying: false,
+      isTwitchWanted: false,
+      attempt: (previous?.attempt ?? 0) + 1,
+    };
+    this.connections.set(slotId, connection);
+    // After the newer one is in: the older one's close says nothing. Its player closes now: the
+    // newer one opens it again once in the game.
+    if (previous?.isTwitchWanted) this.events.onTwitchWanted(slotId, false);
+    previous?.socket?.close();
+    const { attempt } = connection;
+    const name = `own ${wanted}`;
+    const isCurrent = (): boolean => this.connections.get(slotId)?.attempt === attempt;
+    Logger.info(`${name}: connecting in ${slotId} (minimal mode)`);
+    this.setState(connection, 'finding');
+
+    try {
+      const { site, characterId } = await this.findCharacter(slotId, wanted);
+      if (!isCurrent()) return;
+
+      this.setState(connection, 'ticket');
+      const answer = await site.callApi('POST', '/api/game-tickets', { characterId });
+      if (!isCurrent()) return;
+      const ticket = isRecord(answer.body) ? answer.body.ticket : null;
+      const url = isRecord(answer.body) ? answer.body.websocketUrl : null;
+      if (typeof ticket !== 'string' || typeof url !== 'string')
+        throw new Error(`no ticket: ${describeAnswer(answer)}`);
+      Logger.info(`${name}: ticket from ${slotId}`, { url });
+
+      const startedAt = Date.now();
+      const floorChanges = this.readFloorChanges(site, name);
+      const tables = await extractProtocol(site.fetchText);
+      if (!isCurrent()) return;
+      Logger.info(
+        `${name}: protocol read in ${Date.now() - startedAt} ms, client ${tables.clientVersion}`,
+      );
+
+      const userAgent = site.userAgent();
+      const map = new WorldMap(await floorChanges);
+      if (!isCurrent()) return;
+      let creaturesTimer: NodeJS.Timeout | undefined;
+      const sendCreatures = (): void => {
+        creaturesTimer = undefined;
+        if (connection.map === map) this.events.onMapCreatures(slotId, map.creatureList);
+      };
+      const reporter = new CharacterReporter(
+        name,
+        (character) => this.events.onCharacter(slotId, character),
+        (...line) => this.events.onHuntReturn(slotId, ...line),
+      );
+      const socket = new OwnSocket({
+        ticket,
+        url,
+        tables,
+        createSocket: (socketUrl) => createNodeSocket(socketUrl, userAgent),
+        onStatus: (state) => {
+          if (state === 'closed') return;
+          this.setState(connection, state);
+          Logger.info(`${name}: ${state}`);
+          if (state === 'in-game') this.followTwitch(connection);
+        },
+        onLatency: (latencyMs) => {
+          connection.status.latencyMs = latencyMs;
+          connection.status.pongs += 1;
+          if (this.connections.get(slotId) === connection)
+            this.events.onStatus({ ...connection.status });
+          Logger.debug(`${name}: pong in ${latencyMs} ms`);
+        },
+        onClose: ({ code, reason, isTakenOver, isOurs }) => {
+          // Switched back to regular: the page entering again is the takeover we asked for.
+          const closedBy: OwnConnectionCloser = isOurs
+            ? 'us'
+            : !isTakenOver
+              ? 'server'
+              : connection.isHandedBack
+                ? 'game-page'
+                : 'elsewhere';
+          const detail = `${CLOSE_REASONS[closedBy]} (${code}${reason ? `: ${reason}` : ''})`;
+          connection.status.detail = detail;
+          connection.status.closedBy = closedBy;
+          connection.map = null;
+          clearTimeout(creaturesTimer);
+          // Nothing more to tell the game: the socket is gone.
+          connection.twitch?.stop();
+          connection.status.isWatchingTwitch = false;
+          this.setState(connection, 'closed');
+          this.followTwitch(connection);
+          const isExpected = closedBy === 'us' || closedBy === 'game-page';
+          (isExpected ? Logger.info : Logger.warn)(
+            `${name}: ${detail}, ${connection.status.pongs} pongs`,
+          );
+          if (this.connections.get(slotId) !== connection) return;
+          reporter.leave();
+          this.events.onMapTerrain(slotId, null);
+          this.events.onMapCreatures(slotId, []);
+        },
+        onDecoded: (isSent, message) => {
+          // TEMPORARY, while minimal mode is built: everything we send, as sent, tickets too.
+          if (isSent) Logger.debug(`${name}: → ${message.type}`, message);
+          MessageRecorder.record(name, isSent ? 'sent' : 'received', message);
+        },
+      });
+      // The same handlers as the page's socket: the tile follows the character from ours.
+      new GameSession(socket, reporter.followSession());
+      connection.socket = socket;
+      connection.map = map;
+      // As the game's own Twitch window: only while the player plays (`TwitchPlayer`).
+      connection.twitch = new TwitchWatching((on) => {
+        connection.status.isWatchingTwitch = on;
+        if (connection.socket?.send({ type: 'twitch-watching', on }))
+          Logger.info(`${name}: twitch-watching ${on} (Twitch player ${slotId})`);
+      });
+      socket.onMessage((message) => {
+        const change = map.receive(message);
+        if (change === 'terrain') {
+          clearTimeout(creaturesTimer);
+          this.events.onMapTerrain(slotId, map.terrain);
+          sendCreatures();
+        } else if (change === 'creatures' && !creaturesTimer) {
+          creaturesTimer = setTimeout(sendCreatures, CREATURES_INTERVAL_MS);
+        }
+      });
+    } catch (error) {
+      if (!isCurrent()) return;
+      connection.status.detail = error instanceof Error ? error.message : String(error);
+      this.setState(connection, 'failed');
+      Logger.warn(`${name}: failed`, connection.status.detail);
+    }
+  }
+
+  /**
+   * Back to regular mode: the slot's page takes the character back when the player enters
+   * there. Until then our socket stays, so the character is never left without one; a
+   * connection still on its way is cancelled.
+   */
+  handBack(slotId: string): void {
+    const connection = this.connections.get(slotId);
+    if (!connection || !isOpen(connection.status.state)) return;
+
+    if (connection.socket) {
+      connection.isHandedBack = true;
+      // The page's own Twitch window takes over once the player enters there.
+      this.followTwitch(connection);
+      Logger.info(
+        `own ${connection.status.characterName}: back to regular mode, kept until the game page enters again`,
+      );
+      return;
+    }
+    this.disconnect(slotId, 'cancelled');
+  }
+
+  /** Closes our socket. Not a logout: the character stays in the world. */
+  disconnect(slotId: string, why = 'closed'): void {
+    const connection = this.connections.get(slotId);
+    if (!connection) return;
+
+    connection.attempt += 1;
+    if (connection.socket) connection.socket.close();
+    else if (isOpen(connection.status.state)) {
+      connection.status.detail = why;
+      connection.status.closedBy = 'us';
+      this.setState(connection, 'closed');
+    }
+  }
+
+  closeAll(): void {
+    for (const slotId of this.connections.keys()) this.disconnect(slotId);
+  }
+
+  /** Stairs and ladders for the Map screen; none (and a warning) when they can't be read. */
+  private async readFloorChanges(site: SiteAccess, name: string): Promise<ReadonlySet<number>> {
+    if (!this.floorChanges) {
+      const startedAt = Date.now();
+      this.floorChanges = readFloorChanges(site.fetchText, site.fetchBytes).then((ids) => {
+        Logger.info(
+          `${name}: ${ids.size} floor-change appearances read in ${Date.now() - startedAt} ms`,
+        );
+        return ids;
+      });
+    }
+    try {
+      return await this.floorChanges;
+    } catch (error) {
+      this.floorChanges = null;
+      Logger.warn(`${name}: the game's appearances could not be read, no stairs on the map`, error);
+      return new Set();
+    }
+  }
+
+  /** The character in the slot's account, through the slot's page. */
+  private async findCharacter(
+    slotId: string,
+    characterName: string,
+  ): Promise<{ site: SiteAccess; characterId: string | number }> {
+    const site = this.slotSites().find((candidate) => candidate.slotId === slotId)?.site;
+    if (!site) throw new Error(`${slotId} has no page open`);
+
+    const answer = await site.callApi('GET', '/api/characters');
+    const characterId = findCharacterId(answer.body, characterName);
+    if (characterId !== null) return { site, characterId };
+    if (answer.status !== 200) throw new Error(`no character list: ${describeAnswer(answer)}`);
+    throw new Error(`${characterName} is not in this account's character list`);
+  }
+
+  /**
+   * The slot's Twitch player plays or stops (`TwitchPlayers`): its character says so, as the game
+   * page says it of its own player.
+   */
+  setTwitchPlaying(slotId: string, isPlaying: boolean): void {
+    const connection = this.connections.get(slotId);
+    if (!connection || connection.isTwitchPlaying === isPlaying) return;
+
+    connection.isTwitchPlaying = isPlaying;
+    this.followTwitch(connection);
+  }
+
+  /**
+   * Opens the slot's player while its character is in the game in minimal mode, and says
+   * `twitch-watching` as that player plays; closes it otherwise.
+   */
+  private followTwitch(connection: Connection): void {
+    const isWanted = connection.status.state === 'in-game' && !connection.isHandedBack;
+    connection.twitch?.setPlaying(isWanted && connection.isTwitchPlaying);
+    const isCurrent = this.connections.get(connection.status.slotId) === connection;
+    if (isCurrent) this.events.onStatus({ ...connection.status });
+    if (isWanted === connection.isTwitchWanted) return;
+
+    connection.isTwitchWanted = isWanted;
+    if (!isWanted) connection.isTwitchPlaying = false;
+    // A replaced connection closing late leaves the slot's player to the newer one.
+    if (isCurrent) this.events.onTwitchWanted(connection.status.slotId, isWanted);
+  }
+
+  private setState(connection: Connection, state: OwnConnectionState): void {
+    connection.status.state = state;
+    connection.status.since = Date.now();
+    if (state !== 'closed') connection.status.closedBy = null;
+    // A replaced connection closing late says nothing: the slot has a newer one.
+    if (this.connections.get(connection.status.slotId) === connection)
+      this.events.onStatus({ ...connection.status });
+  }
+}

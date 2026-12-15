@@ -45,8 +45,15 @@ function createGameViews({ isLoading = false } = {}) {
         setVisible: vi.fn(),
         isFocused: vi.fn(() => false),
         focus: vi.fn(),
+        reload: vi.fn(),
         setZoom: vi.fn(),
         pageId: views.size + 1,
+        site: {
+          callApi: vi.fn(),
+          fetchText: vi.fn(),
+          fetchBytes: vi.fn(),
+          userAgent: () => 'test',
+        },
         applySettings: vi.fn(),
         applyWindowSpots: vi.fn(),
         destroy: vi.fn(),
@@ -315,5 +322,15 @@ describe('GameViews switching without flicker', () => {
     }
     await grid;
     expect(window.cover).toHaveBeenLastCalledWith(NO_COVERS);
+  });
+
+  it("reloads a slot's game page, and nothing for a slot without one", () => {
+    const { gameViews, views } = createGameViews();
+    gameViews.place([{ slotId: 'slot-1', bounds: BOUNDS, zoom: 1 }]);
+
+    gameViews.reload('slot-1');
+    gameViews.reload('slot-9');
+
+    expect(views.get('slot-1')?.reload).toHaveBeenCalledOnce();
   });
 });

@@ -1,4 +1,6 @@
-import type { SessionState, Vitals } from '@core/session/SessionState';
+import { valueOfItems } from '@core/session/itemValue';
+import type { HuntTally, SessionState, Vitals } from '@core/session/SessionState';
+import { summarizeSources } from '@core/session/summarizeSources';
 import type { InGameCharacter, ManaShield } from '@shared/views/GameViewCharacter';
 
 const CITY_SCENARIO = 'main-city';
@@ -21,26 +23,73 @@ function toManaShield(vitals: Vitals | null, now: number): ManaShield | null {
   };
 }
 
+/** The backpack and the equipment, in hundredths of an oz. */
+function carriedWeight(carried: NonNullable<SessionState['carried']>): number {
+  const sum = (weights: Record<string | number, number>): number =>
+    Object.values(weights).reduce((total, weight) => total + weight, 0);
+
+  return sum(carried.backpack) + sum(carried.equipment);
+}
+
+function toSources(hunt: HuntTally): {
+  damageBySource: Record<string, number>;
+  healingBySource: Record<string, number>;
+} {
+  const { damage, healing } = summarizeSources(hunt);
+
+  return { damageBySource: damage, healingBySource: healing };
+}
+
 /**
  * What the window shows of a session: only what's on screen, in whole percents, so a message
  * that changes nothing visible (a party's damage counters) sends nothing.
  */
 export function toInGameCharacter(state: SessionState, now = Date.now()): InGameCharacter | null {
-  const { player, vitals, party, scenarioId, huntNames, playerId } = state;
+  const { player, vitals, progress, party, scenarioId, huntNames, playerId, hunt } = state;
   if (!player.name) return null;
 
   return {
+    playerId,
     name: player.name,
     level: player.level,
     vocation: player.vocation,
     healthPercent: vitals ? toPercent(vitals.health, vitals.maxHealth) : null,
     manaPercent: vitals ? toPercent(vitals.mana, vitals.maxMana) : null,
+    stats: vitals && {
+      health: vitals.health,
+      maxHealth: vitals.maxHealth,
+      mana: vitals.mana,
+      maxMana: vitals.maxMana,
+      experience: progress?.experience ?? null,
+      experienceNeeded: progress?.experienceNeeded ?? null,
+      staminaMinutes: progress ? Math.floor(progress.staminaMs / 60_000) : null,
+      isStaminaDraining: progress?.isStaminaDraining ?? false,
+      hasTwitchStamina: state.statusIds.includes('twitch-stamina'),
+      capacity: state.capacity,
+      freeCapacity:
+        state.capacity === null || !state.carried
+          ? null
+          : state.capacity - carriedWeight(state.carried),
+    },
     manaShield: toManaShield(vitals, now),
     huntName: (scenarioId && huntNames[scenarioId]) || null,
     isInCity: scenarioId === CITY_SCENARIO,
     party:
       party?.members.map((member) => ({ ...member, isLeader: member.id === party.leaderId })) ??
       null,
+    partyLeaderId: party?.leaderId ?? null,
     isPartyLeader: party !== null && party.leaderId === playerId,
+    hunt: hunt && {
+      startedAt: hunt.startedAt,
+      countingSince: hunt.countingSince,
+      endedAt: hunt.endedAt,
+      experienceByPlayer: { ...hunt.experienceByPlayer },
+      damage: hunt.damage,
+      ...toSources(hunt),
+      lootValue: valueOfItems(hunt.lootByItem, state),
+      waste: valueOfItems(hunt.suppliesByItem, state),
+    },
+    weapon: state.weapon && { ...state.weapon },
+    ammoItemIds: [...state.ammoItemIds],
   };
 }

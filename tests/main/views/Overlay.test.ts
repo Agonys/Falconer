@@ -24,7 +24,7 @@ describe('Overlay', () => {
     overlay.askToClose();
     overlay.show({ kind: 'none' });
 
-    expect(overlay.currentState).toEqual({ kind: 'exit' });
+    expect(overlay.currentState).toEqual({ kind: 'exit', isRestart: false });
     expect(page.setVisible).toHaveBeenLastCalledWith(true);
 
     overlay.stopAskingToClose();

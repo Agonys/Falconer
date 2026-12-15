@@ -1,22 +1,51 @@
 <script lang="ts">
   import ChevronsLeft from '@lucide/svelte/icons/chevrons-left';
   import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
-  import { getViewsIn } from '@renderer/definitions/views';
+  import {
+    GAME_VIEWS,
+    getGameView,
+    INSIGHT_VIEWS,
+    isViewAvailable,
+  } from '@renderer/definitions/views';
   import { workspace } from '@renderer/stores/workspace.svelte';
+  import type { ViewDefinition } from '@renderer/types/view';
   import PartyPanel from './PartyPanel.svelte';
   import RailGroup from './RailGroup.svelte';
 
-  const insightViews = getViewsIn('insight');
-  const gameViews = getViewsIn('game');
   const expanded = $derived(workspace.isRailExpanded);
+  const focused = $derived(workspace.focusedCharacter);
+
+  /** The Game group follows the focused pane's character and mode. */
+  function gameViewUnavailableReason(view: ViewDefinition): string | null {
+    if (!focused) return `${view.label}: sign in first`;
+    if (isViewAvailable(getGameView(view.id), focused.mode)) return null;
+
+    return focused.mode === 'regular'
+      ? `${view.label}: switch ${focused.name} to minimal mode to use it here`
+      : `${view.label}: only for characters on the game page`;
+  }
 </script>
 
 <nav
   class="flex min-w-0 flex-col gap-1 overflow-x-hidden overflow-y-auto border-r border-line bg-surface-raised px-1.5 py-2 [grid-area:rail]"
-  aria-label="Views of the focused pane"
+  aria-label="Views"
 >
-  <RailGroup title="Insight" views={insightViews} {expanded} />
-  <RailGroup title="Game" views={gameViews} {expanded} />
+  <RailGroup
+    title="Insight"
+    views={INSIGHT_VIEWS}
+    {expanded}
+    isActive={(view) => workspace.insightViewId === view.id}
+    unavailableReason={() => null}
+    onOpen={(view) => workspace.openInsight(view.id)}
+  />
+  <RailGroup
+    title="Game"
+    views={GAME_VIEWS}
+    {expanded}
+    isActive={(view) => workspace.insightViewId === null && focused?.viewId === view.id}
+    unavailableReason={gameViewUnavailableReason}
+    onOpen={(view) => focused && workspace.openView(focused.id, view.id)}
+  />
 
   <div class="flex-1"></div>
 

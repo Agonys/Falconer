@@ -51,10 +51,10 @@ export class Overlay {
     if (!this.isAskingToClose) this.apply(state);
   }
 
-  /** "Close the app?" over everything, until `stopAskingToClose`. */
-  askToClose(): void {
+  /** "Close the app?" (or "Restart the app?") over everything, until `stopAskingToClose`. */
+  askToClose(isRestart = false): void {
     this.isAskingToClose = true;
-    this.apply({ kind: 'exit' });
+    this.apply({ kind: 'exit', isRestart });
   }
 
   /** Cancelled: back to what the window asks for. */

@@ -35,6 +35,13 @@
   --color-health-dying: #850c0c;
   --color-mana: #4f8ff0;
   --color-loss: #f0605a;
+  --color-gain: #4cc771;
+  /* Experience towards the next level, and stamina: their bars. */
+  --color-experience: #f08c2e;
+  --color-stamina: #2bb5a6;
+  --color-capacity: #a98b5c;
+  /* Twitch's own purple, for minimal mode's Twitch button. */
+  --color-twitch: #9146ff;
   --color-scrollbar-thumb: #3a414c;
   --color-scrollbar-thumb-hover: #4d5562;
 
@@ -93,6 +100,12 @@
   ::-webkit-scrollbar-thumb:hover {
     background-color: var(--color-scrollbar-thumb-hover);
   }
+}
+
+/* The Twitch viewer bonus over a stamina bar: violet diagonal stripes. */
+@utility bg-stripes-twitch {
+  background: repeating-linear-gradient(-45deg, var(--color-twitch) 0 4px, transparent 4px 8px);
+  opacity: 0.7;
 }
 
 /* Stand-ins for native views: striped so they read as "not ours". */

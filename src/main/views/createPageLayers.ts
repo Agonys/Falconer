@@ -1,6 +1,8 @@
+import { OwnConnections } from '@main/game/OwnConnections';
 import { createOverlayHandlers } from '@main/ipc/handlers/createOverlayHandlers';
 import { listenToGamePages } from '@main/ipc/listenToGamePages';
 import { registerInvokeHandlers } from '@main/ipc/registerInvokeHandlers';
+import type { GameLibrary } from '@main/library/GameLibrary';
 import { Logger } from '@main/logging/Logger';
 import type { CustomSounds } from '@main/notifications/CustomSounds';
 import {
@@ -11,6 +13,8 @@ import { showHuntReturnNotification } from '@main/notifications/showHuntReturnNo
 import type { Settings } from '@main/settings/Settings';
 import type { SavedWindowSpots } from '@main/windowSpots/SavedWindowSpots';
 import { type NotificationEventId, soundVolume } from '@shared/settings/notificationSettings';
+import type { RestartSettings } from '@shared/settings/restartSettings';
+import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import type { BrowserWindow } from 'electron';
 import { askBeforeClosing } from './askBeforeClosing';
@@ -19,6 +23,7 @@ import { createOverlayView } from './createOverlayView';
 import { createPaneCovers } from './createPaneCovers';
 import { GameViews } from './GameViews';
 import { Overlay } from './Overlay';
+import { TwitchPlayers } from './TwitchPlayers';
 
 /** "Alt down", "full-size 2", "back-to-layout". */
 function describeKey(key: GameViewKey): string {
@@ -32,6 +37,8 @@ function describeKey(key: GameViewKey): string {
 export interface PageLayers {
   gameViews: GameViews;
   overlay: Overlay;
+  ownConnections: OwnConnections;
+  twitchPlayers: TwitchPlayers;
 }
 
 /**
@@ -44,6 +51,8 @@ export function createPageLayers(
   settings: Settings,
   windowSpots: SavedWindowSpots,
   customSounds: CustomSounds,
+  library: GameLibrary,
+  restartSettings: RestartSettings,
 ): PageLayers {
   const send: Electron.WebContents['send'] = (channel, ...payload) => {
     if (!window.isDestroyed()) window.webContents.send(channel, ...payload);
@@ -110,7 +119,22 @@ export function createPageLayers(
     });
   };
   void customSounds.prune(settings.current);
+  // Each slot's character, as its page's socket and our own (minimal mode) tell it.
+  // Ours wins while it's in the game: it has just taken the character over from the page.
+  const pageCharacters = new Map<string, InGameCharacter | null>();
+  const ownCharacters = new Map<string, InGameCharacter | null>();
+  const showCharacter = (slotId: string): void =>
+    send('game-views:character', {
+      slotId,
+      character: ownCharacters.get(slotId) ?? pageCharacters.get(slotId) ?? null,
+    });
   const overlayView = createOverlayView(window, isPackaged, forwardKey('overlay'));
+  // Minimal mode's Twitch players, one per minimal slot in the game: above the game views,
+  // below the covers and the overlay.
+  const twitchPlayers = new TwitchPlayers(window, {
+    onPlaying: (slotId, isPlaying) => ownConnections.setTwitchPlaying(slotId, isPlaying),
+    onState: (state) => send('twitch-player:state-changed', state),
+  });
   // Above the game views, below the overlay (`keepOnTop`).
   const covers = createPaneCovers(window);
   overlayView.raise();
@@ -119,16 +143,22 @@ export function createPageLayers(
       const view = createGameView(window, slotId, isPackaged, {
         onClick: () => send('game-views:focused', { slotId }),
         onKey: forwardKey(`game view ${slotId}`),
-        onCharacter: (character) => send('game-views:character', { slotId, character }),
+        onCharacter: (character) => {
+          pageCharacters.set(slotId, character);
+          showCharacter(slotId);
+        },
         onAccount: (account) => send('game-views:account', { slotId, account }),
         onPortrait: (portrait) => send('game-views:portrait', { slotId, portrait }),
         onHuntReturn: (line, characterName, huntName) =>
           huntReturnNotices.add(slotId, characterName, line, huntName),
+        libraryPathOf: (url) => library.pathOf(url),
+        keepLibraryFile: (path, bytes) => library.keepFromPage(path, bytes),
         getTweaksState: () => ({
           settings: settings.current.gameViews,
           windowSpots: windowSpots.current,
         }),
       });
+      twitchPlayers.raise();
       covers.raise();
       overlayView.raise();
 
@@ -137,6 +167,7 @@ export function createPageLayers(
     focusShell: () => window.webContents.focus(),
     cover: (plan) => covers.show(plan),
     keepOnTop: () => {
+      twitchPlayers.raise();
       covers.raise();
       overlayView.raise();
     },
@@ -151,6 +182,22 @@ export function createPageLayers(
   });
 
   const exitQuestion = askBeforeClosing(window, overlay, settings);
+  const ownConnections = new OwnConnections(() => gameViews.sites(), {
+    onStatus: (status) => send('game-views:own-status', status),
+    onCharacter: (slotId, character) => {
+      ownCharacters.set(slotId, character);
+      showCharacter(slotId);
+    },
+    onHuntReturn: (slotId, line, characterName, huntName) =>
+      huntReturnNotices.add(slotId, characterName, line, huntName),
+    onMapTerrain: (slotId, terrain) => send('game-views:map-terrain', { slotId, terrain }),
+    onMapCreatures: (slotId, creatures) => send('game-views:map-creatures', { slotId, creatures }),
+    onTwitchWanted: (slotId, isWanted) => {
+      twitchPlayers.setOpen(slotId, isWanted);
+      covers.raise();
+      overlayView.raise();
+    },
+  });
 
   registerInvokeHandlers(
     overlayView.page,
@@ -164,9 +211,11 @@ export function createPageLayers(
           send('shell:panes-swapped', swap);
         },
         answerExit: (answer) => exitQuestion.answer(answer),
+        restart: () => exitQuestion.restart(),
         testNotification,
       },
       { window, customSounds },
+      restartSettings,
     ),
   );
 
@@ -179,13 +228,17 @@ export function createPageLayers(
     (pageId) => gameViews.ownsPage(pageId),
     (save) => windowSpots.save(save),
   );
-  window.on('resize', () => overlay.fitWindow());
+  window.on('resize', () => {
+    overlay.fitWindow();
+  });
   // The key-up goes to another program: letting go of the window counts as letting go of Alt.
   window.on('blur', () => letGoOfAlt('the window lost focus'));
   window.on('closed', () => {
     stopListening();
+    ownConnections.closeAll();
+    twitchPlayers.closeAll();
     gameViews.closeAll();
   });
 
-  return { gameViews, overlay };
+  return { gameViews, overlay, ownConnections, twitchPlayers };
 }

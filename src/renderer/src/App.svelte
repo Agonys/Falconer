@@ -1,11 +1,14 @@
 <script lang="ts">
+  import InsightPage from '@renderer/screens/insight/InsightPage.svelte';
   import PaneGrid from '@renderer/shell/panes/PaneGrid.svelte';
   import Rail from '@renderer/shell/rail/Rail.svelte';
   import TileRow from '@renderer/shell/topBar/TileRow.svelte';
   import { arrangement } from '@renderer/stores/arrangement.svelte';
   import { gameViewAreas, syncKeyboard } from '@renderer/stores/gameViewAreas.svelte';
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
+  import { ownConnections } from '@renderer/stores/ownConnections.svelte';
   import { settingsStore } from '@renderer/stores/settings.svelte';
+  import { twitchPlayers } from '@renderer/stores/twitchPlayers.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import { Logger } from '@renderer/utils/Logger';
   import { playSound } from '@renderer/utils/playSound';
@@ -20,6 +23,12 @@
       .invoke('workspace:save', preferences)
       .catch((error: unknown) => Logger.error('workspace could not be saved', preferences, error));
   });
+
+  // Minimal mode's own sockets, per slot.
+  $effect(() => ownConnections.follow());
+  // Minimal mode's Twitch players, each in its pane's corner.
+  $effect(() => twitchPlayers.follow());
+  $effect(() => twitchPlayers.sync());
 
   // Native game views follow their panes.
   $effect(() => gameViewAreas.sync());
@@ -77,7 +86,20 @@
     };
   });
 
-  /** F1–F4 the Nth tile, Ctrl+1–4 the Nth tile full size, Ctrl+` or Ctrl+0 back; not under Settings. */
+  /** Ctrl+R: the selected tile's game page loads again; nothing while an Insight page is open. */
+  function reloadSelected(): void {
+    const slotId = workspace.selectedSlotId;
+    if (!slotId) return;
+
+    window.falconer
+      .invoke('game-views:reload', { slotId })
+      .catch((error: unknown) => Logger.error('the game page could not reload', slotId, error));
+  }
+
+  /**
+   * F1–F4 the Nth tile, Ctrl+1–4 the Nth tile full size, Ctrl+` or Ctrl+0 back, Ctrl+R reload;
+   * not under Settings.
+   */
   function runShortcut(shortcut: ShellShortcut): void {
     if (settingsStore.isOpen) return;
 
@@ -91,6 +113,9 @@
       case 'back-to-layout':
         workspace.backToLayout();
         return;
+      case 'reload':
+        reloadSelected();
+        return;
     }
   }
 
@@ -98,6 +123,12 @@
     if (event.key === ARRANGE_KEY) {
       event.preventDefault();
       arrangement.isAltHeld = true;
+      return;
+    }
+
+    // An Insight page has the window's keyboard (the game pages are hidden): Escape goes back.
+    if (event.key === 'Escape' && workspace.insightViewId) {
+      workspace.closeInsight();
       return;
     }
 
@@ -141,6 +172,10 @@
 >
   <TileRow />
   <Rail />
-  <PaneGrid />
+  {#if workspace.insightViewId}
+    <InsightPage viewId={workspace.insightViewId} />
+  {:else}
+    <PaneGrid />
+  {/if}
 </div>
 

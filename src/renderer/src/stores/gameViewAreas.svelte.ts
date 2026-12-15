@@ -45,9 +45,9 @@ class GameViewAreas {
 
   /**
    * Every slot keeps its page loaded from the start: the site's page (login form or character
-   * list), then the game it goes on to. A character in minimal mode keeps it too, hidden, until
-   * minimal mode has its own connection (step G3): closing the page would take the character out
-   * of the game. Only those with an area on screen show it. Settings and the Alt covers are
+   * list), then the game it goes on to. A character in minimal mode keeps it too, hidden (taken
+   * over by our own socket), so switching back only needs entering again there; freeing it is
+   * step G5. Only those with an area on screen show it. Settings and the Alt covers are
    * drawn over them by the overlay view. Run from an effect: it reads everything that moves an
    * area.
    */
@@ -55,6 +55,8 @@ class GameViewAreas {
     void this.sizeChanges;
     void workspace.paneSlotIds;
     void workspace.isRailCollapsed;
+    // An Insight page in place of the panes: their areas are gone, the pages hide.
+    void workspace.insightViewId;
 
     const zoom = workspace.isSplit ? SPLIT_ZOOM : 1;
     const placements: GameViewPlacement[] = workspace.slots.map((slot) => {
@@ -79,6 +81,8 @@ class GameViewAreas {
  */
 export function syncKeyboard(): void {
   const slotId = workspace.focusedSlotId;
+  // Placed first (`sync`): behind an Insight page the game page is hidden, so the window takes it.
+  void workspace.insightViewId;
   window.falconer
     .invoke('game-views:focus', { slotId })
     .catch((error: unknown) =>

@@ -1,5 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { type RestartSettings, toRestartSettings } from '@shared/settings/restartSettings';
 import { app } from 'electron';
+import { registerLibraryScheme } from './library/registerLibraryProtocol';
+import { sanitizeAppSettings } from './settings/sanitizeAppSettings';
 
 /** The logins will live in this folder: changing the name would log out every slot. */
 const DATA_FOLDER_NAME = 'falconer';
@@ -31,16 +35,39 @@ function configureDebugging(): void {
 }
 
 /**
- * Smaller image and GPU caches, released sooner. Always on, packaged or not, as in Multiview: with
- * four game views it was its biggest memory saving (about 5 GB down to 2.5 GB), with no lag noticed.
+ * Chromium's switches must be set before the app is ready, ahead of the logger and `Settings`:
+ * settings.json is read here on its own. Anything wrong with it gives the defaults.
  */
-function useLowEndDeviceMode(): void {
-  app.commandLine.appendSwitch('enable-low-end-device-mode');
+function readRestartSettings(): RestartSettings {
+  let stored: unknown;
+  try {
+    stored = JSON.parse(readFileSync(join(app.getPath('userData'), 'settings.json'), 'utf8'));
+  } catch {
+    stored = undefined;
+  }
+
+  return toRestartSettings(sanitizeAppSettings(stored));
 }
 
-/** Runs before anything uses the data folder, the single-instance lock included. */
-export function configureApp(): void {
+/**
+ * Smaller image and GPU caches, released sooner. On by default, as in Multiview: with four game
+ * views it was its biggest memory saving (about 5 GB down to 2.5 GB), with no lag noticed. Settings
+ * → General turns it off, from the next start.
+ */
+function useLowEndDeviceMode({ lowEndDeviceMode }: RestartSettings): void {
+  if (lowEndDeviceMode) app.commandLine.appendSwitch('enable-low-end-device-mode');
+}
+
+/**
+ * Runs before anything uses the data folder, the single-instance lock included. Gives what the
+ * app runs with of the settings read only now: Settings marks a change to them "Restart required".
+ */
+export function configureApp(): RestartSettings {
   pinDataFolder();
   configureDebugging();
-  useLowEndDeviceMode();
+  const restartSettings = readRestartSettings();
+  useLowEndDeviceMode(restartSettings);
+  registerLibraryScheme();
+
+  return restartSettings;
 }

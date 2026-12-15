@@ -14,6 +14,7 @@ import {
   NOTIFICATION_EVENTS,
   type NotificationEventId,
 } from '@shared/settings/notificationSettings';
+import type { RestartSettings } from '@shared/settings/restartSettings';
 import { type BrowserWindow, shell } from 'electron';
 
 /** What the overlay's buttons and drags ask the window to do. */
@@ -21,6 +22,8 @@ export interface OverlayRequests {
   closeSettings(): void;
   swapPanes(swap: PaneSwap): void;
   answerExit(answer: ExitAnswer): void;
+  /** Settings' "Restart now": closes the app, asking first if it asks before closing. */
+  restart(): void;
   testNotification(): void;
 }
 
@@ -53,6 +56,7 @@ export function createOverlayHandlers(
   settings: Settings,
   requests: OverlayRequests,
   sounds: { window: BrowserWindow; customSounds: CustomSounds },
+  restartSettings: RestartSettings,
 ): InvokeHandlers<OverlayChannel> {
   return {
     'overlay:state': { isValidRequest: isNull, handle: () => overlay.currentState },
@@ -81,6 +85,15 @@ export function createOverlayHandlers(
       },
     },
     'overlay:settings': { isValidRequest: isNull, handle: () => settings.current },
+    'overlay:restart-settings': { isValidRequest: isNull, handle: () => restartSettings },
+    'overlay:restart': {
+      isValidRequest: isNull,
+      handle: () => {
+        requests.restart();
+
+        return undefined;
+      },
+    },
     'overlay:choose-sound': {
       isValidRequest: isSoundEventRequest,
       handle: ({ eventId }) => sounds.customSounds.choose(sounds.window, eventId),

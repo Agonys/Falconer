@@ -5,6 +5,9 @@ import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import type { GameViewAccount } from '@shared/views/GameViewAccount';
 import type { GameViewCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
+import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
+import type { MapCreature, MapTerrain } from '@shared/views/SlotMap';
+import type { TwitchPlayerState } from '@shared/views/TwitchPlayerState';
 
 /** Messages the main process pushes to a window, by channel name, with their payload. */
 export interface EventChannels {
@@ -22,6 +25,18 @@ export interface EventChannels {
 
   /** The character's portrait in this slot's game page, as the game drew it (a PNG data URL). */
   'game-views:portrait': { slotId: string; portrait: string };
+
+  /** The slot's own connection (minimal mode's socket): a new state, or a ping back. */
+  'game-views:own-status': OwnConnectionStatus;
+
+  /** The Map screen's terrain for this slot, from our own socket: another instance, or none. */
+  'game-views:map-terrain': { slotId: string; terrain: MapTerrain | null };
+
+  /** The creatures on this slot's map, at most 10 times a second. */
+  'game-views:map-creatures': { slotId: string; creatures: MapCreature[] };
+
+  /** A slot's Twitch player in minimal mode: open, playing. */
+  'twitch-player:state-changed': TwitchPlayerState;
 
   /** F1–F4 and Alt from a game page that has the keyboard. */
   'game-views:key': GameViewKey;

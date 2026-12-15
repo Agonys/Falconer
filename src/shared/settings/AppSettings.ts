@@ -42,6 +42,11 @@ export interface GameViewSettings {
 export interface GeneralSettings {
   /** Asks "Close the app?" before the window closes; off from its "Don't ask again". */
   askBeforeClosing: boolean;
+  /**
+   * Chromium's low-end device mode: smaller image and GPU caches, released sooner. About half the
+   * memory with four game views; read once at start, so a change needs a restart.
+   */
+  lowEndDeviceMode: boolean;
 }
 
 /** Settings → Dev mode: for following a problem, in the packaged app too. */
@@ -63,7 +68,7 @@ export interface AppSettings {
 
 /** A first start, or a file that can't be read. */
 export const DEFAULT_APP_SETTINGS: AppSettings = {
-  general: { askBeforeClosing: true },
+  general: { askBeforeClosing: true, lowEndDeviceMode: true },
   gameViews: {
     floatingTexts: true,
     lighting: true,

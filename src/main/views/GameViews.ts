@@ -1,3 +1,4 @@
+import type { SiteAccess } from '@main/game/createSiteAccess';
 import { Logger } from '@main/logging/Logger';
 import type { GameViewSettings } from '@shared/settings/AppSettings';
 import type { GameViewPlacement, ViewBounds } from '@shared/views/GameViewPlacement';
@@ -31,6 +32,10 @@ export interface GameView {
   isFocused(): boolean;
   /** Gives the page the keyboard. */
   focus(): void;
+  /** Loads the page again, as the browser's reload does. */
+  reload(): void;
+  /** The site through this view's page: API calls, files (`createSiteAccess`). */
+  readonly site: SiteAccess;
   /** Closes the page and takes the view off the window. */
   destroy(): void;
 }
@@ -237,6 +242,15 @@ export class GameViews {
     this.window.focusShell();
   }
 
+  /** Ctrl+R: the slot's game page loads again; nothing for a slot without one. */
+  reload(slotId: string): void {
+    const view = this.views.get(slotId)?.view;
+    if (!view) return;
+
+    Logger.info(`${slotId}: reloading its game page`);
+    view.reload();
+  }
+
   /** After something above the panes had the keyboard (Settings): back to the focused pane. */
   refocus(): void {
     if (this.focusedSlotId) this.focus(this.focusedSlotId);
@@ -254,6 +268,11 @@ export class GameViews {
   /** Whether this page is one of the game views'. */
   ownsPage(pageId: number): boolean {
     return [...this.views.values()].some(({ view }) => view.pageId === pageId);
+  }
+
+  /** Every open view's way to the site, by slot. */
+  sites(): Array<{ slotId: string; site: SiteAccess }> {
+    return [...this.views].map(([slotId, { view }]) => ({ slotId, site: view.site }));
   }
 
   closeAll(): void {

@@ -6,16 +6,22 @@ import { describe, expect, it } from 'vitest';
 
 function inGame(overrides: Partial<InGameCharacter> = {}): InGameCharacter {
   return {
+    playerId: 2,
     name: 'Sekional',
     level: 226,
     vocation: 'sorcerer',
     healthPercent: 80,
     manaPercent: 35,
+    stats: null,
     manaShield: null,
     huntName: null,
     isInCity: true,
     party: null,
+    partyLeaderId: null,
     isPartyLeader: false,
+    hunt: null,
+    weapon: null,
+    ammoItemIds: [],
     ...overrides,
   };
 }
@@ -28,6 +34,12 @@ const PARTY = [
     vocation: 'knight',
     healthPercent: 100,
     manaPercent: 76,
+    damage: 0,
+    healing: 0,
+    damagePerSecond: 0,
+    healingPerSecond: 0,
+    staminaMinutes: null,
+    spentGold: null,
     isLeader: true,
   },
   {
@@ -37,6 +49,12 @@ const PARTY = [
     vocation: 'sorcerer',
     healthPercent: 80,
     manaPercent: 35,
+    damage: 0,
+    healing: 0,
+    damagePerSecond: 0,
+    healingPerSecond: 0,
+    staminaMinutes: null,
+    spentGold: null,
     isLeader: false,
   },
 ];

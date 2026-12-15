@@ -1,0 +1,235 @@
+import type { GameSocket } from '@core/connection/OwnSocket';
+import { FrameCodec } from '@core/protocol/FrameCodec';
+import type { GameMessage } from '@core/protocol/messageTypes';
+import type { SiteAccess, SiteResponse } from '@main/game/createSiteAccess';
+import { type OwnConnectionEvents, OwnConnections } from '@main/game/OwnConnections';
+import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createServerFrame, TEST_TABLES } from '../../core/protocol/createServerFrame';
+
+vi.mock('@core/protocol/extractProtocol', () => ({
+  extractProtocol: async () => TEST_TABLES,
+  findSiteChunk: async () => '',
+}));
+vi.mock('@core/map/readFloorChanges', () => ({ readFloorChanges: async () => new Set() }));
+vi.mock('@main/logging/Logger', () => ({
+  Logger: { info: () => {}, warn: () => {}, debug: () => {}, error: () => {} },
+}));
+vi.mock('@main/game/MessageRecorder', () => ({ MessageRecorder: { record: () => {} } }));
+
+const codec = new FrameCodec(TEST_TABLES);
+
+class FakeSocket implements GameSocket {
+  static last: FakeSocket | null = null;
+  sent: GameMessage[] = [];
+  binaryType = 'blob';
+  readyState = 0;
+  onopen: (() => void) | null = null;
+  onmessage: ((event: { data: unknown }) => void) | null = null;
+  onclose: ((event: { code: number; reason: string }) => void) | null = null;
+  onerror: (() => void) | null = null;
+
+  constructor(readonly url: string) {
+    FakeSocket.last = this;
+  }
+
+  send(data: Uint8Array): void {
+    this.sent.push(...codec.decodeClientFrame(data));
+  }
+
+  close(code?: number): void {
+    this.closeWith(code ?? 1000);
+  }
+
+  closeWith(code: number): void {
+    if (this.readyState === 3) return;
+    this.readyState = 3;
+    this.onclose?.({ code, reason: '' });
+  }
+
+  enterGame(): void {
+    this.readyState = 1;
+    this.onopen?.();
+    this.onmessage?.({ data: createServerFrame('welcome', { playerId: 7 }).buffer });
+  }
+}
+
+function answer(body: unknown, status = 200): SiteResponse {
+  return { status, body };
+}
+
+function createSite(characters: string[]): SiteAccess {
+  return {
+    callApi: vi.fn(async (method: string, path: string) =>
+      method === 'GET' && path === '/api/characters'
+        ? answer({ characters: characters.map((name, id) => ({ id, name })) })
+        : answer({ ticket: 'T'.repeat(43), websocketUrl: 'wss://w1.example/ws/1/' }),
+    ),
+    fetchText: vi.fn(async () => ''),
+    fetchBytes: vi.fn(async () => new Uint8Array()),
+    userAgent: () => 'test',
+  } as unknown as SiteAccess;
+}
+
+describe('OwnConnections', () => {
+  let statuses: OwnConnectionStatus[];
+  let connections: OwnConnections;
+  let wanted: string[];
+
+  const last = (): OwnConnectionStatus | undefined => statuses.at(-1);
+
+  beforeEach(() => {
+    FakeSocket.last = null;
+    vi.stubGlobal('WebSocket', FakeSocket);
+    statuses = [];
+    wanted = [];
+    const events: OwnConnectionEvents = {
+      onStatus: (status) => statuses.push(status),
+      onCharacter: () => {},
+      onHuntReturn: () => {},
+      onMapTerrain: () => {},
+      onMapCreatures: () => {},
+      onTwitchWanted: (slotId, isWanted) => wanted.push(`${slotId} ${isWanted}`),
+    };
+    connections = new OwnConnections(
+      () => [
+        {
+          slotId: 'slot-1',
+          site: createSite(['Sekional']),
+        },
+        {
+          slotId: 'slot-2',
+          site: createSite(['Brynja']),
+        },
+      ],
+      events,
+    );
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('connects the character from its own slot only', async () => {
+    await connections.connect('slot-2', 'Sekional');
+
+    expect(last()).toMatchObject({ slotId: 'slot-2', state: 'failed' });
+    expect(last()?.detail).toContain('not in this account');
+    expect(FakeSocket.last).toBeNull();
+  });
+
+  it('goes into the game, and a takeover from elsewhere says so', async () => {
+    await connections.connect('slot-1', 'Sekional');
+    FakeSocket.last?.enterGame();
+    expect(last()).toMatchObject({ slotId: 'slot-1', state: 'in-game' });
+
+    FakeSocket.last?.closeWith(4000);
+    expect(last()).toMatchObject({ state: 'closed', closedBy: 'elsewhere' });
+  });
+
+  it('keeps the socket after switching back, until the game page enters again', async () => {
+    await connections.connect('slot-1', 'Sekional');
+    const socket = FakeSocket.last;
+    socket?.enterGame();
+
+    connections.handBack('slot-1');
+    expect(socket?.readyState).toBe(1);
+
+    socket?.closeWith(4000);
+    expect(last()).toMatchObject({ state: 'closed', closedBy: 'game-page' });
+  });
+
+  it('keeps the same socket when switched to minimal again before the page entered', async () => {
+    await connections.connect('slot-1', 'Sekional');
+    const socket = FakeSocket.last;
+    socket?.enterGame();
+    connections.handBack('slot-1');
+
+    await connections.connect('slot-1', 'Sekional');
+    expect(FakeSocket.last).toBe(socket);
+
+    socket?.closeWith(4000);
+    expect(last()).toMatchObject({ closedBy: 'elsewhere' });
+  });
+
+  it('cancels a connection still asking for its ticket', async () => {
+    const connecting = connections.connect('slot-1', 'Sekional');
+    connections.handBack('slot-1');
+    await connecting;
+
+    expect(last()).toMatchObject({ state: 'closed', closedBy: 'us', detail: 'cancelled' });
+    expect(FakeSocket.last).toBeNull();
+  });
+
+  it('says nothing more of a connection replaced by a newer one', async () => {
+    await connections.connect('slot-1', 'Sekional');
+    const first = FakeSocket.last;
+    first?.enterGame();
+
+    await connections.connect('slot-1', 'Sekional');
+    expect(FakeSocket.last).not.toBe(first);
+    expect(first?.readyState).toBe(3);
+    expect(statuses.some((status) => status.state === 'closed')).toBe(false);
+    expect(connections.statuses).toHaveLength(1);
+  });
+
+  describe('Twitch', () => {
+    const watching = (): GameMessage[] =>
+      FakeSocket.last?.sent.filter((message) => message.type === 'twitch-watching') ?? [];
+
+    it('wants the player once in the game, and says watching only while it plays', async () => {
+      await connections.connect('slot-1', 'Sekional');
+      expect(wanted).toEqual([]);
+
+      FakeSocket.last?.enterGame();
+      expect(wanted).toEqual(['slot-1 true']);
+      expect(watching()).toEqual([]);
+
+      connections.setTwitchPlaying('slot-1', true);
+      connections.setTwitchPlaying('slot-1', false);
+      expect(watching()).toEqual([
+        { type: 'twitch-watching', on: true },
+        { type: 'twitch-watching', on: false },
+      ]);
+    });
+
+    it("keeps each character to its own slot's player", async () => {
+      await connections.connect('slot-1', 'Sekional');
+      const sekional = FakeSocket.last;
+      sekional?.enterGame();
+      await connections.connect('slot-2', 'Brynja');
+      FakeSocket.last?.enterGame();
+
+      connections.setTwitchPlaying('slot-2', true);
+
+      expect(watching()).toEqual([{ type: 'twitch-watching', on: true }]);
+      expect(sekional?.sent.some((message) => message.type === 'twitch-watching')).toBe(false);
+      expect(wanted).toEqual(['slot-1 true', 'slot-2 true']);
+    });
+
+    it('stops on switching back, and starts again back in minimal', async () => {
+      await connections.connect('slot-1', 'Sekional');
+      FakeSocket.last?.enterGame();
+      connections.setTwitchPlaying('slot-1', true);
+
+      connections.handBack('slot-1');
+      expect(watching().at(-1)).toEqual({ type: 'twitch-watching', on: false });
+      expect(wanted).toEqual(['slot-1 true', 'slot-1 false']);
+
+      // Its player opens again, and says nothing until it plays again.
+      await connections.connect('slot-1', 'Sekional');
+      expect(watching().at(-1)).toEqual({ type: 'twitch-watching', on: false });
+      connections.setTwitchPlaying('slot-1', true);
+      expect(watching().at(-1)).toEqual({ type: 'twitch-watching', on: true });
+      expect(wanted).toEqual(['slot-1 true', 'slot-1 false', 'slot-1 true']);
+    });
+
+    it('stops with the socket, without a word to the game', async () => {
+      await connections.connect('slot-1', 'Sekional');
+      FakeSocket.last?.enterGame();
+      connections.setTwitchPlaying('slot-1', true);
+
+      FakeSocket.last?.closeWith(4000);
+      expect(watching()).toEqual([{ type: 'twitch-watching', on: true }]);
+      expect(wanted).toEqual(['slot-1 true', 'slot-1 false']);
+    });
+  });
+});

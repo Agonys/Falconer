@@ -1,0 +1,39 @@
+/**
+ * A slot's own connection (minimal mode's socket):
+ * - finding: looking for the character in the slot's account.
+ * - ticket: asking the site for a ticket.
+ * - connecting, authenticating, in-game: the socket (`OwnSocket`).
+ * - closed: by us, the server or a takeover; failed: before the socket opened.
+ */
+export type OwnConnectionState =
+  | 'finding'
+  | 'ticket'
+  | 'connecting'
+  | 'authenticating'
+  | 'in-game'
+  | 'closed'
+  | 'failed';
+
+/**
+ * Who closed it: us (the app closing, a reconnect), the slot's game page entering again after a
+ * switch back to regular (expected), another login (played elsewhere) or the server.
+ */
+export type OwnConnectionCloser = 'us' | 'game-page' | 'elsewhere' | 'server';
+
+export interface OwnConnectionStatus {
+  characterName: string;
+  slotId: string;
+  state: OwnConnectionState;
+  /** The last ping's round trip. */
+  latencyMs: number | null;
+  /** Pongs so far: the connection is alive while this grows. */
+  pongs: number;
+  /** Why it failed or closed. */
+  detail: string | null;
+  /** Once closed. */
+  closedBy: OwnConnectionCloser | null;
+  /** The game is told this character watches Twitch (`twitch-watching`): the stamina bonus. */
+  isWatchingTwitch: boolean;
+  /** When the state last changed, in milliseconds since the epoch. */
+  since: number;
+}

@@ -72,6 +72,12 @@ export class Workspace {
   /** Only the player collapses the rail; no layout does it for them. */
   isRailCollapsed = $state(false);
 
+  /**
+   * The Insight page shown in place of the panes (the rail's Insight group), or null for the
+   * panes. The game pages stay loaded and hidden behind it.
+   */
+  insightViewId = $state<string | null>(null);
+
   /** Set while one slot is shown full size (Ctrl+1–4): the layout Ctrl+` brings back. */
   layoutToReturnTo = $state<LayoutToReturnTo | null>(null);
 
@@ -143,6 +149,14 @@ export class Workspace {
     return this.getSlot(this.focusedSlotId);
   }
 
+  /**
+   * The slot shown as selected: the focused one, but none while an Insight page is open, since
+   * it's about every character. The focus itself stays, for going back.
+   */
+  get selectedSlotId(): string | null {
+    return this.insightViewId === null ? this.focusedSlotId : null;
+  }
+
   /** Null while the focused slot is on its sign-in page. */
   get focusedCharacter(): Character | null {
     return this.focusedSlot.character;
@@ -173,6 +187,12 @@ export class Workspace {
         vocation: inGame.vocation ?? '',
         healthPercent: inGame.healthPercent ?? 0,
         manaPercent: inGame.manaPercent ?? 0,
+        damage: 0,
+        healing: 0,
+        damagePerSecond: 0,
+        healingPerSecond: 0,
+        staminaMinutes: null,
+        spentGold: null,
         isLeader: false,
       },
     ];
@@ -188,7 +208,7 @@ export class Workspace {
       manaPercent: member.manaPercent,
       manaShield: own.find(({ name }) => name === member.name)?.manaShield ?? null,
       isLeader: member.isLeader,
-      isFocused: member.name === focusedName,
+      isFocused: this.selectedSlotId !== null && member.name === focusedName,
     }));
   }
 
@@ -216,6 +236,7 @@ export class Workspace {
    * full size, the layout it came from is the same as Ctrl+`; any other leaves full size behind.
    */
   setLayout(layoutId: LayoutId): void {
+    this.closeInsight();
     if (this.layoutToReturnTo?.layoutId === layoutId) {
       this.backToLayout();
       return;
@@ -241,6 +262,7 @@ export class Workspace {
 
   /** On screen: takes the focus. Off screen: replaces what the focused pane shows. */
   focusSlot(slotId: string): void {
+    this.closeInsight();
     if (slotId === this.focusedSlotId) return;
 
     const wasOnScreen = this.isOnScreen(slotId);
@@ -271,6 +293,7 @@ export class Workspace {
     const slot = this.slots.at(tileIndex);
     if (!slot) return;
 
+    this.closeInsight();
     const isSameSlot = this.isFullSize && this.paneSlotIds[0] === slot.id;
     if (isSameSlot) return;
 
@@ -288,6 +311,7 @@ export class Workspace {
    * focus if it's among them; otherwise the first pane takes it.
    */
   backToLayout(): void {
+    this.closeInsight();
     const layoutToReturnTo = this.layoutToReturnTo;
     if (!layoutToReturnTo) return;
 
@@ -432,12 +456,30 @@ export class Workspace {
     });
   }
 
+  /** The rail's Game group: what the character's pane shows, back from an Insight page. */
   openView(characterId: string, viewId: string): void {
+    this.closeInsight();
     const character = this.getCharacter(characterId);
     if (character.viewId === viewId) return;
 
     Logger.info(`${character.name}: view ${character.viewId} → ${viewId}`);
     character.viewId = viewId;
+  }
+
+  /** The rail's Insight group: its page in place of the panes. */
+  openInsight(viewId: string): void {
+    if (this.insightViewId === viewId) return;
+
+    Logger.info(`Insight: ${this.insightViewId ?? 'panes'} → ${viewId}`);
+    this.insightViewId = viewId;
+  }
+
+  /** Back to the panes, as they were. */
+  closeInsight(): void {
+    if (this.insightViewId === null) return;
+
+    Logger.info(`Insight: ${this.insightViewId} closed, back to the panes`);
+    this.insightViewId = null;
   }
 
   toggleRailCollapsed(): void {

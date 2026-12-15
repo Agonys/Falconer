@@ -1,25 +1,17 @@
 <script lang="ts">
-  import { isViewAvailable } from '@renderer/definitions/views';
-  import { workspace } from '@renderer/stores/workspace.svelte';
   import type { ViewDefinition } from '@renderer/types/view';
 
   interface Props {
     title: string;
     views: ViewDefinition[];
     expanded: boolean;
+    isActive(view: ViewDefinition): boolean;
+    /** Why it can't be opened now, or null when it can. */
+    unavailableReason(view: ViewDefinition): string | null;
+    onOpen(view: ViewDefinition): void;
   }
 
-  let { title, views, expanded }: Props = $props();
-
-  const focused = $derived(workspace.focusedCharacter);
-
-  function unavailableReason(view: ViewDefinition): string {
-    if (!focused) return `${view.label}: sign in first`;
-
-    return focused.mode === 'regular'
-      ? `${view.label}: switch ${focused.name} to minimal mode to use it here`
-      : `${view.label}: only for characters on the game page`;
-  }
+  let { title, views, expanded, isActive, unavailableReason, onOpen }: Props = $props();
 </script>
 
 <section class="flex flex-col gap-0.5" aria-label={title}>
@@ -32,17 +24,18 @@
   {/if}
 
   {#each views as view (view.id)}
-    {@const isAvailable = focused !== null && isViewAvailable(view, focused.mode)}
+    {@const reason = unavailableReason(view)}
     <button
       type="button"
       class={[
         'flex items-center gap-2 rounded-md border border-transparent px-2 py-1.5 text-left whitespace-nowrap',
         'enabled:hover:bg-surface disabled:text-ink-muted disabled:opacity-40',
-        focused?.viewId === view.id && 'font-semibold text-focus',
+        isActive(view) && 'font-semibold text-focus',
       ]}
-      disabled={!isAvailable}
-      title={isAvailable ? (expanded ? undefined : view.label) : unavailableReason(view)}
-      onclick={() => focused && workspace.openView(focused.id, view.id)}
+      disabled={reason !== null}
+      aria-current={isActive(view) ? 'page' : undefined}
+      title={reason ?? (expanded ? undefined : view.label)}
+      onclick={() => onOpen(view)}
     >
       <view.icon class="flex-none" size={18} aria-hidden="true" />
       {#if expanded}

@@ -20,22 +20,33 @@ export function attachDevTools(page: WebContents, name: string): DevToolsClient 
   let isAttached = false;
 
   const attach = (): void => {
-    const { debugger: devTools } = page;
     try {
-      devTools.attach(PROTOCOL_VERSION);
+      page.debugger.attach(PROTOCOL_VERSION);
     } catch (error) {
       Logger.error(`${name}: the debugger could not attach, the game can't be read`, error);
       return;
     }
 
+    page.debugger.sendCommand('Network.enable').catch((error: unknown) => {
+      Logger.error(`${name}: the page's network events could not be turned on`, error);
+    });
+  };
+  // Once, whatever the attaches: another attach after a crash keeps the same listeners.
+  const start = (): void => {
+    const { debugger: devTools } = page;
     devTools.on('message', (_event, method, params) => {
       for (const listener of listeners) listener(method, params ?? {});
     });
     devTools.on('detach', (_event, reason) => {
       Logger.warn(`${name}: the debugger detached (${reason}), the game can't be read`);
     });
-    devTools.sendCommand('Network.enable').catch((error: unknown) => {
-      Logger.error(`${name}: the page's network events could not be turned on`, error);
+    attach();
+    // A crashed page loaded again (restartCrashedPage) may have lost it with its process.
+    page.on('did-start-loading', () => {
+      if (page.isDestroyed() || page.debugger.isAttached()) return;
+
+      Logger.info(`${name}: the debugger attaches again`);
+      attach();
     });
   };
 
@@ -45,7 +56,7 @@ export function attachDevTools(page: WebContents, name: string): DevToolsClient 
       if (isAttached) return;
 
       isAttached = true;
-      attach();
+      start();
     },
     send: (method, params) => page.debugger.sendCommand(method, params),
   };

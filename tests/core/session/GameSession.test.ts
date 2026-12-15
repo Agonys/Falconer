@@ -94,6 +94,34 @@ describe('GameSession', () => {
     expect(state.vitals).toEqual({ ...vitals, health: 15 });
   });
 
+  it('reads the progress from player-stats', () => {
+    const progress = { experience: 5, experienceNeeded: 10, staminaMs: 60_000 };
+    const state = play([{ type: 'player-stats', ...progress, staminaDraining: true }]);
+
+    expect(state.progress).toEqual({ ...progress, isStaminaDraining: true });
+  });
+
+  it('keeps the effects on the player from both vitals messages, until one lists them again', () => {
+    const vitals = { health: 1, maxHealth: 1, mana: 1, maxMana: 1 };
+    const twitch = { id: 'twitch-stamina', remainingMs: 139_690 };
+
+    expect(
+      play([{ type: 'player-stats', ...vitals, statuses: [twitch, { remainingMs: 1 }] }]).statusIds,
+    ).toEqual(['twitch-stamina']);
+    expect(
+      play([
+        { type: 'player-vitals', ...vitals, statuses: [twitch] },
+        { type: 'player-vitals', ...vitals },
+      ]).statusIds,
+    ).toEqual(['twitch-stamina']);
+    expect(
+      play([
+        { type: 'player-vitals', ...vitals, statuses: [twitch] },
+        { type: 'player-vitals', ...vitals, statuses: [] },
+      ]).statusIds,
+    ).toEqual([]);
+  });
+
   it("keeps the hunt catalog across a new welcome, but not the last entry's place", () => {
     const state = play([
       { type: 'hunt-catalog', hunts: [{ id: 'rat-hunt', name: 'Rat Cellars' }] },

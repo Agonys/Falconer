@@ -1,10 +1,12 @@
 import { join } from 'node:path';
 import type { HuntReturn } from '@core/session/SessionState';
 import { attachDevTools } from '@main/game/attachDevTools';
+import { createSiteAccess } from '@main/game/createSiteAccess';
 import { followAccount } from '@main/game/followAccount';
 import { followCharacter } from '@main/game/followCharacter';
 import { keepSignInSaved } from '@main/game/keepSignInSaved';
 import { type PageTweaksState, runPageTweaks } from '@main/game/runPageTweaks';
+import { collectPageFiles } from '@main/library/collectPageFiles';
 import { Logger } from '@main/logging/Logger';
 import { namePage } from '@main/logging/pageNames';
 import { PORTRAIT_CHANNEL } from '@shared/ipc/gamePageChannels';
@@ -14,6 +16,7 @@ import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import { isPortrait } from '@shared/views/portrait';
 import { type BrowserWindow, shell, WebContentsView } from 'electron';
 import type { GameView } from './GameViews';
+import { restartCrashedPage } from './restartCrashedPage';
 import { addDevToolsHotkey, forwardShellKeys } from './shellKeys';
 
 const SITE_URL = 'https://huntera.com.br';
@@ -68,6 +71,9 @@ export interface GameViewEvents {
   onAccount(account: SiteAccount | null): void;
   /** The character's portrait, as the game drew it in its header (a PNG data URL). */
   onPortrait(portrait: string): void;
+  /** Where a URL the page loads belongs in the library, and keeping it (`collectPageFiles`). */
+  libraryPathOf(url: string): string | null;
+  keepLibraryFile(path: string, bytes: Uint8Array): void;
   /** What the page's tweaks start with. */
   getTweaksState(): Omit<PageTweaksState, 'zoom'>;
 }
@@ -149,7 +155,9 @@ export function createGameView(
   webContents.once('destroyed', () => markLoaded());
   forwardShellKeys(webContents, events.onKey);
   keepSignInSaved(webContents.session, `slot ${slotId}`);
+  const site = createSiteAccess(webContents, `game view ${slotId}`);
   const devTools = attachDevTools(webContents, `game view ${slotId}`);
+  collectPageFiles(devTools, `game view ${slotId}`, events.libraryPathOf, events.keepLibraryFile);
   followCharacter(
     webContents,
     devTools,
@@ -173,6 +181,7 @@ export function createGameView(
     zoom,
   }));
   if (!isPackaged) addDevToolsHotkey(webContents);
+  restartCrashedPage(webContents, `game view ${slotId}`, SITE_URL);
 
   // The page's own failure is logged by did-fail-load; this only keeps the rejection handled.
   webContents.loadURL(SITE_URL).catch(() => undefined);
@@ -186,6 +195,7 @@ export function createGameView(
       applyZoom();
     },
     pageId: webContents.id,
+    site,
     hasLoaded: () => hasLoaded,
     whenLoaded: () => loaded,
     bringToFront: () => {
@@ -200,6 +210,9 @@ export function createGameView(
     applyWindowSpots: (spots) => tweaks.applyWindowSpots(spots),
     isFocused: () => webContents.isFocused(),
     focus: () => webContents.focus(),
+    reload: () => {
+      if (!webContents.isDestroyed()) webContents.reload();
+    },
     destroy: () => {
       if (!window.isDestroyed()) window.contentView.removeChildView(view);
       if (!webContents.isDestroyed()) webContents.close();

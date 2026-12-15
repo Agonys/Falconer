@@ -1,9 +1,13 @@
 import type { ExitAnswer, OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
 import type { AppSettings } from '@shared/settings/AppSettings';
 import type { NotificationEventId, SoundChoice } from '@shared/settings/notificationSettings';
+import type { RestartSettings } from '@shared/settings/restartSettings';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import type { GameViewPlacement } from '@shared/views/GameViewPlacement';
+import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
+import type { SlotMap } from '@shared/views/SlotMap';
+import type { TwitchPlayerPlacement, TwitchPlayerState } from '@shared/views/TwitchPlayerState';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
 
 /**
@@ -30,6 +34,39 @@ export interface InvokeChannels {
   /** The focused pane changed in the window: its game page, if it shows one, takes the keyboard. */
   'game-views:focus': { request: { slotId: string }; response: undefined };
 
+  /** Ctrl+R: the slot's game page loads again. */
+  'game-views:reload': { request: { slotId: string }; response: undefined };
+
+  /**
+   * The slot's character switched to minimal mode, or Reconnect: our own socket for it, with a
+   * ticket from the slot's page. Its states come as `game-views:own-status`.
+   */
+  'game-views:own-connect': {
+    request: { slotId: string; characterName: string };
+    response: undefined;
+  };
+
+  /** Back to regular mode: our socket stays until the slot's page enters the game again. */
+  'game-views:own-hand-back': { request: { slotId: string }; response: undefined };
+
+  /** Every slot's own connection, when the window loads. */
+  'game-views:own-statuses': { request: null; response: OwnConnectionStatus[] };
+
+  /** Minimal mode's open Twitch players; changes come as `twitch-player:state-changed`. */
+  'twitch-player:states': { request: null; response: TwitchPlayerState[] };
+
+  /** Where each open player goes in its pane's corner; none (null) when minimized or off screen. */
+  'twitch-player:place': { request: TwitchPlayerPlacement[]; response: undefined };
+
+  /**
+   * The game's names for items (potions, runes), from the library's copy of its data. The
+   * pictures themselves come as `falconer-icon://` URLs (docs/library.md).
+   */
+  'library:item-names': { request: { ids: number[] }; response: Record<number, string> };
+
+  /** The slot's map as it is now, for a Map screen that opens; changes come as events. */
+  'game-views:map': { request: { slotId: string }; response: SlotMap };
+
   /** What the overlay shows above the game views: Settings, the Alt covers or nothing. */
   'shell:set-overlay': { request: OverlayState; response: undefined };
 
@@ -44,6 +81,12 @@ export interface InvokeChannels {
 
   /** The settings, when the Settings window opens. */
   'overlay:settings': { request: null; response: AppSettings };
+
+  /** What the app runs with of the settings read only at start: a different saved one needs a restart. */
+  'overlay:restart-settings': { request: null; response: RestartSettings };
+
+  /** Settings' "Restart now": "Restart the app?" first, if the app asks before closing. */
+  'overlay:restart': { request: null; response: undefined };
 
   /** A setting changed in the Settings window: all of them, applied to the game views and saved. */
   'overlay:save-settings': { request: AppSettings; response: undefined };

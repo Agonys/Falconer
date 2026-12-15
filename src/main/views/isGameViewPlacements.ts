@@ -8,9 +8,9 @@ const MIN_ZOOM = 0.25;
 const MAX_ZOOM = 5;
 
 /** A slot's id names its saved partition, so only the four slots' ids are let through. */
-const SLOT_ID = /^slot-[1-4]$/;
+export const SLOT_ID = /^slot-[1-4]$/;
 
-function isBounds(value: unknown): value is ViewBounds {
+export function isBounds(value: unknown): value is ViewBounds {
   if (typeof value !== 'object' || value === null) return false;
 
   const { x, y, width, height } = value as Record<string, unknown>;

@@ -1,0 +1,244 @@
+import type { GameMessage } from '@core/protocol/messageTypes';
+import { isFiniteNumber, isRecord, isString } from '@core/utils/validators';
+
+/** A floor's tiles as one cell each, row by row from (minX, minY). */
+export const CELL_NONE = 0;
+export const CELL_WALKABLE = 1;
+export const CELL_BLOCKED = 2;
+/** Stairs, ladders, holes: whatever the game's minimap marks yellow (`readFloorChanges`). */
+export const CELL_FLOOR_CHANGE = 3;
+
+export interface TerrainFloor {
+  z: number;
+  minX: number;
+  minY: number;
+  width: number;
+  height: number;
+  /** A `CELL_*` per tile, at `(y - minY) * width + (x - minX)`. */
+  cells: Uint8Array;
+}
+
+export interface Terrain {
+  terrainId: string;
+  floors: TerrainFloor[];
+}
+
+/** Whose creature it is, as the map draws it. */
+export type MapCreatureRole = 'self' | 'party' | 'player' | 'monster' | 'other';
+
+export interface MapCreature {
+  id: number;
+  role: MapCreatureRole;
+  name: string;
+  /** Players' only: `knight`, `paladin`, `sorcerer`, `druid`. */
+  vocation: string | null;
+  x: number;
+  y: number;
+  z: number;
+  healthPercent: number;
+  /** How long its last step to the next tile takes, in ms: the window glides it over that. */
+  moveMs: number;
+}
+
+/** What a message changed: the terrain shown, the creatures, or nothing. */
+export type WorldMapChange = 'terrain' | 'creatures' | null;
+
+interface Position {
+  x: number;
+  y: number;
+  z: number;
+}
+
+function readPosition(value: unknown): Position | null {
+  if (!isRecord(value)) return null;
+
+  const { x, y, z } = value;
+  return isFiniteNumber(x) && isFiniteNumber(y) && isFiniteNumber(z) ? { x, y, z } : null;
+}
+
+/** Whether a tile's ground or any item on it is one of `appearanceIds`. */
+function hasAppearance(tile: Record<string, unknown>, appearanceIds: ReadonlySet<number>): boolean {
+  if (appearanceIds.size === 0) return false;
+
+  const things = [tile.ground, ...(Array.isArray(tile.items) ? tile.items : [])];
+  return things.some(
+    (thing) =>
+      isRecord(thing) &&
+      isFiniteNumber(thing.appearanceId) &&
+      appearanceIds.has(thing.appearanceId),
+  );
+}
+
+/**
+ * The terrain's tiles, a grid per floor around the tiles it has. A tile holding one of
+ * `floorChangeIds` is a floor change, blocked or not.
+ */
+export function buildTerrain(
+  terrainId: string,
+  tiles: unknown[],
+  floorChangeIds: ReadonlySet<number> = new Set(),
+): Terrain {
+  const byFloor = new Map<number, Array<{ x: number; y: number; cell: number }>>();
+  for (const tile of tiles) {
+    if (!isRecord(tile)) continue;
+    const position = readPosition(tile.position);
+    if (!position) continue;
+
+    const cell = hasAppearance(tile, floorChangeIds)
+      ? CELL_FLOOR_CHANGE
+      : tile.blocked === true
+        ? CELL_BLOCKED
+        : CELL_WALKABLE;
+    const floor = byFloor.get(position.z) ?? [];
+    floor.push({ x: position.x, y: position.y, cell });
+    byFloor.set(position.z, floor);
+  }
+
+  const floors = [...byFloor].map(([z, floorTiles]): TerrainFloor => {
+    let minX = Number.POSITIVE_INFINITY;
+    let minY = Number.POSITIVE_INFINITY;
+    let maxX = Number.NEGATIVE_INFINITY;
+    let maxY = Number.NEGATIVE_INFINITY;
+    for (const { x, y } of floorTiles) {
+      minX = Math.min(minX, x);
+      minY = Math.min(minY, y);
+      maxX = Math.max(maxX, x);
+      maxY = Math.max(maxY, y);
+    }
+    const width = maxX - minX + 1;
+    const height = maxY - minY + 1;
+    const cells = new Uint8Array(width * height);
+    for (const { x, y, cell } of floorTiles) cells[(y - minY) * width + (x - minX)] = cell;
+
+    return { z, minX, minY, width, height, cells };
+  });
+  floors.sort((a, b) => a.z - b.z);
+
+  return { terrainId, floors };
+}
+
+/**
+ * Where everything is, from the server's messages only: the terrain of the instance the player
+ * is in (walkable and blocked tiles, as `scenario-terrain` sends them once per terrain and
+ * connection), and the creatures the server shows the player, with whose they are.
+ */
+export class WorldMap {
+  private readonly terrains = new Map<string, Terrain>();
+  private terrainId: string | null = null;
+  private readonly creatures = new Map<number, MapCreature>();
+  private playerId: number | null = null;
+  private partyIds = new Set<number>();
+
+  /** Stairs, ladders and holes, when the game's appearances could be read. */
+  private readonly floorChangeIds: ReadonlySet<number>;
+
+  constructor(floorChangeIds: ReadonlySet<number> = new Set()) {
+    this.floorChangeIds = floorChangeIds;
+  }
+
+  get terrain(): Terrain | null {
+    return this.terrainId ? (this.terrains.get(this.terrainId) ?? null) : null;
+  }
+
+  get creatureList(): MapCreature[] {
+    return [...this.creatures.values()];
+  }
+
+  receive(message: GameMessage): WorldMapChange {
+    switch (message.type) {
+      case 'welcome':
+        if (isFiniteNumber(message.playerId)) this.playerId = message.playerId;
+        return this.updateRoles();
+      case 'party-update':
+        return this.readParty(message);
+      case 'scenario-terrain':
+        return this.readTerrain(message);
+      case 'instance-enter': {
+        if (!isString(message.terrainId)) return null;
+
+        this.terrainId = message.terrainId;
+        this.creatures.clear();
+        return 'terrain';
+      }
+      case 'creature-appear':
+        return this.readCreature(message.creature);
+      case 'creature-move': {
+        const creature = isFiniteNumber(message.id) ? this.creatures.get(message.id) : undefined;
+        const to = readPosition(message.to);
+        if (!creature || !to) return null;
+
+        Object.assign(creature, to, {
+          moveMs: isFiniteNumber(message.durationMs) ? message.durationMs : 0,
+        });
+        return 'creatures';
+      }
+      case 'creature-health': {
+        const creature = isFiniteNumber(message.id) ? this.creatures.get(message.id) : undefined;
+        if (!creature || !isFiniteNumber(message.healthPercent)) return null;
+
+        creature.healthPercent = message.healthPercent;
+        return 'creatures';
+      }
+      case 'creature-disappear':
+        return isFiniteNumber(message.id) && this.creatures.delete(message.id) ? 'creatures' : null;
+      default:
+        return null;
+    }
+  }
+
+  private readTerrain(message: GameMessage): WorldMapChange {
+    if (!isString(message.terrainId) || !Array.isArray(message.tiles)) return null;
+
+    const terrain = buildTerrain(message.terrainId, message.tiles, this.floorChangeIds);
+    this.terrains.set(message.terrainId, terrain);
+    return message.terrainId === this.terrainId ? 'terrain' : null;
+  }
+
+  private readCreature(value: unknown): WorldMapChange {
+    if (!isRecord(value) || !isFiniteNumber(value.id)) return null;
+    const position = readPosition(value.position);
+    if (!position) return null;
+
+    const kind = isString(value.kind) ? value.kind : '';
+    this.creatures.set(value.id, {
+      id: value.id,
+      role: this.roleOf(value.id, kind),
+      name: isString(value.name) ? value.name : '',
+      vocation: isString(value.vocation) ? value.vocation : null,
+      ...position,
+      healthPercent: isFiniteNumber(value.healthPercent) ? value.healthPercent : 100,
+      moveMs: 0,
+    });
+    return 'creatures';
+  }
+
+  private readParty(message: GameMessage): WorldMapChange {
+    if (!Array.isArray(message.members)) return null;
+
+    this.partyIds = new Set(
+      message.members.map((member) => (isRecord(member) ? member.id : null)).filter(isFiniteNumber),
+    );
+    return this.updateRoles();
+  }
+
+  private updateRoles(): WorldMapChange {
+    let changed: WorldMapChange = null;
+    for (const creature of this.creatures.values()) {
+      const kind = creature.role === 'monster' ? 'monster' : 'player';
+      const role = creature.role === 'other' ? 'other' : this.roleOf(creature.id, kind);
+      if (role === creature.role) continue;
+
+      creature.role = role;
+      changed = 'creatures';
+    }
+    return changed;
+  }
+
+  private roleOf(id: number, kind: string): MapCreatureRole {
+    if (id === this.playerId) return 'self';
+    if (this.partyIds.has(id)) return 'party';
+    if (kind === 'player') return 'player';
+    if (kind === 'monster') return 'monster';
+    return 'other';
+  }
+}

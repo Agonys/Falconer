@@ -8,7 +8,7 @@ src/features/sessionStats/
   feature.ts                   manifest
   core/SessionStatsCore.ts     state from messages (both modes)
   core/handlers/…              one file per message type it reads
-  ui/SessionStatsView.svelte   pane screen / side panel
+  ui/SessionStatsView.svelte   its Insight page (every character)
   ui/SessionStatsTile.svelte   optional: the line on the character tile
 ```
 
@@ -29,18 +29,17 @@ export const lootPresets = defineFeature({
   id: 'loot-presets',
   label: 'Loot presets',
   rail: { group: 'insight', order: 40 }, // or 'game', or none (tile-only, background)
-  availability: {
-    minimal: 'screen', // a pane screen
-    regular: 'panel', // a side panel next to the game
-  }, // or 'hidden' / 'background'
+  // Insight: one page in place of the panes, the same in both modes, so no availability.
+  // Game: availability: { minimal: 'screen', regular: 'hidden' } (or 'background').
   core: LootPresetsCore, // optional
   actions: lootPresetActions, // optional
   view: () => import('./ui/LootPresetsView.svelte'),
 });
 ```
 
-`availability` drives the rail (see `layout.md`): what's listed, and whether a click opens a
-pane screen, a panel or nothing. One table, no `if (mode === …)` scattered through the UI.
+`availability` drives the rail's Game group (see `layout.md`): what's listed, and whether a
+click opens a pane screen or nothing. Insight features have their own page instead, about every
+character at once. One table, no `if (mode === …)` scattered through the UI.
 
 ## Core
 

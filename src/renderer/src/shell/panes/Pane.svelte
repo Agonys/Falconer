@@ -1,12 +1,13 @@
 <script lang="ts">
-  import { getView } from '@renderer/definitions/views';
+  import { getGameView } from '@renderer/definitions/views';
   import ScreenView from '@renderer/screens/ScreenView.svelte';
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
+  import { twitchPlayers } from '@renderer/stores/twitchPlayers.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Slot } from '@renderer/types/slot';
   import GamePagePlaceholder from './GamePagePlaceholder.svelte';
-  import InsightSidePanel from './InsightSidePanel.svelte';
   import SitePagePlaceholder from './SitePagePlaceholder.svelte';
+  import TwitchCorner from './TwitchCorner.svelte';
 
   interface Props {
     slot: Slot;
@@ -30,18 +31,12 @@
 >
   {#if !character}
     <SitePagePlaceholder slotId={slot.id} />
+  {:else if character.mode === 'regular'}
+    <GamePagePlaceholder slotId={slot.id} {character} />
   {:else}
-    {@const view = getView(character.viewId)}
-    {@const isRegular = character.mode === 'regular'}
-    {#if isRegular && view.group === 'game'}
-      <GamePagePlaceholder slotId={slot.id} {character} />
-    {:else if isRegular && view.group === 'insight' && !workspace.isSplit}
-      <div class="flex h-full gap-0.5">
-        <GamePagePlaceholder slotId={slot.id} {character} />
-        <InsightSidePanel {character} {view} />
-      </div>
-    {:else}
-      <ScreenView {character} {view} replacesGamePage={isRegular} />
+    <ScreenView {character} view={getGameView(character.viewId)} />
+    {#if twitchPlayers.isOpen(slot.id)}
+      <TwitchCorner slotId={slot.id} characterName={character.name} />
     {/if}
   {/if}
 </div>

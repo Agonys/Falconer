@@ -32,13 +32,16 @@ don't move over wholesale: they are reviewed one at a time
 | [packaging.md](packaging.md)                     | Installers, the installed app's data folder and lock-down                                   |
 | [updates.md](updates.md)                         | Update window on start, a check every 15 minutes                                            |
 | [protocol-at-runtime.md](protocol-at-runtime.md) | Client version, mask key and message codes read from the live game, no browser              |
+| [library.md](library.md)                         | The game's pictures (items, outfits, spells), built and kept on the player's machine        |
 | [open-questions.md](open-questions.md)           | What has to be checked against the real game before it's built                              |
 
 ## Rules carried over
 
 - **Display aid only.** One click of the player sends at most one game message. Nothing is sent
   on a timer or in reaction to a server message, except the protocol's own `authenticate`,
-  `ping` and `client-ready`. No automation.
+  `ping` and `client-ready`, and `twitch-watching` while minimal mode's Twitch player really
+  plays, as the game's own Twitch window sends it (decided with the user, 2026-12-14). No
+  automation.
 - **Never more than 4 slots**: the game's per-person limit.
 - **Don't hard-code what the game generates**: message codes, the mask key, chunk names,
   minified identifiers. Read them with `pnpm protocol`, or find them by shape.

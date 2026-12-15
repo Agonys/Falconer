@@ -20,6 +20,15 @@ export interface Vitals {
   manaShieldMs: number;
 }
 
+/** Experience and stamina, from `player-stats`. */
+export interface Progress {
+  /** Into the current level, out of `experienceNeeded` for the next. */
+  experience: number;
+  experienceNeeded: number;
+  staminaMs: number;
+  isStaminaDraining: boolean;
+}
+
 export interface PartyMember {
   id: number;
   name: string;
@@ -27,12 +36,93 @@ export interface PartyMember {
   vocation: string;
   healthPercent: number;
   manaPercent: number;
+  /** The game's party counters: totals since the party's hunt began, and per second over it. */
+  damage: number;
+  healing: number;
+  damagePerSecond: number;
+  healingPerSecond: number;
+  /** null when the game didn't say. */
+  staminaMinutes: number | null;
+  /** Gold spent on supplies, while the party shares its costs; null when it doesn't. */
+  spentGold: number | null;
 }
 
 /** The game's party list, in the game's own order. */
 export interface Party {
   leaderId: number | null;
   members: PartyMember[];
+}
+
+/**
+ * What one server batch (one tick) did by the player, until the next batch says it's over: a
+ * spell's hits and heals come in the same batch as its cast, just before it.
+ */
+export interface PendingBatch {
+  /** When it came, on this machine's clock. */
+  at: number;
+  /** The player's id: whose batch it is. */
+  selfId: number;
+  /** The player's spell, rune or potion in it: `spell:<spellId>`, `rune:<itemId>`, `potion:<itemId>`. */
+  cast: string | null;
+  /** The player's projectile in it without a cast: an auto-attack (`diamondarrow`, `smallice`). */
+  projectile: string | null;
+  /** The player's hits in it. */
+  hits: number[];
+  /** Health given back, to whom. */
+  restores: { id: number; value: number }[];
+  /** Who else cast something in it: their own heals aren't the player's. */
+  casterIds: number[];
+}
+
+/** What came in the batches of one spell or rune of the player's. */
+export interface CastTally {
+  count: number;
+  /** Batches with the player's hits in them. */
+  withHits: number;
+  /** Batches with health given back in them. */
+  withHealing: number;
+  /** The hits in its batches, by the auto-attack they'd be without it (`attack:…`, `melee`). */
+  hits: Record<string, number>;
+  /** Health back to the player in its batches, and to others who didn't cast themselves. */
+  healingSelf: number;
+  healingOthers: number;
+}
+
+/**
+ * One hunt, as we count it: the game's hunt clock, and what we added up from its messages since
+ * we began counting (a connection that came in mid-hunt counts from then on).
+ */
+export interface HuntTally {
+  /** The game's own id for this hunt session: its start, on the server's clock. */
+  serverStartedAt: number;
+  /** When it began, on this machine's clock. */
+  startedAt: number;
+  /** When we began counting: the rates are over this. */
+  countingSince: number;
+  /** Set when the player went back to the city: the clock stops. */
+  endedAt: number | null;
+  /** Experience each player near us gained (`experience-gain`), by player id. */
+  experienceByPlayer: Record<number, number>;
+  /** What the player's own hits did. */
+  damage: number;
+  /**
+   * Hits and heals with no cast of the player's in their batch: `attack:<projectile>` or
+   * `melee`, and `other` for health back (regeneration, leech), and potions' heals.
+   */
+  damageBySource: Record<string, number>;
+  healingBySource: Record<string, number>;
+  /**
+   * Each cast's batches (`spell:<spellId>`, `rune:<itemId>`): what came with them, to tell an
+   * attack (hits with most casts) from a heal (health back with most) from neither, and give
+   * what came with the others to the auto-attack or to `other` (`summarizeSources`).
+   */
+  casts: Record<string, CastTally>;
+  /** What the player looted (`loot-drop`): how many of each, by item id. */
+  lootByItem: Record<number, number>;
+  /** The potions and runes the player used, by item id: the hunt's waste. */
+  suppliesByItem: Record<number, number>;
+  /** Not counted by source yet: its batch may still have the cast to come. */
+  batch: PendingBatch | null;
 }
 
 /** The last "… heading back to the city" line the server sent. */
@@ -54,6 +144,32 @@ export interface SessionState {
   playerId: number | null;
   player: Player;
   vitals: Vitals | null;
+  /** null until `player-stats` came. */
+  progress: Progress | null;
+  /**
+   * The effects on the player, by id (`haste`, `twitch-stamina`), as the last `player-vitals` or
+   * `player-stats` listed them. Only the player's own: the party list has none.
+   */
+  statusIds: string[];
+  /** What the player holds in the weapon slot; null with nothing there or until the game said. */
+  weapon: EquippedItem | null;
+  /**
+   * The ammo the server picks from for each shot, by the player's rules (`ammo-rules`), as item
+   * ids: a shot's projectile is one of them (`diamondarrow`: the diamond arrow).
+   */
+  ammoItemIds: number[];
+  /** How much the player can carry, in hundredths of an oz; null until `player-stats` came. */
+  capacity: number | null;
+  /**
+   * What weighs on it, in hundredths of an oz: the backpack's slots, by index, and the
+   * equipment, by slot. The satchel weighs nothing. null until `player-inventory` came.
+   */
+  carried: { backpack: Record<number, number>; equipment: Record<string, number> } | null;
+  itemValues: ItemValues;
+  /** The player's own choices of price, by item id (`analyzer-values`). */
+  analyzerValues: Record<number, AnalyzerValue>;
+  /** The current or last hunt; null until the game started one. */
+  hunt: HuntTally | null;
   /** null: not in a party. */
   party: Party | null;
   /** Where the player is: `main-city`, or a hunt's id (`rat-hunt`). */
@@ -66,6 +182,31 @@ export interface SessionState {
   unhandledCounts: Record<string, number>;
 }
 
+/** How the player wants an item counted in the game's analyzer; absent: its NPC price. */
+export interface AnalyzerValue {
+  mode: 'npc' | 'auction' | 'custom';
+  /** The player's own price, with `custom`. */
+  value: number | null;
+}
+
+/** The game's prices (`item-values`), by item id. */
+export interface ItemValues {
+  /** The NPCs' price: what a shop sells supplies for, and buys loot for. */
+  npc: Record<number, number>;
+  /** The market's; it can be far off for items hardly anyone trades. */
+  auction: Record<number, number>;
+}
+
+/** An item in one of the player's equipment slots. */
+export interface EquippedItem {
+  /** Its look while worn: some change when equipped (a life ring). */
+  itemId: number;
+  /** As the game writes it: `glacial rod`, `bow of destruction`. */
+  name: string;
+  /** A bow or crossbow: its shots are the ammo's (`ammoType`). */
+  usesAmmo: boolean;
+}
+
 export function createPlayer(): Player {
   return { name: null, level: null, vocation: null };
 }
@@ -75,6 +216,15 @@ export function createSessionState(): SessionState {
     playerId: null,
     player: createPlayer(),
     vitals: null,
+    progress: null,
+    statusIds: [],
+    weapon: null,
+    ammoItemIds: [],
+    capacity: null,
+    carried: null,
+    itemValues: { npc: {}, auction: {} },
+    analyzerValues: {},
+    hunt: null,
     party: null,
     scenarioId: null,
     huntNames: {},

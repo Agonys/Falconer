@@ -1,8 +1,14 @@
 <script lang="ts">
   import Feather from '@lucide/svelte/icons/feather';
   import LogIn from '@lucide/svelte/icons/log-in';
+  import RotateCw from '@lucide/svelte/icons/rotate-cw';
   import { abbreviateVocation } from '@renderer/game/vocations';
   import { arrangement } from '@renderer/stores/arrangement.svelte';
+  import {
+    describeOwnConnection,
+    isOwnConnectionOpen,
+    ownConnections,
+  } from '@renderer/stores/ownConnections.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Slot } from '@renderer/types/slot';
 
@@ -13,7 +19,9 @@
   let { slot }: Props = $props();
 
   const character = $derived(slot.character);
-  const isFocused = $derived(workspace.focusedSlotId === slot.id);
+  const isFocused = $derived(workspace.selectedSlotId === slot.id);
+  const own = $derived(ownConnections.statuses[slot.id]);
+  const ownLatencyMs = $derived(own?.state === 'in-game' ? own.latencyMs : null);
 
   const selectClass = 'flex min-w-0 flex-1 items-center gap-2 text-left';
   const portraitClass =
@@ -68,6 +76,7 @@
 >
   {#if character}
     {@const isMinimal = character.mode === 'minimal'}
+    {@const isOwnInGame = own?.state === 'in-game'}
     <button
       type="button"
       class={selectClass}
@@ -91,7 +100,12 @@
       </span>
       <span class={textColumnClass}>
         <span class={nameClass}>{character.name}</span>
-        {#if character.level !== null}
+        {#if isMinimal && !isOwnInGame}
+          <!-- Minimal mode without our socket in the game: what it's doing instead. -->
+          <span class="text-ink-muted" title={own?.detail ?? undefined}>
+            {describeOwnConnection(own)}
+          </span>
+        {:else if character.level !== null}
           <span class="text-ink-muted">Level {character.level}</span>
         {/if}
       </span>
@@ -102,6 +116,17 @@
       </span>
     </button>
 
+    {#if isMinimal && !isOwnConnectionOpen(own)}
+      <button
+        type="button"
+        class="grid size-7 flex-none place-items-center rounded-md border border-line-strong text-ink-muted hover:text-ink"
+        title="Reconnect {character.name}: a new ticket from this slot's account"
+        aria-label="Reconnect"
+        onclick={() => ownConnections.connect(slot.id)}
+      >
+        <RotateCw size={14} aria-hidden="true" />
+      </button>
+    {/if}
     <button
       type="button"
       class={[
@@ -112,10 +137,10 @@
       ]}
       aria-pressed={isMinimal}
       title={isMinimal
-        ? 'Minimal mode: our own view. Click for the game page.'
-        : 'Game page. Click for minimal mode.'}
+        ? `Minimal mode: our own connection${ownLatencyMs === null ? '' : ` (${ownLatencyMs} ms)`}. Click for the game page, then enter again there.`
+        : 'Game page. Click for minimal mode: our own connection takes the character over.'}
       aria-label="Minimal mode"
-      onclick={() => workspace.toggleMode(character.id)}
+      onclick={() => ownConnections.toggleMode(slot.id)}
     >
       <Feather size={15} aria-hidden="true" />
     </button>

@@ -15,6 +15,7 @@
   } from '@shared/settings/AppSettings';
   import type { LootColorSettings } from '@shared/settings/lootColors';
   import type { NotificationSettings } from '@shared/settings/notificationSettings';
+  import { findPendingRestart, type RestartSettings } from '@shared/settings/restartSettings';
   import type { TopBarSettings } from '@shared/settings/topBarItems';
   import { onMount } from 'svelte';
   import DevModeSettingsPage from './settings/DevModeSettingsPage.svelte';
@@ -39,6 +40,11 @@
 
   let dialog: HTMLDialogElement | undefined = $state();
   let settings = $state<AppSettings | null>(null);
+  /** What the app runs with of the settings read only at start. */
+  let restartSettings = $state<RestartSettings | null>(null);
+  const pendingRestart = $derived(
+    settings && restartSettings ? findPendingRestart(restartSettings, settings) : [],
+  );
   let openPageId = $state<PageId>('game-views');
 
   // The native dialog gives Escape, focus trapping and the top layer for free.
@@ -50,7 +56,21 @@
         settings = loaded;
       })
       .catch((error: unknown) => Logger.error('settings could not be loaded', error));
+    window.falconer
+      .invoke('overlay:restart-settings', null)
+      .then((running) => {
+        restartSettings = running;
+      })
+      .catch((error: unknown) => Logger.error('restart settings could not be loaded', error));
   });
+
+  /** "Restart now": main asks "Restart the app?" if it asks before closing. */
+  function restart(): void {
+    Logger.info('restart now asked', $state.snapshot(pendingRestart));
+    window.falconer
+      .invoke('overlay:restart', null)
+      .catch((error: unknown) => Logger.error('restart could not be asked', error));
+  }
 
   /** The window owns whether Settings is open: it hides the overlay once told. */
   function close(): void {
@@ -146,13 +166,23 @@
         >
           <page.icon size={16} aria-hidden="true" />
           {page.label}
+          {#if page.id === 'general' && pendingRestart.length > 0}
+            <span class="ml-auto size-2 rounded-full bg-loss" title="Restart required">
+              <span class="sr-only">Restart required</span>
+            </span>
+          {/if}
         </button>
       {/each}
     </nav>
 
     <div class="min-h-0 overflow-y-auto px-6 pt-2 pb-6">
       {#if settings && openPageId === 'general'}
-        <GeneralSettingsPage settings={settings.general} onChange={changeGeneral} />
+        <GeneralSettingsPage
+          settings={settings.general}
+          onChange={changeGeneral}
+          {pendingRestart}
+          onRestart={restart}
+        />
       {:else if settings && openPageId === 'game-views'}
         <GameViewSettingsPage settings={settings.gameViews} onChange={changeGameViews} />
       {:else if settings && openPageId === 'top-bar'}

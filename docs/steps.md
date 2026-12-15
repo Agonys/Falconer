@@ -96,6 +96,34 @@ Waiting on the user, 2026-12-11:
 | F4  | First handlers: `welcome`, `player-stats` → tile (name, level, vitals, activity)                                       | Tile follows the character live                                                   | F2         | test account |
 | F5  | Party panel live                                                                                                       | Matches the game                                                                  | F4         | test account |
 
+F2 started early, then became minimal mode itself (G3 and G4 with it): the tile's mode button
+connects the slot's character (`OwnConnections`, one socket per slot). It finds the character in
+that slot's account, asks for a ticket from the slot's page (`createSiteAccess`: the
+page's own `fetch`, with the `x-device-fp` it last sent), then `OwnSocket` (`src/core/connection`)
+sends `authenticate` and a `ping` every 5 s (`t` counts from the socket's start, as the page's
+`performance.now()` counts from its loading). No `client-ready`: after a login the page sent it
+only some 155 s later (when it first drew the map, it seems), so staying in the game doesn't
+need it. The socket's messages go to the recorder as `own <character>`. F4 too: our socket feeds
+its own `GameSession` with the same handlers (`CharacterReporter`, shared with the page's tap), so
+the slot's tile keeps following the character, and hunt returns still notify, while the page
+shows "taken over". The tile takes our socket's character over the page's while ours is in.
+In minimal mode the tile shows the socket's state until it's in the game (asking for a ticket,
+connecting, played elsewhere, couldn't connect) and a Reconnect button once it's closed.
+Switching back to regular keeps our socket until the player enters again in the page: that
+takeover (4000–4002) is expected and logged as such, and switching to minimal again before it
+keeps the same socket. The page is kept loaded, hidden, in minimal mode ("keep warm"; G5's
+"Free memory" is still to do).
+The Twitch stamina bonus works in minimal mode too: its own Twitch player and `twitch-watching`
+(docs/page-tweaks.md, "Twitch").
+The Map screen (minimal mode only, `screens/map/`) draws our socket's `WorldMap`
+(`src/core/map`): the terrain's walkable and blocked tiles from `scenario-terrain` (sent once per
+terrain and connection, before `instance-enter`), the player's floor, and the creatures from
+`creature-appear/move/health/disappear`, the party from `party-update`. Stairs, ladders and holes
+are yellow, as on the game's minimap: the appearances with automap colour 210, read from the
+game's own appearances file at runtime (`readFloorChanges`; checked against every floor change in
+the recordings). Creatures glide on the window's own clock (`CreatureMotions`), since their
+batches come late.
+
 ## G. Regular mode
 
 | #   | Step                                                                                                        | Done when                                          | Needs      | Real game?   |
@@ -117,13 +145,13 @@ written by hand until C5/C6 build it from manifests. See [page-tweaks.md](page-t
 
 ## H. Insight (both modes)
 
-| #   | Step                                                                                 | Done when                                                    | Needs      | Real game?   |
-| --- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------ | ---------- | ------------ |
-| H1  | `sessionStats`: XP/h, waste, profit; tile line + Insight view; side panel in regular | Matches the game's Hunt Analyzer over an hour, in both modes | F4, G2, C5 | test account |
-| H2  | `drops` core + Drops view                                                            | Same drops as the game's loot log                            | H1         | test account |
-| H3  | `dropAlerts` (tile flash, ticker, optional system notification)                      | Test alert from Settings                                     | H2         |              |
-| H4  | `priceRules` (store + Insight view)                                                  | Rules survive a restart                                      | H2         |              |
-| H5  | `lootPresets`: the first action with a minimal and a regular adapter                 | Apply works in both modes, one click = one message           | H4, G6     | test account |
+| #   | Step                                                                            | Done when                                                    | Needs      | Real game?   |
+| --- | ------------------------------------------------------------------------------- | ------------------------------------------------------------ | ---------- | ------------ |
+| H1  | `sessionStats`: XP/h, waste, profit; tile line + Insight page (every character) | Matches the game's Hunt Analyzer over an hour, in both modes | F4, G2, C5 | test account |
+| H2  | `drops` core + Drops view                                                       | Same drops as the game's loot log                            | H1         | test account |
+| H3  | `dropAlerts` (tile flash, ticker, optional system notification)                 | Test alert from Settings                                     | H2         |              |
+| H4  | `priceRules` (store + Insight view)                                             | Rules survive a restart                                      | H2         |              |
+| H5  | `lootPresets`: the first action with a minimal and a regular adapter            | Apply works in both modes, one click = one message           | H4, G6     | test account |
 
 ## I. Then, one at a time
 

@@ -18,8 +18,9 @@ function isPane(value: unknown): value is OverlayPane {
 }
 
 export function isOverlayState(value: unknown): value is OverlayState {
-  const { kind, area, panes } = Object(value) as Record<string, unknown>;
-  if (kind === 'none' || kind === 'settings' || kind === 'exit') return true;
+  const { kind, area, panes, isRestart } = Object(value) as Record<string, unknown>;
+  if (kind === 'none' || kind === 'settings') return true;
+  if (kind === 'exit') return isRestart === undefined || typeof isRestart === 'boolean';
   if (kind !== 'arrange' || !isBounds(area) || !Array.isArray(panes)) return false;
 
   return panes.length <= MAX_PANES && panes.every(isPane);

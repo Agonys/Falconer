@@ -30,7 +30,7 @@
 {#if overlayState.kind === 'settings'}
   <SettingsDialog />
 {:else if overlayState.kind === 'exit'}
-  <ExitDialog />
+  <ExitDialog isRestart={overlayState.isRestart ?? false} />
 {:else if overlayState.kind === 'arrange'}
   <ArrangeCovers panes={overlayState.panes} />
 {/if}

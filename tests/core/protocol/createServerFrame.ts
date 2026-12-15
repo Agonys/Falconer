@@ -19,7 +19,7 @@ export const TEST_TABLES: ProtocolTables = {
     'creature-disappear': 21,
     pong: 40,
   },
-  outgoing: { authenticate: 2, ping: 5, walk: 9 },
+  outgoing: { authenticate: 2, ping: 5, walk: 9, 'twitch-watching': 227 },
 };
 
 function maskedFrame(flags: number, body: Uint8Array, seed: number): Uint8Array {
