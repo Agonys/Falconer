@@ -1,6 +1,6 @@
+import type { WindowSpot } from '@features/windowPositions/shared';
 import { getMapRect } from '@page/dom/getMapRect';
 import { setStyle } from '@page/dom/setStyle';
-import type { WindowSpot } from '@shared/windowSpots/WindowSpot';
 import { placeAxis, readAxis } from './windowSpotAxis';
 
 /** Where the window is, from the map's nearer edges. */

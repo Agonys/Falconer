@@ -1,5 +1,5 @@
-import { SavedWindowSpots } from '@main/windowSpots/SavedWindowSpots';
-import type { WindowSpot, WindowSpots } from '@shared/windowSpots/WindowSpot';
+import { SavedWindowSpots } from '@features/windowPositions/main';
+import type { WindowSpot, WindowSpots } from '@features/windowPositions/shared';
 import { describe, expect, it, vi } from 'vitest';
 
 const SPOT: WindowSpot = { x: { edge: 'end', offsetPx: 12 }, y: { edge: 'start', offsetPx: 0 } };

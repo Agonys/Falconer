@@ -1,4 +1,4 @@
-import { REMEMBERED_WINDOWS, type WindowSpots } from '@shared/windowSpots/WindowSpot';
+import { REMEMBERED_WINDOWS, type WindowSpots } from '@features/windowPositions/shared';
 import { isWindowSpot } from './isWindowSpotSave';
 
 /** The valid spots of the known windows; anything else is left out. */

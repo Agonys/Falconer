@@ -1,7 +1,7 @@
+import { REMEMBERED_WINDOWS, type RememberedWindow } from '@features/windowPositions/shared';
 import { BaseController } from '@page/BaseController';
 import type { DomObserver } from '@page/dom/DomObserver';
 import type { PageSettings } from '@page/PageSettings';
-import { REMEMBERED_WINDOWS, type RememberedWindow } from '@shared/windowSpots/WindowSpot';
 import type { PageWindowSpots } from './PageWindowSpots';
 import { placeWindow, readSpot } from './windowSpot';
 

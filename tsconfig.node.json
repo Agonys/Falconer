@@ -16,6 +16,7 @@
     "noEmit": true,
     "paths": {
       "@core/*": ["./src/core/*"],
+      "@features/*": ["./src/features/*"],
       "@main/*": ["./src/main/*"],
       "@shared/*": ["./src/shared/*"]
     }

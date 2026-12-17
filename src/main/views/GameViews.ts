@@ -1,8 +1,8 @@
+import type { WindowSpots } from '@features/windowPositions/shared';
 import type { SiteAccess } from '@main/game/createSiteAccess';
 import { Logger } from '@main/logging/Logger';
 import type { GameViewSettings } from '@shared/settings/AppSettings';
 import type { GameViewPlacement, ViewBounds } from '@shared/views/GameViewPlacement';
-import type { WindowSpots } from '@shared/windowSpots/WindowSpot';
 
 /** What `GameViews` needs from one native view. */
 export interface GameView {

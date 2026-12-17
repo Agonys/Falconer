@@ -57,7 +57,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   ([hunt-return-notifications.md](hunt-return-notifications.md)).
 - `logging/`: `LogFile`, `Logger`, failure and console hooks, `startLogging`.
 - `stores/`: `JsonFileStore` (atomic write, sanitised read), `createStores`: `workspace.json`,
-  `settings.json`, `window-spots.json` (`windowSpots/`).
+  `settings.json`, `window-spots.json` (its code: `src/features/windowPositions/`).
 - `settings/`: `Settings` (applied, then saved), `sanitizeAppSettings`, `isAppSettings`.
 - `updates/`: start-up update window and background updates ([updates.md](updates.md)).
 
@@ -80,7 +80,7 @@ game views (`falconerGame.saveWindowSpot`, `showPortrait`); `keepTwitchPlaying.t
 `ipc/` (channel contract, `FalconerApi`, allowlists), `logging/`, `workspace/` (layout and slot
 ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readShellShortcut`,
 `GameViewCharacter`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`), `sounds/`,
-`twitch/`, `windowSpots/`.
+`twitch/`.
 
 ## `src/renderer/`: the windows' pages (Svelte 5)
 

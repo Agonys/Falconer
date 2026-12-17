@@ -47,12 +47,21 @@ Each part folder has an `index.ts`: the one file other code imports from it
 - **This covers the kernel too:** a kernel file may import the matching entry of a feature, so a
   feature the kernel must know about (window positions: the stores, the page script) works with
   thin imports. No injection from the composition roots for now.
-- **Inside a feature** a part imports itself and `shared/`, never another part.
+- **Inside a feature** a part imports itself and `shared/`, never another part. It takes its own
+  `shared/` through the entry (`@features/<name>/shared`), not a relative path. A test may import
+  a file inside its part directly, to test an internal.
+- **`src/shared/` and `src/core/` may not import features,** except `src/shared/` taking a
+  feature's `shared` entry (`@features/<name>/shared`, types and constants): Biome allows that
+  one import and flags the rest.
+- **The alias `@features/` is declared in four places** (`electron.vite.config.mts`,
+  `vitest.config.mts`, `tsconfig.node.json`, `tsconfig.web.json`); a new alias goes in all four.
+- A part exports whatever another process or part needs, helpers included
+  (`isRememberedWindow` from `windowPositions/shared`); the README's `## Exports` lists it.
 - **Features don't import each other.** When two really must talk, the kernel declares a typed
   port or event in `src/shared/`, one feature emits it and the other subscribes, and both READMEs
   list it. Not before the first real case.
-- **Biome doesn't enforce this yet.** It is checked in review, so a passing `pnpm lint` says
-  nothing about it.
+- **Biome doesn't enforce most of this yet.** It only guards `src/shared/` and `src/core/` (above),
+  so a passing `pnpm lint` says little about the rest: it is checked in review.
 
 ## README
 

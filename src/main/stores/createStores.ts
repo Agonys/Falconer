@@ -1,8 +1,8 @@
 import { join } from 'node:path';
+import { sanitizeWindowSpots } from '@features/windowPositions/main';
+import type { WindowSpots } from '@features/windowPositions/shared';
 import { sanitizeAppSettings } from '@main/settings/sanitizeAppSettings';
-import { sanitizeWindowSpots } from '@main/windowSpots/sanitizeWindowSpots';
 import type { AppSettings } from '@shared/settings/AppSettings';
-import type { WindowSpots } from '@shared/windowSpots/WindowSpot';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
 import { JsonFileStore } from './JsonFileStore';
 import { sanitizeWorkspacePreferences } from './sanitizeWorkspacePreferences';

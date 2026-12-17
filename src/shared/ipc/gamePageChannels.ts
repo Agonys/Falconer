@@ -1,4 +1,4 @@
-import type { RememberedWindow, WindowSpot } from '@shared/windowSpots/WindowSpot';
+import type { RememberedWindow, WindowSpot } from '@features/windowPositions/shared';
 
 /**
  * The game page's messages to main, sent by its preload: a window it moved, and the character's

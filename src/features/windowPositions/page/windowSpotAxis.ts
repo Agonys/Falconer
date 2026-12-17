@@ -1,4 +1,4 @@
-import type { EdgeOffset } from '@shared/windowSpots/WindowSpot';
+import type { EdgeOffset } from '@features/windowPositions/shared';
 
 export interface Span {
   start: number;

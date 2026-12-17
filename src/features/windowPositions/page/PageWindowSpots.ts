@@ -1,5 +1,5 @@
+import type { WindowSpots } from '@features/windowPositions/shared';
 import type { FalconerGameApi, WindowSpotSave } from '@shared/ipc/gamePageChannels';
-import type { WindowSpots } from '@shared/windowSpots/WindowSpot';
 
 declare global {
   interface Window {

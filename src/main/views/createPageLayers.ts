@@ -1,3 +1,4 @@
+import type { SavedWindowSpots } from '@features/windowPositions/main';
 import { OwnConnections } from '@main/game/OwnConnections';
 import { createOverlayHandlers } from '@main/ipc/handlers/createOverlayHandlers';
 import { listenToGamePages } from '@main/ipc/listenToGamePages';
@@ -11,7 +12,6 @@ import {
 } from '@main/notifications/HuntReturnNotices';
 import { showHuntReturnNotification } from '@main/notifications/showHuntReturnNotification';
 import type { Settings } from '@main/settings/Settings';
-import type { SavedWindowSpots } from '@main/windowSpots/SavedWindowSpots';
 import { type NotificationEventId, soundVolume } from '@shared/settings/notificationSettings';
 import type { RestartSettings } from '@shared/settings/restartSettings';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';

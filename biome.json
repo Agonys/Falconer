@@ -99,9 +99,10 @@
                       "@renderer/**",
                       "@core/**",
                       "@features/**",
+                      "!@features/*/shared",
                       "@main/**"
                     ],
-                    "message": "shared holds only types and constants both sides use: it imports nothing from them."
+                    "message": "shared holds only types and constants both sides use: it imports nothing from them, except a feature's own shared entry (docs/features.md)."
                   },
                   {
                     "group": ["../*", "../**"],

@@ -26,42 +26,83 @@ The windows the game saves itself still go back to its pixels from the top left 
 
 ## Where the code is
 
-`src/features/windowPositions/page/` (the game page's side):
+`src/features/windowPositions/`, by part:
 
-- `page/PageWindowSpots.ts`: From the game view's preload (preload/game.ts).
-- `page/WindowPositionsController.ts`: After a window opens or the view changes size: the game may still place it once more.
-- `page/windowSpot.ts`: Where the window is, from the map's nearer edges.
-- `page/windowSpotAxis.ts`: The nearer edge of the map, and how far the window is from it.
+- `shared/`: `WindowSpot.ts` (the types `WindowSpot`, `WindowSpots`, `EdgeOffset`, the list
+  `REMEMBERED_WINDOWS` and `isRememberedWindow`).
+- `main/`: `SavedWindowSpots.ts` (the spots, saved to the file and sent on change),
+  `isWindowSpotSave.ts` (checks a save request from a page), `sanitizeWindowSpots.ts` (reads the
+  file back).
+- `page/` (the game page's side):
+  - `PageWindowSpots.ts`: the spots the page holds, and the call that saves one through the
+    game view's preload (preload/game.ts).
+  - `WindowPositionsController.ts`: after a window opens or the view changes size: the game may
+    still place it once more.
+  - `windowSpot.ts`: where the window is, from the map's nearer edges.
+  - `windowSpotAxis.ts`: the nearer edge of the map, and how far the window is from it.
 
-Outside this folder (files that belong to it or name it; its setting, if any, is in `AppSettings` and `sanitizeAppSettings`):
+Tests: `tests/features/windowPositions/<main|page>/`.
 
-- `src/main/game/runPageTweaks.ts`
-- `src/main/index.ts`
-- `src/main/ipc/listenToGamePages.ts`
-- `src/main/stores/createStores.ts`
-- `src/main/views/createPageLayers.ts`
-- `src/main/windowSpots/SavedWindowSpots.ts`
-- `src/main/windowSpots/isWindowSpotSave.ts`
-- `src/main/windowSpots/sanitizeWindowSpots.ts`
-- `src/preload/game.ts`
-- `src/shared/ipc/gamePageChannels.ts`
-- `src/shared/windowSpots/WindowSpot.ts`
+Kernel files that stay outside and why: they wire the feature into things every feature shares,
+so they belong to no one feature.
+
+- `src/main/index.ts`: creates `SavedWindowSpots` over the store at start-up.
+- `src/main/stores/createStores.ts`: one place that creates every file store, including
+  `window-spots.json`.
+- `src/main/views/createPageLayers.ts`: connects the saved spots to the game views and to the
+  page's save requests.
+- `src/main/ipc/listenToGamePages.ts`: the listener for the game pages' IPC; it checks the sender
+  is a game view, then the request.
+- `src/main/game/runPageTweaks.ts`, `src/main/views/GameViews.ts`: send the spots to a page
+  (`applyWindowSpots`) along with the other page state.
+- `src/preload/game.ts`, `src/shared/ipc/gamePageChannels.ts`: the bridge between page and
+  main: one channel contract for all page tweaks.
+- `src/page/main.ts`: lists every controller, with the dependencies each takes.
 
 The page runtime it runs in: [page-tweaks.md](../../../docs/page-tweaks.md).
 
 ## Exports
 
-No `index.ts` yet (the contract in [features.md](../../../docs/features.md) asks for one per part).
-Today `WindowPositionsController` is imported by `src/page/main.ts` (starts it, with its dependencies).
+- `shared/index.ts`: `WindowSpot`, `WindowSpots`, `EdgeOffset`, `RememberedWindow` (types),
+  `REMEMBERED_WINDOWS`, `isRememberedWindow`. Imported by this feature's `main/` and `page/`, and
+  by the kernel: `createStores`, `GameViews`, `runPageTweaks`, `src/page/main.ts`,
+  `gamePageChannels`.
+- `main/index.ts`: `SavedWindowSpots` (and the type `WindowSpotsFile`), `isWindowSpotSave`,
+  `sanitizeWindowSpots`. Imported by `src/main/index.ts`, `createPageLayers` (type),
+  `createStores` and `listenToGamePages`.
+- `page/index.ts`: `WindowPositionsController` and `pageWindowSpots` (the one instance of the
+  page's spots). Imported by `src/page/main.ts`.
 
 ## Depends on
 
 Kernel parts it imports:
 
 - `@page/BaseController`
-- `@page/PageSettings`
+- `@page/PageSettings` (the `rememberWindowPositions` setting)
 - `@page/dom/DomObserver`
 - `@page/dom/getMapRect`
 - `@page/dom/setStyle`
-- `@shared/ipc/gamePageChannels`
-- `@shared/windowSpots/WindowSpot`
+- `@shared/ipc/gamePageChannels` (`FalconerGameApi`, `WindowSpotSave`; also from `main/`)
+
+Kernel files that import this feature: the ones listed above under "Kernel files that stay
+outside". No other feature's port.
+
+## Owns
+
+- IPC channel `game-page:save-window-spot` (`SAVE_WINDOW_SPOT_CHANNEL`, declared in
+  `gamePageChannels.ts`): page to main, one spot per drag end.
+- File `window-spots.json` in the data folder (`WindowSpots`, one arrangement for every view).
+- Setting `rememberWindowPositions` (`AppSettings`, on by default; its sanitiser and the Settings
+  page are in the kernel).
+- No game message is sent.
+
+## Tests
+
+`tests/features/windowPositions/`: `main/` (saving, request check, file read) and `page/` (the
+axis arithmetic). A failure in `main/` means a spot could be lost or a bad request accepted.
+
+## Notes
+
+- `src/shared/ipc/gamePageChannels.ts` imports the feature's `shared` entry. The Biome rule on
+  `src/shared/` allows exactly that (`@features/<name>/shared`) and nothing else of a feature.
+- Tests of internals (`windowSpotAxis`) import their file directly.

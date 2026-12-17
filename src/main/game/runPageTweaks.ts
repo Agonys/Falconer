@@ -1,7 +1,7 @@
 import PAGE_SCRIPT from 'virtual:page-script';
+import type { WindowSpots } from '@features/windowPositions/shared';
 import { Logger } from '@main/logging/Logger';
 import type { GameViewSettings } from '@shared/settings/AppSettings';
-import type { WindowSpots } from '@shared/windowSpots/WindowSpot';
 import type { WebContents } from 'electron';
 
 const SITE_ORIGIN = 'https://huntera.com.br';

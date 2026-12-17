@@ -1,6 +1,6 @@
+import { isWindowSpotSave } from '@features/windowPositions/main';
 import { Logger } from '@main/logging/Logger';
 import { getPageName } from '@main/logging/pageNames';
-import { isWindowSpotSave } from '@main/windowSpots/isWindowSpotSave';
 import { SAVE_WINDOW_SPOT_CHANNEL, type WindowSpotSave } from '@shared/ipc/gamePageChannels';
 import { type IpcMainEvent, ipcMain } from 'electron';
 

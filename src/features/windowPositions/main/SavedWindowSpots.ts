@@ -1,6 +1,6 @@
+import type { WindowSpots } from '@features/windowPositions/shared';
 import { Logger } from '@main/logging/Logger';
 import type { WindowSpotSave } from '@shared/ipc/gamePageChannels';
-import type { WindowSpots } from '@shared/windowSpots/WindowSpot';
 
 /** What `SavedWindowSpots` needs from its file. */
 export interface WindowSpotsFile {

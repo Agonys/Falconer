@@ -1,4 +1,4 @@
-import { sanitizeWindowSpots } from '@main/windowSpots/sanitizeWindowSpots';
+import { sanitizeWindowSpots } from '@features/windowPositions/main';
 import { describe, expect, it } from 'vitest';
 
 const SPOT = { x: { edge: 'end', offsetPx: 12 }, y: { edge: 'start', offsetPx: 0 } };

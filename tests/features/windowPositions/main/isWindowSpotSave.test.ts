@@ -1,4 +1,4 @@
-import { isWindowSpotSave } from '@main/windowSpots/isWindowSpotSave';
+import { isWindowSpotSave } from '@features/windowPositions/main';
 import { describe, expect, it } from 'vitest';
 
 const SPOT = { x: { edge: 'end', offsetPx: 12 }, y: { edge: 'start', offsetPx: 0 } };

@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { SavedWindowSpots } from '@features/windowPositions/main';
 import { MessageRecorder } from '@main/game/MessageRecorder';
 import { app, BrowserWindow, net, shell } from 'electron';
 import { configureApp } from './configureApp';
@@ -17,7 +18,6 @@ import { checkForUpdateOnStart } from './updates/checkForUpdateOnStart';
 import { createBackgroundUpdates } from './updates/createBackgroundUpdates';
 import { offerRestartToUpdate } from './updates/offerRestartToUpdate';
 import { createPageLayers } from './views/createPageLayers';
-import { SavedWindowSpots } from './windowSpots/SavedWindowSpots';
 
 const WINDOW_WIDTH_PX = 1440;
 const WINDOW_HEIGHT_PX = 900;

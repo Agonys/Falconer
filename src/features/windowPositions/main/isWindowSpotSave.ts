@@ -1,9 +1,9 @@
-import type { WindowSpotSave } from '@shared/ipc/gamePageChannels';
 import {
   type EdgeOffset,
   isRememberedWindow,
   type WindowSpot,
-} from '@shared/windowSpots/WindowSpot';
+} from '@features/windowPositions/shared';
+import type { WindowSpotSave } from '@shared/ipc/gamePageChannels';
 
 /** Further than any screen: a value past it is not a spot. */
 const MAX_OFFSET_PX = 100_000;
