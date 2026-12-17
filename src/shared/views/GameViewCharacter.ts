@@ -112,6 +112,10 @@ export interface InGameCharacter {
   partyLeaderId: number | null;
   isPartyLeader: boolean;
   hunt: InGameHunt | null;
+  /** When the hunt session ends, in ms since 1970 to the minute; null when not said. */
+  huntSessionEndsAt: number | null;
+  /** The account's status; null until the game said. */
+  isPremium: boolean | null;
   /** The weapon in hand: its picture stands for auto attacks. null with none. */
   weapon: { itemId: number; name: string; usesAmmo: boolean } | null;
   /** The ammo a bow's or crossbow's shots may be, as item ids: each shot is one of them. */

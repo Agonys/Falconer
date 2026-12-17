@@ -18,6 +18,7 @@ import { analyzerValues, itemValues } from './itemValues';
 import { partyUpdate } from './partyUpdate';
 import { playerStats } from './playerStats';
 import { playerVitals } from './playerVitals';
+import { preyState } from './preyState';
 import { systemMessage } from './systemMessage';
 import { welcome } from './welcome';
 
@@ -28,6 +29,7 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   monsterAppear,
   playerStats,
   playerVitals,
+  preyState,
   partyUpdate,
   instanceEnter,
   huntAnalyzerSession,

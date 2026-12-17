@@ -6,6 +6,11 @@ import type { InGameCharacter, InGameKills, ManaShield } from '@shared/views/Gam
 
 const CITY_SCENARIO = 'main-city';
 
+/** To the minute, so the message's travel time doesn't make each one look like a change. */
+function toMinute(timestamp: number | null): number | null {
+  return timestamp === null ? null : Math.round(timestamp / 60_000) * 60_000;
+}
+
 function toPercent(value: number, max: number): number {
   return max > 0 ? Math.round((Math.min(value, max) / max) * 100) : 0;
 }
@@ -96,6 +101,8 @@ export function toInGameCharacter(state: SessionState, now = Date.now()): InGame
       party?.members.map((member) => ({ ...member, isLeader: member.id === party.leaderId })) ??
       null,
     partyLeaderId: party?.leaderId ?? null,
+    huntSessionEndsAt: toMinute(state.huntSessionEndsAt),
+    isPremium: state.isPremium,
     isPartyLeader: party !== null && party.leaderId === playerId,
     hunt: hunt && {
       startedAt: hunt.startedAt,

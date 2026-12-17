@@ -19,6 +19,8 @@ function inGame(overrides: Partial<InGameCharacter> = {}): InGameCharacter {
     party: null,
     partyLeaderId: null,
     isPartyLeader: false,
+    huntSessionEndsAt: null,
+    isPremium: null,
     hunt: null,
     weapon: null,
     ammoItemIds: [],

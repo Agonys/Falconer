@@ -24,6 +24,20 @@ describe('toInGameCharacter', () => {
     expect(toInGameCharacter(state)).toMatchObject({ healthPercent: 67, manaPercent: 0 });
   });
 
+  it('gives when the hunt session ends, to the minute', () => {
+    const state = playing();
+    state.huntSessionEndsAt = 3 * 60_000 + 20_000;
+
+    expect(toInGameCharacter(state)?.huntSessionEndsAt).toBe(3 * 60_000);
+  });
+
+  it('gives whether the account is premium', () => {
+    const state = playing();
+    state.isPremium = true;
+
+    expect(toInGameCharacter(state)?.isPremium).toBe(true);
+  });
+
   it('gives the numbers behind the bars, stamina in whole minutes', () => {
     const state = playing();
     state.vitals = { ...NO_SHIELD, health: 2985, maxHealth: 3000, mana: 10, maxMana: 4557 };

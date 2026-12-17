@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Hourglass from '@lucide/svelte/icons/hourglass';
   import MonitorPlay from '@lucide/svelte/icons/monitor-play';
   import VitalBar from '@renderer/components/VitalBar.svelte';
   import { healthColor } from '@renderer/game/healthColor';
@@ -9,6 +10,7 @@
     huntDurationMs,
     type OverviewCharacter,
     perHour,
+    sessionLeftMs,
   } from './overviewModel';
   import RateCell from './RateCell.svelte';
   import SourcesPanel from './SourcesPanel.svelte';
@@ -85,6 +87,12 @@
     hunt && !inGame.party ? formatDuration(huntDurationMs(hunt, now)) : null,
   );
 
+  const sessionLeft = $derived(sessionLeftMs(inGame.huntSessionEndsAt, now));
+  const sessionLeftText = $derived(sessionLeft === null ? null : formatDuration(sessionLeft));
+  const sessionTitle = $derived(
+    sessionLeft === null ? '' : `${formatDuration(sessionLeft)}h ${inGame.isPremium ? 'premium' : 'free'} hunting session left`,
+  );
+
   const VALUE_NOTE =
     "{what} since we began counting, priced as the game's analyzer does: the NPC price, or the market's or your own where you chose it in the game";
 </script>
@@ -115,6 +123,15 @@
           .join(' · ')}
       </span>
     </span>
+    {#if sessionLeftText !== null}
+      <span
+        class="flex flex-none items-center gap-1 font-mono text-xs text-ink-muted"
+        title={sessionTitle}
+      >
+        <Hourglass size={13} aria-hidden="true" />
+        {sessionLeftText}
+      </span>
+    {/if}
     <button
       type="button"
       class="grid size-7 flex-none place-items-center rounded-md border border-line-strong text-ink-muted hover:border-focus hover:text-ink"

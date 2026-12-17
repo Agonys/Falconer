@@ -4,7 +4,9 @@ import {
   type OverviewCharacter,
   partyExperience,
   partyKills,
+  partyMoney,
   perHour,
+  sessionLeftMs,
 } from '@renderer/screens/insight/overview/overviewModel';
 import type {
   InGameCharacter,
@@ -68,6 +70,8 @@ function entry(
     partyLeaderId: party?.leaderId ?? null,
     isPartyLeader: false,
     hunt: null,
+    huntSessionEndsAt: null,
+    isPremium: null,
     weapon: null,
     ammoItemIds: [],
   };
@@ -141,5 +145,28 @@ describe('partyKills', () => {
       { species: 'phantasm', name: 'Phantasm', count: 102, look },
       { species: 'cobraScout', name: 'Cobra Scout', count: 10, look },
     ]);
+  });
+});
+
+describe('sessionLeftMs', () => {
+  it('counts down to the end, never below 0, and null when not said', () => {
+    expect(sessionLeftMs(10_000, 4_000)).toBe(6_000);
+    expect(sessionLeftMs(10_000, 12_000)).toBe(0);
+    expect(sessionLeftMs(null, 0)).toBeNull();
+  });
+});
+
+describe('partyMoney', () => {
+  it('sums profit and waste of ours with a tally, null with none', () => {
+    const first = entry('slot-1', 1, { leaderId: 1, ids: [1, 2] });
+    first.inGame.hunt = hunt({ lootValue: 1000, waste: 200 });
+    const second = entry('slot-2', 2, { leaderId: 1, ids: [1, 2] });
+    second.inGame.hunt = hunt({ lootValue: 500, waste: 50 });
+
+    expect(partyMoney([first, second, entry('slot-3', 3, null)])).toEqual({
+      profit: 1500,
+      waste: 250,
+    });
+    expect(partyMoney([entry('slot-3', 3, null)])).toBeNull();
   });
 });

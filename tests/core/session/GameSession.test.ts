@@ -101,6 +101,25 @@ describe('GameSession', () => {
     expect(state.progress).toEqual({ ...progress, isStaminaDraining: true });
   });
 
+  it('turns huntSessionRemainingMs into when the session ends, null when the game says null', () => {
+    const before = Date.now();
+    const state = play([{ type: 'player-stats', huntSessionRemainingMs: 3_600_000 }]);
+
+    expect(state.huntSessionEndsAt).toBeGreaterThanOrEqual(before + 3_600_000);
+    expect(
+      play([{ type: 'player-stats', huntSessionRemainingMs: '3600000' }]).huntSessionEndsAt,
+    ).toBeNull();
+    expect(
+      play([{ type: 'player-stats', huntSessionRemainingMs: null }]).huntSessionEndsAt,
+    ).toBeNull();
+  });
+
+  it('reads whether the account is premium from prey-state, ignoring a wrong field', () => {
+    expect(play([{ type: 'prey-state', premium: true }]).isPremium).toBe(true);
+    expect(play([{ type: 'prey-state', premium: false }]).isPremium).toBe(false);
+    expect(play([{ type: 'prey-state', premium: 'yes' }]).isPremium).toBeNull();
+  });
+
   it('keeps the effects on the player from both vitals messages, until one lists them again', () => {
     const vitals = { health: 1, maxHealth: 1, mana: 1, maxMana: 1 };
     const twitch = { id: 'twitch-stamina', remainingMs: 139_690 };

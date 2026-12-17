@@ -1,6 +1,6 @@
 {
   "name": "falconer",
-  "version": "0.10.9",
+  "version": "0.11.0",
   "private": true,
   "description": "Desktop client for huntera.com.br: up to 4 characters, each in the game's own page or in a light view of our own.",
   "main": "out/main/index.js",

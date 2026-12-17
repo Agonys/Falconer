@@ -1,6 +1,21 @@
 import { defineHandler } from '@core/messages/defineHandler';
+import type { SessionState } from '@core/session/SessionState';
 import { isFiniteNumber, isString } from '@core/utils/validators';
 import { readVitals } from './playerVitals';
+
+/**
+ * `huntSessionRemainingMs` is a number of ms, or null; absent: unchanged. (The message catalog
+ * shows a string: the recorder redacts every key with an "n" in it.) Anything else is ignored.
+ */
+function readHuntSession(remaining: unknown, state: SessionState): void {
+  if (remaining === null) {
+    state.huntSessionEndsAt = null;
+    return;
+  }
+  if (!isFiniteNumber(remaining) || remaining < 0) return;
+
+  state.huntSessionEndsAt = Date.now() + remaining;
+}
 
 export const playerStats = defineHandler('player-stats', (message, state) => {
   const { level, vocation } = message;
@@ -8,6 +23,8 @@ export const playerStats = defineHandler('player-stats', (message, state) => {
   if (isString(vocation)) state.player.vocation = vocation;
   readVitals(message, state);
   if (isFiniteNumber(message.capacity)) state.capacity = message.capacity;
+
+  readHuntSession(message.huntSessionRemainingMs, state);
 
   const { experience, experienceNeeded, staminaMs, staminaDraining } = message;
   if ([experience, experienceNeeded, staminaMs].every(isFiniteNumber))

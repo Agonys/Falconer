@@ -152,6 +152,14 @@ export interface SessionState {
   /** null until `player-stats` came. */
   progress: Progress | null;
   /**
+   * When the hunt session ends (ms since 1970, this machine's clock): `player-stats` says how
+   * long is left (`huntSessionRemainingMs`), we add it to when the message came. null: not said,
+   * or the game sent null.
+   */
+  huntSessionEndsAt: number | null;
+  /** Whether the account is premium (`prey-state`); null until said. */
+  isPremium: boolean | null;
+  /**
    * The effects on the player, by id (`haste`, `twitch-stamina`), as the last `player-vitals` or
    * `player-stats` listed them. Only the player's own: the party list has none.
    */
@@ -246,6 +254,8 @@ export function createSessionState(): SessionState {
     player: createPlayer(),
     vitals: null,
     progress: null,
+    huntSessionEndsAt: null,
+    isPremium: null,
     statusIds: [],
     weapon: null,
     ammoItemIds: [],

@@ -110,6 +110,31 @@ export function partyKills(characters: OverviewCharacter[]): PartyKills[] {
   );
 }
 
+/**
+ * How long the hunt session has left, or null. The game's own code sends a time to free accounts
+ * while they hunt and null to premium ones ("premium hunts have no session limit").
+ */
+export function sessionLeftMs(endsAt: number | null, now: number): number | null {
+  return endsAt === null ? null : Math.max(0, endsAt - now);
+}
+
+/** What the party members' own counters sum to. */
+export interface PartyMoney {
+  profit: number;
+  waste: number;
+}
+
+/** The sum of the profit and waste of the party's members that are ours; null: none counted. */
+export function partyMoney(characters: OverviewCharacter[]): PartyMoney | null {
+  const counted = characters.flatMap(({ inGame }) => (inGame.hunt ? [inGame.hunt] : []));
+  if (counted.length === 0) return null;
+
+  return {
+    profit: counted.reduce((sum, hunt) => sum + hunt.lootValue, 0),
+    waste: counted.reduce((sum, hunt) => sum + hunt.waste, 0),
+  };
+}
+
 /** `1:07`: hours and minutes. */
 export function formatDuration(ms: number): string {
   const minutes = Math.floor(ms / 60_000);
