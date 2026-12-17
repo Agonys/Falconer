@@ -5,19 +5,20 @@ check is about the game's networking (the socket, its messages, the protocol).
 
 ## Under Xvfb (the default)
 
-- After `pnpm build`, run it wrapped, with a fresh data folder in your scratchpad:
-  `env -u WAYLAND_DISPLAY XDG_SESSION_TYPE=x11 xvfb-run -a -s "-screen 0 1600x1000x24"
-  ./node_modules/.bin/electron . --ozone-platform=x11 --remote-debugging-port=9333
-  --user-data-dir=<scratch folder>`. Without `xvfb-run`, or without the X11 switches (Electron
-  follows `WAYLAND_DISPLAY`), it opens on the user's screen.
-- Its log is `<scratch folder>/logs/recent.log`. One instance per data folder: a second start with
-  the same folder quits at once. Stop it by the PIDs `pgrep` gives, never with a pattern that also
-  matches your own shell's command line.
-- `pnpm page list` / `pnpm page eval --port 9333 '<expression>'` read its pages; a signed-out game
-  page still runs the page tweaks, so fake markup put into it checks a tweak's CSS.
-- Clicks, keys and screenshots work with `xdotool` and `import` on the Xvfb display. Drags don't:
-  send them as DOM drag events through the DevTools port (`http://127.0.0.1:9333/json` lists the
-  pages: the window, `overlay.html`, the game views).
+- `pnpm run:headless`: builds if `out/` is older than `src/`, makes a fresh data folder, and starts
+  the app on a virtual display (`xvfb-run`, X11, never on the user's screen) with the DevTools
+  port open (`--port`, default 9333; `--data-dir` to reuse a folder). It runs until stopped:
+  start it in the background, stop it by the PID you started (Ctrl+C or `kill`); the app and the
+  display go with it. It prints the port and the log, `<data folder>/logs/recent.log`.
+- One instance per data folder: a second start with the same folder quits at once.
+- `pnpm page list --port 9333` / `pnpm page eval --port 9333 '<expression>'` read its pages; a
+  signed-out game page still runs the page tweaks, so fake markup put into it checks a tweak's CSS.
+- Clicks, keys and screenshots work with `xdotool` and `import` on the Xvfb display: `pgrep -a Xvfb`
+  shows its number (`xvfb-run -a` picks a free one), then `DISPLAY=:<n> xdotool …`. Drags don't: send them as DOM drag events through
+  the DevTools port (`http://127.0.0.1:9333/json` lists the pages: the window, `overlay.html`,
+  the game views).
+- Without the script, never start Electron by hand without `xvfb-run` and `--ozone-platform=x11`
+  and without `WAYLAND_DISPLAY` unset: it follows that variable and opens on the user's desktop.
 
 ## In the game (the user's display)
 

@@ -14,11 +14,9 @@ whose messages say why. Imports across folders use an alias, `./` only within a 
   `FALCONER_APPIMAGE=` for a local build).
 - `.github/workflows/build.yml`: run by hand; checks, builds the installer and the AppImage,
   publishes them if asked (no / test / release).
-- `scripts/`: `release.mts` (`pnpm release`), `protocol.mts` (`pnpm protocol`), `messageCatalog.mts`
-  and its helpers (`pnpm message-catalog`), `page.mts` (`pnpm page`), `findInGame.mts`
-  (`pnpm find-in-game`),
-  `sessionCost.mts` and `measureSession.mts` (`pnpm session-cost`: what a session's first prompt cost
-  before its first change).
+- `scripts/`: developer tools run through `pnpm` (what each does:
+  [guides/commands.md](guides/commands.md)), and the helpers and tests that go with them
+  (`tests/scripts/`). Never part of the app.
 - `tests/`: Vitest, mirroring `src/`, plus `tests/docs/` (feature READMEs have their headings; paths
   named in the docs exist); builders in `tests/<area>/support/`
   ([guides/testing.md](guides/testing.md)).
@@ -99,3 +97,12 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
 - `components/` (no app state), `definitions/` (`layouts`, `views`), `types/`, `game/`
   (vocations, health colours), `library/` (icon URLs, item names), `utils/` (`Logger`,
   `SwitchTiming`, `playSound`, `formatCompactNumber`), `assets/`.
+
+## Where a new file goes
+
+- A tweak of the game's page: `src/features/<name>/page/` ([guides/adding-a-page-tweak.md](guides/adding-a-page-tweak.md)).
+- A game-message handler or the state it fills: `src/core/` ([guides/adding-a-minimal-screen.md](guides/adding-a-minimal-screen.md)).
+- A screen or a settings page: `src/renderer/src/screens/` or `overlay/settings/`.
+- Something in main with no screen: `src/main/<area>/` ([guides/adding-a-main-feature.md](guides/adding-a-main-feature.md)).
+- A type both sides use: `src/shared/`. A setting: [guides/adding-a-setting.md](guides/adding-a-setting.md).
+- A new feature folder: [features.md](features.md). A test: the same path under `tests/`.

@@ -27,9 +27,12 @@ function findMissingPaths(file: string): string[] {
 }
 
 describe('paths named in the docs', () => {
-  const files = ['AGENTS.md', ...listMarkdown('docs'), ...listMarkdown('src/features')];
+  it('are all real files and folders', () => {
+    const files = ['AGENTS.md', ...listMarkdown('docs'), ...listMarkdown('src/features')];
+    const missing = files.flatMap((file) =>
+      findMissingPaths(file).map((path) => `${file}: ${path}`),
+    );
 
-  it.each(files)('%s names only paths that exist', (file) => {
-    expect(findMissingPaths(file)).toEqual([]);
+    expect(missing).toEqual([]);
   });
 });

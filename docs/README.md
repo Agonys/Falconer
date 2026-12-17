@@ -18,6 +18,8 @@ don't move over wholesale: they are reviewed one at a time
 
 ## Documents
 
+Start with [where-to-look.md](where-to-look.md): for a task, which document and which code folder.
+
 Decisions and how things work:
 
 - [architecture.md](architecture.md): processes, how both modes share one core.

@@ -92,7 +92,7 @@ it runs Claude Code. Other providers (Codex and so on) keep their own formats an
 
 ## Phase 1: entry and routing, no code (S)
 
-Status: steps 1 to 5 done (code-style guide, routing, tools, `.ignore`, planning docs moved). The
+Status: steps 1 to 5 done (routing lives in `docs/where-to-look.md`; AGENTS.md has one pointer and is 4.9 KB, Git workflow and Rules kept in it as the user wants them always loaded) (code-style guide, routing, tools, `.ignore`, planning docs moved). The
 Multiview trim is not done. `AGENTS.md` is 6.2 KB, up from 5.2: the routing and tools are the
 reason it is read.
 
@@ -149,7 +149,13 @@ Write it into [features.md](features.md), reconciling what is already there.
 
 Done when: the contract is written, the lint rules exist and pass on the current tree, both tests run.
 
-## Phase 3: recipes and tooling (M)
+## Phase 3: guides and tooling (M)
+
+Status: done, with changes. `pnpm find-message <type>` (not `message-catalog --find`),
+`pnpm run:headless` (tested: starts, lists pages, stops without leftovers), `commands.md` with a
+test that every script is in it, and four guides: `adding-a-page-tweak`, `adding-a-minimal-screen`,
+`adding-a-main-feature`, `adding-a-setting` (`ipc.md` unchanged). `folders.md` is only partly
+trimmed (scripts bullet, a "Where a new file goes" section); the file-by-file lists stay for now.
 
 - One guide per surface, in `docs/guides/`, because the surfaces differ too much for one
   abstraction (the user's call): `adding-a-page-tweak.md` (game page, regular mode),

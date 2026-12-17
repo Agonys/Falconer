@@ -31,27 +31,38 @@ const featureNames = readdirSync(FEATURES_FOLDER, { withFileTypes: true })
   .map((entry) => entry.name);
 
 describe('feature READMEs (docs/features.md)', () => {
-  it.each(featureNames)('%s has a README, or is listed as still waiting for one', (name) => {
-    const hasReadme = existsSync(resolve(FEATURES_FOLDER, name, 'README.md'));
+  it('every feature has one, or is listed as still waiting for one', () => {
+    const lacking = featureNames.filter(
+      (name) => !hasReadme(name) && !WITHOUT_README_YET.has(name),
+    );
 
-    expect(hasReadme || WITHOUT_README_YET.has(name)).toBe(true);
+    expect(lacking).toEqual([]);
   });
 
-  it.each(featureNames.filter((name) => !WITHOUT_README_YET.has(name)))(
-    '%s README has the required headings, in order',
-    (name) => {
-      const text = readFileSync(resolve(FEATURES_FOLDER, name, 'README.md'), 'utf8');
-      const found = text.split('\n').filter((line) => REQUIRED_HEADINGS.includes(line));
+  it('every README has the required headings, in order', () => {
+    const wrong = featureNames
+      .filter((name) => hasReadme(name))
+      .filter((name) => !hasRequiredHeadings(name));
 
-      expect(found).toEqual(REQUIRED_HEADINGS);
-    },
-  );
+    expect(wrong).toEqual([]);
+  });
 
-  it('does not list a feature that has its README already', () => {
-    const listedWithReadme = [...WITHOUT_README_YET].filter((name) =>
-      existsSync(resolve(FEATURES_FOLDER, name, 'README.md')),
-    );
+  it('no feature is listed as waiting once it has its README', () => {
+    const listedWithReadme = [...WITHOUT_README_YET].filter((name) => hasReadme(name));
 
     expect(listedWithReadme).toEqual([]);
   });
 });
+
+function hasReadme(name: string): boolean {
+  return existsSync(resolve(FEATURES_FOLDER, name, 'README.md'));
+}
+
+function hasRequiredHeadings(name: string): boolean {
+  const text = readFileSync(resolve(FEATURES_FOLDER, name, 'README.md'), 'utf8');
+  const found = text.split('\n').filter((line) => REQUIRED_HEADINGS.includes(line));
+
+  return (
+    found.length === REQUIRED_HEADINGS.length && found.every((h, i) => h === REQUIRED_HEADINGS[i])
+  );
+}

@@ -34,15 +34,6 @@ main function or class per file named after the file, units in tunable names (`P
 to 100 characters. Spacing rules and Tailwind-only styling:
 [docs/guides/code-style.md](docs/guides/code-style.md), read before writing code.
 
-```ts
-export function getView(viewId: string): ViewDefinition {
-  const view = VIEWS.find((candidate) => candidate.id === viewId);
-  if (!view) throw new Error(`Unknown view ${viewId}`);
-
-  return view;
-}
-```
-
 ## Tools
 
 - Find: `rg -n <pattern> src tests | head -40` or `git ls-files | rg <Name>`. Never `grep -r` or
@@ -57,12 +48,10 @@ export function getView(viewId: string): ViewDefinition {
 
 ## Commands
 
-```
-pnpm dev        # the app with hot reload;  pnpm build into out/, pnpm start the built app
-pnpm check      # typecheck, lint, test, build  (each also on its own; pnpm format fixes lint)
-pnpm test:watch # vitest, rerun on change
-pnpm dist:linux # the AppImage into release/;  pnpm dist the Windows installer
-```
+Every script, with when to use it: [docs/guides/commands.md](docs/guides/commands.md). The ones you
+need most: `pnpm check` (typecheck, lint, test, build; once, before hand-off), `pnpm run:headless`
+(the app on a virtual display; the only way to start it), `pnpm find-message <type>`,
+`pnpm page eval '<expression>'`. `pnpm dev` and `pnpm start` open on the user's screen.
 
 ## Git workflow
 
@@ -83,25 +72,8 @@ pnpm dist:linux # the AppImage into release/;  pnpm dist the Windows installer
 - The repo is public: never commit the game's code (scripts, chunks, saved frames), message
   recordings, `docs/protocol/`, or anything from the game's pictures (`<userData>/library/`).
 
-## Where to look (by task)
+## Where to look
 
-Read your area's document, not all of `docs/`. Always useful: [folders.md](docs/folders.md)
-(layers, import aliases), [architecture.md](docs/architecture.md) (how both modes share a core).
-
-Entry format, one line per task, so a new area is added the same way: **Task** → doc · code folder
-(a part that doesn't exist is left out; a feature's README replaces its doc).
-
-- **A game-page tweak (regular mode)** → [page-tweaks.md](docs/page-tweaks.md) · `src/features/<name>/`
-- **A setting** → `src/shared/settings/` · `src/main/settings/` · `src/renderer/src/overlay/settings/`
-- **A game message or handler** → [guides/game-messages.md](docs/guides/game-messages.md) · `src/core/messages/handlers/`
-- **Window, panes, rail, switching views** → [layout.md](docs/layout.md) · `src/renderer/src/shell/` · `src/main/views/`
-- **Sign-in, slots, modes** → [sessions-and-modes.md](docs/sessions-and-modes.md) · `src/main/game/`
-- **Minimal mode (socket, Map, Twitch)** → [minimal-mode.md](docs/minimal-mode.md) · `src/core/connection/` · `src/renderer/src/screens/map/`
-- **Insight** → [insight.md](docs/insight.md) · `src/renderer/src/screens/insight/`
-- **The game's pictures** → [library.md](docs/library.md) · `src/main/library/` · `src/core/library/`
-- **Hunt return notices** → [hunt-return-notifications.md](docs/hunt-return-notifications.md) · `src/main/notifications/`
-- **Updates, installers, releases** → [updates.md](docs/updates.md), [packaging.md](docs/packaging.md) · `src/main/updates/`
-- **An IPC channel** → [guides/ipc.md](docs/guides/ipc.md) · `src/main/ipc/`
-- **Tests** → [guides/testing.md](docs/guides/testing.md) · `tests/`
-- **Logs** → [guides/logging.md](docs/guides/logging.md) · `src/main/logging/`
-- **What comes next** → [docs/planning/](docs/planning/) (only when asked)
+Before searching the code, find your task in [docs/where-to-look.md](docs/where-to-look.md): for
+each area (page tweaks, settings, handlers, screens, notifications, updates, …) it names the guide
+and the code folder. Read that document, not all of `docs/`.
