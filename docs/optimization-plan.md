@@ -197,6 +197,17 @@ the branch, the done criteria. It rebuilds the feature in the new layout with no
 change, writes its README, folds `docs/page-tweaks/window-positions.md` into it. Its transcript
 is then read with the phase 0 script.
 
+**Result (2026-12-17, merged as 0.10.6).** A fresh agent did it from the docs: 5 calls and 24k
+tokens over the floor before its first change (earlier: 9 and 43k for a feature, 10 and 38k for a
+bug), 23 calls in all, about 2.5 minutes. The brief named the files, so part of that is the
+brief. The user checked it in the game: the windows come back as before. What it found, all
+fixed: `tsconfig.node.json` lacked the `@features/*` alias; Biome forbade `src/shared/` from
+importing a feature (now it allows `@features/<name>/shared` only); `features.md` didn't say how
+a part imports its own `shared/`, that tests may import internals, or that helpers are exported;
+the path test failed in any fresh checkout because it named the gitignored `docs/protocol/`.
+Not enforced yet: a `page` entry imported from main. The contract held; updates is next, when a
+task touches it.
+
 Done when: the pilot is merged, `pnpm check` is green, the user has run the app and confirmed
 (AGENTS.md's manual verification), and the pilot's session reads clearly less before its first edit, or doesn't. If it doesn't,
 stop and revise the contract before moving anything else.
