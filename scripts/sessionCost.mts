@@ -6,7 +6,8 @@
  *   pnpm session-cost <session id or path to the .jsonl>
  *   pnpm session-cost --list                           the sessions of this project
  *
- * Sessions are in ~/.claude/projects/<this folder, with / as ->/<id>.jsonl. Compare sessions that
+ * Sessions are in ~/.claude/projects/<this folder, with / and . as ->/<id>.jsonl; --repo <path> for a
+ * worktree. Compare sessions that
  * start from one task each; a session that mixes tasks says little. Cache reads are left out on
  * purpose: they repeat the whole context on every call and grow with the length of the session.
  */
@@ -22,7 +23,7 @@ const { values: options, positionals } = parseArgs({
 });
 
 const repoRoot = resolve(options.repo ?? process.cwd());
-const sessionsFolder = join(homedir(), '.claude', 'projects', repoRoot.replaceAll('/', '-'));
+const sessionsFolder = join(homedir(), '.claude', 'projects', repoRoot.replaceAll(/[/.]/g, '-'));
 
 if (options.list) {
   listSessions();

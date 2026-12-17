@@ -64,6 +64,11 @@ describe('measureSession', () => {
     });
   });
 
+  it('does not count a command whose output is only piped into head or tail as a read', () => {
+    const lines = [prompt('go'), call('a', 'Bash', { command: 'pnpm check 2>&1 | tail -5' })];
+    expect(measureSession(lines, REPO).firstPrompt.reads).toBe(0);
+  });
+
   it('does not count a write outside the repo', () => {
     const lines = [prompt('go'), call('a', 'Write', { file_path: '/tmp/scratch/notes.md' })];
     expect(measureSession(lines, REPO).beforeFirstChange).toBeNull();

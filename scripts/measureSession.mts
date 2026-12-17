@@ -59,7 +59,7 @@ interface AssistantMessage {
 
 const DOC_PATTERN = /(^|[\s/"'])(docs\/|AGENTS?\.md|CLAUDE\.md)/;
 const BASH_READ_PATTERN =
-  /(^|[|;&]\s*)(cat|sed\s+-n|head|tail|grep|rg|ls|wc|git\s+(ls-files|grep|show|log))\b/;
+  /(^|[;&]\s*)(cat|sed\s+-n|head|tail|grep|rg|ls|wc|git\s+(ls-files|grep|show|log))\b/;
 const BASH_WRITE_PATTERNS = [
   /\bsed\s+(-[a-zA-Z]*i|--in-place)/,
   /\btee\b/,
