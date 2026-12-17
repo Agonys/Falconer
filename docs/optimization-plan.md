@@ -176,6 +176,13 @@ trimmed (scripts bullet, a "Where a new file goes" section); the file-by-file li
 
 Done when: the recipes exist and the headless guide points at the script.
 
+## Page-tweak docs moved
+
+Done: the 13 documents in `docs/page-tweaks/` are now the `README.md` of their feature folders,
+with the four required headings (the old text is under "What the player gets"; the other
+sections were generated from the code and should be read once by a person). `docs/page-tweaks/` is
+gone, code comments point at the READMEs, and the README test no longer has a waiting list.
+
 ## Phase 4: pilot (M per feature)
 
 Choose by what is scattered most and is cheap to test. Candidates, with files today:

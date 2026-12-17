@@ -1,6 +1,6 @@
 /**
  * Classes of the game windows whose spot we remember: those the game doesn't save, and the
- * inventory, which it saves in pixels that don't fit another view size (docs/page-tweaks/window-positions.md).
+ * inventory, which it saves in pixels that don't fit another view size (src/features/windowPositions/README.md).
  */
 export const REMEMBERED_WINDOWS = [
   'inventory-window',

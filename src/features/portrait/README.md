@@ -1,5 +1,7 @@
 # Portrait
 
+## What the player gets
+
 The top bar's tile shows the character as the game draws it in its header (`#header-portrait
 canvas`, 88×88, transparent), in place of the vocation's letters (`portrait/page/`).
 
@@ -16,3 +18,38 @@ canvas`, 88×88, transparent), in place of the vocation's letters (`portrait/pag
 - The window keeps it per slot, through leaving and coming back; another character entering drops
   it until their own comes, with the letters meanwhile.
 - Read only: nothing is sent to the game.
+
+## Where the code is
+
+`src/features/portrait/page/` (the game page's side):
+
+- `page/PortraitController.ts`: The game draws the character once into this, and again only when the outfit changes.
+
+Outside this folder (files that belong to it or name it; its setting, if any, is in `AppSettings` and `sanitizeAppSettings`):
+
+- `src/main/views/createGameView.ts`
+- `src/main/views/createPageLayers.ts`
+- `src/preload/game.ts`
+- `src/renderer/src/App.svelte`
+- `src/renderer/src/screens/insight/overview/CharacterCard.svelte`
+- `src/renderer/src/shell/topBar/SlotTile.svelte`
+- `src/renderer/src/stores/workspace.svelte.ts`
+- `src/shared/ipc/eventChannels.ts`
+- `src/shared/ipc/gamePageChannels.ts`
+- `src/shared/ipc/isEventChannel.ts`
+- `src/shared/views/portrait.ts`
+
+The page runtime it runs in: [page-tweaks.md](../../../docs/page-tweaks.md).
+
+## Exports
+
+No `index.ts` yet (the contract in [features.md](../../../docs/features.md) asks for one per part).
+Today `PortraitController` is imported by `src/page/main.ts` (starts it, with its dependencies).
+
+## Depends on
+
+Kernel parts it imports:
+
+- `@page/BaseController`
+- `@page/Logger`
+- `@page/dom/DomObserver`

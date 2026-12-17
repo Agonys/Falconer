@@ -35,7 +35,7 @@ the character switched back to regular (the player clicks Play there). Decided w
 ## Twitch
 
 The stamina bonus works in minimal mode too: each character has its own Twitch player and sends
-`twitch-watching` ([page-tweaks/twitch.md](page-tweaks/twitch.md), "Minimal mode").
+`twitch-watching` ([the Twitch README](../src/features/twitchPlayer/README.md), "Minimal mode").
 
 ## The Map screen
 

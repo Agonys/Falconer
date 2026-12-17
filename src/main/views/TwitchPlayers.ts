@@ -53,7 +53,7 @@ interface PlayersPage {
 
 /**
  * Minimal mode's Twitch players, one per slot whose character is in the game in minimal mode,
- * as the game page has one per character (docs/page-tweaks/twitch.md). All of them are
+ * as the game page has one per character (src/features/twitchPlayer/README.md). All of them are
  * frames of one hidden page rendered off screen (`offscreen`), so they share one Twitch page
  * process. That page is on the game's site, as Twitch's embed requires (`parent`): it is made
  * here and loaded as if from there (`baseURLForDataURL`), with nothing fetched from the site.

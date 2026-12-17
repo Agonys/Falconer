@@ -70,7 +70,7 @@ headings, in this order; a test checks the first four exist:
 - `## Tests` (optional): where they are and what a failure there means.
 - `## Notes` (optional): decisions, gotchas, what was tried and dropped.
 
-It replaces the feature's document in `docs/page-tweaks/`. `docs/page-tweaks.md` stays for the
+The page tweaks' documents now live here, as their READMEs. `docs/page-tweaks.md` stays for the
 page runtime they share.
 
 ## Core

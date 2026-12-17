@@ -1,5 +1,7 @@
 # Loot colours
 
+## What the player gets
+
 Settings → Loot (`lootColors/page/LootColorsController.ts`, rules in
 `shared/settings/lootColors.ts`): each inventory slot (backpack, satchel, worn) takes the colour
 of the first gold range its item's value is in, as Multiview's PriceHighlights did, but with the
@@ -25,3 +27,39 @@ ranges in settings.json for every game view instead of a window in each page.
   (Escape or Cancel closes it). A code that doesn't read, or with more than 12 ranges, is
   refused. The switch isn't in the code. Kept small: the Loot page will hold more sections.
 - Read only: nothing is sent to the game.
+
+## Where the code is
+
+`src/features/lootColors/page/` (the game page's side):
+
+- `page/LootColorsController.ts`: Prices change without the page changing (a new auction price, a new Analyzer value).
+- `page/getLootColorsStyles.ts`: A coloured slot: its border and a soft glow inside, as in Multiview.
+- `page/pickItemValue.ts`: The item's choice in its menu → Analyzer value; none is `npc`.
+
+Outside this folder (files that belong to it or name it; its setting, if any, is in `AppSettings` and `sanitizeAppSettings`):
+
+- `src/main/settings/isAppSettings.ts`
+- `src/main/settings/sanitizeAppSettings.ts`
+- `src/renderer/src/overlay/SettingsDialog.svelte`
+- `src/renderer/src/overlay/settings/GoldInput.svelte`
+- `src/renderer/src/overlay/settings/LootSettingsPage.svelte`
+- `src/shared/settings/AppSettings.ts`
+
+The page runtime it runs in: [page-tweaks.md](../../../docs/page-tweaks.md).
+
+## Exports
+
+No `index.ts` yet (the contract in [features.md](../../../docs/features.md) asks for one per part).
+Today `LootColorsController` is imported by `src/page/main.ts` (starts it, with its dependencies).
+
+## Depends on
+
+Kernel parts it imports:
+
+- `@page/BaseController`
+- `@page/PageSettings`
+- `@page/dom/DomObserver`
+- `@page/dom/addStyles`
+- `@page/game/AuctionPrices`
+- `@page/game/GameStateHook`
+- `@shared/settings/lootColors`

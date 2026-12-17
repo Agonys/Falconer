@@ -9,22 +9,8 @@ const REQUIRED_HEADINGS = [
   '## Exports',
   '## Depends on',
 ];
-/** Features whose README is still the old document in docs/page-tweaks/. Shrinks to empty. */
-const WITHOUT_README_YET = new Set([
-  'floatingTexts',
-  'frameRate',
-  'huntLoot',
-  'lighting',
-  'lootColors',
-  'marketWindow',
-  'minimizeWindows',
-  'navIcons',
-  'portrait',
-  'spellEffects',
-  'topBar',
-  'twitchPlayer',
-  'windowPositions',
-]);
+/** Features whose README is still to come. Empty: every feature has one. */
+const WITHOUT_README_YET = new Set<string>();
 
 const featureNames = readdirSync(FEATURES_FOLDER, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())

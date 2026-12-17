@@ -58,18 +58,18 @@ player's origin out instead of importing it.
 
 ## The tweaks
 
-One file each in [page-tweaks/](page-tweaks/), with the reasons behind it:
+Each tweak's document is the `README.md` of its feature folder, with the reasons behind it:
 
-- [Lighting](page-tweaks/lighting.md): lighting off with the game's own switch.
-- [Frame rate](page-tweaks/frame-rate.md): FPS limit and counter.
-- [Floating texts](page-tweaks/floating-texts.md): damage/heal/speech texts off, and skipped while a view draws nothing.
-- [Spell effects](page-tweaks/spell-effects.md): spell effect opacity 0–100 %.
-- [Window positions](page-tweaks/window-positions.md): remembered spots for windows the game doesn't save.
-- [Minimize buttons](page-tweaks/minimize-buttons.md): − / ❐ on more game windows.
-- [Resizable market](page-tweaks/resizable-market.md): a grip to resize the market.
-- [Simple icons](page-tweaks/simple-icons.md): line icons in the top bar.
-- [Top bar](page-tweaks/top-bar.md): show or hide top bar items; NPC Shop and Auction buttons.
-- [Twitch](page-tweaks/twitch.md): keeping the stamina bonus: the game's player minimized, and minimal mode's own players.
-- [Loot colours](page-tweaks/loot-colours.md): inventory slots coloured by item value; shareable codes.
-- [Hunt loot list](page-tweaks/hunt-loot-list.md): simpler hunt loot list.
-- [Portrait](page-tweaks/portrait.md): the character's portrait for the top bar tile.
+- [Lighting](../src/features/lighting/README.md): lighting off with the game's own switch.
+- [Frame rate](../src/features/frameRate/README.md): FPS limit and counter.
+- [Floating texts](../src/features/floatingTexts/README.md): damage/heal/speech texts off, and skipped while a view draws nothing.
+- [Spell effects](../src/features/spellEffects/README.md): spell effect opacity 0–100 %.
+- [Window positions](../src/features/windowPositions/README.md): remembered spots for windows the game doesn't save.
+- [Minimize buttons](../src/features/minimizeWindows/README.md): − / ❐ on more game windows.
+- [Resizable market](../src/features/marketWindow/README.md): a grip to resize the market.
+- [Simple icons](../src/features/navIcons/README.md): line icons in the top bar.
+- [Top bar](../src/features/topBar/README.md): show or hide top bar items; NPC Shop and Auction buttons.
+- [Twitch](../src/features/twitchPlayer/README.md): keeping the stamina bonus: the game's player minimized, and minimal mode's own players.
+- [Loot colours](../src/features/lootColors/README.md): inventory slots coloured by item value; shareable codes.
+- [Hunt loot list](../src/features/huntLoot/README.md): simpler hunt loot list.
+- [Portrait](../src/features/portrait/README.md): the character's portrait for the top bar tile.

@@ -30,7 +30,7 @@ const DRAG_EVENTS = ['pointerdown', 'mousedown', 'touchstart'] as const;
 
 /**
  * A minimize button, like the game's own, on windows that have none: the window folds to its
- * header. Kept per slot in the page's `localStorage`. See docs/page-tweaks/minimize-buttons.md.
+ * header. Kept per slot in the page's `localStorage`. See src/features/minimizeWindows/README.md.
  */
 export class MinimizeWindowsController extends BaseController {
   readonly name = 'minimizeWindows';

@@ -1,5 +1,7 @@
 # Hunt loot list
 
+## What the player gets
+
 Settings → Loot → Simpler loot list (`huntLoot/page/HuntLootListController.ts`, setting
 `gameViews.huntLootList`, on by default), as Multiview's HuntLootList: a hunt's possible loot
 (`.hunt-loot`) made quicker to go through.
@@ -18,3 +20,34 @@ Settings → Loot → Simpler loot list (`huntLoot/page/HuntLootListController.t
   page change and every 0.5 s, writing only what changed.
 - All the styles sit under a `falconer-hunt-loot` class on the list: off removes it and the
   buttons, and the game's list is back.
+
+## Where the code is
+
+`src/features/huntLoot/page/` (the game page's side):
+
+- `page/HuntLootListController.ts`: Clicks that already do their own thing: the dispatch cell, and the Take label (its checkbox).
+- `page/getHuntLootListStyles.ts`: As in Multiview's HuntLootList; every rule is under the list's class, so off undoes it.
+
+Outside this folder (files that belong to it or name it; its setting, if any, is in `AppSettings` and `sanitizeAppSettings`):
+
+- `src/main/settings/isAppSettings.ts`
+- `src/main/settings/sanitizeAppSettings.ts`
+- `src/renderer/src/overlay/SettingsDialog.svelte`
+- `src/renderer/src/overlay/settings/LootSettingsPage.svelte`
+- `src/shared/settings/AppSettings.ts`
+
+The page runtime it runs in: [page-tweaks.md](../../../docs/page-tweaks.md).
+
+## Exports
+
+No `index.ts` yet (the contract in [features.md](../../../docs/features.md) asks for one per part).
+Today `HuntLootListController` is imported by `src/page/main.ts` (starts it, with its dependencies).
+
+## Depends on
+
+Kernel parts it imports:
+
+- `@page/BaseController`
+- `@page/PageSettings`
+- `@page/dom/DomObserver`
+- `@page/dom/addStyles`

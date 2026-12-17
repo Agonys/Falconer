@@ -23,7 +23,7 @@ const SYNC_MS = 500;
  * Settings → Loot → Simpler loot list, as Multiview's HuntLootList: in a hunt's possible loot the
  * whole row toggles Take, the rarity sits under the name, and Sell | Depot | Guild buttons drive
  * the dispatch dropdown. The game's checkbox and select stay, hidden, as the source of truth. See
- * docs/page-tweaks/hunt-loot-list.md.
+ * src/features/huntLoot/README.md.
  */
 export class HuntLootListController extends BaseController {
   readonly name = 'huntLootList';

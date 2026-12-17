@@ -1,12 +1,14 @@
 # Twitch
 
+## What the player gets
+
 The game gives a viewer bonus (stamina ×1.5, the `twitch-stamina` status) while its own Twitch
 player plays: its code sends `twitch-watching` while the player is playing. Twitch's embedded
 player pauses itself out of sight: an IntersectionObserver (`trackVisibility`, 1 s delay) on its
 page, with rules from Twitch's settings (`embed_ap_enforcement_*`: covered, less than half in
 view, or under 300 × 150), checked in its own frame. Minimized, the game stops counting.
 
-Minimized (see [minimize-buttons.md](minimize-buttons.md)), the Twitch window is clipped away but
+Minimized (see [minimize-buttons.md](../minimizeWindows/README.md)), the Twitch window is clipped away but
 keeps its place and size, and its player keeps playing, always: no setting. Who doesn't want it
 closes it with ×. The square button in the city actions brings it back.
 
@@ -29,7 +31,7 @@ closes it with ×. The square button in the city actions brings it back.
 - Tried with a live channel: hidden by `overflow` or `clip-path`, the player paused within
   seconds without the observer and kept playing with it.
 
-## Minimal mode
+### Minimal mode
 
 The game page is taken over in minimal mode, and the stamina bonus counts only while the client
 sends `twitch-watching { on: true }`: the game's own window sends it as its player starts playing
@@ -78,3 +80,41 @@ process: four players took about 290 MB there, against 4 × 120 MB as four windo
   rule; started out of the window, it never played), then a hidden window per player. In a
   window of its own, the player page ignores the embed's commands (`twitch-embed-player-proxy`,
   `SetQuality` = 8, even `Pause`): they only work in a frame.
+
+## Where the code is
+
+`src/features/twitchPlayer/page/` (the game page's side):
+
+- `page/TwitchKeepPlayingController.ts`: minimizeWindows' class: the window is clipped away, with its square in the city actions.
+
+Outside this folder (files that belong to it or name it; its setting, if any, is in `AppSettings` and `sanitizeAppSettings`):
+
+- `src/main/ipc/createInvokeHandlers.ts`
+- `src/main/views/TwitchPlayers.ts`
+- `src/main/views/createPageLayers.ts`
+- `src/main/views/twitchPlayersPage.ts`
+- `src/preload/twitchPlayer.ts`
+- `src/renderer/src/App.svelte`
+- `src/renderer/src/screens/HuntScreen.svelte`
+- `src/renderer/src/shell/panes/TwitchButton.svelte`
+- `src/renderer/src/stores/twitchPlayers.svelte.ts`
+- `src/shared/ipc/eventChannels.ts`
+- `src/shared/ipc/invokeChannels.ts`
+- `src/shared/ipc/isEventChannel.ts`
+- `src/shared/ipc/isInvokeChannel.ts`
+- `src/shared/ipc/twitchPlayerChannels.ts`
+
+The page runtime it runs in: [page-tweaks.md](../../../docs/page-tweaks.md).
+
+## Exports
+
+No `index.ts` yet (the contract in [features.md](../../../docs/features.md) asks for one per part).
+Today `TwitchKeepPlayingController` is imported by `src/page/main.ts` (starts it, with its dependencies).
+
+## Depends on
+
+Kernel parts it imports:
+
+- `@page/BaseController`
+- `@page/Logger`
+- `@shared/twitch/twitchOrigins`

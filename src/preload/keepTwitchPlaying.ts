@@ -5,7 +5,7 @@
  * Twitch pauses an embedded player its IntersectionObserver sees as covered, out of view or under
  * 300 × 150 (a clipped frame is reported as 0 × 0). This observer always reports the player as
  * fully in view at its real size: the game's window can be minimized and the stream keeps
- * playing. Shown, that's what the browser sees anyway. See docs/page-tweaks/twitch.md.
+ * playing. Shown, that's what the browser sees anyway. See src/features/twitchPlayer/README.md.
  */
 export function keepTwitchPlaying(): void {
   interface Rect {

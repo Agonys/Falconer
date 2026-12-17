@@ -18,7 +18,7 @@ const REPAINT_MS = 2000;
 /**
  * Settings → Loot: each inventory slot (backpack, satchel, worn) takes the colour of the first
  * gold range its item's value is in. The value follows the item's own menu → Analyzer value. See
- * docs/page-tweaks/loot-colours.md. Read only: nothing is sent to the game.
+ * src/features/lootColors/README.md. Read only: nothing is sent to the game.
  */
 export class LootColorsController extends BaseController {
   readonly name = 'lootColors';

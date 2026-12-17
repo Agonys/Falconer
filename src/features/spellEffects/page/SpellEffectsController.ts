@@ -9,7 +9,7 @@ const ALPHA_PROPERTY = 'spellEffectAlpha';
 /**
  * How see-through spell effects and missiles are, 0–100 %. The scene gives each new one its
  * `spellEffectAlpha`, which here reads our setting, whatever the game's own option writes to it.
- * See docs/page-tweaks/spell-effects.md.
+ * See src/features/spellEffects/README.md.
  */
 export class SpellEffectsController extends BaseController {
   readonly name = 'spellEffects';

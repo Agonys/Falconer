@@ -23,7 +23,7 @@ const RESUME_EVERY_MS = 2000;
  * minimized (a stall, an ad) is resumed here, which the game does only while it shows.
  *
  * The game's own player and its own messages: nothing is sent to the game from here. See
- * docs/page-tweaks/twitch.md.
+ * src/features/twitchPlayer/README.md.
  */
 export class TwitchKeepPlayingController extends BaseController {
   readonly name = 'twitchKeepPlaying';
