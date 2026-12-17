@@ -14,7 +14,7 @@ export function isPause(now: number, lastFrameAt: number): boolean {
   return now - lastFrameAt > PAUSE_MS;
 }
 
-/** No frames now, or only just again. See docs/page-tweaks.md, "Floating texts". */
+/** No frames now, or only just again. See docs/page-tweaks/floating-texts.md. */
 export function isCatchingUp({ now, lastFrameAt, resumedAt }: FrameTimes): boolean {
   return isPause(now, lastFrameAt) || now - resumedAt < CATCH_UP_MS;
 }

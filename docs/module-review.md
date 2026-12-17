@@ -60,7 +60,7 @@ Fates:
 | `SettingsStore`, Settings modal                                | **Replace**: settings from feature manifests (`features.md`)                                                    |         |
 | `Updater`, What's new, changelog, release scripts              | **Keep**                                                                                                        |         |
 | Logging (`recent.log`, crash logs)                             | **Keep**                                                                                                        |         |
-| `scripts/socketLog.mts`                                        | **Keep**, as `pnpm watch-game` (Light's version)                                                                |         |
+| `scripts/socketLog.mts`                                        | **Replaced** by Settings → Dev mode → Record game messages                                                      |         |
 
 ## App decisions (2026-12-12)
 
@@ -76,9 +76,5 @@ Fates:
 
 ## Item icons
 
-Multiview captures icons from the page (`drawItemIcon`). Minimal mode has no page. Options:
-
-1. Fetch the game's sprite sheet / icon URLs directly (if they're static assets: check).
-2. Keep capturing in regular mode and reuse the cache in minimal (incomplete for new items).
-
-Prefer 1 if the assets are plain files. Settle it before the first minimal screen with items.
+Settled: the game's pictures are built on the player's machine from the files the game page
+loads, and kept for both modes ([library.md](library.md)).

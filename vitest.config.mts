@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vitest/config';
 
-// Tests live in tests/, mirroring src/ (see AGENT.md, "Tests").
+// Tests live in tests/, mirroring src/ (see docs/guides/testing.md).
 export default defineConfig({
   plugins: [svelte({ configFile: resolve('svelte.config.mjs') })],
   resolve: {

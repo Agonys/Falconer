@@ -5,6 +5,9 @@ import type { WebContents } from 'electron';
 
 const SITE_URL = 'https://huntera.com.br';
 const FINGERPRINT_HEADER = 'x-device-fp';
+/** A page opened again (minimal mode closes it) loads and calls the API within a few seconds. */
+const READY_TIMEOUT_MS = 20_000;
+const READY_CHECK_MS = 250;
 
 export interface SiteResponse {
   status: number;
@@ -16,8 +19,8 @@ export interface SiteResponse {
 export interface SiteAccess {
   /**
    * A call to the site's API made by the page itself, as its own calls are: its cookie, its
-   * origin, and the `x-device-fp` it last sent. Fails while no page of the site is loaded or the
-   * page hasn't called the API yet in this run.
+   * origin, and the `x-device-fp` it last sent. Waits for a page that is still loading (up to
+   * 20 s); fails if no page of the site is loaded or it hasn't called the API by then.
    */
   callApi(method: 'GET' | 'POST', path: string, body?: unknown): Promise<SiteResponse>;
   /** The site's files (the game client's scripts), never the HTTP cache. */
@@ -52,6 +55,13 @@ export function createSiteAccess(page: WebContents, name: string): SiteAccess {
 
   return {
     callApi: async (method, path, body) => {
+      const isReady = (): boolean =>
+        !page.isDestroyed() && page.getURL().startsWith(SITE_URL) && fingerprint !== null;
+      const deadline = Date.now() + READY_TIMEOUT_MS;
+      while (!isReady() && !page.isDestroyed() && Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, READY_CHECK_MS));
+      }
+      if (page.isDestroyed()) throw new Error('the page was closed');
       if (!page.getURL().startsWith(SITE_URL)) throw new Error('no page of the site is loaded');
       if (!fingerprint) throw new Error("the page hasn't called the site's API yet");
 

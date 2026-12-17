@@ -6,7 +6,7 @@ import type { PageSettings } from '@page/PageSettings';
 
 /**
  * The map's darkness and lights, off by the game's own switch (`devVisualFeatures.lighting`).
- * See docs/page-tweaks.md, "Lighting".
+ * See docs/page-tweaks/lighting.md.
  */
 export class LightingController extends BaseController {
   readonly name = 'lighting';

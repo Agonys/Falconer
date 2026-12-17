@@ -1,5 +1,7 @@
+import { ownConnections } from '@renderer/stores/ownConnections.svelte';
 import { workspace } from '@renderer/stores/workspace.svelte';
 import { Logger } from '@renderer/utils/Logger';
+import { switchTiming } from '@renderer/utils/SwitchTiming';
 import type { GameViewPlacement, ViewBounds } from '@shared/views/GameViewPlacement';
 import type { Attachment } from 'svelte/attachments';
 import { SvelteMap } from 'svelte/reactivity';
@@ -18,6 +20,13 @@ function toBounds(element: HTMLElement): ViewBounds {
  * this window; the window only marks the area it covers, measures it and sends it on
  * (docs/layout.md, "What the panes demand of the code").
  */
+/** Not while minimal mode's socket has the character in the game: nothing needs the page then. */
+function needsPage(slot: (typeof workspace.slots)[number]): boolean {
+  const isMinimal = slot.character?.mode === 'minimal';
+
+  return !(isMinimal && ownConnections.statuses[slot.id]?.state === 'in-game');
+}
+
 class GameViewAreas {
   private readonly areas = new SvelteMap<string, HTMLElement>();
 
@@ -45,11 +54,12 @@ class GameViewAreas {
 
   /**
    * Every slot keeps its page loaded from the start: the site's page (login form or character
-   * list), then the game it goes on to. A character in minimal mode keeps it too, hidden (taken
-   * over by our own socket), so switching back only needs entering again there; freeing it is
-   * step G5. Only those with an area on screen show it. Settings and the Alt covers are
-   * drawn over them by the overlay view. Run from an effect: it reads everything that moves an
-   * area.
+   * list), then the game it goes on to. A character in minimal mode has none while our socket
+   * has it in the game: the page is closed, freeing its memory. It opens again on the character
+   * list as soon as it's needed: our socket closed (Reconnect asks it for a ticket), or the
+   * character switched back to regular (the player clicks Play there). Only those with an area
+   * on screen show it. Settings and the Alt covers are drawn over them by the overlay view. Run
+   * from an effect: it reads everything that moves an area.
    */
   sync(): void {
     void this.sizeChanges;
@@ -59,7 +69,7 @@ class GameViewAreas {
     void workspace.insightViewId;
 
     const zoom = workspace.isSplit ? SPLIT_ZOOM : 1;
-    const placements: GameViewPlacement[] = workspace.slots.map((slot) => {
+    const placements: GameViewPlacement[] = workspace.slots.filter(needsPage).map((slot) => {
       const area = this.areas.get(slot.id);
 
       return { slotId: slot.id, bounds: area ? toBounds(area) : null, zoom };
@@ -69,9 +79,11 @@ class GameViewAreas {
     if (message === this.lastSent) return;
 
     this.lastSent = message;
-    window.falconer
-      .invoke('game-views:place', placements)
-      .catch((error: unknown) => Logger.error('game views could not be placed', placements, error));
+    const answer = window.falconer.invoke('game-views:place', placements);
+    switchTiming.track('place', answer);
+    answer.catch((error: unknown) =>
+      Logger.error('game views could not be placed', placements, error),
+    );
   }
 }
 
@@ -83,11 +95,11 @@ export function syncKeyboard(): void {
   const slotId = workspace.focusedSlotId;
   // Placed first (`sync`): behind an Insight page the game page is hidden, so the window takes it.
   void workspace.insightViewId;
-  window.falconer
-    .invoke('game-views:focus', { slotId })
-    .catch((error: unknown) =>
-      Logger.error('the keyboard could not follow the focus', slotId, error),
-    );
+  const answer = window.falconer.invoke('game-views:focus', { slotId });
+  switchTiming.track('focus', answer);
+  answer.catch((error: unknown) =>
+    Logger.error('the keyboard could not follow the focus', slotId, error),
+  );
 }
 
 export const gameViewAreas = new GameViewAreas();

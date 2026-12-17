@@ -1,0 +1,49 @@
+# Minimal mode, as built
+
+How minimal mode works now (steps F2, F4, F5, G3 and G4 grew into it). The decisions behind it
+are in [sessions-and-modes.md](sessions-and-modes.md).
+
+## Our own socket
+
+The tile's mode button connects the slot's character (`OwnConnections`, one socket per slot). It
+finds the character in that slot's account, asks for a ticket from the slot's page
+(`createSiteAccess`: the page's own `fetch`, with the `x-device-fp` it last sent), then
+`OwnSocket` (`src/core/connection`) sends `authenticate` and a `ping` every 5 s (`t` counts from
+the socket's start, as the page's `performance.now()` counts from its loading). No
+`client-ready`: after a login the page sent it only some 155 s later (when it first drew the map,
+it seems), so staying in the game doesn't need it. The socket's messages go to the recorder as
+`own <character>`.
+
+Our socket feeds its own `GameSession` with the same handlers (`CharacterReporter`, shared with
+the page's tap), so the slot's tile keeps following the character, and hunt returns still
+notify, while the page shows "taken over". The tile takes our socket's character over the page's
+while ours is in. Until it's in the game the tile shows the socket's state (asking for a ticket,
+connecting, played elsewhere, couldn't connect), and a Reconnect button once it's closed.
+
+## Switching back, and the page
+
+Switching back to regular keeps our socket until the player enters again in the page: that
+takeover (4000–4002) is expected and logged as such, and switching to minimal again before it
+keeps the same socket.
+
+While our socket has the character in the game, the slot's page is closed entirely (the window
+stops listing it, `gameViewAreas`), freeing all its memory. It opens again on the character list
+when it's needed: our socket closed (Reconnect asks it for a ticket, waiting for it to load), or
+the character switched back to regular (the player clicks Play there). Decided with the user
+(2026-12-15): always, no "Keep warm" setting.
+
+## Twitch
+
+The stamina bonus works in minimal mode too: each character has its own Twitch player and sends
+`twitch-watching` ([page-tweaks/twitch.md](page-tweaks/twitch.md), "Minimal mode").
+
+## The Map screen
+
+The Map screen (minimal mode only, `screens/map/`) draws our socket's `WorldMap` (`src/core/map`):
+the terrain's walkable and blocked tiles from `scenario-terrain` (sent once per terrain and
+connection, before `instance-enter`), the player's floor, the creatures from
+`creature-appear/move/health/disappear`, and the party from `party-update`. Stairs, ladders and
+holes are yellow, as on the game's minimap: the appearances with automap colour 210, read from the
+game's own appearances file at runtime (`readFloorChanges`; checked against every floor change in
+the recordings). Creatures glide on the window's own clock (`CreatureMotions`), since their
+batches come late.

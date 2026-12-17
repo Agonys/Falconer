@@ -11,6 +11,7 @@ interface GameViewHandlers {
   'game-views:own-connect': InvokeHandler<'game-views:own-connect'>;
   'game-views:own-hand-back': InvokeHandler<'game-views:own-hand-back'>;
   'game-views:own-statuses': InvokeHandler<'game-views:own-statuses'>;
+  'game-views:own-twitch': InvokeHandler<'game-views:own-twitch'>;
 }
 
 const MAX_NAME_LENGTH = 40;
@@ -27,6 +28,13 @@ function isConnectRequest(request: unknown): request is { slotId: string; charac
     typeof name === 'string' &&
     name.trim().length > 0 &&
     name.length <= MAX_NAME_LENGTH
+  );
+}
+
+function isTwitchRequest(request: unknown): request is { slotId: string; isClosed: boolean } {
+  return (
+    isSlotRequest(request) &&
+    typeof (Object(request) as { isClosed?: unknown }).isClosed === 'boolean'
   );
 }
 
@@ -75,6 +83,14 @@ export function createGameViewHandlers(
       isValidRequest: isSlotRequest,
       handle: ({ slotId }) => {
         ownConnections.handBack(slotId);
+
+        return undefined;
+      },
+    },
+    'game-views:own-twitch': {
+      isValidRequest: isTwitchRequest,
+      handle: ({ slotId, isClosed }) => {
+        ownConnections.setTwitchClosed(slotId, isClosed);
 
         return undefined;
       },

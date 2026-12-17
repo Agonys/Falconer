@@ -3,6 +3,7 @@ import {
   longestTally,
   type OverviewCharacter,
   partyExperience,
+  partyKills,
   perHour,
 } from '@renderer/screens/insight/overview/overviewModel';
 import type {
@@ -42,6 +43,7 @@ function hunt(overrides: Partial<InGameHunt> = {}): InGameHunt {
     healingBySource: {},
     lootValue: 0,
     waste: 0,
+    kills: {},
     ...overrides,
   };
 }
@@ -112,5 +114,32 @@ describe('rates', () => {
     const tally = longestTally([late, early]);
     expect(tally?.countingSince).toBe(10);
     expect(partyExperience([member(1), member(2)], tally as InGameHunt)).toBe(12);
+  });
+});
+
+describe('partyKills', () => {
+  const look = { outfitId: 1217, outfitColors: null };
+
+  it('counts a kill all of ours shared once: the most any of them counted, not the sum', () => {
+    const first = entry('slot-1', 1, { leaderId: 1, ids: [1, 2] });
+    first.inGame.hunt = hunt({
+      kills: {
+        cobraScout: { name: 'Cobra Scout', count: 10, look: null },
+        phantasm: { name: 'Phantasm', count: 3, look },
+      },
+    });
+    // Counting began later here, but this one saw how a Cobra Scout looks.
+    const second = entry('slot-2', 2, { leaderId: 1, ids: [1, 2] });
+    second.inGame.hunt = hunt({
+      kills: {
+        cobraScout: { name: 'Cobra Scout', count: 7, look },
+        phantasm: { name: 'Phantasm', count: 102, look },
+      },
+    });
+
+    expect(partyKills([first, second, entry('slot-3', 3, { leaderId: 1, ids: [1, 3] })])).toEqual([
+      { species: 'phantasm', name: 'Phantasm', count: 102, look },
+      { species: 'cobraScout', name: 'Cobra Scout', count: 10, look },
+    ]);
   });
 });

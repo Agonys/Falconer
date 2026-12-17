@@ -26,9 +26,8 @@
 
   // Minimal mode's own sockets, per slot.
   $effect(() => ownConnections.follow());
-  // Minimal mode's Twitch players, each in its pane's corner.
+  // Minimal mode's Twitch players, off screen: whether each plays.
   $effect(() => twitchPlayers.follow());
-  $effect(() => twitchPlayers.sync());
 
   // Native game views follow their panes.
   $effect(() => gameViewAreas.sync());

@@ -1,27 +1,35 @@
 # Open questions
 
-To check against the real game (read-only, with `pnpm watch-game` and Multiview's debug port)
-before the phase that needs them.
-
-## Answered
-
-| #   | Question                                                                                             | Answer                                                                                                                                                                                                                                                                                       | Source                                                    |
-| --- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| 3   | When a socket closes without `logout`, does the character stay?                                      | Yes: "Your session was taken over by a newer login… your character is still in the world — entering again resumes where you left off." The newer connection wins, and the character keeps playing. Still to confirm: how long after a plain disconnect (not a takeover) the character stays. | Another app's eco mode, seen by the user 2026-12-10       |
-| 12  | How does the player open a view in a pane other than the focused one, now that panes have no header? | Focus the pane, then pick in the rail: two clicks, kept on purpose.                                                                                                                                                                                                                          | The user, 2026-12-11                                      |
-| 8   | Is the mock's party panel the in-game party or our own 4 characters?                                 | The game's party: the focused slot's (else the first slot in the game's), in the game's order; the character alone when solo. Our fixture characters only while nobody is in the game.                                                                                                       | Built so in D4, 2026-12-11; not yet confirmed by the user |
-| 7   | Can a ticket be had without the player clicking Play in the page?                                    | Very likely: the eco-mode app took over a character that was already in the game. How it signs the request is unknown; our plan is in `sessions-and-modes.md` → "Asking for a ticket ourselves".                                                                                             | Same                                                      |
+To check against the real game (read-only, with recorded messages,
+[guides/game-messages.md](guides/game-messages.md)) before the step that needs them.
 
 ## Open
 
-| #   | Question                                                                                                                                                                                                               | Why it matters                                                                                     | Phase |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ----- |
-| 1   | Does going into `/game` always trigger a `will-navigate` we can stop, with the handover in sessionStorage by then?                                                                                                     | First entry in minimal mode without loading the game page. Fallback: let it enter, then take over. | 2     |
-| 2   | How long is a ticket valid? (Single-use is assumed.)                                                                                                                                                                   | Capture-then-connect timing                                                                        | 2     |
-| 4   | Does `webContents.debugger` keep working while DevTools are open on the same view?                                                                                                                                     | The tap must not break while we debug                                                              | 4     |
-| 5   | Are item icons static files we can fetch?                                                                                                                                                                              | Icons in minimal mode (`module-review.md`)                                                         | 5     |
-| 6   | Does the server see any difference between our socket and the page's (handshake headers, `clientVersion`, `client-ready` timing)?                                                                                      | Minimal mode should look like the page. Compare in `watch-*.jsonl`                                 | 3     |
-| 7b  | Does `/api/game-tickets` via `session.fetch` with the recorded `x-device-fp` succeed? Does the header change within one page load (`vp` follows the window size)?                                                      | One-click switch and reconnect                                                                     | 2     |
-| 9   | How much memory does the light site page (character select) use, compared with the game page (~1 GB, per the eco-mode app)? Does a warm game page at zero size keep its socket and need `backgroundThrottling: false`? | Whether "Keep warm" is worth having at all                                                         | 4     |
-| 10  | Does the page accept a sessionStorage handover it didn't write (for a one-click switch back to regular)?                                                                                                               | A later improvement                                                                                | Later |
-| 11  | How long does a character stay in the world after a plain disconnect (app closed, network lost)?                                                                                                                       | What to tell the player when closing the app                                                       | 3     |
+- **1.** Does going into `/game` always trigger a `will-navigate` we can stop, with the handover
+  in sessionStorage by then? First entry in minimal mode without loading the game page. Fallback:
+  let it enter, then take over. (E3)
+- **2.** How long is a ticket valid? (Single-use is assumed.) Capture-then-connect timing. (E3)
+- **4.** Does `webContents.debugger` keep working while DevTools are open on the same view? The
+  tap must not break while we debug.
+- **6.** Does the server see any difference between our socket and the page's (handshake headers,
+  `clientVersion`, `client-ready` timing)? Minimal mode should look like the page.
+- **10.** Does the page accept a sessionStorage handover it didn't write? A one-click switch back
+  to regular. (Later)
+- **11.** How long does a character stay in the world after a plain disconnect (app closed,
+  network lost)? What to tell the player when closing the app.
+
+## Answered
+
+- **3.** A socket closed without `logout`: the character stays. "Your session was taken over by a
+  newer login… your character is still in the world". The newer connection wins. (Another app's
+  eco mode, seen by the user 2026-12-10.)
+- **5.** Item icons: built on the player's machine from the game page's own files
+  ([library.md](library.md)).
+- **7, 7b.** A ticket without the player clicking Play: yes, through the slot's page's own
+  `fetch` with the `x-device-fp` it last sent ([minimal-mode.md](minimal-mode.md)).
+- **8.** The party panel is the game's party: the focused slot's (else the first slot in the
+  game's), in the game's order; the character alone when solo. (Built in D4.)
+- **9.** Keeping the game page warm in minimal mode: no, the page is always closed (decided
+  2026-12-15).
+- **12.** A view in a pane other than the focused one: focus the pane, then pick in the rail; two
+  clicks, kept on purpose. (The user, 2026-12-11.)

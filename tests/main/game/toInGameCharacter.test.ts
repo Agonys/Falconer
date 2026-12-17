@@ -52,6 +52,37 @@ describe('toInGameCharacter', () => {
     });
   });
 
+  it('names each species killed in the hunt and gives the look the game showed', () => {
+    const state = playing();
+    state.hunt = {
+      serverStartedAt: 1,
+      startedAt: 0,
+      countingSince: 0,
+      endedAt: null,
+      experienceByPlayer: {},
+      damage: 0,
+      damageBySource: {},
+      healingBySource: {},
+      casts: {},
+      lootByItem: {},
+      suppliesByItem: {},
+      killsBySpecies: { cobraScout: 4, sonOfVerminor: 1 },
+      batch: null,
+    };
+    state.monsterLooks = {
+      cobraScout: { name: 'Cobra Scout', outfitId: 1217, outfitColors: null },
+    };
+
+    expect(toInGameCharacter(state)?.hunt?.kills).toEqual({
+      cobraScout: {
+        name: 'Cobra Scout',
+        count: 4,
+        look: { outfitId: 1217, outfitColors: null },
+      },
+      sonOfVerminor: { name: 'Son of Verminor', count: 1, look: null },
+    });
+  });
+
   it('names the hunt from the catalog, and the city as no hunt', () => {
     const state = playing();
     state.huntNames = { 'rat-hunt': 'Rat Cellars' };

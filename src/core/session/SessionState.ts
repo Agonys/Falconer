@@ -121,6 +121,11 @@ export interface HuntTally {
   lootByItem: Record<number, number>;
   /** The potions and runes the player used, by item id: the hunt's waste. */
   suppliesByItem: Record<number, number>;
+  /**
+   * Monsters killed, by bestiary species (`cobraScout`): how much the player's bestiary count
+   * rose. A party's kill raises every member's count, so two of ours in one party both count it.
+   */
+  killsBySpecies: Record<string, number>;
   /** Not counted by source yet: its batch may still have the cast to come. */
   batch: PendingBatch | null;
 }
@@ -178,8 +183,32 @@ export interface SessionState {
   huntNames: Record<string, string>;
   /** null until one came. */
   huntReturn: HuntReturn | null;
+  /**
+   * The player's bestiary: kills of each species ever (`bestiary-progress`). The first message
+   * lists every species killed so far, the later ones only the counts that changed. null until
+   * the first came.
+   */
+  bestiary: Record<string, number> | null;
+  /** How each monster species seen looks, by its bestiary species (`cobraScout`). */
+  monsterLooks: Record<string, MonsterLook>;
   /** Messages received per type that no handler reads yet: the to-do list of the client. */
   unhandledCounts: Record<string, number>;
+}
+
+/** A monster as the game draws it (`creature-appear`). */
+export interface MonsterLook {
+  /** As the game writes it: `Cobra Scout`. */
+  name: string;
+  outfitId: number;
+  outfitColors: OutfitColors | null;
+}
+
+/** Head, body, legs and feet, as the game numbers its outfit colours. */
+export interface OutfitColors {
+  head: number;
+  body: number;
+  legs: number;
+  feet: number;
 }
 
 /** How the player wants an item counted in the game's analyzer; absent: its NPC price. */
@@ -229,6 +258,8 @@ export function createSessionState(): SessionState {
     scenarioId: null,
     huntNames: {},
     huntReturn: null,
+    bestiary: null,
+    monsterLooks: {},
     unhandledCounts: {},
   };
 }

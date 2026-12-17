@@ -111,18 +111,16 @@ The game allows one connection per character, and the newer one wins. So a switc
 1. `TicketService.request` → `OwnSocketSource` connects. The server closes the page's socket.
 2. The `GameSession` keeps its state across the switch, since only the source changes. Session
    stats don't reset.
-3. The page now shows "taken over". Then, by the slot's setting:
-   - _Free memory_ (default): navigate the view to the site's character select, a light page,
-     so the next Sign in / Play is instant. This is what the eco-mode app does, and it frees about
-     1 GB per character. Switching back loads `/game` again (a few seconds).
-   - _Keep warm_: leave the game page as it is, at zero size and muted. Switching back is
-     instant, at the cost of ~1 GB. Only worth it with memory to spare.
+3. The page now shows "taken over" (the site moves it to `/characters?…` by itself). Once our
+   socket is in the game, the view is closed entirely: the window stops listing it
+   (`gameViewAreas`), and it frees about 1 GB per character. It opens again on the character
+   select when it's needed: our socket closed (Reconnect asks it for a ticket, and waits for it
+   to load), or switching back. Always: no "Keep warm" setting (decided 2026-12-15).
 
 **Minimal → regular** (one click: Switch on the tile)
 
 1. Show the slot's site view in its pane.
-   - Kept warm: it shows "taken over… entering again resumes". The player clicks enter.
-   - Otherwise: it opens on the character select. The player clicks Play.
+   It opens again on the character select (a few seconds). The player clicks Play.
 2. The page connects, and the server closes our socket with 4000–4002. That's expected, because
    we asked for the switch. `PageTapSource` takes over feeding the same `GameSession`.
 
@@ -135,16 +133,15 @@ didn't write. Check before building.
 
 ## Keeping the page warm
 
-A per-slot setting, "Keep game page loaded in minimal mode": off by default, and minor. Off
-keeps only the light site page (about 1 GB less per character, as seen with the eco-mode app).
-On means instant switching back. The Settings window shows the cost next to it (read from
-`webContents.getProcessMemoryInfo`). If phase 4 measures the light page as cheap, drop the
-setting and always do "Free memory".
+Decided 2026-12-15: no setting. While our socket has the character in the game, the slot's page is
+always closed, and opens again on the character list when needed
+([minimal-mode.md](minimal-mode.md)).
 
 ## Reconnect in minimal mode
 
-One click (Reconnect on the tile): `TicketService.request`, then connect. Tickets are single-use,
-so every connection asks for a new one. Fall back to the site view as above.
+One click (Reconnect on the tile): a new ticket, then connect. Tickets are single-use, so every
+connection asks for a new one. For now the ticket comes from the slot's page, reopened for it
+([minimal-mode.md](minimal-mode.md)); `TicketService` (E5) would ask without it.
 
 ## Closing the app
 

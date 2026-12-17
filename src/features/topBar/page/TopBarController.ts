@@ -26,7 +26,7 @@ const TRADE_BUTTONS: TradeButton[] = [
  * The top bar: hides what Settings → Top bar turns off, and adds NPC Shop and Auction buttons
  * after the Store. Each opens the shop on its tab with the game's own `selectTradeTab`: one click,
  * at most one message (Multiview clicked the Store first, which sent two). See
- * docs/page-tweaks.md, "Top bar".
+ * docs/page-tweaks/top-bar.md.
  */
 export class TopBarController extends BaseController {
   readonly name = 'topBar';

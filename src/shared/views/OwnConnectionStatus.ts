@@ -34,6 +34,11 @@ export interface OwnConnectionStatus {
   closedBy: OwnConnectionCloser | null;
   /** The game is told this character watches Twitch (`twitch-watching`): the stamina bonus. */
   isWatchingTwitch: boolean;
+  /**
+   * The player closed this slot's Twitch player (for this run): it stays closed, without the
+   * stamina bonus, until opened again from the Hunt screen.
+   */
+  isTwitchClosed: boolean;
   /** When the state last changed, in milliseconds since the epoch. */
   since: number;
 }

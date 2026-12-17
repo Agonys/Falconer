@@ -5,6 +5,7 @@ import type { Character } from '@renderer/types/character';
 import type { PartyMember } from '@renderer/types/partyMember';
 import type { Slot } from '@renderer/types/slot';
 import { Logger } from '@renderer/utils/Logger';
+import { switchTiming } from '@renderer/utils/SwitchTiming';
 import type { SiteAccount } from '@shared/views/GameViewAccount';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { LayoutId } from '@shared/workspace/layoutIds';
@@ -265,6 +266,7 @@ export class Workspace {
     this.closeInsight();
     if (slotId === this.focusedSlotId) return;
 
+    switchTiming.start(`${this.focusedSlotId} → ${slotId}`);
     const wasOnScreen = this.isOnScreen(slotId);
     if (!wasOnScreen) {
       const onScreen = this.paneSlotIds.map((shown) =>
@@ -297,6 +299,7 @@ export class Workspace {
     const isSameSlot = this.isFullSize && this.paneSlotIds[0] === slot.id;
     if (isSameSlot) return;
 
+    switchTiming.start(`full size → ${slot.id}`);
     this.layoutToReturnTo ??= { layoutId: this.layoutId, paneSlotIds: [...this.paneSlotIds] };
     this.layoutId = 'single';
     this.paneSlotIds = [slot.id];

@@ -1,0 +1,98 @@
+# Folders
+
+Where things are. Update this when you add, move or rename a folder or a main file. The layers
+(who may import whom) are enforced by Biome's `noRestrictedImports` (`biome.json`, `overrides`),
+whose messages say why. Imports across folders use an alias, `./` only within a folder, never
+`../`: `@renderer/`, `@main/`, `@core/`, `@shared/`, `@page/`, `@features/`, `@tests/`,
+`@scripts/` (tests only).
+
+## Repository
+
+- `build/`: packaging resources (`icon.svg` / `icon.png`, `installer.nsh`); the config is
+  `electron-builder.config.mjs` ([packaging.md](packaging.md)).
+- `install.sh`: Linux install for the current user (`curl` one-liner, `--uninstall`,
+  `FALCONER_APPIMAGE=` for a local build).
+- `.github/workflows/build.yml`: run by hand; checks, builds the installer and the AppImage,
+  publishes them if asked (no / test / release).
+- `scripts/`: `release.mts` (`pnpm release`), `protocol.mts` (`pnpm protocol`), `messageCatalog.mts`
+  and its helpers (`pnpm message-catalog`), `page.mts` (`pnpm page`), `findInGame.mts`
+  (`pnpm find-in-game`).
+- `tests/`: Vitest, mirroring `src/`; builders in `tests/<area>/support/`
+  ([guides/testing.md](guides/testing.md)).
+
+## `src/core/`: game logic, no Electron, DOM or Svelte
+
+Its `package.json` marks it as ES modules, so scripts run its files with node.
+
+- `protocol/`: `FrameCodec` (mask, deflate, batches, `[code, fields]`), `xorMask`, `ProtocolTables`
+  (read from the site at runtime, never built in), `extractProtocol` (from the site's scripts, by
+  shape).
+- `messages/`: `MessageRouter`, `defineHandler`, one handler per message type in `handlers/`.
+- `session/`: `GameSession` (one entry into the game, from a `MessageSource`), `SessionState`.
+- `connection/`: `OwnSocket` (minimal mode's socket), `TwitchWatching`.
+- `map/`: `WorldMap`, `readFloorChanges` (minimal mode's Map screen).
+- `library/`: decoders for the game's pictures ([library.md](library.md)).
+- `utils/`: validators.
+
+## `src/main/`: Electron main process
+
+- Top level: `configureApp` (data folder, debug switches only from source, `FALCONER_DEBUG_PORT`,
+  `--enable-low-end-device-mode` unless turned off, read from settings.json directly), single
+  instance, the window.
+- `ipc/`: one handler per invoke channel, each checking its request, grouped by the page that may
+  send it (`createInvokeHandlers`, `handlers/createUpdateWindowHandlers`,
+  `handlers/createOverlayHandlers`); `createInvokeListener` refuses other senders;
+  `listenToGamePages` for the game pages' one message.
+- `game/`: reading the game. `PageTap` (regular mode: the page's socket through the DevTools
+  protocol), `OwnConnections` (minimal mode: one socket per slot), `CharacterReporter`,
+  `followCharacter`, `toInGameCharacter`, `createSiteAccess` (the site's API through a slot's
+  page), `MessageRecorder`, `runPageTweaks`.
+- `views/`: the native views over the window's page, built by `createPageLayers`: `GameViews`
+  (one per regular character; placing, standby, covers), `createGameView`, `Overlay` /
+  `createOverlayView`, `createPaneCovers`, `shellKeys` (F1–F4, Ctrl+1–4, Ctrl+`/ Ctrl+0, Alt to
+  the window),`TwitchPlayers`(minimal mode's players),`askBeforeClosing`, `restartCrashedPage`.
+- `library/`: `GameLibrary`, built on the player's machine ([library.md](library.md)).
+- `notifications/`: hunt return notices and custom sounds
+  ([hunt-return-notifications.md](hunt-return-notifications.md)).
+- `logging/`: `LogFile`, `Logger`, failure and console hooks, `startLogging`.
+- `stores/`: `JsonFileStore` (atomic write, sanitised read), `createStores`: `workspace.json`,
+  `settings.json`, `window-spots.json` (`windowSpots/`).
+- `settings/`: `Settings` (applied, then saved), `sanitizeAppSettings`, `isAppSettings`.
+- `updates/`: start-up update window and background updates ([updates.md](updates.md)).
+
+## `src/preload/`
+
+`window.falconer` (`invoke`, `subscribe`, only the channels in `shared/ipc`); `game.ts` for the
+game views (`falconerGame.saveWindowSpot`, `showPortrait`); `keepTwitchPlaying.ts` and
+`twitchPlayer.ts` for Twitch frames. Each preload is one self-contained file.
+
+## `src/page/` and `src/features/`
+
+- `src/page/`: the game page's runtime, one script run in each game view
+  ([page-tweaks.md](page-tweaks.md)): `main.ts`, `BaseController`, `Registry`, `PageSettings`,
+  `Logger`; `game/` (finding game code by shape, `GameSceneHook`, `GameStateHook`), `frames/`
+  (`FrameMonitor`), `dom/` (`addStyles`, `DomObserver`, `setStyle`, `getMapRect`).
+- `src/features/<feature>/page/`: one page tweak each ([features.md](features.md)).
+
+## `src/shared/`: used by both sides
+
+`ipc/` (channel contract, `FalconerApi`, allowlists), `logging/`, `workspace/` (layout and slot
+ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readShellShortcut`,
+`GameViewCharacter`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`), `sounds/`,
+`twitch/`, `windowSpots/`.
+
+## `src/renderer/`: the windows' pages (Svelte 5)
+
+`index.html` (main window), `update.html`, `overlay.html`. Under `src/`:
+
+- `shell/`: `topBar/` (tiles, update badge, layout picker), `rail/` (rail, party panel), `panes/`
+  ([layout.md](layout.md)).
+- `screens/`: what a pane shows (Hunt, `map/`, `insight/`, placeholders).
+- `overlay/`: `Overlay.svelte`, `SettingsDialog` and `settings/` pages, `ArrangeCovers`,
+  `ExitDialog`.
+- `updateWindow/`: the update window.
+- `stores/`: `$state` stores (`workspace`, `arrangement`, `settings`, `gameViewAreas`,
+  `overlayLayer`, `ownConnections`, `twitchPlayers`, `updateStatus`).
+- `components/` (no app state), `definitions/` (`layouts`, `views`), `types/`, `game/`
+  (vocations, health colours), `library/` (icon URLs, item names), `utils/` (`Logger`,
+  `SwitchTiming`, `playSound`, `formatCompactNumber`), `assets/`.

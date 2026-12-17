@@ -11,7 +11,8 @@
  *
  * Options: --port (default $FALCONER_DEBUG_PORT, else 9301), --timeout in ms (default 15000).
  * Promises are awaited, so `(async () => { … })()` works. Read only, in the player's own
- * session: never click, type or call anything that sends a message to the game (AGENT.md).
+ * session: never click, type or call anything that sends a message to the game
+ * (docs/guides/running-the-app.md).
  */
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';

@@ -60,6 +60,26 @@ function pageScript(): Plugin {
   };
 }
 
+/**
+ * A sandboxed preload can't `require` anything but `electron`: one that would load a shared chunk
+ * (two preloads importing the same module) fails to build instead of failing at run time.
+ */
+function selfContainedPreloads(): Plugin {
+  return {
+    name: 'falconer-self-contained-preloads',
+    generateBundle(_options, bundle) {
+      for (const file of Object.values(bundle)) {
+        // `electron` is external: only the bundle's own chunks are files to load.
+        const chunks = file.type === 'chunk' ? file.imports.filter((name) => name in bundle) : [];
+        if (chunks.length > 0)
+          this.error(
+            `preload ${file.fileName} needs ${chunks.join(', ')}: a sandboxed preload must be one file. Keep what two preloads share out of them.`,
+          );
+      }
+    },
+  };
+}
+
 export default defineConfig({
   main: {
     resolve: {
@@ -77,12 +97,13 @@ export default defineConfig({
         input: {
           index: resolve('src/preload/index.ts'),
           game: resolve('src/preload/game.ts'),
-          // Minimal mode's Twitch player (`TwitchPlayer`).
+          // Minimal mode's Twitch players, in each player frame (`TwitchPlayers`).
           twitchPlayer: resolve('src/preload/twitchPlayer.ts'),
         },
         output: { format: 'cjs', entryFileNames: '[name].js' },
       },
     },
+    plugins: [selfContainedPreloads()],
   },
   renderer: {
     root: resolve('src/renderer'),

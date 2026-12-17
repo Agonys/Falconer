@@ -11,7 +11,7 @@ const ICON_COLOR = '#e0c080';
 
 /**
  * Simple line icons (and Simple Icons for the brands) in the game's top bar instead of its pictures: CSS only, so whatever the game
- * renders follows. See docs/page-tweaks.md, "Simple icons".
+ * renders follows. See docs/page-tweaks/simple-icons.md.
  */
 export class NavIconsController extends BaseController {
   readonly name = 'navIcons';

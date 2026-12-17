@@ -2,12 +2,12 @@
   import { getGameView } from '@renderer/definitions/views';
   import ScreenView from '@renderer/screens/ScreenView.svelte';
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
-  import { twitchPlayers } from '@renderer/stores/twitchPlayers.svelte';
+  import { ownConnections } from '@renderer/stores/ownConnections.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Slot } from '@renderer/types/slot';
   import GamePagePlaceholder from './GamePagePlaceholder.svelte';
   import SitePagePlaceholder from './SitePagePlaceholder.svelte';
-  import TwitchCorner from './TwitchCorner.svelte';
+  import TwitchButton from './TwitchButton.svelte';
 
   interface Props {
     slot: Slot;
@@ -35,8 +35,8 @@
     <GamePagePlaceholder slotId={slot.id} {character} />
   {:else}
     <ScreenView {character} view={getGameView(character.viewId)} />
-    {#if twitchPlayers.isOpen(slot.id)}
-      <TwitchCorner slotId={slot.id} characterName={character.name} />
+    {#if ownConnections.statuses[slot.id]?.state === 'in-game'}
+      <TwitchButton slotId={slot.id} characterName={character.name} />
     {/if}
   {/if}
 </div>

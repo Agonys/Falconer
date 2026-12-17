@@ -62,6 +62,7 @@ function createGameViews({ isLoading = false } = {}) {
           for (const resolve of waiting.splice(0)) resolve();
         },
         waitForSize: vi.fn(() => new Promise<void>((resolve) => waiting.push(resolve))),
+        waitForNextFrame: vi.fn(() => Promise.resolve()),
       };
       views.set(slotId, view);
 

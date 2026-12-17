@@ -7,7 +7,7 @@ import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import type { GameViewPlacement } from '@shared/views/GameViewPlacement';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
 import type { SlotMap } from '@shared/views/SlotMap';
-import type { TwitchPlayerPlacement, TwitchPlayerState } from '@shared/views/TwitchPlayerState';
+import type { TwitchPlayerState } from '@shared/views/TwitchPlayerState';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
 
 /**
@@ -49,14 +49,17 @@ export interface InvokeChannels {
   /** Back to regular mode: our socket stays until the slot's page enters the game again. */
   'game-views:own-hand-back': { request: { slotId: string }; response: undefined };
 
+  /**
+   * Minimal mode's Twitch player turned off by the player (closed, the stamina bonus stops) or on
+   * again, from the pane's Twitch button or the Hunt screen. Comes back in `game-views:own-status` (`isTwitchClosed`).
+   */
+  'game-views:own-twitch': { request: { slotId: string; isClosed: boolean }; response: undefined };
+
   /** Every slot's own connection, when the window loads. */
   'game-views:own-statuses': { request: null; response: OwnConnectionStatus[] };
 
   /** Minimal mode's open Twitch players; changes come as `twitch-player:state-changed`. */
   'twitch-player:states': { request: null; response: TwitchPlayerState[] };
-
-  /** Where each open player goes in its pane's corner; none (null) when minimized or off screen. */
-  'twitch-player:place': { request: TwitchPlayerPlacement[]; response: undefined };
 
   /**
    * The game's names for items (potions, runes), from the library's copy of its data. The
@@ -104,6 +107,9 @@ export interface InvokeChannels {
 
   /** Settings → Dev mode: the system's file manager on logs/messages/. */
   'overlay:open-recordings': { request: null; response: undefined };
+
+  /** Settings → Dev mode: a 10 s Chromium trace into logs/traces/; its path, null if refused. */
+  'overlay:record-trace': { request: null; response: string | null };
 
   /** "Close the app?" answered: close, and with `dontAskAgain` never ask again; or cancel. */
   'overlay:answer-exit': { request: ExitAnswer; response: undefined };

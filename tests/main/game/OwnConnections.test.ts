@@ -191,6 +191,30 @@ describe('OwnConnections', () => {
       ]);
     });
 
+    it('closes the player when the player closes it, stops watching, and opens it again', async () => {
+      await connections.connect('slot-1', 'Sekional');
+      FakeSocket.last?.enterGame();
+      connections.setTwitchPlaying('slot-1', true);
+
+      connections.setTwitchClosed('slot-1', true);
+      expect(wanted).toEqual(['slot-1 true', 'slot-1 false']);
+      expect(watching().at(-1)).toEqual({ type: 'twitch-watching', on: false });
+      expect(last()).toMatchObject({ isTwitchClosed: true, isWatchingTwitch: false });
+
+      connections.setTwitchClosed('slot-1', false);
+      expect(wanted.at(-1)).toBe('slot-1 true');
+      expect(last()).toMatchObject({ isTwitchClosed: false });
+    });
+
+    it('keeps it closed for the slot across a new connection', async () => {
+      connections.setTwitchClosed('slot-1', true);
+      await connections.connect('slot-1', 'Sekional');
+      FakeSocket.last?.enterGame();
+
+      expect(wanted).toEqual([]);
+      expect(last()).toMatchObject({ state: 'in-game', isTwitchClosed: true });
+    });
+
     it("keeps each character to its own slot's player", async () => {
       await connections.connect('slot-1', 'Sekional');
       const sekional = FakeSocket.last;

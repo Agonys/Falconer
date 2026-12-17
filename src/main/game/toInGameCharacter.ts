@@ -1,7 +1,8 @@
 import { valueOfItems } from '@core/session/itemValue';
 import type { HuntTally, SessionState, Vitals } from '@core/session/SessionState';
+import { speciesName } from '@core/session/speciesKey';
 import { summarizeSources } from '@core/session/summarizeSources';
-import type { InGameCharacter, ManaShield } from '@shared/views/GameViewCharacter';
+import type { InGameCharacter, InGameKills, ManaShield } from '@shared/views/GameViewCharacter';
 
 const CITY_SCENARIO = 'main-city';
 
@@ -38,6 +39,23 @@ function toSources(hunt: HuntTally): {
   const { damage, healing } = summarizeSources(hunt);
 
   return { damageBySource: damage, healingBySource: healing };
+}
+
+/** Each species killed, named and drawn as the game showed it. */
+function toKills(hunt: HuntTally, state: SessionState): Record<string, InGameKills> {
+  const kills: Record<string, InGameKills> = {};
+  for (const [species, count] of Object.entries(hunt.killsBySpecies)) {
+    const look = state.monsterLooks[species];
+    kills[species] = {
+      name: look?.name ?? speciesName(species),
+      count,
+      look: look
+        ? { outfitId: look.outfitId, outfitColors: look.outfitColors && { ...look.outfitColors } }
+        : null,
+    };
+  }
+
+  return kills;
 }
 
 /**
@@ -88,6 +106,7 @@ export function toInGameCharacter(state: SessionState, now = Date.now()): InGame
       ...toSources(hunt),
       lootValue: valueOfItems(hunt.lootByItem, state),
       waste: valueOfItems(hunt.suppliesByItem, state),
+      kills: toKills(hunt, state),
     },
     weapon: state.weapon && { ...state.weapon },
     ammoItemIds: [...state.ammoItemIds],

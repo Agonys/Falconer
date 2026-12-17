@@ -42,6 +42,20 @@ export interface InGameHunt {
    */
   lootValue: number;
   waste: number;
+  /** Monsters killed since `countingSince`, by bestiary species (`cobraScout`). */
+  kills: Record<string, InGameKills>;
+}
+
+/** One species' kills in a hunt, with how it looks. */
+export interface InGameKills {
+  /** As the game writes it: `Cobra Scout`. */
+  name: string;
+  count: number;
+  /** null: not seen in this session, so no picture. */
+  look: {
+    outfitId: number;
+    outfitColors: { head: number; body: number; legs: number; feet: number } | null;
+  } | null;
 }
 
 /** A magic shield over the mana, drawn as the game draws it on its own mana bar. */

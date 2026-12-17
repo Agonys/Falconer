@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Activity from '@lucide/svelte/icons/activity';
   import BellRing from '@lucide/svelte/icons/bell-ring';
   import FolderOpen from '@lucide/svelte/icons/folder-open';
   import { Logger } from '@renderer/utils/Logger';
@@ -26,6 +27,28 @@
       .catch((error: unknown) => Logger.error('recordings folder not opened', error));
   }
 
+  let traceStatus = $state<'idle' | 'recording' | 'saved' | 'failed'>('idle');
+
+  function recordTrace(): void {
+    traceStatus = 'recording';
+    window.falconer
+      .invoke('overlay:record-trace', null)
+      .then((file) => {
+        traceStatus = file ? 'saved' : 'failed';
+      })
+      .catch((error: unknown) => {
+        traceStatus = 'failed';
+        Logger.error('performance trace failed', error);
+      });
+  }
+
+  const TRACE_LABELS = {
+    idle: 'Record 10 s',
+    recording: 'Recording…',
+    saved: 'Saved: record again',
+    failed: 'Failed: try again',
+  };
+
   const button =
     'flex h-7 items-center gap-1.5 rounded-md border border-line-strong bg-surface px-2.5 text-xs text-ink hover:border-focus';
 </script>
@@ -37,6 +60,23 @@
     isOn={settings.debugLog}
     onToggle={(debugLog) => onChange({ debugLog })}
   />
+</SettingsSection>
+
+<SettingsSection title="Performance">
+  <SettingRow
+    title="Performance trace"
+    description="Records what Chromium does to draw each frame, in every page and the GPU process, for the next 10 seconds, to logs/traces/. Switch slots meanwhile; open the file in ui.perfetto.dev."
+  >
+    <button
+      type="button"
+      class={button}
+      disabled={traceStatus === 'recording'}
+      onclick={recordTrace}
+    >
+      <Activity size={14} aria-hidden="true" />
+      {TRACE_LABELS[traceStatus]}
+    </button>
+  </SettingRow>
 </SettingsSection>
 
 <SettingsSection title="Game messages">

@@ -11,7 +11,6 @@ import { createSetOverlayHandler } from './handlers/createOverlayHandlers';
 import { createWorkspaceHandlers } from './handlers/createWorkspaceHandlers';
 import { pingHandler } from './handlers/pingHandler';
 import type { InvokeHandler } from './InvokeHandler';
-import { isTwitchPlayerPlacements } from './isTwitchPlayerPlacements';
 
 /** The update window's channels. The overlay's are below; every other one is the app window's. */
 export type UpdateWindowChannel = Extract<InvokeChannel, `update:${string}`>;
@@ -50,14 +49,6 @@ export function createInvokeHandlers(
     'twitch-player:states': {
       isValidRequest: (request): request is null => request === null,
       handle: () => twitchPlayers.states,
-    },
-    'twitch-player:place': {
-      isValidRequest: isTwitchPlayerPlacements,
-      handle: (placements) => {
-        twitchPlayers.place(placements);
-
-        return undefined;
-      },
     },
   };
 }

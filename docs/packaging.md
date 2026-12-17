@@ -24,6 +24,25 @@ chosen version (`-c.extraMetadata.version`, so `package.json` doesn't change for
 that every update file names that version, and runs `gh release create` with generated notes.
 `--dry-run` stops before publishing.
 
+## Installing on Linux
+
+[`install.sh`](../install.sh), from Multiview's, installs it for the current user (no sudo):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Agonys/Falconer/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Agonys/Falconer/main/install.sh | sh -s -- --uninstall
+FALCONER_APPIMAGE=release/Falconer.AppImage sh install.sh   # a local build instead
+```
+
+The AppImage goes to `~/.local/share/falconer/` (it updates itself there), the `falconer`
+command to `~/.local/bin/`, the icon from `build/icon.png`, and `falconer.desktop` to the app
+menu: its name matches `desktopName`, and `StartupWMClass=falconer` groups the window under it.
+The command is a small script, not a link: appimaged (an AppImage daemon) watches
+`~/.local/bin` and made a second menu entry, "Falconer (0.10.0)", for the link an earlier
+version put there, run through firejail with `--no-sandbox`. Installing removes such entries
+(`appimagekit_*.desktop` that start our command or AppImage) and their icons. Uninstalling keeps the data folder. Without `FALCONER_APPIMAGE` it downloads
+`releases/latest`, which skips prereleases: it needs a published release.
+
 ## The installed app
 
 - **Data folder: `falconer`**, as when running from source (`~/.config/falconer`,

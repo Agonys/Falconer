@@ -2,6 +2,7 @@ import type { Character } from '@renderer/types/character';
 import type {
   InGameCharacter,
   InGameHunt,
+  InGameKills,
   InGamePartyMember,
 } from '@shared/views/GameViewCharacter';
 
@@ -81,6 +82,32 @@ export function longestTally(characters: OverviewCharacter[]): InGameHunt | null
 /** The experience the whole party gained near us, while our tally counted. */
 export function partyExperience(members: InGamePartyMember[], hunt: InGameHunt): number {
   return members.reduce((sum, member) => sum + (hunt.experienceByPlayer[member.id] ?? 0), 0);
+}
+
+/** One species the party killed. */
+export interface PartyKills extends InGameKills {
+  species: string;
+}
+
+/**
+ * What the party killed, the most first. A kill raises the bestiary of every member who shares
+ * it, so ours in one party each count the same kills: each species' kills are the most any of
+ * ours counted, not their sum. One who began counting later, or was away a while, counts fewer.
+ */
+export function partyKills(characters: OverviewCharacter[]): PartyKills[] {
+  const kills = new Map<string, PartyKills>();
+  for (const { inGame } of characters) {
+    for (const [species, counted] of Object.entries(inGame.hunt?.kills ?? {})) {
+      const known = kills.get(species);
+      if (!known || counted.count > known.count) {
+        kills.set(species, { ...counted, species, look: counted.look ?? known?.look ?? null });
+      } else if (!known.look && counted.look) known.look = counted.look;
+    }
+  }
+
+  return [...kills.values()].sort(
+    (first, second) => second.count - first.count || first.name.localeCompare(second.name),
+  );
 }
 
 /** `1:07`: hours and minutes. */

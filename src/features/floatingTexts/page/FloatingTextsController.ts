@@ -8,7 +8,7 @@ const FLOATING_TEXT_METHODS = ['queueMergedFloat', 'showFloatingText', 'showSayB
 
 /**
  * Floating texts over the map: off in the settings, and never as a backlog. See
- * docs/page-tweaks.md, "Floating texts".
+ * docs/page-tweaks/floating-texts.md.
  */
 export class FloatingTextsController extends BaseController {
   readonly name = 'floatingTexts';

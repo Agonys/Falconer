@@ -49,45 +49,10 @@ game's own UI is right there.
 
 ## Folders
 
-```
-src/
-  core/                 from Light, unchanged: protocol, connection, messages, session, utils
-  features/
-    <feature>/
-      feature.ts        manifest: id, label, where it goes in the rail, availability per mode
-      core/             state + message handlers (main process, both modes)
-      actions.ts        intents and how each mode carries them out
-      ui/               Svelte views and panels
-      page/             regular-mode tweak, if any (bundled into page.js)
-    index.ts            the list of features (one array, order = rail order)
-  main/
-    slots/              Slot (state machine), SlotManager
-    sources/            OwnSocketSource, PageTapSource
-    signIn/             SiteView, ticket capture, TicketService, fingerprint header recorder
-    views/              game view and sign-in view creation, pane positioning
-    stores/             settings, drops, loot presets, window spots, item icons
-    ipc/
-  page/                 regular-mode runtime: BaseController, Registry, domObserver,
-                        gameConnection, guardedWrites (from Multiview's src/game/)
-  preload/
-  renderer/
-    shell/              the frame: topBar/, rail/, panes/, settings/
-    screens/            pane content until features/*/ui takes over
-    components/         generic building blocks, no app state
-    stores/             $state stores; later mirrors of the slots
-    definitions/        fixed lists: layouts, views, settings
-    types/, game/, utils/
-  shared/               IPC channel names, types, feature manifest types
-  config/
-```
-
-Biome's `noRestrictedImports` enforces the "may import" column:
-
-- `features/*/core` must not import `ui` or `page`.
-- `ui` must not import `core`, only `shared` types.
-- `page` must not import `main`.
-
-The full table, as configured, is in AGENT.md ("Folders").
+Where things are now: [folders.md](folders.md). Features are meant to get one folder each
+(`features/<feature>/`: `feature.ts` manifest, `core/`, `actions.ts`, `ui/`, `page/`;
+[features.md](features.md)); for now only their page tweaks live there. Biome's
+`noRestrictedImports` enforces the "may import" column above.
 
 ## State to the window
 

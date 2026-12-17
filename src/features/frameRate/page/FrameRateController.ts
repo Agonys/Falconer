@@ -13,8 +13,7 @@ const UNKNOWN_TEXT = '– FPS';
 const COUNTER_UPDATE_MS = 1000;
 
 /**
- * The game's frame rate: a limit, and a counter in the corner. See docs/page-tweaks.md,
- * "Frame rate".
+ * The game's frame rate: a limit, and a counter in the corner. See docs/page-tweaks/frame-rate.md.
  */
 export class FrameRateController extends BaseController {
   readonly name = 'frameRate';

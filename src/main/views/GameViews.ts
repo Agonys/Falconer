@@ -24,6 +24,8 @@ export interface GameView {
    * it, or after `timeoutMs`; at once if the page is gone.
    */
   waitForSize(frameCount: number, timeoutMs: number): Promise<void>;
+  /** For the debug log: resolves once the page has drawn its next frame, or after `timeoutMs`. */
+  waitForNextFrame(timeoutMs: number): Promise<void>;
   /** Passes changed settings to the page's tweaks. */
   applySettings(settings: GameViewSettings): void;
   /** Passes the window spots to the page's tweaks. */
@@ -87,6 +89,10 @@ function isSizeJump(from: ViewBounds, to: ViewBounds): boolean {
     Math.abs(after - before) > before * SIZE_JUMP_RATIO;
 
   return changed(from.width, to.width) || changed(from.height, to.height);
+}
+
+function elapsedMs(startedAt: number): number {
+  return Math.round(performance.now() - startedAt);
 }
 
 /** The smallest box around them all: the game area, with the gaps between its tiles. */
@@ -206,13 +212,16 @@ export class GameViews {
       if (placement !== this.placementCount) return;
     }
 
+    const movedAt = performance.now();
     for (const move of moves) this.applyMove(move);
     const hasRoleChange = moves.some(({ placed, role }) => placed.role !== role);
-    if (standby && front && hasRoleChange) {
+    const isSwitch = Boolean(standby && front && hasRoleChange);
+    if (front && isSwitch) {
       front.placed.view.bringToFront();
       this.window.keepOnTop();
     }
     for (const move of moves) move.placed.role = move.role;
+    if (front && isSwitch) void this.logSwitchDrawn(front, movedAt);
 
     // A view can't draw outside its bounds: once a frame with the moved views has been drawn
     // (the covers page draws in the same window), the gaps show the window's own tile borders.
@@ -235,7 +244,11 @@ export class GameViews {
     const placed = this.views.get(slotId);
     const view = placed?.view;
     if (view && placed.role === 'shown') {
-      if (!view.isFocused()) view.focus();
+      if (view.isFocused()) return;
+
+      const startedAt = performance.now();
+      view.focus();
+      Logger.debug(`${slotId}: its game page took the keyboard in ${elapsedMs(startedAt)} ms`);
       return;
     }
 
@@ -369,6 +382,19 @@ export class GameViews {
     this.growing = null;
     void this.window.cover(this.currentCovers());
     Logger.info(`game view grew behind the tiles in ${Date.now() - started} ms`, front.slotId);
+  }
+
+  /**
+   * In one pane, another slot's view came to the front: how long moving the views took, and when
+   * its page drew its next frame (a page kept behind may be slow to draw again).
+   */
+  private async logSwitchDrawn(front: Move, movedAt: number): Promise<void> {
+    const movedMs = elapsedMs(movedAt);
+    await front.placed.view.waitForNextFrame(READY_TIMEOUT_MS);
+    Logger.debug(`${front.slotId}: game view to the front`, {
+      movedMs,
+      drawnMs: elapsedMs(movedAt),
+    });
   }
 
   private applyMove({ placed, role, target, zoom }: Move): void {

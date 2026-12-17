@@ -17,6 +17,9 @@ import type { SiteAccess, SiteResponse } from './createSiteAccess';
 import { MessageRecorder } from './MessageRecorder';
 
 const SITE_ORIGIN = 'https://huntera.com.br';
+/** How long a connect waits for the slot's page to be opened again by the window. */
+const SITE_WAIT_MS = 5_000;
+const SITE_CHECK_MS = 100;
 /** Steps take 100–350 ms: the Map screen gets the creatures at most this often. */
 const CREATURES_INTERVAL_MS = 40;
 
@@ -130,6 +133,8 @@ function createNodeSocket(url: string, userAgent: string): GameSocket {
  */
 export class OwnConnections {
   private readonly connections = new Map<string, Connection>();
+  /** Slots whose Twitch player the player closed: kept closed across connections, for this run. */
+  private readonly closedTwitch = new Set<string>();
   /** The game's floor-change appearances, read once a run (4 MB); asked again after a failure. */
   private floorChanges: Promise<ReadonlySet<number>> | null = null;
 
@@ -180,6 +185,7 @@ export class OwnConnections {
         detail: null,
         closedBy: null,
         isWatchingTwitch: false,
+        isTwitchClosed: this.closedTwitch.has(slotId),
         since: Date.now(),
       },
       isHandedBack: false,
@@ -291,7 +297,7 @@ export class OwnConnections {
       new GameSession(socket, reporter.followSession());
       connection.socket = socket;
       connection.map = map;
-      // As the game's own Twitch window: only while the player plays (`TwitchPlayer`).
+      // As the game's own Twitch window: only while the player plays (`TwitchPlayers`).
       connection.twitch = new TwitchWatching((on) => {
         connection.status.isWatchingTwitch = on;
         if (connection.socket?.send({ type: 'twitch-watching', on }))
@@ -374,12 +380,27 @@ export class OwnConnections {
     }
   }
 
+  /**
+   * The slot's page; minimal mode closes it while our socket is in the game, and the window opens
+   * it again once the socket is gone, a moment before a Reconnect can come.
+   */
+  private async waitForSite(slotId: string): Promise<SiteAccess | null> {
+    const find = () => this.slotSites().find((candidate) => candidate.slotId === slotId)?.site;
+    for (let waited = 0; waited < SITE_WAIT_MS; waited += SITE_CHECK_MS) {
+      const site = find();
+      if (site) return site;
+      await new Promise((resolve) => setTimeout(resolve, SITE_CHECK_MS));
+    }
+
+    return find() ?? null;
+  }
+
   /** The character in the slot's account, through the slot's page. */
   private async findCharacter(
     slotId: string,
     characterName: string,
   ): Promise<{ site: SiteAccess; characterId: string | number }> {
-    const site = this.slotSites().find((candidate) => candidate.slotId === slotId)?.site;
+    const site = await this.waitForSite(slotId);
     if (!site) throw new Error(`${slotId} has no page open`);
 
     const answer = await site.callApi('GET', '/api/characters');
@@ -402,11 +423,31 @@ export class OwnConnections {
   }
 
   /**
-   * Opens the slot's player while its character is in the game in minimal mode, and says
-   * `twitch-watching` as that player plays; closes it otherwise.
+   * The player turned the slot's Twitch player off (closed, its stamina bonus stops) or on again,
+   * from the pane's Twitch button or the Hunt screen.
+   */
+  setTwitchClosed(slotId: string, isClosed: boolean): void {
+    if (this.closedTwitch.has(slotId) === isClosed) return;
+
+    if (isClosed) this.closedTwitch.add(slotId);
+    else this.closedTwitch.delete(slotId);
+    Logger.info(`${slotId}: Twitch player turned ${isClosed ? 'off' : 'on'} by the player`);
+    const connection = this.connections.get(slotId);
+    if (!connection) return;
+
+    connection.status.isTwitchClosed = isClosed;
+    this.followTwitch(connection);
+  }
+
+  /**
+   * Opens the slot's player while its character is in the game in minimal mode, unless the
+   * player turned it off, and says `twitch-watching` as that player plays; closes it otherwise.
    */
   private followTwitch(connection: Connection): void {
-    const isWanted = connection.status.state === 'in-game' && !connection.isHandedBack;
+    const isWanted =
+      connection.status.state === 'in-game' &&
+      !connection.isHandedBack &&
+      !connection.status.isTwitchClosed;
     connection.twitch?.setPlaying(isWanted && connection.isTwitchPlaying);
     const isCurrent = this.connections.get(connection.status.slotId) === connection;
     if (isCurrent) this.events.onStatus({ ...connection.status });

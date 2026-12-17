@@ -129,9 +129,8 @@ export function createPageLayers(
       character: ownCharacters.get(slotId) ?? pageCharacters.get(slotId) ?? null,
     });
   const overlayView = createOverlayView(window, isPackaged, forwardKey('overlay'));
-  // Minimal mode's Twitch players, one per minimal slot in the game: above the game views,
-  // below the covers and the overlay.
-  const twitchPlayers = new TwitchPlayers(window, {
+  // Minimal mode's Twitch players, one per minimal slot in the game, off screen.
+  const twitchPlayers = new TwitchPlayers({
     onPlaying: (slotId, isPlaying) => ownConnections.setTwitchPlaying(slotId, isPlaying),
     onState: (state) => send('twitch-player:state-changed', state),
   });
@@ -158,7 +157,6 @@ export function createPageLayers(
           windowSpots: windowSpots.current,
         }),
       });
-      twitchPlayers.raise();
       covers.raise();
       overlayView.raise();
 
@@ -167,7 +165,6 @@ export function createPageLayers(
     focusShell: () => window.webContents.focus(),
     cover: (plan) => covers.show(plan),
     keepOnTop: () => {
-      twitchPlayers.raise();
       covers.raise();
       overlayView.raise();
     },
@@ -192,11 +189,7 @@ export function createPageLayers(
       huntReturnNotices.add(slotId, characterName, line, huntName),
     onMapTerrain: (slotId, terrain) => send('game-views:map-terrain', { slotId, terrain }),
     onMapCreatures: (slotId, creatures) => send('game-views:map-creatures', { slotId, creatures }),
-    onTwitchWanted: (slotId, isWanted) => {
-      twitchPlayers.setOpen(slotId, isWanted);
-      covers.raise();
-      overlayView.raise();
-    },
+    onTwitchWanted: (slotId, isWanted) => twitchPlayers.setOpen(slotId, isWanted),
   });
 
   registerInvokeHandlers(

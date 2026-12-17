@@ -33,7 +33,7 @@ interface Resize {
 /**
  * Settings → Game views → Resizable market: a grip in the market's bottom right corner, like the
  * game's on Chat, resizes it. The size, in the page's own pixels, is kept per game view in the
- * page's `localStorage`. Nothing is sent to the game. See docs/page-tweaks.md, "Resizable market".
+ * page's `localStorage`. Nothing is sent to the game. See docs/page-tweaks/resizable-market.md.
  */
 export class MarketResizeController extends BaseController {
   readonly name = 'marketResize';

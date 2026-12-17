@@ -3,6 +3,7 @@ import { MessageRecorder } from '@main/game/MessageRecorder';
 import type { InvokeHandlers, OverlayChannel } from '@main/ipc/createInvokeHandlers';
 import type { InvokeHandler } from '@main/ipc/InvokeHandler';
 import { Logger } from '@main/logging/Logger';
+import { recordPerformanceTrace } from '@main/logging/recordPerformanceTrace';
 import type { CustomSounds } from '@main/notifications/CustomSounds';
 import { isAppSettings } from '@main/settings/isAppSettings';
 import type { Settings } from '@main/settings/Settings';
@@ -121,6 +122,7 @@ export function createOverlayHandlers(
         return undefined;
       },
     },
+    'overlay:record-trace': { isValidRequest: isNull, handle: () => recordPerformanceTrace() },
     'overlay:save-settings': {
       isValidRequest: isAppSettings,
       handle: (nextSettings) => {

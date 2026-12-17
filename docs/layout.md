@@ -82,6 +82,7 @@ arrives after the size, and the map is black until it has drawn. As in Multiview
 
 - **In one pane, the other views wait behind the shown one**, at its size and full zoom. Picking
   another slot (a tile, F1–F4, Ctrl+1–4) only brings its view to the front: nothing resizes.
+  They keep drawing, so the GPU draws every game at full size.
 - **First load: each tile has a cover with a spinner** until its page has finished loading and
   drawn 3 frames at its size. Each tile shows as soon as its own page is ready.
 - **To the tiles (a layout change):** a view that appears, changes zoom or jumps in size (by more
@@ -205,8 +206,7 @@ for now: settings are ported from the current app later, with the features they 
   `persist:slot-4`), so a sign-in survives a restart. Once a character is in the game, its
   tile shows its real name, level, vocation, health, mana and hunt, read from the page's own
   socket (`PageTap`), at most four times a second. The party list shows the game's party (the
-  focused slot's, else the first in the game's), or the character alone when solo. The rest
-  (XP/h, profit, session time) is still fixture data.
+  focused slot's, else the first in the game's), or the character alone when solo.
 - **Window size.** 1920×1080 is the standard: everything should look its best there.
   1600×900 is the preferred low end: it must still look right. 1280×720 is the absolute
   minimum: small flaws are accepted. At 1280×720 four tiles get ~180–215 px each, so they drop

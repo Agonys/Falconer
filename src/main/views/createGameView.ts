@@ -206,6 +206,8 @@ export function createGameView(
       if (!window.isDestroyed()) window.contentView.addChildView(view, 0);
     },
     waitForSize: (frameCount, timeoutMs) => waitForSize(view, frameCount, timeoutMs),
+    // A view brought from standby already has its size: this is its next frame.
+    waitForNextFrame: (timeoutMs) => waitForSize(view, 1, timeoutMs),
     applySettings: (settings) => tweaks.applySettings(settings),
     applyWindowSpots: (spots) => tweaks.applyWindowSpots(spots),
     isFocused: () => webContents.isFocused(),

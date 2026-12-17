@@ -31,6 +31,13 @@ const MIN_FRAME_MS = 50;
 const SOUTH = 2;
 const IDLE_GROUP = 0;
 const MOVING_GROUP = 1;
+/**
+ * A walking outfit plays one whole cycle in this long, however many frames it has (3 or 8): the
+ * game stretches the cycle over one step the same way. About the pace of a creature walking.
+ */
+const WALK_CYCLE_MS = 800;
+/** Bump when a picture is drawn differently, so kept ones are drawn again. */
+const RENDER_VERSION = 2;
 
 export type SpriteKind = 'item' | 'outfit' | 'effect' | 'missile';
 
@@ -189,7 +196,13 @@ export class GameLibrary {
     }
 
     const catalog = await this.loadCatalog();
-    const file = join(this.folder, 'icons', stripExtension(catalog.appearancesFile), `${key}.png`);
+    const file = join(
+      this.folder,
+      'icons',
+      stripExtension(catalog.appearancesFile),
+      `v${RENDER_VERSION}`,
+      `${key}.png`,
+    );
     const kept = await readFile(file).catch(() => null);
     if (kept) return { bytes: kept, mimeType: 'image/png' };
 
@@ -216,7 +229,7 @@ export class GameLibrary {
     const isOutfit = request.kind === 'outfit';
     const x = isOutfit ? Math.min(SOUTH, info.patternWidth - 1) : 0;
     const phaseCount = Math.max(1, info.phases.length);
-
+    const isWalkCycle = isOutfit && group.fixedGroup === MOVING_GROUP && phaseCount > 1;
     const firstSprite = info.spriteIds[spriteIndex(info, { x })];
     const firstEntry = findSheet(catalog.sheets, firstSprite);
     if (!firstEntry) return null;
@@ -239,7 +252,9 @@ export class GameLibrary {
         );
         applyOutfitMask(pixels, mask, request.colors);
       }
-      const delayMs = Math.max(MIN_FRAME_MS, info.phases[phase]?.durationMin ?? 0);
+      const delayMs = isWalkCycle
+        ? WALK_CYCLE_MS / phaseCount
+        : Math.max(MIN_FRAME_MS, info.phases[phase]?.durationMin ?? 0);
       frames.push({ pixels, delayMs });
     }
 

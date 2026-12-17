@@ -102,6 +102,7 @@ export const huntAnalyzerSession = defineHandler('hunt-analyzer-session', (messa
     casts: {},
     lootByItem: {},
     suppliesByItem: {},
+    killsBySpecies: {},
     batch: null,
   };
 });

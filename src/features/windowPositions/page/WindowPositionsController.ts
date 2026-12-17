@@ -27,8 +27,8 @@ function isOpen(element: HTMLElement): boolean {
 
 /**
  * Windows the game forgets, and the inventory, open where they were left, at the same distance
- * from the map's edges at any view size, the same in every game view. See docs/page-tweaks.md,
- * "Window positions".
+ * from the map's edges at any view size, the same in every game view. See
+ * docs/page-tweaks/window-positions.md.
  */
 export class WindowPositionsController extends BaseController {
   readonly name = 'windowPositions';
