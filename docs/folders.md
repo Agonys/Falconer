@@ -16,7 +16,9 @@ whose messages say why. Imports across folders use an alias, `./` only within a 
   publishes them if asked (no / test / release).
 - `scripts/`: `release.mts` (`pnpm release`), `protocol.mts` (`pnpm protocol`), `messageCatalog.mts`
   and its helpers (`pnpm message-catalog`), `page.mts` (`pnpm page`), `findInGame.mts`
-  (`pnpm find-in-game`).
+  (`pnpm find-in-game`),
+  `sessionCost.mts` and `measureSession.mts` (`pnpm session-cost`: what a session's first prompt cost
+  before its first change).
 - `tests/`: Vitest, mirroring `src/`; builders in `tests/<area>/support/`
   ([guides/testing.md](guides/testing.md)).
 

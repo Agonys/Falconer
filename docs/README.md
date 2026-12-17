@@ -14,7 +14,7 @@ differ only in who draws the game and who sends the game messages.
 It replaces Huntera Multiview (`~/Workspace/huntera`) and Huntera Light
 (`~/Workspace/huntera-light`). Light's protocol core moves over as it is. Multiview's tweaks
 don't move over wholesale: they are reviewed one at a time
-([module review](module-review.md)).
+([module review](planning/module-review.md)).
 
 ## Documents
 
@@ -33,15 +33,15 @@ Decisions and how things work:
 - [protocol-at-runtime.md](protocol-at-runtime.md): protocol values read from the live game.
 - [updates.md](updates.md), [packaging.md](packaging.md): updates, installers, releases.
 
-Planning:
+Planning, in [planning/](planning/), only when asked what comes next:
 
 - [optimization-plan.md](optimization-plan.md): cheaper agent starts, feature folders, in phases.
-- [steps.md](steps.md): where things stand and the steps left.
-- [module-review.md](module-review.md): every Multiview module, with its fate.
-- [open-questions.md](open-questions.md): what to check against the real game.
+- [planning/steps.md](planning/steps.md): the steps left.
+- [planning/module-review.md](planning/module-review.md): every Multiview module, with its fate.
+- [planning/open-questions.md](planning/open-questions.md): what to check against the real game.
+- [planning/agent-startup-costs.md](planning/agent-startup-costs.md): the evidence behind the plan.
 
-How-to for agents, in [guides/](guides/): running the app, tests, logging, IPC, game messages;
-[planning/agent-startup-costs](planning/agent-startup-costs.md): what slows an agent's start and what to change.
+How-to for agents, in [guides/](guides/): running the app, tests, logging, IPC, game messages, code style.
 
 ## Rules carried over
 

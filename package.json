@@ -1,6 +1,6 @@
 {
   "name": "falconer",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "private": true,
   "description": "Desktop client for huntera.com.br: up to 4 characters, each in the game's own page or in a light view of our own.",
   "main": "out/main/index.js",
@@ -23,7 +23,8 @@
     "protocol": "node scripts/protocol.mts",
     "page": "node scripts/page.mts",
     "find-in-game": "node scripts/findInGame.mts",
-    "message-catalog": "node scripts/messageCatalog.mts"
+    "message-catalog": "node scripts/messageCatalog.mts",
+    "session-cost": "node scripts/sessionCost.mts"
   },
   "author": "Agonys",
   "devDependencies": {

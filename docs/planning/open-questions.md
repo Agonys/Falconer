@@ -1,7 +1,7 @@
 # Open questions
 
 To check against the real game (read-only, with recorded messages,
-[guides/game-messages.md](guides/game-messages.md)) before the step that needs them.
+[guides/game-messages.md](../guides/game-messages.md)) before the step that needs them.
 
 ## Open
 
@@ -24,9 +24,9 @@ To check against the real game (read-only, with recorded messages,
   newer login… your character is still in the world". The newer connection wins. (Another app's
   eco mode, seen by the user 2026-12-10.)
 - **5.** Item icons: built on the player's machine from the game page's own files
-  ([library.md](library.md)).
+  ([library.md](../library.md)).
 - **7, 7b.** A ticket without the player clicking Play: yes, through the slot's page's own
-  `fetch` with the `x-device-fp` it last sent ([minimal-mode.md](minimal-mode.md)).
+  `fetch` with the `x-device-fp` it last sent ([minimal-mode.md](../minimal-mode.md)).
 - **8.** The party panel is the game's party: the focused slot's (else the first slot in the
   game's), in the game's order; the character alone when solo. (Built in D4.)
 - **9.** Keeping the game page warm in minimal mode: no, the page is always closed (decided

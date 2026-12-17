@@ -25,7 +25,7 @@
   import NotificationsSettingsPage from './settings/NotificationsSettingsPage.svelte';
   import TopBarSettingsPage from './settings/TopBarSettingsPage.svelte';
 
-  /** The side menu. About comes with C6 (docs/steps.md). */
+  /** The side menu. About comes with C6 (docs/planning/steps.md). */
   const PAGES = [
     { id: 'general', label: 'General', icon: SettingsIcon },
     { id: 'game-views', label: 'Game views', icon: Gamepad },

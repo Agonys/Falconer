@@ -62,17 +62,19 @@ What it counts, for the first prompt of a session (later prompts start warm and 
 - **Docs among them**: paths under `docs/`, `AGENTS.md`, `CLAUDE.md`.
 - **Tokens**, from each assistant message's `usage`, counted once per message id: fresh input plus
   cache writes (not cache reads, which repeat the whole context on every call). Subtract the first
-  call's figure: it is the fixed floor (system prompt, tools, memory), about 45k here.
+  call's figure: it is the fixed floor (system prompt, tools, memory).
 
-Baseline from the six existing sessions. Most mix several tasks or start with a question, so only
-the first prompt of two is a clean single task:
+Baseline from the six existing sessions, measured with the script. Most mix several tasks or
+start with a question, so only the first prompt of two is a clean single task:
 
-- Window-switch timing logging, a feature: 9 calls before the first change, one doc read
-  (`AGENTS.md`), about 15k tokens over the floor.
-- A window-arrangement bug: 40 calls before the first change, about 85k tokens over the floor.
+- Window-switch timing logging, a feature: 9 calls before the first change, 3 of them reading
+  docs, 43k tokens taken in over the floor.
+- A window-arrangement bug: 10 calls before the first change, 2 reading docs, 38k tokens.
+- The floor (the first call's input and cache writes) is 15 to 18k tokens, not 45k as first
+  guessed. An earlier hand count of 40 calls for the bug was wrong: its first real change was a
+  `cat >` write at call 11, which the script finds and a count of Edit and Write calls misses.
 
-Numbers to be rechecked by the script once it exists; those above are from a rough read of the
-two transcripts.
+So a start costs about 10 calls and about 40k tokens today. That is the number to beat.
 
 - After: run the script on the pilot agent's session and on the next real tasks, one task per
   session from now on. Compare by eye; only a large drop counts, and only if the reads that
@@ -83,9 +85,16 @@ two transcripts.
   README that can't drift), but the claim "saves tokens" is dropped.
 - Lint is at zero (done). Silence the `svelte-check` timing lines.
 
-Done when: the script and its test are merged and the baseline numbers are written here.
+Done: `scripts/sessionCost.mts` (the command) and `scripts/measureSession.mts` (the counting, with
+tests in `tests/scripts/`). Usage: `pnpm session-cost --list`, then `pnpm session-cost <id>`.
+Sessions are local files under `~/.claude/projects/`, also for sessions run from T3 Code, since
+it runs Claude Code. Other providers (Codex and so on) keep their own formats and are not read.
 
 ## Phase 1: entry and routing, no code (S)
+
+Status: steps 1 to 5 done (code-style guide, routing, tools, `.ignore`, planning docs moved). The
+Multiview trim is not done. `AGENTS.md` is 6.2 KB, up from 5.2: the routing and tools are the
+reason it is read.
 
 - Done: `AGENT.md` renamed to `AGENTS.md` (the name other tools read on their own), links
   updated, and `CLAUDE.md` is one line, `@AGENTS.md`: the rules arrive in the first prompt of

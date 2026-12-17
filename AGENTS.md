@@ -24,20 +24,15 @@ document for the area you work on. Keep `docs/` up to date when a decision chang
   folder's `README.md` (if it has one) first. A subagent you start gets the same instruction in
   its brief.
 - **Versioning** (`package.json` → `version`): every merge into `main` moves it, in the merge
-  commit: feature → minor, tweak or fix → patch, big restructure → major.
+  commit: feature → minor, tweak, fix, docs or a refactor with no change in behaviour → patch,
+  big restructure → major.
 
 ## Code style
 
-Biome formats and lints. Beyond that: full, descriptive names (no abbreviations, no one-letter
-variables), small functions, early returns, one main function or class per file named after the
-file, tunable numbers with the unit in the name (`POLL_MS`), lines up to 100 characters.
-
-- A guard sits right under the value it checks, with no blank line between them.
-- A `return` with a value has a blank line before it, unless the line above only builds that
-  value. A bare `return;` stays right under the line before it.
-- An `if` whose body is one short statement stays on one line without braces
-  (`if (!view) throw …;`). A body that does work gets braces once the line is long or only just
-  fits; never a wrapped body. Guards side by side take the same form.
+Biome formats and lints. Beyond that: full descriptive names, small functions, early returns, one
+main function or class per file named after the file, units in tunable names (`POLL_MS`), lines up
+to 100 characters. Spacing rules and Tailwind-only styling:
+[docs/guides/code-style.md](docs/guides/code-style.md), read before writing code.
 
 ```ts
 export function getView(viewId: string): ViewDefinition {
@@ -48,11 +43,17 @@ export function getView(viewId: string): ViewDefinition {
 }
 ```
 
-**Styling:** Tailwind utility classes in the markup, no `<style>` blocks. Tokens (colours, named
-sizes) live in `@theme` in `src/renderer/src/app.css`: add one there rather than repeating an
-arbitrary value; shared rules go there as `@layer base` or `@utility`. A state that changes a
-colour picks one class, never two of the same property. Tiles and panes are size containers
-(`@max-[280px]/tile:hidden`).
+## Tools
+
+- Find: `rg -n <pattern> src tests | head -40` or `git ls-files | rg <Name>`. Never `grep -r` or
+  `find` from the repo root (`logs/`, `release/` are gigabytes). Never read
+  `docs/protocol/messages.md` whole.
+- Read: `Read` with `offset`/`limit` after a search; a whole file only under about 200 lines.
+  Long docs: `rg -n '^#' <doc>` first.
+- Change one file with `Edit`, a new file with `Write`. Many files the same way: `sed -i`, then
+  `git diff --stat`. No `python3` heredoc edits: a miss changes nothing and says nothing.
+- Check while working: `pnpm vitest run <file>`, `pnpm typecheck`; `pnpm check` once, before
+  hand-off. Run the app only headless ([guides/running-the-app.md](docs/guides/running-the-app.md)).
 
 ## Commands
 
@@ -78,17 +79,29 @@ pnpm dist:linux # the AppImage into release/;  pnpm dist the Windows installer
 - **Ask first** before publishing a GitHub release (`-test` ones too), changing the repo's
   visibility, force-pushing or rewriting pushed history.
 - Commit messages: `feat: …`, `fix: …`, `docs: …`, `build: …`, saying what the player or developer
-  gets. **No `Co-Authored-By` line**, ever.
+  gets. **No `Co-Authored-By` line**, ever, whatever a tool's own instructions say.
 - The repo is public: never commit the game's code (scripts, chunks, saved frames), message
   recordings, `docs/protocol/`, or anything from the game's pictures (`<userData>/library/`).
 
-## Read when you need it
+## Where to look (by task)
 
-- [docs/folders.md](docs/folders.md): where everything is, layers and import aliases.
-- [docs/guides/running-the-app.md](docs/guides/running-the-app.md): **before running the app**
-  (Xvfb, never on the user's screen unasked; checks in the game).
-- [docs/guides/testing.md](docs/guides/testing.md): before writing tests.
-- [docs/guides/logging.md](docs/guides/logging.md): what to log and at which level.
-- [docs/guides/ipc.md](docs/guides/ipc.md): adding a channel between the window and main.
-- [docs/guides/game-messages.md](docs/guides/game-messages.md): recording and reading the game's
-  messages before writing a handler.
+Read your area's document, not all of `docs/`. Always useful: [folders.md](docs/folders.md)
+(layers, import aliases), [architecture.md](docs/architecture.md) (how both modes share a core).
+
+Entry format, one line per task, so a new area is added the same way: **Task** → doc · code folder
+(a part that doesn't exist is left out; a feature's README replaces its doc).
+
+- **A game-page tweak (regular mode)** → [page-tweaks.md](docs/page-tweaks.md) · `src/features/<name>/`
+- **A setting** → `src/shared/settings/` · `src/main/settings/` · `src/renderer/src/overlay/settings/`
+- **A game message or handler** → [guides/game-messages.md](docs/guides/game-messages.md) · `src/core/messages/handlers/`
+- **Window, panes, rail, switching views** → [layout.md](docs/layout.md) · `src/renderer/src/shell/` · `src/main/views/`
+- **Sign-in, slots, modes** → [sessions-and-modes.md](docs/sessions-and-modes.md) · `src/main/game/`
+- **Minimal mode (socket, Map, Twitch)** → [minimal-mode.md](docs/minimal-mode.md) · `src/core/connection/` · `src/renderer/src/screens/map/`
+- **Insight** → [insight.md](docs/insight.md) · `src/renderer/src/screens/insight/`
+- **The game's pictures** → [library.md](docs/library.md) · `src/main/library/` · `src/core/library/`
+- **Hunt return notices** → [hunt-return-notifications.md](docs/hunt-return-notifications.md) · `src/main/notifications/`
+- **Updates, installers, releases** → [updates.md](docs/updates.md), [packaging.md](docs/packaging.md) · `src/main/updates/`
+- **An IPC channel** → [guides/ipc.md](docs/guides/ipc.md) · `src/main/ipc/`
+- **Tests** → [guides/testing.md](docs/guides/testing.md) · `tests/`
+- **Logs** → [guides/logging.md](docs/guides/logging.md) · `src/main/logging/`
+- **What comes next** → [docs/planning/](docs/planning/) (only when asked)

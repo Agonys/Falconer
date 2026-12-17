@@ -77,4 +77,4 @@ Fates:
 ## Item icons
 
 Settled: the game's pictures are built on the player's machine from the files the game page
-loads, and kept for both modes ([library.md](library.md)).
+loads, and kept for both modes ([library.md](../library.md)).

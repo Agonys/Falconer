@@ -3,22 +3,22 @@
 One step = one branch, reviewed and merged before the next one that depends on it. Each step is
 small enough to review in one sitting and leaves the app working. Steps without a dependency
 between them can be done in any order. **Real game?** marks steps that need a check against the
-live game ([guides/running-the-app.md](guides/running-the-app.md), "In the game").
+live game ([guides/running-the-app.md](../guides/running-the-app.md), "In the game").
 
 ## Where things stand
 
-Updated 2026-12-17, version 0.10.0. Done: A, B, C0–C4, D1–D4. Built ahead of their rows:
+Done: A, B, C0–C4, D1–D4. Built ahead of their rows:
 
 - **Regular mode** (G1, G2, G6): game views in the panes, signed in per slot
   (`persist:slot-N`), switched without flicker; `PageTap` feeds a `GameSession` per view; the page
-  runtime with its tweaks ([page-tweaks.md](page-tweaks.md)).
+  runtime with its tweaks ([page-tweaks.md](../page-tweaks.md)).
 - **Minimal mode** (F2, F4, F5, G3, G4; G5 dropped): our own socket per slot, the Map screen, its
-  own Twitch player ([minimal-mode.md](minimal-mode.md)). The ticket comes from the slot's page,
+  own Twitch player ([minimal-mode.md](../minimal-mode.md)). The ticket comes from the slot's page,
   not from E4/E5.
 - **Settings** (part of C6): General (ask before closing, low-end device mode), Game views, Top
   bar, Loot, Notifications, Dev mode; written by hand, not from manifests yet.
-- **Insight** (most of H1): the Overview of every character ([insight.md](insight.md)).
-- Hunt return notifications ([hunt-return-notifications.md](hunt-return-notifications.md)),
+- **Insight** (most of H1): the Overview of every character ([insight.md](../insight.md)).
+- Hunt return notifications ([hunt-return-notifications.md](../hunt-return-notifications.md)),
   message recording and `pnpm message-catalog`.
 
 Not started: C5, E1, E3–E5, F1, F3 (as a step), H2–H5. Ask the user what comes next.
@@ -28,7 +28,7 @@ Not started: C5, E1, E3–E5, F1, F3 (as a step), H2–H5. Ask the user what com
 - **A. Foundations:** A1 tooling, A2 Tailwind and tokens, A3 Vitest, A4 folders and layer rules,
   A5 typed IPC, A6 session log, A7 packaging, A8 `JsonFileStore` and `workspace.json`.
 - **B. Updates:** B1 update window on start, B2 download and Update & restart / Later, B3 a check
-  every 15 minutes with a badge ([updates.md](updates.md)).
+  every 15 minutes with a badge ([updates.md](../updates.md)).
 - **C. Shell:** C0 layout prototype, C1 shell for real, C2 rail collapse, C3 pane rectangles to
   main with native views, C4 the overlay view for Settings and the Alt covers.
 - **D. Core:** D1 frame codec, D2 protocol extractor (`pnpm protocol`), D3 router, handlers and
@@ -73,6 +73,6 @@ Not started: C5, E1, E3–E5, F1, F3 (as a step), H2–H5. Ask the user what com
 - **Module review** ([module-review.md](module-review.md)): one row = decide → build → test.
   Regular mode replacing Multiview for daily play is **1.0.0**.
 - **Minimal screens**: Hunt, then Prey, Market, Bestiary, Cyclopedia, Guild, Social. Each: record
-  the messages ([guides/game-messages.md](guides/game-messages.md)) → handlers → screen → actions.
+  the messages ([guides/game-messages.md](../guides/game-messages.md)) → handlers → screen → actions.
 - **Later:** a one-click switch back to regular by handing our ticket to the page (open question
   10); remote host mode (the core is ready for it, on hold).

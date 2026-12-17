@@ -74,7 +74,7 @@ export const lootPresetActions = defineActions({
 
 ## Page tweaks (regular mode)
 
-Multiview's controllers, reviewed one at a time (`module-review.md`). They keep Multiview's
+Multiview's controllers, reviewed one at a time (`planning/module-review.md`). They keep Multiview's
 pattern (`BaseController`, scan → enhance once → sync, `domObserver`, guarded writes). A tweak
 belongs to a feature folder (`page/`). `src/page/` is only the runtime they share. Tweaks no
 longer report data to the app: the tap does that for every message. So Multiview's
