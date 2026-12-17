@@ -25,7 +25,7 @@ two modes:
 - **PageTapSource** (regular; built in D4 as `PageTap`, `src/main/game/`): attaches `webContents.debugger` to the game view and listens to
   `Network.webSocketFrameReceived` / `Network.webSocketFrameSent`. It decodes the frames with the
   same `decodeFrame`. The page is not modified for this, and it sees every frame from the first
-  one. Multiview's `scripts/socketLog.mts` already does this over the DevTools port.
+  one.
 
 Both sources emit `{ direction, message }`. From there on everything is shared: the
 `MessageRouter`, the handlers, `SessionState`, and every feature's core (XP/h, balance, drops,

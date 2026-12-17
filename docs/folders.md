@@ -19,7 +19,8 @@ whose messages say why. Imports across folders use an alias, `./` only within a 
   (`pnpm find-in-game`),
   `sessionCost.mts` and `measureSession.mts` (`pnpm session-cost`: what a session's first prompt cost
   before its first change).
-- `tests/`: Vitest, mirroring `src/`; builders in `tests/<area>/support/`
+- `tests/`: Vitest, mirroring `src/`, plus `tests/docs/` (feature READMEs have their headings; paths
+  named in the docs exist); builders in `tests/<area>/support/`
   ([guides/testing.md](guides/testing.md)).
 
 ## `src/core/`: game logic, no Electron, DOM or Svelte

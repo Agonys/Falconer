@@ -119,6 +119,11 @@ Done when: links all resolve (the gain is read from the next sessions, phase 0).
 
 ## Phase 2: the feature contract (M, docs and config, no moves)
 
+Status: done. `docs/features.md` is rewritten (layout, entries, import rules, README template);
+`tests/docs/` has the README-headings test (13 features listed as still waiting for a README) and
+the paths test, which already found four dead paths into the Multiview and Light repos, now
+removed. No Biome rules, as decided.
+
 Write it into [features.md](features.md), reconciling what is already there.
 
 - Folder: `src/features/<name>/` with only the parts it needs: `main/`, `renderer/`, `page/`,

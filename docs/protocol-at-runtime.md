@@ -23,8 +23,8 @@ minimal. `ProtocolSource.extract()` in the main process, before the socket opens
 
 1. Fetch `https://huntera.com.br/` and read the `main-*.js` name.
 2. Walk `main-*.js` → `chunk-*.js` until the one with `binaryType="arraybuffer"`. Read
-   `clientVersion`, the mask key and both tables by shape: the extractor from Light's
-   `scripts/extractProtocol.mts`, moved into `core`.
+   `clientVersion`, the mask key and both tables by shape: the extractor in
+   `src/core/protocol/extractProtocol.ts`.
 3. Every request bypasses the HTTP cache (`cache: 'no-store'`). Nothing is saved to disk.
 4. Requests go through the slot's partition (`session.fetch`): Chromium's network stack, like
    the page's own.

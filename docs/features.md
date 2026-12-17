@@ -1,51 +1,83 @@
 # Features
 
-A feature is one folder under `src/features/`. It brings together everything one thing the
-player sees needs, in both modes. Most features use only some of the parts.
+A feature is one folder under `src/features/<name>/` holding everything one thing the player
+sees needs, in every process it touches. Features are added and moved only where a task already
+touches them ([optimization-plan.md](optimization-plan.md)): many still have only their `page/`
+folder, and their code outside it is in the layers ([folders.md](folders.md)).
+
+There is no wrapper that defines a feature, no manifest and no registry. A feature is a
+structure: fixed folders, fixed entries, plain imports. A feature that needs something special
+exports one more thing.
+
+## Layout
+
+Only the folders a feature needs exist. Window positions as the example:
 
 ```
-src/features/sessionStats/
-  feature.ts                   manifest
-  core/SessionStatsCore.ts     state from messages (both modes)
-  core/handlers/…              one file per message type it reads
-  ui/SessionStatsView.svelte   its Insight page (every character)
-  ui/SessionStatsTile.svelte   optional: the line on the character tile
+src/features/windowPositions/
+  README.md        what the player gets, where the code is, exports, depends on (below)
+  shared/          types and constants more than one part uses (WindowSpot)
+  main/            the Electron side (SavedWindowSpots, isWindowSpotSave, sanitizeWindowSpots)
+  page/            the game page's side (WindowPositionsController, PageWindowSpots)
+  renderer/        the window's Svelte side: a settings page, a screen (none here)
+  core/            per-session game logic fed by messages, no Electron/DOM/Svelte (none here)
+tests/features/windowPositions/<main|page|…>/    tests mirror the folders
 ```
 
-```
-src/features/lootPresets/
-  feature.ts
-  core/LootPresetsCore.ts      reads the current loot rules from messages
-  actions.ts                   applyPreset: minimal → send `import-loot-config`,
-                               regular → ask the page tweak
-  ui/LootPresetsView.svelte
-  page/LootPresetsTweak.ts     the regular-mode half: calls game.state.importLootConfig
-```
+Each part folder has an `index.ts`: the one file other code imports from it
+(`@features/windowPositions/main`). It exports named things, and the importer picks what it needs.
 
-## Manifest
+- `page/`: controllers (`BaseController` subclasses) and what they share. `src/page/main.ts`
+  imports them and lists them, with the dependencies each one takes.
+- `main/`: the classes and functions main's start-up and the kernel files use (a store, a
+  sanitiser, a handler). `src/main/index.ts` and the kernel files import them.
+- `renderer/`: Svelte components the window uses (a settings page, a screen). The shell and the
+  Settings dialog import them.
+- `core/`: message handlers, run once per `GameSession`, the same in both modes. They only read:
+  nothing in a core sends a game message. Registered like the handlers in `src/core/messages/`.
+- `shared/`: types and constants for more than one part of the same feature. What other features
+  or the kernel also use stays in `src/shared/`.
 
-```ts
-export const lootPresets = defineFeature({
-  id: 'loot-presets',
-  label: 'Loot presets',
-  rail: { group: 'insight', order: 40 }, // or 'game', or none (tile-only, background)
-  // Insight: one page in place of the panes, the same in both modes, so no availability.
-  // Game: availability: { minimal: 'screen', regular: 'hidden' } (or 'background').
-  core: LootPresetsCore, // optional
-  actions: lootPresetActions, // optional
-  view: () => import('./ui/LootPresetsView.svelte'),
-});
-```
+## Imports
 
-`availability` drives the rail's Game group (see `layout.md`): what's listed, and whether a
-click opens a pane screen or nothing. Insight features have their own page instead, about every
-character at once. One table, no `if (mode === …)` scattered through the UI.
+- **An importer takes only the entry of its own process.** Main and IPC code import a feature's
+  `main`, the page script imports `page`, the window imports `renderer`. `shared` and `core` may be
+  imported by any process that may run them. Never a `page` entry from main, never a `renderer`
+  entry from main, never a path past an `index.ts`.
+- **This covers the kernel too:** a kernel file may import the matching entry of a feature, so a
+  feature the kernel must know about (window positions: the stores, the page script) works with
+  thin imports. No injection from the composition roots for now.
+- **Inside a feature** a part imports itself and `shared/`, never another part.
+- **Features don't import each other.** When two really must talk, the kernel declares a typed
+  port or event in `src/shared/`, one feature emits it and the other subscribes, and both READMEs
+  list it. Not before the first real case.
+- **Biome doesn't enforce this yet.** It is checked in review, so a passing `pnpm lint` says
+  nothing about it.
+
+## README
+
+One `README.md` per feature, written for a reader (or agent) who is about to change the code, and
+read before reading or changing it (AGENTS.md). A list, not a table (Biome pads tables). These
+headings, in this order; a test checks the first four exist:
+
+- `## What the player gets`: what it does, in the player's words, and when it is on (mode,
+  setting).
+- `## Where the code is`: by part: the folder and its main files, one line each.
+- `## Exports`: what each part's `index.ts` gives, and who imports it.
+- `## Depends on`: kernel parts it uses (the page runtime, `GameViews`, a store) and the other
+  features' ports, if any; and the kernel files that import this feature.
+- `## Owns` (optional): IPC channels, settings keys, game messages and files it reads or writes.
+- `## Tests` (optional): where they are and what a failure there means.
+- `## Notes` (optional): decisions, gotchas, what was tried and dropped.
+
+It replaces the feature's document in `docs/page-tweaks/`. `docs/page-tweaks.md` stays for the
+page runtime they share.
 
 ## Core
 
 - Runs in the main process, once per `GameSession`, the same in both modes.
-- Registers handlers on the session's router: `defineHandler('loot-drop', …)` as in Light.
-  Validates every field it reads.
+- Registers handlers on the session's router: `defineHandler('loot-drop', …)`. Validates every
+  field it reads.
 - Keeps plain data and exposes `snapshot()`. The slot snapshot carries it under
   `features[id]`.
 - No sending from a core, ever. Cores only read.
@@ -56,37 +88,27 @@ An action is something the player asked for with one click. The window sends
 `{ slot, feature, action, args }`. The main process checks the arguments and runs the action
 for the slot's mode:
 
-```ts
-export const lootPresetActions = defineActions({
-  applyPreset: {
-    validate: isPresetId,
-    minimal: (session, presetId) => session.send('import-loot-config', toEntries(presetId)),
-    regular: (page, presetId) => page.call('loot-presets/apply', presetId),
-  },
-});
-```
-
 - `minimal` gets the `GameSession` and sends exactly one message.
-- `regular` gets a `PageBridge` and calls the feature's page tweak over IPC. The tweak calls the
+- `regular` gets a page bridge and calls the feature's page tweak over IPC. The tweak calls the
   game's own method. If an action has no `regular`, the button isn't shown in regular mode.
-- No action runs from a timer or a handler: the rule from Light, checked in review and by a
-  unit test that calls every core's handlers with a spy session.
+- No action runs from a timer or a handler: checked in review and by a unit test that calls every
+  core's handlers with a spy session.
 
 ## Page tweaks (regular mode)
 
-Multiview's controllers, reviewed one at a time (`planning/module-review.md`). They keep Multiview's
-pattern (`BaseController`, scan → enhance once → sync, `domObserver`, guarded writes). A tweak
-belongs to a feature folder (`page/`). `src/page/` is only the runtime they share. Tweaks no
-longer report data to the app: the tap does that for every message. So Multiview's
-`MultiviewFeed`, `CharacterReader` and the `lootDrops` page service are not needed.
+Changes inside a game view's page, carried over from Multiview one at a time
+(`planning/module-review.md`). They keep Multiview's pattern (`BaseController`, scan → enhance
+once → sync, `domObserver`, guarded writes). A tweak belongs to a feature folder (`page/`).
+`src/page/` is only the runtime they share. Tweaks no longer report data to the app: the tap does
+that for every message.
 
 ## Settings
 
-A feature can declare settings (`settings: [{ key, label, kind: 'toggle' | 'choice', default }]`).
-The Settings window builds its pages from them, so a new setting is one entry, not four places
-to edit, as in Multiview.
+A setting is a type and defaults in `src/shared/settings/`, a sanitiser in `src/main/settings/`,
+and a page under `src/renderer/src/overlay/settings/`. A feature that owns one lists it under
+`## Owns`. Settings are written by hand for now; building them from the features is not planned.
 
 ## Views must fit a quarter pane
 
-Every `ui/` view is shown in a pane that can be a quarter of the window (~640×360 on 1440p).
-Size it with container queries on the pane, never on the window (`layout.md`).
+Every `renderer/` screen is shown in a pane that can be a quarter of the window (~640×360 on
+1440p). Size it with container queries on the pane, never on the window ([layout.md](layout.md)).

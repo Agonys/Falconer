@@ -36,10 +36,10 @@ Not started: C5, E1, E3–E5, F1, F3 (as a step), H2–H5. Ask the user what com
 
 ## C. Shell
 
-| #   | Step                                                                   | Done when                                                             | Needs      |
-| --- | ---------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------- |
-| C5  | `defineFeature` manifests; the rail built from them and `availability` | Switching mode collapses/expands the Game group; Insight doesn't move | C1, A4     |
-| C6  | Settings built from feature settings; About (version, update status)   | A toggle survives a restart                                           | C4, C5, A8 |
+| #   | Step                                                                              | Done when                                                             | Needs      |
+| --- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------- |
+| C5  | Dropped: no manifests (docs/features.md); the rail and Settings stay hand-written | Switching mode collapses/expands the Game group; Insight doesn't move | C1, A4     |
+| C6  | Settings built from feature settings; About (version, update status)              | A toggle survives a restart                                           | C4, C5, A8 |
 
 ## E. Slots and sign-in
 

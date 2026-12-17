@@ -77,8 +77,7 @@ pane at a time has the **focus**: a coloured frame, and the same colour on its t
 ## Switching without flicker
 
 A game view must never be seen while it changes size: its page lays itself out again, the zoom
-arrives after the size, and the map is black until it has drawn. As in Multiview
-(`docs/decisions/app/stacked-game-views.md` there), `GameViews` in main does:
+arrives after the size, and the map is black until it has drawn. `GameViews` in main does:
 
 - **In one pane, the other views wait behind the shown one**, at its size and full zoom. Picking
   another slot (a tile, F1–F4, Ctrl+1–4) only brings its view to the front: nothing resizes.

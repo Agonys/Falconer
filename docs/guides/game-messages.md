@@ -16,7 +16,5 @@ Handlers are written from real messages, never guessed:
   `docs/protocol/` is gitignored. Handlers are written against it.
 - `pnpm find-in-game <text>` (`--around 400`) lists the site's script chunks holding `<text>`,
   saved outside the repo.
-- Light (`~/Workspace/huntera-light`) has the handlers for many messages already; its `core` is
-  where ours came from. Its `docs/decisions/` explains the protocol (`protocol.md`), sign-in
-  (`login.md`, `device-fingerprint.md`) and why connections live in main.
+- `src/core/` has the handlers for many messages already (`src/core/messages/handlers/`).
 - A message nobody handles is counted in `SessionState.unhandledCounts`.
