@@ -1,4 +1,4 @@
-# AGENT.md
+# AGENTS.md
 
 **Falconer**: a desktop client for https://huntera.com.br that runs up to 4 characters, each in
 the game's own page (regular mode) or in a light view of our own over the game's WebSocket
@@ -20,6 +20,9 @@ document for the area you work on. Keep `docs/` up to date when a decision chang
   to log off", it's the wrong character: cancel.
 - **Only what's asked, and ask when the choice is the user's.** The user reviews every step and
   tests in the game themselves: you can't enter the game, so say plainly what you couldn't check.
+- **Feature folders:** before reading or changing code in `src/features/<name>/`, read that
+  folder's `README.md` (if it has one) first. A subagent you start gets the same instruction in
+  its brief.
 - **Versioning** (`package.json` → `version`): every merge into `main` moves it, in the merge
   commit: feature → minor, tweak or fix → patch, big restructure → major.
 

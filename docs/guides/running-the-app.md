@@ -27,7 +27,7 @@ Checks of the game's networking or the page tweaks need the user's signed-in slo
 2. Build and start it yourself, in the background, with their own data folder (no
    `--user-data-dir`): `./node_modules/.bin/electron . --remote-debugging-port=9333`. Its log is
    the project's `logs/recent.log`.
-3. Enter the game only with the most recently active character (AGENT.md, "Rules"), change no
+3. Enter the game only with the most recently active character (AGENTS.md, "Rules"), change no
    game settings, claim nothing, and put back anything a test changed.
 4. When you're done, close it and say so.
 

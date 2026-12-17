@@ -9,6 +9,7 @@ const SOCKET_CHUNK = [
   'var Qa={"action-bar-presets":1,"arena-status":6,broadcast:107,"chat-message":12,coins:14,"creature-appear":15,welcome:93},',
   'Rb={"arena-prize-pick":1,authenticate:2,"battle-settings":3,ping:58};',
   'var Zx=Hy(Qa),Ge=987654321;function We(r,e){let t=(e^Ge)>>>0;t===0&&(t=Ge);}',
+  // biome-ignore lint/suspicious/noTemplateCurlyInString: a fake minified game script, not a template
   'function Ke(r){return`${r}+e7`}var wt=Ke("1.2.3"),bt=5e3;',
   'class S{connect(){let e=new WebSocket(this.url());e.binaryType="arraybuffer",',
   'this.send({type:"authenticate",clientVersion:wt,ticket:this.ticket??""})}}',

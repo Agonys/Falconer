@@ -35,15 +35,17 @@ Decisions and how things work:
 
 Planning:
 
+- [optimization-plan.md](optimization-plan.md): cheaper agent starts, feature folders, in phases.
 - [steps.md](steps.md): where things stand and the steps left.
 - [module-review.md](module-review.md): every Multiview module, with its fate.
 - [open-questions.md](open-questions.md): what to check against the real game.
 
-How-to for agents, in [guides/](guides/): running the app, tests, logging, IPC, game messages.
+How-to for agents, in [guides/](guides/): running the app, tests, logging, IPC, game messages;
+[planning/agent-startup-costs](planning/agent-startup-costs.md): what slows an agent's start and what to change.
 
 ## Rules carried over
 
-The rules in `AGENT.md` apply (display aid only, at most 4 slots, test only with the most
+The rules in `AGENTS.md` apply (display aid only, at most 4 slots, test only with the most
 recently active character). One more: **don't hard-code what the game generates** (message
 codes, the mask key, chunk names, minified identifiers). Read them with `pnpm protocol`, or find
 them by shape.
