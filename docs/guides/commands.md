@@ -26,7 +26,7 @@ working, in order of cost: `pnpm vitest run <file>` (about 1 s), `pnpm typecheck
 - `pnpm find-in-game <text> [--around 400]`: the game's script chunks that contain a text, saved
   outside the repo. Never copy what it saves into the repo (it is public).
 - `pnpm message-catalog [--from <folder>] [--offline]`: builds the local catalog of recorded
-  messages in `docs/protocol/` (gitignored).
+  messages in `docs/protocol/` (`messages.md` is tracked, `messages.html` is not). Only on request.
 - `pnpm find-message <type>`: one message's sections from that catalog; with a part of a name, the
   matching types. Prefer it to reading the catalog ([game-messages.md](game-messages.md)).
 

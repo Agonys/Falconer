@@ -4,4 +4,4 @@ node_modules/
 /release
 /logs
 *.log
-/docs/protocol
+/docs/protocol/messages.html

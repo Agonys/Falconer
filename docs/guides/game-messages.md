@@ -12,8 +12,10 @@ Handlers are written from real messages, never guessed:
   and a page to browse, `docs/protocol/messages.html`: per message, how often and in how many
   views it was seen, its fields as a type (`?` when not always there), the server messages that
   came within 1.5 s of each client one, and what the live game has that no recording holds yet.
-  Examples are masked (`<player>`, `<account>`, `<text, N chars>`), but the catalog stays local:
-  `docs/protocol/` is gitignored. Handlers are written against it.
+  Examples are masked (`<player>`, `<account>`, `<text, N chars>`), and `docs/protocol/messages.md` is in git (so a worktree has it); the page is not. Read it with
+  `pnpm find-message <type>`, never by hand-editing: regenerate it with `pnpm message-catalog`,
+  only when the user asks, and read its diff for personal data before committing. The recordings
+  stay in `logs/`, never in git. Handlers are written against it.
 - `pnpm find-in-game <text>` (`--around 400`) lists the site's script chunks holding `<text>`,
   saved outside the repo.
 - `src/core/` has the handlers for many messages already (`src/core/messages/handlers/`).

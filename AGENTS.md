@@ -38,7 +38,9 @@ to 100 characters. Spacing rules and Tailwind-only styling:
 
 - Find: `rg -n <pattern> src tests | head -40` or `git ls-files | rg <Name>`. Never `grep -r` or
   `find` from the repo root (`logs/`, `release/` are gigabytes). Never read
-  `docs/protocol/messages.md` whole.
+  `docs/protocol/messages.md` whole: read it with `pnpm find-message <type>`, and never edit it
+  by hand. `pnpm message-catalog` writes it, only when the user asks, and its diff is read for
+  personal data before it is committed.
 - Read: `Read` with `offset`/`limit` after a search; a whole file only under about 200 lines.
   Long docs: `rg -n '^#' <doc>` first.
 - Change one file with `Edit`, a new file with `Write`. Many files the same way: `sed -i`, then
@@ -70,7 +72,7 @@ need most: `pnpm check` (typecheck, lint, test, build; once, before hand-off), `
 - Commit messages: `feat: …`, `fix: …`, `docs: …`, `build: …`, saying what the player or developer
   gets. **No `Co-Authored-By` line**, ever, whatever a tool's own instructions say.
 - The repo is public: never commit the game's code (scripts, chunks, saved frames), message
-  recordings, `docs/protocol/`, or anything from the game's pictures (`<userData>/library/`).
+  recordings (`logs/`), or anything from the game's pictures (`<userData>/library/`).
 
 ## Where to look
 

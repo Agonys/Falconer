@@ -8,8 +8,8 @@
  *   pnpm message-catalog --offline             without the live tables: no "not seen yet"
  *
  * The catalog keeps types (scripts/messageShapes.mts) and masked examples
- * (scripts/maskPersonalData.mts). Both it and the recordings stay local: docs/protocol/ and logs/
- * are gitignored.
+ * (scripts/maskPersonalData.mts). messages.md is committed (read it with `pnpm find-message`, and
+ * read the diff for personal data first); messages.html and the recordings in logs/ stay local.
  */
 import { createReadStream, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';

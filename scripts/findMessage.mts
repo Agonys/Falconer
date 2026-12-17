@@ -1,7 +1,8 @@
 /**
  * Prints what the local message catalog says about one game message: its shape, an example and
  * the messages that answer it. Reads docs/protocol/messages.md instead of the whole 190 KB of it.
- * The catalog is built from your own recordings and stays local (docs/guides/game-messages.md).
+ * The catalog is tracked in git and written only by `pnpm message-catalog`
+ * (docs/guides/game-messages.md).
  *
  *   pnpm find-message authenticate          the sections for that type
  *   pnpm find-message loot                  no type is called that: lists the types containing it

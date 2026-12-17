@@ -1,5 +1,5 @@
 /**
- * What the message catalog's examples must not show, in case it is ever shared (it's gitignored,
+ * What the message catalog's examples must not show, because it is committed (
  * the repo is public): character names (yours and everyone else's) and what people wrote. Names are learned
  * from the recordings themselves (`collectPlayerNames`), then replaced wherever they appear, even
  * inside a longer text ("Agonys joined" → "<player> joined").
