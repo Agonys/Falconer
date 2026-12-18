@@ -20,6 +20,9 @@ document for the area you work on. Keep `docs/` up to date when a decision chang
   to log off", it's the wrong character: cancel.
 - **Only what's asked, and ask when the choice is the user's.** The user reviews every step and
   tests in the game themselves: you can't enter the game, so say plainly what you couldn't check.
+- **Screenshots only when the user asks for one.** Don't take, read or render a screenshot or
+  any other image unless the user's request asks for it. Check the app through `pnpm page eval`,
+  the DOM and the logs instead: every image stays in the context and is paid for on each call.
 - **Feature folders:** before reading or changing code in `src/features/<name>/`, read that
   folder's `README.md` (if it has one) first. A subagent you start gets the same instruction in
   its brief.

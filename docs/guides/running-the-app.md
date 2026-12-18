@@ -14,9 +14,10 @@ check is about the game's networking (the socket, its messages, the protocol).
 - `pnpm page list --port 9333` / `pnpm page eval --port 9333 '<expression>'` read its pages; a
   signed-out game page still runs the page tweaks, so fake markup put into it checks a tweak's CSS.
 - Clicks, keys and screenshots work with `xdotool` and `import` on the Xvfb display: `pgrep -a Xvfb`
-  shows its number (`xvfb-run -a` picks a free one), then `DISPLAY=:<n> xdotool …`. Drags don't: send them as DOM drag events through
-  the DevTools port (`http://127.0.0.1:9333/json` lists the pages: the window, `overlay.html`,
-  the game views).
+  shows its number (`xvfb-run -a` picks a free one), then `DISPLAY=:<n> xdotool …`. Screenshots
+  only when the user asks for one ([AGENTS.md](../../AGENTS.md)). Drags don't work with
+  `xdotool`: send them as DOM drag events through the DevTools port
+  (`http://127.0.0.1:9333/json` lists the pages: the window, `overlay.html`, the game views).
 - Without the script, never start Electron by hand without `xvfb-run` and `--ozone-platform=x11`
   and without `WAYLAND_DISPLAY` unset: it follows that variable and opens on the user's desktop.
 
