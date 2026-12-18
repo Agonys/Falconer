@@ -1,9 +1,13 @@
 <script lang="ts">
+  import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
+  import { huntAnalyses } from '@renderer/stores/huntAnalyses.svelte';
   import { huntLists } from '@renderer/stores/huntLists.svelte';
   import { huntPages } from '@renderer/stores/huntPages.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
+  import HuntAnalysis from './analysis/HuntAnalysis.svelte';
   import HuntDetail from './detail/HuntDetail.svelte';
+  import HuntToolbar from './HuntToolbar.svelte';
   import HuntList from './list/HuntList.svelte';
 
   interface Props {
@@ -13,10 +17,15 @@
   let { character }: Props = $props();
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
+  const hunts = $derived(slotId ? huntLists.get(slotId) : null);
+  const view = $derived(huntAnalyses.get(character.id).view);
   const openId = $derived(huntPages.openHunt(character.id));
-  const openHunt = $derived(
-    slotId ? huntLists.get(slotId)?.find((hunt) => hunt.id === openId) : undefined,
-  );
+  const openHunt = $derived(hunts?.find((hunt) => hunt.id === openId));
+
+  // The server sends the list by itself after `authenticate`: nothing is asked of the game.
+  $effect(() => {
+    if (slotId && !huntLists.get(slotId)) huntLists.load(slotId);
+  });
 </script>
 
 {#if slotId && openHunt}
@@ -36,5 +45,14 @@
     </p>
   {/if}
 
-  <HuntList {character} />
+  {#if slotId && hunts}
+    <HuntToolbar characterId={character.id} {slotId} />
+    {#if view === 'analysis'}
+      <HuntAnalysis {character} {slotId} {hunts} />
+    {:else}
+      <HuntList {character} {slotId} {hunts} />
+    {/if}
+  {:else}
+    <LoadingPanel {slotId} awaited="the hunt list" />
+  {/if}
 {/if}

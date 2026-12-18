@@ -91,13 +91,13 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
 
 - `shell/`: `topBar/` (tiles, update badge, layout picker), `rail/` (rail, party panel), `panes/`
   ([layout.md](layout.md)).
-- `screens/`: what a pane shows (`character/`, Hunt in `hunt/`: `HuntScreen` with `list/`, `detail/`
-  and `loot/`, `map/`, `insight/`, placeholders, the loading panel in `loading/`).
+- `screens/`: what a pane shows (`character/`, Hunt in `hunt/`: `HuntScreen`, `HuntToolbar` and `HuntSwitch` with `list/`,
+  `analysis/`, `detail/` and `loot/`, `map/`, `insight/`, placeholders, the loading panel in `loading/`).
 - `overlay/`: `Overlay.svelte`, `SettingsDialog` and `settings/` pages, `ArrangeCovers`,
   `ExitDialog`.
 - `updateWindow/`: the update window.
 - `stores/`: `$state` stores (`workspace`, `arrangement`, `settings`, `gameViewAreas`,
-  `overlayLayer`, `ownConnections`, `huntLists`, `huntSearches`, `huntPages`, `cyclopedia`, `twitchPlayers`, `updateStatus`).
+  `overlayLayer`, `ownConnections`, `huntLists`, `huntSearches`, `huntPages`, `huntAnalyses`, `cyclopedia`, `twitchPlayers`, `updateStatus`).
 - `components/` (no app state), `definitions/` (`layouts`, `views`), `types/`, `game/`
   (vocations, health colours), `library/` (icon URLs, item names), `utils/` (`Logger`,
   `SwitchTiming`, `playSound`, `formatCompactNumber`), `assets/`.

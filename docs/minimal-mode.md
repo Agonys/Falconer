@@ -56,25 +56,52 @@ later, below these. Display only.
 
 ## The Hunt screen
 
-So far its first view, the list of hunts (`screens/hunt/list/HuntList.svelte`), under the line saying
-where the character is: a grid of tiles, one per hunt in the game's order, each with
+Under the line saying where the character is, a switch between its two views: **List** and
+**Analysis** ([below](#analysis)).
+
+The list (`screens/hunt/list/HuntList.svelte`) is a grid of tiles, one per hunt in the game's order, each with
 the name, at most two monsters' outfits from the library (hover names them) and a "+X" for the
 rest, then the player's records
 (`bests.solo`, and `bests.party` when there is one: XP/h and gp/h, a loss in red). Clicking a
 tile opens that hunt's details.
 
-A search field above the tiles stays at the top while they scroll. It keeps the hunts whose name,
-or any monster's name (the ones behind "+X" too), has what was typed, whatever the case
-(`filterHunts`), and says "No hunts match." when none does. Each character keeps its own query
-while the app runs (`stores/huntSearches`). The map's Space doesn't count while typing there.
-Ctrl+F (shown at the field's end) focuses it and selects its text, only in the focused pane's Hunt
-screen and not under Settings; Escape clears it, and leaves it once empty.
+One bar (`HuntToolbar`) holds the List / Analysis switch and the search field, and stays at the
+top while the rest scrolls. The search keeps the hunts whose name, or any monster's name (the ones
+behind "+X" too), has what was typed, whatever the case (`filterHunts`), in both views, and says
+"No hunts match." when none does. Each character keeps its own query while the app runs
+(`stores/huntSearches`). The map's Space doesn't count while typing there. Ctrl+F (shown at the
+field's end) focuses it and selects its text, only in the focused pane's Hunt screen and not under
+Settings; Escape clears it, and leaves it once empty. Each view keeps its own scroll: switching
+away and back, or coming back from a hunt's details, shows it where it was left.
 
 The data is `hunt-catalog`, which the server sends by itself 1–2.5 s after `authenticate` (seen
 in the recordings, on the page's socket and on ours), so the screen asks the game for nothing.
 Our socket's list is kept on its connection, also after it closes, and by the window
 (`stores/huntLists`), so the screen draws it at once when opened again. `portrait` is the index of the
 one monster the game shows as a hunt's face: the tile draws it first.
+
+### Analysis
+
+`screens/hunt/analysis/HuntAnalysis.svelte`, from the same data as the list: only the player's
+records, so only hunts with one are ranked. The bar gets a **Solo / Party** switch, which applies
+to the rankings, the chart and the selected hunt's records.
+
+- **Rankings** (`HuntRanking`): best profit per hour and best XP per hour, each scrolling on its
+  own, a row being the rank (its place among all records, also while searching), the hunt's face
+  monster, name and number. Hovering a row marks that hunt in both.
+- **Selected hunt** (`HuntSummaryPanel`): the one clicked (until then the most profitable): its
+  records, each monster with the XP it gives, the possible loot and "Open details".
+- **Chart** (`HuntChart`, plain SVG), under the rankings and as wide as both: XP/h across, gp/h up, one point per hunt. The best 5 of each
+  ranking and the selected one are drawn as their monster, the rest as dots.
+
+From 56rem of pane width the selected hunt sits left of the rankings and chart, else under them,
+so picking a hunt never moves what was clicked; the rankings stack under 30rem. The rankings have
+a fixed height, so searching or switching doesn't move the chart.
+
+Clicking a row or a point selects that hunt and, like opening the details, asks the game for the
+Cyclopedia only when none is known (the monsters' XP): at most one `cyclopedia-request` per click.
+The details' "All hunts" comes back here. Each character keeps its view, switch and selection while
+the app runs (`stores/huntAnalyses`).
 
 ## The Map screen
 
@@ -96,9 +123,8 @@ nothing is sent to the game.
 
 ### A hunt's details
 
-`huntPages.open(characterId, slotId, huntId)` opens them (from a tile; other views, such as
-Analysis, call the same) and `screens/hunt/detail/HuntDetail.svelte` draws them, from the top: a
-breadcrumb back to the list; the name and description with the records as cards beside them
+`huntPages.open(characterId, slotId, huntId)` opens them (from a tile, or from Analysis) and `screens/hunt/detail/HuntDetail.svelte` draws them, from the top: a
+breadcrumb back to the view it was opened from; the name and description with the records as cards beside them
 (`HuntRecordCards`); the difficulties (`DifficultyTabs`: choosing one shows its loot and dims the
 monsters it lacks); every monster, under its count and a legend of the resistance colours; and the
 hunt's possible loot.
@@ -112,7 +138,7 @@ first).
 
 The hunt's loot is a row of icons per rarity (both drawn by `LootBands`); hovering or focusing one
 shows a tooltip (`LootIcon`) kept inside its pane. A monster's item listed twice is drawn twice,
-as the game does. "All hunts" goes back to the list, with its search and scroll. Display only.
+as the game does. "All hunts" goes back to the list, with its search and scroll, or to Analysis. Display only.
 
 All of it is in `hunt-catalog` except the monsters' statistics and drops and the items' stats, which are
 in `cyclopedia-catalog` (a monster's `bestiaryId` is its `id` there). Its `elements` are percent
