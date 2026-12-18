@@ -49,18 +49,19 @@ only the orchestrator in the main checkout has it.
 - At the start, list those three by title only; open one issue in full only to brief its worker.
 - **A board update goes in the same step** as the call it belongs to (delegating, sending a
   correction, replying), not in a step of its own: every step reads the whole context again.
-- One comment per ticket, when its worker starts; a correction changes only the status, unless
-  the thread or branch changed.
+- One comment per ticket, when its worker starts; a correction adds none, unless the thread or
+  branch changed. A ticket the user had moved to To Review goes back to In Progress.
 - The orchestrator may create issues, change their status and comment (`save_issue`,
   `save_comment`). Deleting, sharing, merging diffs and releases are blocked in
   `.claude/settings.json`.
 - An issue's comment holds the worker's thread link and branch, so a later day picks it up.
 - A branch carries its issue's id: `fix/FAL-12-tooltip-width`.
-- Statuses: **Backlog** (being refined by the user) → **Todo** (picked for next) → **In Progress** (a worker
-  is on it) → **To Review** (the worker is done: the branch waits for the user to review and
-  test) → **Done** (merged after the user's OK), or **Canceled**. The orchestrator moves an issue
-  to In Progress when it starts the worker, to To Review on the worker's report, to Done when it
-  merges. Questions and undecided module rows are labels (`question`, `module-review`), not
+- Statuses: **Backlog** (being refined by the user) → **Todo** (picked for next) → **In Progress**
+  (being worked on, corrections and the user's testing included) → **To Review** (only when the
+  user says so) → **Done** (the user said it's ready to merge), or **Canceled**. The orchestrator
+  moves an issue to In Progress when it starts the worker and **leaves it there when the worker
+  reports**; to To Review only when the user asks; to Done, with the merge, when the user says
+  it's ready. Questions and undecided module rows are labels (`question`, `module-review`), not
   statuses.
 
 ## Models and effort
