@@ -56,7 +56,7 @@ later, below these. Display only.
 
 ## The Hunt screen
 
-So far its first view, the list of hunts (`screens/hunt/HuntList.svelte`), under the line saying
+So far its first view, the list of hunts (`screens/hunt/list/HuntList.svelte`), under the line saying
 where the character is: a grid of tiles, one per hunt in the game's order, each with
 the name, at most two monsters' outfits from the library (hover names them) and a "+X" for the
 rest, then the player's records
@@ -97,7 +97,7 @@ nothing is sent to the game.
 ### A hunt's details
 
 `huntPages.open(characterId, slotId, huntId)` opens them (from a tile; other views, such as
-Analysis, call the same) and `screens/hunt/HuntDetail.svelte` draws them, from the top: a
+Analysis, call the same) and `screens/hunt/detail/HuntDetail.svelte` draws them, from the top: a
 breadcrumb back to the list; the name and description with the records as cards beside them
 (`HuntRecordCards`); the difficulties (`DifficultyTabs`: choosing one shows its loot and dims the
 monsters it lacks); every monster, under its count and a legend of the resistance colours; and the

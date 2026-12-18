@@ -1,4 +1,4 @@
-import { filterHunts } from '@renderer/screens/hunt/filterHunts';
+import { filterHunts } from '@renderer/screens/hunt/list/filterHunts';
 import type { HuntSummary } from '@shared/views/HuntSummary';
 import { describe, expect, it } from 'vitest';
 

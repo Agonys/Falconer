@@ -1,11 +1,11 @@
 <script lang="ts">
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+  import LootBands from '@renderer/screens/hunt/loot/LootBands.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
   import type { HuntSummary } from '@shared/views/HuntSummary';
   import DifficultyTabs from './DifficultyTabs.svelte';
   import HuntMonsterCard from './HuntMonsterCard.svelte';
   import HuntRecordCards from './HuntRecordCards.svelte';
-  import LootBands from './LootBands.svelte';
   import ResistanceLegend from './ResistanceLegend.svelte';
   import { NEXT_RESISTANCE_SORT, type ResistanceSort } from './sortDamageTaken';
 

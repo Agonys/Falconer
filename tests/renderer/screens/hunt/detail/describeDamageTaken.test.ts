@@ -1,4 +1,4 @@
-import { describeDamageTaken } from '@renderer/screens/hunt/describeDamageTaken';
+import { describeDamageTaken } from '@renderer/screens/hunt/detail/describeDamageTaken';
 import { describe, expect, it } from 'vitest';
 
 describe('describeDamageTaken', () => {
