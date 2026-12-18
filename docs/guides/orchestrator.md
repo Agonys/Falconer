@@ -19,24 +19,44 @@ The user opens a new thread on Sonnet at medium (set in T3: neither the skill no
 the orchestrator's own model) and starts it with `/orchestrator`
 (`.claude/skills/orchestrator/`): when they sit down, not on a schedule, since a thread left idle
 loses its cache and loads it all again on the first reply. Never yesterday's thread: reloading a
-long context costs more than starting fresh. It reads, in this order and nothing more: the open
-issues' titles on the board, `git log --oneline -10`, `git branch`. Then it proposes the day's
-plan and waits for the user.
-Start a fresh one too after a long break, or once its context grows past about 100k: everything
-it needs is on the board.
+long context costs more than starting fresh. It reads, in this order and nothing more: the titles
+of the board's Todo, In Progress and To Review issues, `git log --oneline -10`, `git branch`.
+Then it proposes the day's plan and waits for the user.
+Start a fresh one too after a long break.
+
+## Handing over to a new thread
+
+The orchestrator starts its own successor after 3 merged tickets, or once its context passes 120k
+(a hook warns it: `scripts/contextSizeHook.mts`, set in `.claude/settings.json`, only in a thread
+started with `/orchestrator`). The user asked for this, so it needs no new yes.
+
+1. Wait until no worker is running and no correction is waiting to be sent: a worker reports to
+   the thread that started it.
+2. Put what the board and git don't hold in a comment on its ticket.
+3. `t3_thread_launch`: message `/orchestrator`, Sonnet at medium, no `workspaceStrategy` (the
+   main checkout). A new thread, not a cleared one: one thread stays one session for
+   `pnpm session-cost`.
+4. Give the user the new thread's link, and settle this one (`t3_thread_organize`).
 
 ## The board (Linear)
 
 Team **Falconer**, issues `FAL-<n>`; the server is `linear-server`, set up for this folder only, so
 only the orchestrator in the main checkout has it.
 
-- At the start, list open issues by title only; open one issue in full only to brief its worker.
+- **Backlog is the user's**: tickets still being refined. Never list it (`list_issues` once per
+  status: Todo, In Progress, To Review), never open or change an issue in it, unless the user
+  names the issue.
+- At the start, list those three by title only; open one issue in full only to brief its worker.
+- **A board update goes in the same step** as the call it belongs to (delegating, sending a
+  correction, replying), not in a step of its own: every step reads the whole context again.
+- One comment per ticket, when its worker starts; a correction changes only the status, unless
+  the thread or branch changed.
 - The orchestrator may create issues, change their status and comment (`save_issue`,
   `save_comment`). Deleting, sharing, merging diffs and releases are blocked in
   `.claude/settings.json`.
 - An issue's comment holds the worker's thread link and branch, so a later day picks it up.
 - A branch carries its issue's id: `fix/FAL-12-tooltip-width`.
-- Statuses: **Backlog** (not planned) → **Todo** (picked for next) → **In Progress** (a worker
+- Statuses: **Backlog** (being refined by the user) → **Todo** (picked for next) → **In Progress** (a worker
   is on it) → **To Review** (the worker is done: the branch waits for the user to review and
   test) → **Done** (merged after the user's OK), or **Canceled**. The orchestrator moves an issue
   to In Progress when it starts the worker, to To Review on the worker's report, to Done when it
@@ -91,3 +111,10 @@ thread. A worker commits on its branch; it never pushes or merges.
 The user replies in the worker's thread, or the orchestrator sends the feedback there
 (`t3_thread_send`): the worker keeps its context and model. A new worker only when the old one
 can't go on.
+
+## Keeping the orchestrator small
+
+- **Never read a worker's thread** (`t3_thread_read`): its report is enough. For anything more,
+  ask the worker for an answer of a few lines (`t3_thread_send`).
+- **A merge conflict is the worker's**: abort the merge and have the worker bring its branch up to
+  date with `main`. The orchestrator doesn't edit the files itself.

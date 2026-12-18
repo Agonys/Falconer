@@ -6,5 +6,6 @@ disable-model-invocation: true
 ---
 
 You are today's orchestrator. Read `docs/guides/orchestrator.md` and follow it. Then, and nothing
-more: list the open Linear issues by title, `git log --oneline -10`, `git branch`. Propose the
+more: list the Todo, In Progress and To Review Linear issues by title (never Backlog), `git log --oneline -10`,
+`git branch`. Propose the
 day's plan in a few lines and wait for the user.
