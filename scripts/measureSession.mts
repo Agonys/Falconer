@@ -1,6 +1,6 @@
 /**
- * What an agent session's first prompt cost before its first change to the repo: how many calls,
- * how many of them read, how many read docs, and the tokens it took in. Works on the lines of a
+ * What an agent session cost: the first prompt before its first change to the repo, the whole first
+ * prompt and the whole session, each as calls, reads, doc reads and the tokens taken in. Works on the lines of a
  * Claude Code transcript (`~/.claude/projects/<project>/<session>.jsonl`). Only numbers come out,
  * never transcript text. Subagents have their own files and are not added in.
  *
@@ -26,6 +26,7 @@ export interface SessionCost {
   /** Null when the first prompt never changed the repo. */
   beforeFirstChange: PhaseCost | null;
   firstPrompt: PhaseCost;
+  wholeSession: PhaseCost;
 }
 
 interface Usage {
@@ -43,6 +44,7 @@ interface ContentBlock {
 interface TranscriptEntry {
   type?: string;
   isMeta?: boolean;
+  isCompactSummary?: boolean;
   uuid?: string;
   message?: { id?: string; usage?: Usage; content?: string | ContentBlock[] };
 }
@@ -69,24 +71,33 @@ const BASH_WRITE_PATTERNS = [
 const REDIRECT_PATTERN = /(?<![\d&>=-])>>?\s*([^\s&|;)]+)/g;
 const HEREDOC_BODY_PATTERN = /<<-?\s*(['"]?)(\w+)\1[^\n]*\n[\s\S]*?\n\s*\2\b/g;
 const QUOTED_TEXT_PATTERN = /'[^']*'|"(?:[^"\\]|\\.)*"/g;
+/** User entries the harness writes by itself. */
+const HARNESS_TEXT_PATTERN = /^\s*<(task-notification|local-command-stdout)>/;
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'NotebookEdit']);
 const READ_TOOLS = new Set(['Read', 'Grep', 'Glob']);
 
 export function measureSession(lines: string[], repoRoot: string): SessionCost {
-  const { prompts, messages } = readFirstPrompt(lines);
+  const { prompts, messages, firstPromptMessages } = readTranscript(lines);
   const floorTokens = messages.length ? readNewInput(messages[0].usage) : 0;
   const firstPrompt = emptyPhase();
+  const wholeSession = emptyPhase();
   let beforeFirstChange: PhaseCost | null = null;
 
   for (const [index, message] of messages.entries()) {
-    addUsage(firstPrompt, message.usage, index === 0);
+    const isInFirstPrompt = index < firstPromptMessages;
+    addUsage(wholeSession, message.usage, index === 0);
+    if (isInFirstPrompt) addUsage(firstPrompt, message.usage, index === 0);
+
     for (const call of message.toolCalls) {
+      addCall(wholeSession, call);
+      if (!isInFirstPrompt) continue;
+
       if (!beforeFirstChange && isChange(call, repoRoot)) beforeFirstChange = { ...firstPrompt };
       addCall(firstPrompt, call);
     }
   }
 
-  return { prompts, floorTokens, beforeFirstChange, firstPrompt };
+  return { prompts, floorTokens, beforeFirstChange, firstPrompt, wholeSession };
 }
 
 function emptyPhase(): PhaseCost {
@@ -152,11 +163,16 @@ function isInsideRepo(path: string, repoRoot: string): boolean {
   return path.startsWith(`${repoRoot}/`);
 }
 
-/** Everything after the first human prompt and before the second. */
-function readFirstPrompt(lines: string[]): { prompts: number; messages: AssistantMessage[] } {
+/** Every message after the first human prompt, and how many of them came before the second. */
+function readTranscript(lines: string[]): {
+  prompts: number;
+  messages: AssistantMessage[];
+  firstPromptMessages: number;
+} {
   const order: string[] = [];
   const byId = new Map<string, AssistantMessage>();
   let prompts = 0;
+  let firstPromptMessages: number | null = null;
 
   for (const line of lines) {
     const entry = parseLine(line);
@@ -164,7 +180,7 @@ function readFirstPrompt(lines: string[]): { prompts: number; messages: Assistan
 
     if (isHumanPrompt(entry)) {
       prompts += 1;
-      if (prompts > 1) break;
+      if (prompts === 2) firstPromptMessages = order.length;
       continue;
     }
 
@@ -173,7 +189,9 @@ function readFirstPrompt(lines: string[]): { prompts: number; messages: Assistan
     collectAssistantBlock(entry, order, byId);
   }
 
-  return { prompts, messages: order.map((id) => byId.get(id) as AssistantMessage) };
+  const messages = order.map((id) => byId.get(id) as AssistantMessage);
+
+  return { prompts, messages, firstPromptMessages: firstPromptMessages ?? messages.length };
 }
 
 function collectAssistantBlock(
@@ -209,10 +227,12 @@ function parseLine(line: string): TranscriptEntry | null {
 }
 
 function isHumanPrompt(entry: TranscriptEntry): boolean {
-  if (entry.type !== 'user' || entry.isMeta) return false;
+  if (entry.type !== 'user' || entry.isMeta || entry.isCompactSummary) return false;
 
   const content = entry.message?.content;
-  if (typeof content === 'string') return content.trim().length > 0;
+  if (typeof content === 'string') {
+    return content.trim().length > 0 && !HARNESS_TEXT_PATTERN.test(content);
+  }
   if (!Array.isArray(content)) return false;
 
   return !content.some((block) => block.type === 'tool_result');

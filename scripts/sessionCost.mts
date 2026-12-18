@@ -1,5 +1,5 @@
 /**
- * What a session's first prompt cost before its first change to the repo, read from its
+ * What a session cost, above all its first prompt before the first change to the repo, read from its
  * transcript. A developer tool for measuring whether the docs and the folder layout let an agent
  * start cheaply; only numbers are printed, never what was said.
  *
@@ -55,7 +55,7 @@ function printSession(file: string): void {
   const lines = readFileSync(file, 'utf8').split('\n');
   const cost = measureSession(lines, repoRoot);
   console.log(`${file}`);
-  console.log(`human prompts in the session: ${cost.prompts} (only the first is measured)`);
+  console.log(`human prompts in the session: ${cost.prompts} (the first one is measured apart)`);
   console.log(`floor (first call's input and cache writes): ${format(cost.floorTokens)} tokens`);
   console.log('');
   console.log(
@@ -64,6 +64,7 @@ function printSession(file: string): void {
       : 'the first prompt never changed the repo',
   );
   console.log(describePhase('the whole first prompt', cost.firstPrompt));
+  console.log(describePhase('the whole session', cost.wholeSession));
 }
 
 function describePhase(label: string, phase: PhaseCost): string {

@@ -44,7 +44,8 @@ to 100 characters. Spacing rules and Tailwind-only styling:
 - Read: `Read` with `offset`/`limit` after a search; a whole file only under about 200 lines.
   Long docs: `rg -n '^#' <doc>` first.
 - Change one file with `Edit`, a new file with `Write`. Many files the same way: `sed -i`, then
-  `git diff --stat`. No `python3` heredoc edits: a miss changes nothing and says nothing.
+  `git diff --stat`. No `python3` heredoc or `perl -pi` edits: a miss changes nothing and says
+  nothing.
 - Check while working: `pnpm vitest run <file>`, `pnpm typecheck`; `pnpm check` once, before
   hand-off. Run the app only headless ([guides/running-the-app.md](docs/guides/running-the-app.md)).
 

@@ -74,18 +74,31 @@ describe('measureSession', () => {
     expect(measureSession(lines, REPO).beforeFirstChange).toBeNull();
   });
 
-  it('measures only the first human prompt', () => {
+  it('measures the first prompt apart and counts every prompt and the whole session', () => {
     const lines = [
       prompt('first'),
       call('a', 'Read', { file_path: `${REPO}/src/a.ts` }),
       prompt('second'),
       call('b', 'Edit', { file_path: `${REPO}/src/a.ts` }),
+      prompt('third'),
+      call('c', 'Read', { file_path: `${REPO}/docs/a.md` }),
     ];
     const cost = measureSession(lines, REPO);
 
-    expect(cost.prompts).toBe(2);
+    expect(cost.prompts).toBe(3);
     expect(cost.firstPrompt.calls).toBe(1);
+    expect(cost.wholeSession).toMatchObject({ calls: 3, reads: 2, docReads: 1 });
     expect(cost.beforeFirstChange).toBeNull();
+  });
+
+  it('does not take what the harness writes for a human prompt', () => {
+    const lines = [
+      prompt('go'),
+      prompt('<task-notification>done</task-notification>'),
+      JSON.stringify({ type: 'user', isCompactSummary: true, message: { content: 'summary' } }),
+    ];
+
+    expect(measureSession(lines, REPO).prompts).toBe(1);
   });
 
   it('counts a message once when its blocks are on several lines', () => {

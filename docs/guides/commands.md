@@ -32,9 +32,9 @@ working, in order of cost: `pnpm vitest run <file>` (about 1 s), `pnpm typecheck
 
 ## Measuring
 
-- `pnpm session-cost --list | <session id>`: what a Claude Code session's first prompt cost before
-  its first change to the repo: calls, reads, docs read, tokens
-  ([optimization-plan.md](../optimization-plan.md)).
+- `pnpm session-cost --list | <session id>`: what a Claude Code session cost, the first prompt before
+  its first change to the repo, the whole first prompt and the whole session: calls, reads, docs read,
+  tokens ([optimization-plan.md](../optimization-plan.md)).
 
 ## Packaging and releases (ask the user first)
 
