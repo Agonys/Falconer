@@ -1,9 +1,9 @@
-import { describeDamageTaken } from '@renderer/screens/hunt/describeDamageTaken';
+import { describeDamageTaken } from '@renderer/screens/hunt/detail/describeDamageTaken';
 import {
   NEXT_RESISTANCE_SORT,
   type ResistanceSort,
   sortDamageTaken,
-} from '@renderer/screens/hunt/sortDamageTaken';
+} from '@renderer/screens/hunt/detail/sortDamageTaken';
 import { describe, expect, it } from 'vitest';
 
 const taken = describeDamageTaken({ fire: 75, energy: -5 });

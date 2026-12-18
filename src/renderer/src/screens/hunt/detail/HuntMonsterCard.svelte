@@ -5,10 +5,10 @@
   import Skull from '@lucide/svelte/icons/skull';
   import GameIcon from '@renderer/components/GameIcon.svelte';
   import { outfitIconUrl } from '@renderer/library/iconUrls';
+  import LootBands from '@renderer/screens/hunt/loot/LootBands.svelte';
   import type { MonsterStats } from '@shared/views/Cyclopedia';
   import type { HuntMonster } from '@shared/views/HuntSummary';
   import { describeDamageTaken } from './describeDamageTaken';
-  import LootBands from './LootBands.svelte';
   import MonsterPanel from './MonsterPanel.svelte';
   import { type ResistanceSort, sortDamageTaken } from './sortDamageTaken';
 

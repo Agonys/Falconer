@@ -3,8 +3,8 @@
   import { huntPages } from '@renderer/stores/huntPages.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
-  import HuntDetail from './hunt/HuntDetail.svelte';
-  import HuntList from './hunt/HuntList.svelte';
+  import HuntDetail from './detail/HuntDetail.svelte';
+  import HuntList from './list/HuntList.svelte';
 
   interface Props {
     character: Character;

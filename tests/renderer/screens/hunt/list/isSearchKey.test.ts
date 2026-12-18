@@ -1,4 +1,4 @@
-import { isSearchKey } from '@renderer/screens/hunt/isSearchKey';
+import { isSearchKey } from '@renderer/screens/hunt/list/isSearchKey';
 import { describe, expect, it } from 'vitest';
 
 const CTRL_F = { code: 'KeyF', ctrlKey: true, altKey: false, shiftKey: false, metaKey: false };

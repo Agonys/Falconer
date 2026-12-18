@@ -1,4 +1,4 @@
-import { pickTileMonsters } from '@renderer/screens/hunt/pickTileMonsters';
+import { pickTileMonsters } from '@renderer/screens/hunt/list/pickTileMonsters';
 import { describe, expect, it } from 'vitest';
 
 function hunt(names: string[], portraitIndex = 0) {

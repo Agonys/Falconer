@@ -4,7 +4,7 @@
   import type { Character } from '@renderer/types/character';
   import type { ViewDefinition } from '@renderer/types/view';
   import CharacterScreen from './character/CharacterScreen.svelte';
-  import HuntScreen from './HuntScreen.svelte';
+  import HuntScreen from './hunt/HuntScreen.svelte';
   import { isCharacterLoaded } from './loading/isCharacterLoaded';
   import LoadingPanel from './loading/LoadingPanel.svelte';
   import MapScreen from './map/MapScreen.svelte';

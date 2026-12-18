@@ -1,4 +1,4 @@
-import { groupLoot } from '@renderer/screens/hunt/groupLoot';
+import { groupLoot } from '@renderer/screens/hunt/loot/groupLoot';
 import { describe, expect, it } from 'vitest';
 
 describe('groupLoot', () => {
