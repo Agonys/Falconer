@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LocateFixed from '@lucide/svelte/icons/locate-fixed';
   import Minus from '@lucide/svelte/icons/minus';
   import Plus from '@lucide/svelte/icons/plus';
   import {
@@ -6,11 +7,12 @@
     isOwnConnectionOpen,
     ownConnections,
   } from '@renderer/stores/ownConnections.svelte';
+  import { settingsStore } from '@renderer/stores/settings.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
   import { Logger } from '@renderer/utils/Logger';
   import type { MapCreature, MapTerrain } from '@shared/views/SlotMap';
-  import { CreatureMotions } from './CreatureMotions';
+  import { CreatureMotions, type Point } from './CreatureMotions';
   import {
     drawMap,
     FLOOR_CHANGE_COLOR,
@@ -19,6 +21,8 @@
     OTHER_PLAYER_COLOR,
     VOCATION_COLORS,
   } from './drawMap';
+  import { isCameraKey } from './isCameraKey';
+  import { MapCamera } from './MapCamera';
 
   interface Props {
     character: Character;
@@ -30,6 +34,8 @@
   const MAX_CELL_SIZE = 40;
   const DEFAULT_CELL_SIZE = 14;
   const ZOOM_STEP = 1.2;
+  /** A press that moves less than this is a click, not a drag. */
+  const DRAG_START_PX = 3;
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
   const own = $derived(slotId ? ownConnections.statuses[slotId] : undefined);
@@ -43,12 +49,20 @@
   let canvas = $state<HTMLCanvasElement>();
   let context: CanvasRenderingContext2D | null = null;
   const motions = new CreatureMotions();
+  const camera = new MapCamera();
+  /** The camera's state as drawn last, for the indicator. */
+  let isAttached = $state(true);
+  /** The tile drawn in the middle last: where a drag starts from. */
+  let drawnCenter: Point = { x: 0, y: 0 };
+  /** The mouse button held on the map, and what was in the middle when it went down. */
+  let press = $state.raw<{ x: number; y: number; center: Point; isDrag: boolean } | null>(null);
 
   // Only while this screen is open: what our socket for this slot knows now, then its changes.
   $effect(() => {
     const id = slotId;
     if (!id) return;
 
+    camera.attach();
     let isOpen = true;
     window.falconer
       .invoke('game-views:map', { slotId: id })
@@ -122,21 +136,24 @@
       frame = 0;
       if (!context) return;
 
+      isAttached = camera.isAttached;
       const now = performance.now();
       const positionOf = (creature: MapCreature) => motions.positionOf(creature, now);
-      const center = self
-        ? positionOf(self)
-        : {
-            x: floor ? floor.minX + floor.width / 2 : 0,
-            y: floor ? floor.minY + floor.height / 2 : 0,
-          };
+      drawnCenter = camera.centerOn(
+        self
+          ? positionOf(self)
+          : {
+              x: floor ? floor.minX + floor.width / 2 : 0,
+              y: floor ? floor.minY + floor.height / 2 : 0,
+            },
+      );
       drawMap(
         context,
         width,
         height,
         floor,
         creatures,
-        { centerX: center.x, centerY: center.y, cellSize },
+        { centerX: drawnCenter.x, centerY: drawnCenter.y, cellSize },
         positionOf,
       );
       if (motions.isMoving(now)) requestDraw();
@@ -154,6 +171,49 @@
     cellSize = Math.min(MAX_CELL_SIZE, Math.max(MIN_CELL_SIZE, cellSize * factor));
   }
 
+  // A spot dragged to means nothing on another terrain: follow the player there.
+  const terrainId = $derived(terrain?.terrainId);
+  $effect(() => {
+    void terrainId;
+    camera.attach();
+    requestDraw();
+  });
+
+  function startPress(event: PointerEvent): void {
+    if (event.button !== 0 || !terrain) return;
+
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    press = { x: event.clientX, y: event.clientY, center: drawnCenter, isDrag: false };
+  }
+
+  function dragMap(event: PointerEvent): void {
+    if (!press) return;
+
+    const movedX = event.clientX - press.x;
+    const movedY = event.clientY - press.y;
+    if (!press.isDrag && Math.hypot(movedX, movedY) < DRAG_START_PX) return;
+    if (!press.isDrag) press = { ...press, isDrag: true };
+
+    camera.drag(press.center, movedX, movedY, cellSize);
+    requestDraw();
+  }
+
+  function endPress(): void {
+    press = null;
+  }
+
+  /** Space follows the player again, on the focused pane's map only. */
+  function attachBySpace(event: KeyboardEvent): void {
+    if (workspace.selectedSlotId !== slotId || settingsStore.isOpen) return;
+    if (!isCameraKey(event)) return;
+
+    // Also keeps a focused button from being pressed, and the screen from scrolling.
+    event.preventDefault();
+    press = null;
+    camera.attach();
+    requestDraw();
+  }
+
   // Not passive: the wheel zooms the map instead of scrolling the screen.
   $effect(() => {
     if (!canvas) return;
@@ -168,6 +228,8 @@
     return () => target.removeEventListener('wheel', zoomByWheel);
   });
 </script>
+
+<svelte:window onkeydown={attachBySpace} />
 
 <div class="flex min-h-0 flex-1 flex-col gap-2">
   <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
@@ -203,7 +265,11 @@
   >
     <canvas
       bind:this={canvas}
-      class="absolute inset-0 size-full"
+      class={['absolute inset-0 size-full', press?.isDrag ? 'cursor-grabbing' : 'cursor-grab']}
+      onpointerdown={startPress}
+      onpointermove={dragMap}
+      onpointerup={endPress}
+      onlostpointercapture={endPress}
       aria-label="Map of {character.name}'s surroundings"
     ></canvas>
 
@@ -236,6 +302,14 @@
             </button>
           {/if}
         </div>
+      </div>
+    {/if}
+
+    {#if terrain && self && isAttached}
+      <div
+        class="pointer-events-none absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-line bg-surface-raised/80 px-2 py-0.5 text-[11px] whitespace-nowrap text-ink-muted"
+      >
+        <LocateFixed size={12} aria-hidden="true" />Following
       </div>
     {/if}
 

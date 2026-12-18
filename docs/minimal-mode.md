@@ -47,3 +47,10 @@ holes are yellow, as on the game's minimap: the appearances with automap colour 
 game's own appearances file at runtime (`readFloorChanges`; checked against every floor change in
 the recordings). Creatures glide on the window's own clock (`CreatureMotions`), since their
 batches come late.
+
+The camera (`MapCamera`) follows the player, and does so when the screen opens. Dragging the map
+detaches it (a "Following" mark at the bottom shows while attached): the view stays where it was
+dragged (still showing the player's floor) until Space
+attaches it again, or another terrain or character comes. Space counts only for the focused pane's
+map, not while typing or under Settings, and it never presses a focused button. Display only:
+nothing is sent to the game.
