@@ -66,4 +66,29 @@ describe('CharacterReporter', () => {
 
     expect(returns).toEqual([[state.huntReturn, 'Sekional', 'Rat Cellars']]);
   });
+
+  it('tells your own "Leave hunt" when the countdown answers it', () => {
+    reporter.followSession()(playing(90));
+    reporter.askedToLeave();
+    vi.advanceTimersByTime(300);
+    reporter.leavePending();
+
+    expect(returns).toEqual([
+      [
+        { reason: 'youLeft', name: 'Sekional', text: 'Leave hunt, asked here', count: 1 },
+        'Sekional',
+        null,
+      ],
+    ]);
+  });
+
+  it("says nothing of a countdown the player didn't ask for here", () => {
+    reporter.followSession()(playing(90));
+    reporter.leavePending();
+    reporter.askedToLeave();
+    vi.advanceTimersByTime(3001);
+    reporter.leavePending();
+
+    expect(returns).toEqual([]);
+  });
 });

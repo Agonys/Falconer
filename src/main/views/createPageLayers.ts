@@ -7,6 +7,8 @@ import type { GameLibrary } from '@main/library/GameLibrary';
 import { Logger } from '@main/logging/Logger';
 import type { CustomSounds } from '@main/notifications/CustomSounds';
 import {
+  clockTime,
+  HUNT_RETURN_TITLE,
   HuntReturnNotices,
   type HuntReturnNotification,
 } from '@main/notifications/HuntReturnNotices';
@@ -112,8 +114,8 @@ export function createPageLayers(
 
     Logger.info('test notification asked for in Settings');
     notifyHuntReturn({
-      title: 'Heading back to the city',
-      body: 'Out of capacity — heading back to the city. · Test',
+      title: HUNT_RETURN_TITLE,
+      body: `Test is out of capacity\n${clockTime(new Date())}`,
       slotId: '1',
       eventId: 'capacity',
     });
@@ -148,8 +150,7 @@ export function createPageLayers(
         },
         onAccount: (account) => send('game-views:account', { slotId, account }),
         onPortrait: (portrait) => send('game-views:portrait', { slotId, portrait }),
-        onHuntReturn: (line, characterName, huntName) =>
-          huntReturnNotices.add(slotId, characterName, line, huntName),
+        onHuntReturn: (line, characterName) => huntReturnNotices.add(slotId, characterName, line),
         libraryPathOf: (url) => library.pathOf(url),
         keepLibraryFile: (path, bytes) => library.keepFromPage(path, bytes),
         getTweaksState: () => ({
@@ -185,8 +186,8 @@ export function createPageLayers(
       ownCharacters.set(slotId, character);
       showCharacter(slotId);
     },
-    onHuntReturn: (slotId, line, characterName, huntName) =>
-      huntReturnNotices.add(slotId, characterName, line, huntName),
+    onHuntReturn: (slotId, line, characterName) =>
+      huntReturnNotices.add(slotId, characterName, line),
     onMapTerrain: (slotId, terrain) => send('game-views:map-terrain', { slotId, terrain }),
     onMapCreatures: (slotId, creatures) => send('game-views:map-creatures', { slotId, creatures }),
     onTwitchWanted: (slotId, isWanted) => twitchPlayers.setOpen(slotId, isWanted),

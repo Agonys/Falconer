@@ -44,8 +44,9 @@ describe('notificationEventFor', () => {
     { reason: 'capacity', event: 'capacity' },
     { reason: 'left', event: 'partyMemberLeft' },
     { reason: 'died', event: 'died' },
-    { reason: 'gold', event: null },
-    { reason: 'routed', event: null },
+    { reason: 'gold', event: 'gold' },
+    { reason: 'youLeft', event: 'youLeft' },
+    { reason: 'heading somewhere', event: null },
   ])('makes $reason $event', ({ reason, event }) => {
     expect(notificationEventFor(reason)).toBe(event);
   });
@@ -55,5 +56,12 @@ describe('soundName', () => {
   it("shows a built-in sound's file and a custom one's chosen name", () => {
     expect(soundName({ kind: 'built-in', id: 'information-block' })).toBe('information-block.ogg');
     expect(soundName({ kind: 'custom', file: 'died-1.ogg', name: 'alarm.mp3' })).toBe('alarm.mp3');
+  });
+});
+
+describe('DEFAULT_NOTIFICATIONS', () => {
+  it('turns on only the returns that were on before the rest had their own switch', () => {
+    const on = Object.entries(DEFAULT_NOTIFICATIONS.events).filter(([, event]) => event.isOn);
+    expect(on.map(([id]) => id).sort()).toEqual(['capacity', 'died', 'partyMemberLeft']);
   });
 });

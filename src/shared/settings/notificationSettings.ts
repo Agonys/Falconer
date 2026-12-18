@@ -1,21 +1,73 @@
 /** Settings → Notifications: what happens in the background, its sound and its volume. */
 
-/** The events, in the page's order: what a player away from the game wants to know. */
+/**
+ * The events, in the page's order: each reason a character heads back to the city
+ * (`reason`, as `core/messages/huntReturns.ts` reads it), with its own switch and sound.
+ */
 export const NOTIFICATION_EVENTS = [
   {
     id: 'capacity',
+    reason: 'capacity',
     label: 'Out of capacity',
-    description: 'A character can carry no more and heads back to the city.',
-  },
-  {
-    id: 'partyMemberLeft',
-    label: 'Party member left the hunt',
-    description: 'Someone leaves the hunt, and the party heads back to the city.',
+    description: 'A character can carry no more loot, and the party heads back.',
+    isOnByDefault: true,
   },
   {
     id: 'died',
+    reason: 'died',
     label: 'Death',
-    description: 'A character of yours, or a party member, died.',
+    description: 'A character of yours, or a party member, died in the hunt.',
+    isOnByDefault: true,
+  },
+  {
+    id: 'gold',
+    reason: 'gold',
+    label: 'Gold nearly out',
+    description: 'A character is nearly out of gold and heads back before the purse is empty.',
+    isOnByDefault: false,
+  },
+  {
+    id: 'stamina',
+    reason: 'stamina',
+    label: 'Out of stamina',
+    description: 'A character has no stamina left to hunt. It refills while not hunting.',
+    isOnByDefault: false,
+  },
+  {
+    id: 'loggedOut',
+    reason: 'loggedOut',
+    label: 'Left the world',
+    description: 'A party member logged off or lost the connection.',
+    isOnByDefault: false,
+  },
+  {
+    id: 'removed',
+    reason: 'removed',
+    label: 'Removed from the party',
+    description: 'One of your characters was removed from the party.',
+    isOnByDefault: false,
+  },
+  {
+    id: 'routed',
+    reason: 'routed',
+    label: 'Hunt route ended',
+    description: 'The hunt route reached its end, and the party heads back.',
+    isOnByDefault: false,
+  },
+  {
+    id: 'youLeft',
+    reason: 'youLeft',
+    label: 'You left the hunt',
+    description: 'You clicked "Leave hunt" on one of your characters.',
+    isOnByDefault: false,
+  },
+  {
+    id: 'partyMemberLeft',
+    reason: 'left',
+    label: 'Party left the hunt',
+    description:
+      'The party heads back with no reason given: usually a member who is not yours left.',
+    isOnByDefault: true,
   },
 ] as const;
 
@@ -57,15 +109,17 @@ export const SOUND_EXTENSIONS = ['ogg', 'mp3', 'wav', 'flac', 'opus'] as const;
 /** A notification sound is short; anything bigger is a mistake. */
 export const MAX_SOUND_BYTES = 5 * 1024 * 1024;
 
-const DEFAULT_EVENT: NotificationEventSettings = {
-  isOn: true,
-  volume: 100,
-  sound: { kind: 'built-in', id: 'information-block' },
-};
+const DEFAULT_VOLUME = 100;
+const DEFAULT_SOUND: SoundChoice = { kind: 'built-in', id: 'information-block' };
 
 export const DEFAULT_NOTIFICATIONS: NotificationSettings = {
   masterVolume: 70,
-  events: { capacity: DEFAULT_EVENT, partyMemberLeft: DEFAULT_EVENT, died: DEFAULT_EVENT },
+  events: Object.fromEntries(
+    NOTIFICATION_EVENTS.map(({ id, isOnByDefault }) => [
+      id,
+      { isOn: isOnByDefault, volume: DEFAULT_VOLUME, sound: DEFAULT_SOUND },
+    ]),
+  ) as Record<NotificationEventId, NotificationEventSettings>,
 };
 
 /** The names the app gives copied sounds: `capacity-1765601234567.ogg`. */
@@ -120,12 +174,12 @@ export function sanitizeNotificationSettings(stored: unknown): NotificationSetti
   const storedEvents = Object(events) as Record<string, unknown>;
   const sanitized = { ...DEFAULT_NOTIFICATIONS.events };
 
-  for (const { id } of NOTIFICATION_EVENTS) {
+  for (const { id, isOnByDefault } of NOTIFICATION_EVENTS) {
     const { isOn, volume, sound } = Object(storedEvents[id]) as Record<string, unknown>;
     sanitized[id] = {
-      isOn: typeof isOn === 'boolean' ? isOn : DEFAULT_EVENT.isOn,
-      volume: isVolume(volume) ? volume : DEFAULT_EVENT.volume,
-      sound: isSoundChoice(sound) ? sound : DEFAULT_EVENT.sound,
+      isOn: typeof isOn === 'boolean' ? isOn : isOnByDefault,
+      volume: isVolume(volume) ? volume : DEFAULT_VOLUME,
+      sound: isSoundChoice(sound) ? sound : DEFAULT_SOUND,
     };
   }
 
@@ -147,8 +201,5 @@ export function soundName(sound: SoundChoice): string {
 
 /** Which event a "heading back to the city" line is, if any (core/messages/huntReturns.ts). */
 export function notificationEventFor(reason: string): NotificationEventId | null {
-  if (reason === 'capacity') return 'capacity';
-  if (reason === 'left') return 'partyMemberLeft';
-  if (reason === 'died') return 'died';
-  return null;
+  return NOTIFICATION_EVENTS.find((event) => event.reason === reason)?.id ?? null;
 }

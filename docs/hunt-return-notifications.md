@@ -9,26 +9,40 @@ A system notification when a character heads back to the city from a hunt.
   world — …", "Gold is nearly out — …", "Out of stamina — …", "The hunt route stops here, …",
   "You were removed from the party — …" (`core/messages/huntReturns.ts`). A line that names nobody
   is read by its text when it comes without a template. It comes when the return starts (the
-  `hunt-leave-pending` countdown, 5 s), for everyone. Nothing is sent to the game, nothing runs in
-  the page.
+  `hunt-leave-pending` countdown, 5 s). Nothing is sent to the game, nothing runs in the page.
+- **Who gets which line** (recorded 2026-12-15 to 12-17, parties of four of your own): each line
+  goes to one member, not to everyone. "Sekional died" went to Griceus, not to Sekional. "Out of
+  capacity" goes to one member, the others get "{name} is leaving the hunt" with the names shuffled
+  between them, so they say nothing about who. The one who clicks "Leave hunt" gets no line at
+  all, only the countdown: main sees the page send `leave-hunt`, and the countdown that answers it
+  within 3 s is a return of its own, `youLeft` (`main/game/CharacterReporter.ts`). A party member
+  who isn't yours leaving that way is seen only as the others' leaving lines.
 - **Not the hunt report:** `hunt-report` didn't come on a return without premium (tried
   2026-12-13: a party of four left, four `hunt-leave-pending`, no report).
-- **One notification for a party of your own characters**
-  (`main/notifications/HuntReturnNotices.ts`): the first line starts a 3 s wait; lines are kept in
-  a `Map` by reason and who it's about, so the same death heard in four views is one entry. A line
-  without a name is about the character who got it ("Agonys: Out of capacity — …"). Someone
-  "leaving the hunt" is dropped when another line says why. Then one notification, the lines with
-  the hunt's name; a click brings the window forward. "The hunt route stops here" says nothing.
+- **One notification per return** (`main/notifications/HuntReturnNotices.ts`): the first line
+  starts a 3 s wait; lines are kept in a `Map` by reason and who it's about, so the same death
+  heard in four views is one entry. A line without a name is about the character who got it.
+  Every "leaving the hunt" line is dropped when another line says why, even one turned off; the
+  reasons left decide, each by its own switch. Then one notification, titled "Returning to city",
+  its body the reason and who caused it ("Agonys is out of capacity", "Griceus left the hunt";
+  leaving lines alone: "The party left the hunt", naming nobody; the route's end once: "The hunt
+  route ended") and the time the return started on the last line, since the system can say "just
+  now" long after. No hunt name. A click brings the window forward. The same reason about the
+  same character within 15 s (`REPEAT_MS`) is dropped: auto-loot tries once more as the character
+  arrives in the city, and the server says "Out of capacity" again with a new countdown (recorded
+  2026-12-18, 5.1 s after the first).
 - **Debugging:** `game view N: message hunt-leave-pending` (and `hunt-report`, `player-died`)
   logs what arrives; `heading back` when a return line is read; `hunt return notice: N gathered,
-  M shown` when the queue empties. At `debug` (only from source): why a line was skipped, a frame
-  that decodes to no message, and that the system showed the notification.
-  Settings → Dev mode → Test notification shows a sample "Out of capacity" with its sound, past
-  the gathering; nothing while "Out of capacity" is off.
+  M shown` with the causes when the queue empties. At `debug` (only from source): a frame that
+  decodes to no message, and that the system showed the notification. Settings → Dev mode → Test
+  notification shows a sample "Test is out of capacity" with its sound, past the gathering;
+  nothing while "Out of capacity" is off.
 - **Settings → Notifications** (`shared/settings/notificationSettings.ts`, in settings.json's
-  `notifications`): for now three events, the ones that aren't the player's doing: Out of
-  capacity (`capacity`), Party member left the hunt (`left`), Death (`died`). Other returns
-  (gold, stamina, the route…) notify nothing. Each event has a switch, its own volume, a preview
+  `notifications`): one event per reason (`NOTIFICATION_EVENTS`, each with its `reason`): Out
+  of capacity, Death, Gold nearly out, Out of stamina, Left the world, Removed from the party, Hunt
+  route ended, You left the hunt (`youLeft`) and Party left the hunt (`left`, id
+  `partyMemberLeft`). On by default: capacity, death, party left, the three there were before;
+  the rest start off. Each event has a switch, its own volume, a preview
   and its sound; a master volume multiplies them all (`soundVolume`: master × own, linear).
 - **Sounds:** the app's (`information-block.ogg`, "Information_Block" from akx/Notifications,
   CC0 or CC BY 3.0, credited in `renderer/src/assets/sounds/CREDITS.md`) or the player's own: the

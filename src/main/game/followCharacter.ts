@@ -44,6 +44,7 @@ export function followCharacter(
     onEntry: (source) => {
       // Prototype: what the game sends around a hunt's end, to see the real shapes and timing.
       source.onMessage((message) => {
+        if (message.type === 'hunt-leave-pending') reporter.leavePending();
         if (!WATCHED_TYPES.test(message.type)) return;
 
         const { type, report, ...fields } = message;
@@ -57,8 +58,10 @@ export function followCharacter(
       return new GameSession(source, reporter.followSession());
     },
     onExit: () => reporter.leave(),
-    onDecoded: (isSent, message) =>
-      MessageRecorder.record(name, isSent ? 'sent' : 'received', message),
+    onDecoded: (isSent, message) => {
+      if (isSent && message.type === 'leave-hunt') reporter.askedToLeave();
+      MessageRecorder.record(name, isSent ? 'sent' : 'received', message);
+    },
   });
   page.on('did-navigate', () => tap.leave('the page navigated'));
 }

@@ -132,7 +132,7 @@ export interface HuntTally {
 
 /** The last "… heading back to the city" line the server sent. */
 export interface HuntReturn {
-  /** `capacity`, `died`, `left`, `loggedOut`, `gold`, `stamina`, `routed`, `removed`. */
+  /** `capacity`, `died`, `left`, `loggedOut`, `gold`, `stamina`, `routed`, `removed`; `youLeft`: the player's own "Leave hunt" (main's `CharacterReporter`). */
   reason: string;
   /** Who it's about; null: the character who got it. */
   name: string | null;

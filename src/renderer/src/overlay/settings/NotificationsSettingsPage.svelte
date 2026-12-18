@@ -79,9 +79,10 @@
     {@const current = settings.events[event.id]}
     {@const shownVolume = dragged?.eventId === event.id ? dragged.volume : current.volume}
     <div class="flex items-center gap-3 px-4 py-3">
-      <div class="min-w-0 flex-1" title={event.description}>
+      <div class="min-w-0 flex-1">
         <h4 class="text-[13px] font-semibold">{event.label}</h4>
-        <p class="mt-[3px] truncate font-mono text-xs text-ink-muted">
+        <p class="mt-[3px] text-xs text-ink-muted">{event.description}</p>
+        <p class="mt-[7px] truncate font-mono text-xs text-ink-muted">
           {soundName(current.sound)}
         </p>
       </div>

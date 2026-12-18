@@ -4,6 +4,8 @@ import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import { toInGameCharacter } from './toInGameCharacter';
 
 const MIN_REPORT_INTERVAL_MS = 250;
+/** The game answers "leave hunt" with its countdown within a moment; a later one is not ours. */
+const LEAVE_ANSWER_MS = 3000;
 
 export type CharacterListener = (character: InGameCharacter | null) => void;
 /** Each "… heading back to the city" line, with who got it and the hunt they were on. */
@@ -46,6 +48,8 @@ export class CharacterReporter {
   private lastMessage = 'null';
   private lastSentAt = 0;
   private trailing: NodeJS.Timeout | null = null;
+  private leaveAskedAt = 0;
+  private leaves = 0;
 
   constructor(
     private readonly name: string,
@@ -74,6 +78,33 @@ export class CharacterReporter {
         this.onHuntReturn(lastReturn, state.player.name, huntName);
       }
     };
+  }
+
+  /** The player clicked "Leave hunt" here (the page sent `leave-hunt`). */
+  askedToLeave(): void {
+    this.leaveAskedAt = Date.now();
+  }
+
+  /**
+   * The countdown to the city started (`hunt-leave-pending`). Right after the player asked, it is
+   * their own leave: the server tells the one who leaves no line, so this is the only word of it.
+   */
+  leavePending(): void {
+    const character = this.lastSent;
+    const isAnswer = Date.now() - this.leaveAskedAt <= LEAVE_ANSWER_MS;
+    this.leaveAskedAt = 0;
+    if (!character || !isAnswer) return;
+
+    this.leaves += 1;
+    const line: HuntReturn = {
+      reason: 'youLeft',
+      name: character.name,
+      text: 'Leave hunt, asked here',
+      count: this.leaves,
+    };
+    const huntName = character.huntName ?? null;
+    Logger.info(`${this.name}: heading back`, { ...line, character: character.name, huntName });
+    this.onHuntReturn(line, character.name, huntName);
   }
 
   /** The entry ended: nobody in the game here. */
