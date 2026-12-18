@@ -27,6 +27,14 @@ document for the area you work on. Keep `docs/` up to date when a decision chang
   commit: feature → minor, tweak, fix, docs or a refactor with no change in behaviour → patch,
   big restructure → major.
 
+## Replies
+
+- Lead with the result, in plain words. No recap of the request or the diff.
+- Between tool calls, at most one short line, and only when something changes the plan.
+- Final message: what changed, what wasn't checked, what the user must do. A few lines.
+- Tables and headings only to compare numbers.
+- Never cut: failures, skipped steps, assumptions, choices left to the user.
+
 ## Code style
 
 Biome formats and lints. Beyond that: full descriptive names, small functions, early returns, one
