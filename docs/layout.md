@@ -70,7 +70,10 @@ pane at a time has the **focus**: a coloured frame, and the same colour on its t
   behind. A tile drag or an Alt swap meanwhile shows in the layout it goes back to.
 - **Ctrl+R** loads the selected tile's game page again (the physical key counts). Nothing while
   an Insight page is open, since no tile is selected then.
-- Like F1–F4, these work wherever the keyboard is (game views and the overlay pass them on), but
+- **Ctrl+F** focuses the hunt search of the focused pane, when it shows the Hunt screen
+  ([minimal-mode.md](minimal-mode.md)). The window alone reads it: a game page keeps its own Ctrl+F.
+- Like F1–F4, Ctrl+R and the full-size keys work wherever the keyboard is (game views and the
+  overlay pass them on), but
   not while Settings is open. One shared function reads them (`readShellShortcut`). The game
   itself uses none of them. Ctrl+5 (Multiview's Live page) has no counterpart yet.
 

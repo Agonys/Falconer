@@ -63,6 +63,13 @@ rest, then the player's records
 (`bests.solo`, and `bests.party` when there is one: XP/h and gp/h, a loss in red). Nothing is
 clickable yet.
 
+A search field above the tiles stays at the top while they scroll. It keeps the hunts whose name,
+or any monster's name (the ones behind "+X" too), has what was typed, whatever the case
+(`filterHunts`), and says "No hunts match." when none does. Each character keeps its own query
+while the app runs (`stores/huntSearches`). The map's Space doesn't count while typing there.
+Ctrl+F (shown at the field's end) focuses it and selects its text, only in the focused pane's Hunt
+screen and not under Settings; Escape clears it, and leaves it once empty.
+
 The data is `hunt-catalog`, which the server sends by itself 1–2.5 s after `authenticate` (seen
 in the recordings, on the page's socket and on ours), so the screen asks the game for nothing.
 Our socket's list is kept on its connection, also after it closes, and by the window
