@@ -26,7 +26,7 @@ Start a fresh one too after a long break.
 
 ## Handing over to a new thread
 
-The orchestrator starts its own successor after 3 merged tickets, or once its context passes 120k
+The orchestrator starts its own successor after 3 merged tickets, or once its context passes 150k
 (a hook warns it: `scripts/contextSizeHook.mts`, set in `.claude/settings.json`, only in a thread
 started with `/orchestrator`). The user asked for this, so it needs no new yes.
 

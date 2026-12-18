@@ -41,7 +41,7 @@ working, in order of cost: `pnpm vitest run <file>` (about 1 s), `pnpm typecheck
 - `scripts/modelChoiceHook.mts`: not run by hand; Claude Code runs it before every agent start and
   blocks a model or effort outside the list ([orchestrator.md](orchestrator.md)).
 - `scripts/contextSizeHook.mts`: not run by hand; Claude Code runs it on every message and warns
-  an orchestrator thread whose context is past 120k, so it hands over to a new one ([orchestrator.md](orchestrator.md)).
+  an orchestrator thread whose context is past 150k, so it hands over to a new one ([orchestrator.md](orchestrator.md)).
 
 ## Packaging and releases (ask the user first)
 

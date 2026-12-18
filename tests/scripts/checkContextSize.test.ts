@@ -14,7 +14,7 @@ function reply(cacheReadTokens: number, isSidechain = false): string {
 
 describe('checkContextSize', () => {
   it('warns a large orchestrator thread with its size', () => {
-    expect(checkContextSize([START, reply(150_000)])).toContain('150k');
+    expect(checkContextSize([START, reply(170_000)])).toContain('170k');
   });
 
   it('says nothing while the orchestrator is small', () => {
@@ -30,8 +30,8 @@ describe('checkContextSize', () => {
   });
 
   it('leaves out subagent replies and messages with no usage', () => {
-    const lines = [START, reply(150_000), reply(30_000, true), reply(-2)];
+    const lines = [START, reply(170_000), reply(30_000, true), reply(-2)];
 
-    expect(checkContextSize(lines)).toContain('150k');
+    expect(checkContextSize(lines)).toContain('170k');
   });
 });

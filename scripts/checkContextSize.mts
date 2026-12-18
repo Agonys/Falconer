@@ -3,7 +3,7 @@
  * the orchestrator when it was started with `/orchestrator`; workers and other sessions get nothing.
  * Works on the lines of a Claude Code transcript. Read by scripts/contextSizeHook.mts.
  */
-const WARNING_TOKENS = 120_000;
+const WARNING_TOKENS = 150_000;
 const ORCHESTRATOR_COMMAND = '<command-name>/orchestrator</command-name>';
 
 interface Usage {
