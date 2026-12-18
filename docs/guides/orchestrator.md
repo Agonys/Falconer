@@ -8,18 +8,20 @@ Short workers and a thin orchestrator keep every context small.
 ## Roles
 
 - **Orchestrator**: one thread a day, on Sonnet at medium. Reads the board and the docs, writes
-  briefs, starts one worker at a time, tells the user what is ready. Doesn't implement, except a
-  trivial edit that costs less than a worker's start.
+  briefs, starts workers (at most two at once), tells the user what is ready. Doesn't
+  implement, except a trivial edit that costs less than a worker's start.
 - **Worker**: one task, one branch. Investigates, changes, tests, commits on its branch, reports.
 - **User**: reviews every change, tests in the game, decides what is done, merges.
 
 ## Starting the day
 
-The user starts it, in a new thread, with `/orchestrator` (`.claude/skills/orchestrator/`): when
-they sit down, not on a schedule, since a thread left idle loses its cache and loads it all again
-on the first reply. Never yesterday's thread: reloading a long context costs more than starting
-fresh. It reads, in this order and nothing more: the open issues' titles on the board,
-`git log --oneline -10`, `git branch`. Then it proposes the day's plan and waits for the user.
+The user opens a new thread on Sonnet at medium (set in T3: neither the skill nor the hook picks
+the orchestrator's own model) and starts it with `/orchestrator`
+(`.claude/skills/orchestrator/`): when they sit down, not on a schedule, since a thread left idle
+loses its cache and loads it all again on the first reply. Never yesterday's thread: reloading a
+long context costs more than starting fresh. It reads, in this order and nothing more: the open
+issues' titles on the board, `git log --oneline -10`, `git branch`. Then it proposes the day's
+plan and waits for the user.
 Start a fresh one too after a long break, or once its context grows past about 100k: everything
 it needs is on the board.
 
@@ -53,15 +55,22 @@ only the orchestrator in the main checkout has it.
 Never ultracode or fast mode: they burn tokens fast. Never high or max effort or Fable without
 the user's yes. If Haiku fails a task, the next try is on Sonnet. A hook enforces the list:
 `scripts/modelChoiceHook.mts`, set in `.claude/settings.json`, blocks `delegate_task`,
-`t3_thread_configure`, `t3_thread_launch`, `create_threads` and `Agent` calls outside it, and a `delegate_task` that leaves out its model or
-effort (left out, the child inherits this thread's model; Sonnet's effort defaults to high).
+`t3_thread_configure`, `t3_thread_launch`, `create_threads` and `Agent` calls outside it, and a
+`delegate_task` that leaves out its model or effort (left out, the child inherits this thread's
+model; Sonnet's effort defaults to high).
 
 ## Delegating
 
 - **Native subagent** (`Agent`) for a lookup that answers once: nothing to continue, no thread.
 - **`delegate_task`** for work: its own thread the user can open and talk to, it outlives the
-  orchestrator, it takes its own model. `isolation: "shared"` and one worker at a time; a
-  worktree only when the user wants two at once.
+  orchestrator, it takes its own model.
+- **Where a worker works**: by default `isolation: "worktree"`, its own checkout, so two workers
+  can run at once on separate branches and the user's checkout stays as it is. A task the user
+  wants to watch live in their running app (`pnpm dev` hot-reloads, `pnpm start` needs a
+  restart) works in the user's checkout instead (`isolation: "shared"`), on its branch there:
+  only one such worker at a time, and only after `git status` there is clean or the user agrees.
+  The brief says which, and a worker in a worktree reads the user's running app (its DevTools
+  port) without clicking or changing anything there.
 - **Branches**: each task its own branch from `main`. Work that builds on another task starts
   from that task's branch (its parent), or shares it.
 - **The brief** is self-contained: the issue, what done looks like, which docs and code to read
