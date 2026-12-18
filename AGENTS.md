@@ -77,6 +77,9 @@ need most: `pnpm check` (typecheck, lint, test, build; once, before hand-off), `
   user says otherwise. A variant of a feature that has its own branch starts from that branch
   (its **parent**).
 - The user edits files too: check `git status` first, never revert their changes.
+- **A worker in its own worktree** ends with `git switch --detach` there after its last commit,
+  so the user can switch to the branch. For a later fix: `git switch <branch>` again; if the user
+  has it checked out, ask them to switch away first, or work in their checkout.
 - **When a task is done and working** (`pnpm check` passes, and the app was run where the change
   shows), end your message with **REQUIRED MANUAL VERIFICATION** (not a delegated worker): what
   to check, and how. Then wait: don't merge before the user confirms it works.

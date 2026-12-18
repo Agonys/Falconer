@@ -70,7 +70,8 @@ model; Sonnet's effort defaults to high).
   restart) works in the user's checkout instead (`isolation: "shared"`), on its branch there:
   only one such worker at a time, and only after `git status` there is clean or the user agrees.
   The brief says which, and a worker in a worktree reads the user's running app (its DevTools
-  port) without clicking or changing anything there.
+  port) without clicking or changing anything there. A worker in a worktree detaches it when
+  done (AGENTS.md), since git lets only one checkout hold a branch.
 - **Branches**: each task its own branch from `main`. Work that builds on another task starts
   from that task's branch (its parent), or shares it.
 - **The brief** is self-contained: the issue, what done looks like, which docs and code to read
