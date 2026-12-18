@@ -1,9 +1,9 @@
 # The orchestrator
 
 One thread a day plans, delegates and tracks; workers do the work. Why: a session's cost grows with
-its context on every call, and one long session cost more than all the others together
-([agent-startup-costs.md](../planning/agent-startup-costs.md)). Short workers and a thin
-orchestrator keep every context small.
+its context on every call. Measured 2026-12-18 over all sessions so far: one 2,100-call session
+was 71% of all tokens, at about 185k of context per call; one-task sessions ran at 50–110k.
+Short workers and a thin orchestrator keep every context small.
 
 ## Roles
 
@@ -34,6 +34,12 @@ only the orchestrator in the main checkout has it.
   `.claude/settings.json`.
 - An issue's comment holds the worker's thread link and branch, so a later day picks it up.
 - A branch carries its issue's id: `fix/FAL-12-tooltip-width`.
+- Statuses: **Backlog** (not planned) → **Todo** (picked for next) → **In Progress** (a worker
+  is on it) → **To Review** (the worker is done: the branch waits for the user to review and
+  test) → **Done** (merged after the user's OK), or **Canceled**. The orchestrator moves an issue
+  to In Progress when it starts the worker, to To Review on the worker's report, to Done when it
+  merges. Questions and undecided module rows are labels (`question`, `module-review`), not
+  statuses.
 
 ## Models and effort
 

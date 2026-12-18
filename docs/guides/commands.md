@@ -34,7 +34,7 @@ working, in order of cost: `pnpm vitest run <file>` (about 1 s), `pnpm typecheck
 
 - `pnpm session-cost --list | <session id>`: what a Claude Code session cost, the first prompt before
   its first change to the repo, the whole first prompt and the whole session: calls, reads, docs read,
-  tokens ([optimization-plan.md](../optimization-plan.md)).
+  tokens ([orchestrator.md](orchestrator.md)).
 
 ## Hooks
 

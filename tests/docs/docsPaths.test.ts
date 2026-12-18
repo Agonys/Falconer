@@ -2,8 +2,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-/** The docs an agent trusts. The plan and the planning folder name files that don't exist yet. */
-const SKIPPED = ['docs/optimization-plan.md', 'docs/planning', 'docs/protocol'];
+/** The docs an agent trusts; the protocol folder is local only. */
+const SKIPPED = ['docs/protocol'];
 /** Local-only folders the docs may name; a clean checkout, CI or a worktree doesn't have them. */
 const GITIGNORED = ['docs/protocol/messages.html', 'logs/', 'release/'];
 const PATH_PATTERN = /`((?:src|tests|docs|scripts)\/[^`\s]+)`/g;

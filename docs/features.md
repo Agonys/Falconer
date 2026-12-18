@@ -2,8 +2,11 @@
 
 A feature is one folder under `src/features/<name>/` holding everything one thing the player
 sees needs, in every process it touches. Features are added and moved only where a task already
-touches them ([optimization-plan.md](optimization-plan.md)): many still have only their `page/`
-folder, and their code outside it is in the layers ([folders.md](folders.md)).
+touches them: many still have only their `page/` folder, and their code outside it is in the
+layers ([folders.md](folders.md)). A task that changes a scattered feature moves it into its
+folder first, as its own commit in the same branch (move, then change), so review and blame stay
+readable. Kernel code (`GameViews`, `GameSession`, the frame codec, the stores, the shell) is not
+moved; doubtful cases: ask.
 
 There is no wrapper that defines a feature, no manifest and no registry. A feature is a
 structure: fixed folders, fixed entries, plain imports. A feature that needs something special
@@ -106,7 +109,7 @@ for the slot's mode:
 ## Page tweaks (regular mode)
 
 Changes inside a game view's page, carried over from Multiview one at a time
-(`planning/module-review.md`). They keep Multiview's pattern (`BaseController`, scan → enhance
+(Linear, label `module-review`). They keep Multiview's pattern (`BaseController`, scan → enhance
 once → sync, `domObserver`, guarded writes). A tweak belongs to a feature folder (`page/`).
 `src/page/` is only the runtime they share. Tweaks no longer report data to the app: the tap does
 that for every message.
