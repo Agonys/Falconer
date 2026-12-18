@@ -2,6 +2,7 @@ import type { OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
 import type { PlaySoundRequest } from '@shared/sounds/PlaySoundRequest';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
+import type { Cyclopedia } from '@shared/views/Cyclopedia';
 import type { GameViewAccount } from '@shared/views/GameViewAccount';
 import type { GameViewCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
@@ -31,6 +32,7 @@ export interface EventChannels {
   'game-views:own-status': OwnConnectionStatus;
 
   /** The hunt catalog our own socket for this slot was told. */
+  'game-views:cyclopedia': { cyclopedia: Cyclopedia };
   'game-views:hunt-list': { slotId: string; hunts: HuntSummary[] };
 
   /** The Map screen's terrain for this slot, from our own socket: another instance, or none. */

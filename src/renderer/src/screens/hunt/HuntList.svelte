@@ -1,6 +1,7 @@
 <script lang="ts">
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
   import { huntLists } from '@renderer/stores/huntLists.svelte';
+  import { huntPages } from '@renderer/stores/huntPages.svelte';
   import { huntSearches } from '@renderer/stores/huntSearches.svelte';
   import { settingsStore } from '@renderer/stores/settings.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
@@ -33,6 +34,23 @@
   // With text in it, Escape clears it (the field’s own doing); empty, it leaves the field.
   function leaveByEscape(event: KeyboardEvent): void {
     if (event.key === 'Escape' && !huntSearches.get(character.id)) searchField?.blur();
+  }
+
+  let scroller: Element | null = null;
+
+  // Back from a hunt's details: the list is scrolled as it was left.
+  function restoreScroll(node: HTMLElement): void {
+    scroller = node.closest('[data-screen-scroll]');
+    const top = huntPages.listScroll(character.id);
+    // After the list is laid out.
+    requestAnimationFrame(() => scroller?.scrollTo({ top }));
+  }
+
+  function openHunt(huntId: string): void {
+    if (!slotId) return;
+
+    huntPages.keepListScroll(character.id, scroller?.scrollTop ?? 0);
+    huntPages.open(character.id, slotId, huntId);
   }
 
   // The server sends the list by itself after `authenticate`: nothing is asked of the game.
@@ -68,9 +86,13 @@
   </div>
 
   {#if matches.length > 0}
-    <ul class="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3" aria-label="Hunts">
+    <ul
+      class="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3"
+      aria-label="Hunts"
+      use:restoreScroll
+    >
       {#each matches as hunt (hunt.id)}
-        <HuntTile {hunt} />
+        <HuntTile {hunt} onOpen={() => openHunt(hunt.id)} />
       {/each}
     </ul>
   {:else}

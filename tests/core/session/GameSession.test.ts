@@ -165,8 +165,19 @@ describe('GameSession', () => {
               solo: { experiencePerHour: 18000, balancePerHour: -11500 },
               party: { experiencePerHour: 'much' },
             },
+            description: 'Damp cellars.',
+            loot: [{ itemId: 'no id' }, { itemId: 3607, name: 'cheese', rarity: 'common' }],
+            tiers: [
+              {
+                name: 'Bold',
+                monsterCount: 5,
+                monsterIndexes: [0, 1, 2],
+                loot: [{ index: 0 }, { index: 1, rarity: 'rare' }],
+              },
+            ],
             monsters: [
-              { name: 'Rat', outfitId: 21 },
+              { name: 'No look either' },
+              { name: 'Rat', outfitId: 21, bestiaryId: 'rat', elements: { ice: -10 } },
               { name: 'Cave Rat', outfitId: 56, outfitColors: colors },
               { name: 'No look' },
             ],
@@ -180,14 +191,63 @@ describe('GameSession', () => {
       {
         id: 'rat-hunt',
         name: 'Rat Cellars',
+        description: 'Damp cellars.',
         monsters: [
-          { name: 'Rat', outfitId: 21, outfitColors: null },
-          { name: 'Cave Rat', outfitId: 56, outfitColors: colors },
+          {
+            name: 'Rat',
+            outfitId: 21,
+            outfitColors: null,
+            bestiaryId: 'rat',
+            elements: { ice: -10 },
+          },
+          {
+            name: 'Cave Rat',
+            outfitId: 56,
+            outfitColors: colors,
+            bestiaryId: null,
+            elements: {},
+          },
+        ],
+        loot: [{ itemId: 3607, name: 'cheese', rarity: 'common' }],
+        tiers: [
+          {
+            name: 'Bold',
+            monsterCount: 5,
+            monsterIndexes: [0, 1],
+            loot: [{ itemId: 3607, name: 'cheese', rarity: 'rare' }],
+          },
         ],
         portraitIndex: 0,
         bests: { solo: { experiencePerHour: 18000, balancePerHour: -11500 }, party: null },
       },
     ]);
+  });
+
+  it("keeps the Cyclopedia's monster statistics, leaving out what is wrong", () => {
+    const rat = {
+      maxHealth: 20,
+      experience: 5,
+      speed: 134,
+      attack: { min: 0, max: 8, intervalMs: 2000 },
+      bestiaryClass: 'Mammal',
+      killsRequired: 250,
+    };
+    const state = play([
+      {
+        type: 'cyclopedia-catalog',
+        items: [{ itemId: 3031, name: 'gold coin', weight: 10 }, { name: 'no id' }],
+        monsters: [
+          { id: 'rat', ...rat, loot: [{ itemId: 3031, rarity: 'common', max: 4 }, {}] },
+          { id: 'broken', maxHealth: 'lots' },
+        ],
+      },
+    ]);
+
+    expect(state.cyclopedia?.monsters).toEqual({
+      rat: { ...rat, drops: [{ itemId: 3031, rarity: 'common', max: 4 }] },
+    });
+    expect(state.cyclopedia?.items[3031]).toMatchObject({ name: 'gold coin', weight: 10 });
+    expect(Object.keys(state.cyclopedia?.items ?? {})).toEqual(['3031']);
   });
 
   it('counts types no handler reads', () => {

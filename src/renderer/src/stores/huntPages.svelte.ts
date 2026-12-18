@@ -1,0 +1,34 @@
+import { cyclopedia } from './cyclopedia.svelte';
+
+/**
+ * Which hunt each character's Hunt screen shows in detail, and where its list was scrolled to,
+ * kept while the app runs.
+ */
+class HuntPages {
+  private openHunts = $state<Record<string, string>>({});
+  private readonly listScrolls: Record<string, number> = {};
+
+  openHunt(characterId: string): string | null {
+    return this.openHunts[characterId] ?? null;
+  }
+
+  /** The player's click on a hunt, here or in another view. */
+  open(characterId: string, slotId: string, huntId: string): void {
+    this.openHunts[characterId] = huntId;
+    cyclopedia.request(slotId);
+  }
+
+  close(characterId: string): void {
+    delete this.openHunts[characterId];
+  }
+
+  listScroll(characterId: string): number {
+    return this.listScrolls[characterId] ?? 0;
+  }
+
+  keepListScroll(characterId: string, scrollTop: number): void {
+    this.listScrolls[characterId] = scrollTop;
+  }
+}
+
+export const huntPages = new HuntPages();

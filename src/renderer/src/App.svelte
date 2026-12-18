@@ -4,6 +4,7 @@
   import Rail from '@renderer/shell/rail/Rail.svelte';
   import TileRow from '@renderer/shell/topBar/TileRow.svelte';
   import { arrangement } from '@renderer/stores/arrangement.svelte';
+  import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
   import { gameViewAreas, syncKeyboard } from '@renderer/stores/gameViewAreas.svelte';
   import { huntLists } from '@renderer/stores/huntLists.svelte';
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
@@ -28,6 +29,7 @@
   // Minimal mode's own sockets, per slot.
   $effect(() => ownConnections.follow());
   $effect(() => huntLists.follow());
+  $effect(() => cyclopedia.follow());
   // Minimal mode's Twitch players, off screen: whether each plays.
   $effect(() => twitchPlayers.follow());
 

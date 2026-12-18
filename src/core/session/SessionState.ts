@@ -191,6 +191,8 @@ export interface SessionState {
   huntNames: Record<string, string>;
   /** The hunt catalog, in the game's order; null until it came. */
   hunts: HuntSummary[] | null;
+  /** null until it came. */
+  cyclopedia: Cyclopedia | null;
   /** null until one came. */
   huntReturn: HuntReturn | null;
   /**
@@ -209,17 +211,98 @@ export interface SessionState {
 export interface HuntSummary {
   id: string;
   name: string;
-  monsters: MonsterLook[];
+  description: string;
+  monsters: HuntMonster[];
   /** The monster the game shows as the hunt's face. */
   portraitIndex: number;
+  /** Everything the hunt drops. */
+  loot: HuntLoot[];
+  /** Its difficulties, in the game's order. */
+  tiers: HuntTier[];
   /** The player's best runs there; null without one. */
   bests: { solo: HuntRecord | null; party: HuntRecord | null };
+}
+
+export interface HuntMonster extends MonsterLook {
+  /** The monster's id in the Cyclopedia (`MonsterStats`). */
+  bestiaryId: string | null;
+  /** Percent resisted per element (`fire`); negative is a weakness. */
+  elements: Record<string, number>;
+}
+
+export type LootRarity = 'common' | 'uncommon' | 'semi-rare' | 'rare' | 'very-rare';
+
+export interface HuntLoot {
+  itemId: number;
+  name: string;
+  rarity: LootRarity;
+}
+
+export interface HuntTier {
+  name: string;
+  monsterCount: number;
+  /** Which of the hunt's `monsters` it has. */
+  monsterIndexes: number[];
+  loot: HuntLoot[];
 }
 
 export interface HuntRecord {
   experiencePerHour: number;
   /** Profit in gold; negative is a loss. */
   balancePerHour: number;
+}
+
+/** A monster's statistics, as the game's Cyclopedia has them (`cyclopedia-catalog`). */
+export interface MonsterStats {
+  maxHealth: number;
+  experience: number;
+  speed: number;
+  attack: { min: number; max: number; intervalMs: number };
+  drops: MonsterDrop[];
+  /** `Undead`. */
+  bestiaryClass: string;
+  /** Kills that complete its bestiary entry. */
+  killsRequired: number;
+}
+
+export interface MonsterDrop {
+  itemId: number;
+  rarity: LootRarity;
+  /** The most one drop gives; null when it is one. */
+  max: number | null;
+}
+
+/** What the Cyclopedia says of an item; 0, null or empty where it says nothing. */
+export interface ItemStats {
+  name: string;
+  attack: number;
+  defense: number;
+  armor: number;
+  /** Hundredths of an ounce. */
+  weight: number;
+  range: number;
+  classification: number;
+  imbuementSlots: number;
+  charges: number;
+  durationMs: number;
+  magicLevelBonus: number;
+  speedBonus: number;
+  elementalDamage: number;
+  elementalType: string | null;
+  lifeLeech: number;
+  manaLeech: number;
+  criticalChance: number;
+  criticalExtra: number;
+  twoHanded: boolean;
+  skillBonuses: Record<string, number>;
+  protection: Record<string, number>;
+  regeneration: { health: number; mana: number } | null;
+}
+
+/** The game's Cyclopedia: monsters by its monster id (`frostTroll`), items by item id. */
+export interface Cyclopedia {
+  monsters: Record<string, MonsterStats>;
+  items: Record<number, ItemStats>;
 }
 
 /** A monster as the game draws it (`creature-appear`, `hunt-catalog`). */
@@ -287,6 +370,7 @@ export function createSessionState(): SessionState {
     scenarioId: null,
     huntNames: {},
     hunts: null,
+    cyclopedia: null,
     huntReturn: null,
     bestiary: null,
     monsterLooks: {},

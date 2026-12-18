@@ -60,8 +60,8 @@ So far its first view, the list of hunts (`screens/hunt/HuntList.svelte`), under
 where the character is: a grid of tiles, one per hunt in the game's order, each with
 the name, at most two monsters' outfits from the library (hover names them) and a "+X" for the
 rest, then the player's records
-(`bests.solo`, and `bests.party` when there is one: XP/h and gp/h, a loss in red). Nothing is
-clickable yet.
+(`bests.solo`, and `bests.party` when there is one: XP/h and gp/h, a loss in red). Clicking a
+tile opens that hunt's details.
 
 A search field above the tiles stays at the top while they scroll. It keeps the hunts whose name,
 or any monster's name (the ones behind "+X" too), has what was typed, whatever the case
@@ -93,3 +93,32 @@ dragged (still showing the player's floor) until Space
 attaches it again, or another terrain or character comes. Space counts only for the focused pane's
 map, not while typing or under Settings, and it never presses a focused button. Display only:
 nothing is sent to the game.
+
+### A hunt's details
+
+`huntPages.open(characterId, slotId, huntId)` opens them (from a tile; other views, such as
+Analysis, call the same) and `screens/hunt/HuntDetail.svelte` draws them, from the top: a
+breadcrumb back to the list; the name and description with the records as cards beside them
+(`HuntRecordCards`); the difficulties (`DifficultyTabs`: choosing one shows its loot and dims the
+monsters it lacks); every monster, under its count and a legend of the resistance colours; and the
+hunt's possible loot.
+
+A monster is one compact card: its picture, core stats (HP, experience, melee, speed) and
+resistances side by side, then its loot table in two columns of rarities (an odd last one takes
+the whole width). At most five cards sit in a row, each one column wide. Resistances are text:
+green "+75%" takes 25% of that damage, red "-5%" takes 105%, grey "0%" the normal amount; a button
+sorts every card's list (most vulnerable first, as it starts; the game's order; most resisted
+first).
+
+The hunt's loot is a row of icons per rarity (both drawn by `LootBands`); hovering or focusing one
+shows a tooltip (`LootIcon`) kept inside its pane. A monster's item listed twice is drawn twice,
+as the game does. "All hunts" goes back to the list, with its search and scroll. Display only.
+
+All of it is in `hunt-catalog` except the monsters' statistics and drops and the items' stats, which are
+in `cyclopedia-catalog` (a monster's `bestiaryId` is its `id` there). Its `elements` are percent
+resisted: negative ones are vulnerabilities. The game's page asks for the Cyclopedia
+by itself at each entry; our socket doesn't. So the app keeps the one any socket was told (a game
+page's too, `main/game/CyclopediaCatalog`), and only when it has none does the click that opens a
+hunt send one `cyclopedia-request`. Until the answer, the statistics are dashes, with a line
+saying why. The tooltip's prices are `item-values`, sent by the server by itself. A potion's
+healing, vocations and level are written in the game's code, not sent: the tooltip lacks them.

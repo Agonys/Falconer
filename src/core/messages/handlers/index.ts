@@ -1,6 +1,7 @@
 import type { MessageHandler } from '@core/messages/defineHandler';
 import { bestiaryProgress, monsterAppear } from './bestiary';
 import { creatureAppear } from './creatureAppear';
+import { cyclopediaCatalog } from './cyclopediaCatalog';
 import { ammoRules, inventoryDelta, playerInventory } from './equipment';
 import { huntCatalog } from './huntCatalog';
 import {
@@ -47,5 +48,6 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   inventoryDelta,
   ammoRules,
   huntCatalog,
+  cyclopediaCatalog,
   systemMessage,
 ];

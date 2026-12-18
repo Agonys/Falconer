@@ -6,8 +6,17 @@ function hunt(name: string, monsterNames: string[]): HuntSummary {
   return {
     id: name,
     name,
-    monsters: monsterNames.map((monster) => ({ name: monster, outfitId: 1, outfitColors: null })),
+    description: '',
+    monsters: monsterNames.map((monster) => ({
+      name: monster,
+      outfitId: 1,
+      outfitColors: null,
+      bestiaryId: null,
+      elements: {},
+    })),
     portraitIndex: 0,
+    loot: [],
+    tiers: [],
     bests: { solo: null, party: null },
   };
 }

@@ -1,6 +1,7 @@
 import type { GameSocket } from '@core/connection/OwnSocket';
 import { FrameCodec } from '@core/protocol/FrameCodec';
 import type { GameMessage } from '@core/protocol/messageTypes';
+import { cyclopediaCatalog } from '@main/game/CyclopediaCatalog';
 import type { SiteAccess, SiteResponse } from '@main/game/createSiteAccess';
 import { type OwnConnectionEvents, OwnConnections } from '@main/game/OwnConnections';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
@@ -188,6 +189,31 @@ describe('OwnConnections', () => {
     });
     expect(catalogs).toEqual(['slot-1 1']);
     expect(connections.huntsOf('slot-1')).toHaveLength(1);
+  });
+
+  it('asks for the Cyclopedia once per request, only while it lacks them', async () => {
+    const requests = () =>
+      FakeSocket.last?.sent.filter((message) => message.type === 'cyclopedia-request');
+    await connections.connect('slot-1', 'Sekional');
+    expect(connections.requestCyclopedia('slot-1')).toMatchObject({
+      cyclopedia: null,
+      isAsked: false,
+    });
+
+    FakeSocket.last?.enterGame();
+    expect(requests()).toEqual([]);
+    expect(connections.requestCyclopedia('slot-1')).toMatchObject({
+      cyclopedia: null,
+      isAsked: true,
+    });
+    expect(requests()).toHaveLength(1);
+
+    cyclopediaCatalog.keep({ monsters: {}, items: {} });
+    expect(connections.requestCyclopedia('slot-1')).toMatchObject({
+      cyclopedia: { monsters: {} },
+      isAsked: false,
+    });
+    expect(requests()).toHaveLength(1);
   });
 
   describe('Twitch', () => {

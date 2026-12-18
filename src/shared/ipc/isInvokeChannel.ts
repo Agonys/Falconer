@@ -10,6 +10,7 @@ const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
   'game-views:reload': true,
   'game-views:map': true,
   'game-views:hunts': true,
+  'game-views:cyclopedia': true,
   'game-views:own-connect': true,
   'game-views:own-hand-back': true,
   'game-views:own-statuses': true,

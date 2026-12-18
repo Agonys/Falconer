@@ -32,6 +32,7 @@
 
 <!-- A minimal character's own screen, in its pane. -->
 <div
+  data-screen-scroll
   class="flex h-full flex-col gap-3 overflow-auto rounded bg-surface p-4 @max-[520px]:gap-2 @max-[520px]:p-2.5"
 >
   <h3 class="flex items-center gap-2 text-lg font-bold @max-[520px]:text-[15px]">

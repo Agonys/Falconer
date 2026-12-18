@@ -39,6 +39,11 @@
   /** Gold pieces earned, as the game colours them. */
   --color-gold: #e5b25a;
   /* Experience towards the next level, and stamina: their bars. */
+  --color-rarity-common: #8a929e;
+  --color-rarity-uncommon: #4cc771;
+  --color-rarity-semi-rare: #4f8ff0;
+  --color-rarity-rare: #a877ff;
+  --color-rarity-very-rare: #e5b25a;
   --color-experience: #f08c2e;
   --color-stamina: #2bb5a6;
   --color-capacity: #a98b5c;

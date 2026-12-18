@@ -1,21 +1,78 @@
 import { defineHandler } from '@core/messages/defineHandler';
+import { toLootRarity } from '@core/messages/toLootRarity';
 import { toOutfitColors } from '@core/messages/toOutfitColors';
-import type { HuntRecord, HuntSummary, MonsterLook } from '@core/session/SessionState';
+import type {
+  HuntLoot,
+  HuntMonster,
+  HuntRecord,
+  HuntSummary,
+  HuntTier,
+} from '@core/session/SessionState';
 import { isFiniteNumber, isRecord, isString } from '@core/utils/validators';
 
-function toMonsters(value: unknown): MonsterLook[] {
-  if (!Array.isArray(value)) return [];
+function toElements(value: unknown): Record<string, number> {
+  if (!isRecord(value)) return {};
 
-  const monsters: MonsterLook[] = [];
-  for (const monster of value) {
-    if (!isRecord(monster)) continue;
+  return Object.fromEntries(
+    Object.entries(value).filter((entry): entry is [string, number] => isFiniteNumber(entry[1])),
+  );
+}
 
-    const { name, outfitId, outfitColors } = monster;
-    if (!isString(name) || !isFiniteNumber(outfitId)) continue;
-    monsters.push({ name, outfitId, outfitColors: toOutfitColors(outfitColors) });
-  }
+function toMonster(value: unknown): HuntMonster | null {
+  if (!isRecord(value)) return null;
 
-  return monsters;
+  const { name, outfitId, outfitColors, bestiaryId, elements } = value;
+  if (!isString(name) || !isFiniteNumber(outfitId)) return null;
+
+  return {
+    name,
+    outfitId,
+    outfitColors: toOutfitColors(outfitColors),
+    bestiaryId: isString(bestiaryId) ? bestiaryId : null,
+    elements: toElements(elements),
+  };
+}
+
+function toLoot(value: unknown): HuntLoot | null {
+  if (!isRecord(value)) return null;
+
+  const { itemId, name, rarity } = value;
+  const known = toLootRarity(rarity);
+  if (!isFiniteNumber(itemId) || !isString(name) || !known) return null;
+
+  return { itemId, name, rarity: known };
+}
+
+/** `monsterIndexes` and each loot's `index` point into the message's own lists, unfiltered. */
+function toTier(
+  value: unknown,
+  monsters: Array<HuntMonster | null>,
+  loot: Array<HuntLoot | null>,
+): HuntTier | null {
+  if (!isRecord(value) || !isString(value.name)) return null;
+
+  const { name, monsterCount, monsterIndexes } = value;
+  const kept = monsters.filter((monster) => monster !== null);
+  const indexes = Array.isArray(monsterIndexes) ? monsterIndexes : [];
+  const entries = Array.isArray(value.loot) ? value.loot : [];
+
+  return {
+    name,
+    monsterCount: isFiniteNumber(monsterCount) ? monsterCount : 0,
+    monsterIndexes: indexes.flatMap((index) => {
+      const monster = monsters[index as number];
+
+      return monster ? [kept.indexOf(monster)] : [];
+    }),
+    loot: entries.flatMap((entry) => {
+      if (!isRecord(entry)) return [];
+
+      const item = loot[entry.index as number];
+      const rarity = toLootRarity(entry.rarity);
+
+      return item ? [{ ...item, rarity: rarity ?? item.rarity }] : [];
+    }),
+  };
 }
 
 function toRecord(value: unknown): HuntRecord | null {
@@ -33,26 +90,34 @@ function toBests(value: unknown): HuntSummary['bests'] {
   return { solo: toRecord(bests.solo), party: toRecord(bests.party) };
 }
 
+function toHunt(value: unknown): HuntSummary | null {
+  if (!isRecord(value) || !isString(value.id) || !isString(value.name)) return null;
+
+  const { id, name, description, portrait, bests } = value;
+  const monsters = Array.isArray(value.monsters) ? value.monsters.map(toMonster) : [];
+  const loot = Array.isArray(value.loot) ? value.loot.map(toLoot) : [];
+  const tiers = Array.isArray(value.tiers) ? value.tiers : [];
+
+  return {
+    id,
+    name,
+    description: isString(description) ? description : '',
+    monsters: monsters.filter((monster) => monster !== null),
+    portraitIndex: isFiniteNumber(portrait) ? portrait : 0,
+    loot: loot.filter((item) => item !== null),
+    tiers: tiers.flatMap((tier) => toTier(tier, monsters, loot) ?? []),
+    bests: toBests(bests),
+  };
+}
+
 /**
  * Every hunt the game has, sent by itself after `authenticate`: the names, to name the place a
- * player hunts in, and each hunt's monsters and the player's records there, for minimal mode's Hunt screen.
+ * player hunts in, and everything minimal mode's Hunt screen shows of each hunt.
  */
 export const huntCatalog = defineHandler('hunt-catalog', (message, state) => {
   if (!Array.isArray(message.hunts)) return;
 
-  const hunts: HuntSummary[] = [];
-  for (const hunt of message.hunts) {
-    if (!isRecord(hunt) || !isString(hunt.id) || !isString(hunt.name)) continue;
-
-    const { id, name, monsters, portrait, bests } = hunt;
-    hunts.push({
-      id,
-      name,
-      monsters: toMonsters(monsters),
-      portraitIndex: isFiniteNumber(portrait) ? portrait : 0,
-      bests: toBests(bests),
-    });
-  }
+  const hunts = message.hunts.flatMap((hunt) => toHunt(hunt) ?? []);
   state.hunts = hunts;
   state.huntNames = Object.fromEntries(hunts.map(({ id, name }) => [id, name]));
 });

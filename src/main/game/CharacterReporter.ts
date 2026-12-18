@@ -1,6 +1,7 @@
 import type { HuntReturn, SessionState } from '@core/session/SessionState';
 import { Logger } from '@main/logging/Logger';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
+import { cyclopediaCatalog } from './CyclopediaCatalog';
 import { toInGameCharacter } from './toInGameCharacter';
 
 const MIN_REPORT_INTERVAL_MS = 250;
@@ -61,7 +62,21 @@ export class CharacterReporter {
   followSession(): (state: SessionState) => void {
     let lastReturn: HuntReturn | null = null;
 
+    let lastCyclopedia: SessionState['cyclopedia'] = null;
+    let lastNpc: SessionState['itemValues']['npc'] | null = null;
+    let lastAuction: SessionState['itemValues']['auction'] | null = null;
+
     return (state) => {
+      if (state.cyclopedia && state.cyclopedia !== lastCyclopedia) {
+        lastCyclopedia = state.cyclopedia;
+        cyclopediaCatalog.keep(lastCyclopedia);
+      }
+      const { npc, auction } = state.itemValues;
+      if (npc !== lastNpc || auction !== lastAuction) {
+        lastNpc = npc;
+        lastAuction = auction;
+        cyclopediaCatalog.keepValues(state.itemValues);
+      }
       this.report(toInGameCharacter(state));
       if (state.huntReturn === lastReturn) return;
 

@@ -5,6 +5,7 @@ import { WorldMap } from '@core/map/WorldMap';
 import { extractProtocol } from '@core/protocol/extractProtocol';
 import { GameSession } from '@core/session/GameSession';
 import { Logger } from '@main/logging/Logger';
+import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { HuntSummary } from '@shared/views/HuntSummary';
 import type {
@@ -14,6 +15,7 @@ import type {
 } from '@shared/views/OwnConnectionStatus';
 import type { MapCreature, MapTerrain, SlotMap } from '@shared/views/SlotMap';
 import { CharacterReporter, type HuntReturnListener } from './CharacterReporter';
+import { cyclopediaCatalog } from './CyclopediaCatalog';
 import type { SiteAccess, SiteResponse } from './createSiteAccess';
 import { MessageRecorder } from './MessageRecorder';
 
@@ -158,6 +160,24 @@ export class OwnConnections {
   /** The hunt catalog our socket in the slot was told; null before it came. */
   huntsOf(slotId: string): HuntSummary[] | null {
     return this.connections.get(slotId)?.hunts ?? null;
+  }
+
+  /**
+   * The player opened a hunt: the Cyclopedia and the prices, or, while the app has no Cyclopedia,
+   * one `cyclopedia-request` from the slot's character in the game.
+   */
+  requestCyclopedia(slotId: string): CyclopediaAnswer {
+    const cyclopedia = cyclopediaCatalog.get();
+    const { values } = cyclopediaCatalog;
+    if (cyclopedia) return { cyclopedia, values, isAsked: false };
+
+    const connection = this.connections.get(slotId);
+    const isAsked =
+      connection?.status.state === 'in-game' &&
+      connection.socket?.send({ type: 'cyclopedia-request' }) === true;
+    if (isAsked) Logger.info(`own ${connection.status.characterName}: cyclopedia-request`);
+
+    return { cyclopedia: null, values, isAsked };
   }
 
   /** Every slot's connection, as it is now: for a window that loads again. */

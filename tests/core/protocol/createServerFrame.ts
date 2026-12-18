@@ -18,9 +18,10 @@ export const TEST_TABLES: ProtocolTables = {
     'creature-health': 20,
     'creature-disappear': 21,
     'hunt-catalog': 22,
+    'cyclopedia-catalog': 23,
     pong: 40,
   },
-  outgoing: { authenticate: 2, ping: 5, walk: 9, 'twitch-watching': 227 },
+  outgoing: { authenticate: 2, ping: 5, walk: 9, 'twitch-watching': 227, 'cyclopedia-request': 34 },
 };
 
 function maskedFrame(flags: number, body: Uint8Array, seed: number): Uint8Array {

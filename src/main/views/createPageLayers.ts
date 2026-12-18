@@ -1,4 +1,5 @@
 import type { SavedWindowSpots } from '@features/windowPositions/main';
+import { cyclopediaCatalog } from '@main/game/CyclopediaCatalog';
 import { OwnConnections } from '@main/game/OwnConnections';
 import { createOverlayHandlers } from '@main/ipc/handlers/createOverlayHandlers';
 import { listenToGamePages } from '@main/ipc/listenToGamePages';
@@ -180,6 +181,7 @@ export function createPageLayers(
   });
 
   const exitQuestion = askBeforeClosing(window, overlay, settings);
+  cyclopediaCatalog.onChange((cyclopedia) => send('game-views:cyclopedia', { cyclopedia }));
   const ownConnections = new OwnConnections(() => gameViews.sites(), {
     onStatus: (status) => send('game-views:own-status', status),
     onCharacter: (slotId, character) => {

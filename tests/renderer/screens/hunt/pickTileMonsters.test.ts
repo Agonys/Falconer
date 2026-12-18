@@ -5,8 +5,17 @@ function hunt(names: string[], portraitIndex = 0) {
   return {
     id: 'hunt',
     name: 'Hunt',
-    monsters: names.map((name) => ({ name, outfitId: 1, outfitColors: null })),
+    description: '',
+    monsters: names.map((name) => ({
+      name,
+      outfitId: 1,
+      outfitColors: null,
+      bestiaryId: null,
+      elements: {},
+    })),
     portraitIndex,
+    loot: [],
+    tiers: [],
     bests: { solo: null, party: null },
   };
 }
