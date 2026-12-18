@@ -1,6 +1,6 @@
 <script lang="ts">
+  import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
   import { huntLists } from '@renderer/stores/huntLists.svelte';
-  import { describeOwnConnection, ownConnections } from '@renderer/stores/ownConnections.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
   import HuntTile from './HuntTile.svelte';
@@ -12,8 +12,6 @@
   let { character }: Props = $props();
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
-  const own = $derived(slotId ? ownConnections.statuses[slotId] : undefined);
-
   const hunts = $derived(slotId ? huntLists.get(slotId) : null);
 
   // The server sends the list by itself after `authenticate`: nothing is asked of the game.
@@ -29,9 +27,5 @@
     {/each}
   </ul>
 {:else}
-  <p class="text-ink-muted">
-    The hunt list comes from our own connection to the game: {describeOwnConnection(
-      own,
-    ).toLowerCase()}.
-  </p>
+  <LoadingPanel {slotId} awaited="the hunt list" />
 {/if}

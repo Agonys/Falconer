@@ -37,6 +37,15 @@ the character switched back to regular (the player clicks Play there). Decided w
 The stamina bonus works in minimal mode too: each character has its own Twitch player and sends
 `twitch-watching` ([the Twitch README](../src/features/twitchPlayer/README.md), "Minimal mode").
 
+## While a character loads
+
+The Hunt, Character and Map screens show one shared panel (`screens/loading/`), centred, until our
+socket is in the game and has said how the character is: the connection's real step (finding the
+character, ticket, connecting, authenticating, loading), with a spinner. A failed, closed or
+missing connection stops the spinner and shows why, with Reconnect (the click is the only way
+it connects again). Once in, the Hunt list and the Map use the same panel for what they still lack.
+So a closed connection shows the panel even where data is kept (the hunt list).
+
 ## The Character screen
 
 The Character screen (minimal mode only, `screens/character/`) shows what the app already tracks

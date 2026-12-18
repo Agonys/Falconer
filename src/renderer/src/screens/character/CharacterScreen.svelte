@@ -61,8 +61,6 @@
       </div>
     {/each}
   </section>
-{:else}
-  <p class="text-ink-muted">Waiting for the game to send {character.name}'s stats…</p>
 {/if}
 
 {#if twitch}

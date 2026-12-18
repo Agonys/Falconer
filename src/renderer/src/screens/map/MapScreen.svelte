@@ -2,11 +2,7 @@
   import LocateFixed from '@lucide/svelte/icons/locate-fixed';
   import Minus from '@lucide/svelte/icons/minus';
   import Plus from '@lucide/svelte/icons/plus';
-  import {
-    describeOwnConnection,
-    isOwnConnectionOpen,
-    ownConnections,
-  } from '@renderer/stores/ownConnections.svelte';
+  import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
   import { settingsStore } from '@renderer/stores/settings.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
@@ -38,7 +34,6 @@
   const DRAG_START_PX = 3;
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
-  const own = $derived(slotId ? ownConnections.statuses[slotId] : undefined);
 
   // Typed arrays and whole lists, replaced on each update: no deep proxies.
   let terrain = $state.raw<MapTerrain | null>(null);
@@ -288,26 +283,8 @@
     {/if}
 
     {#if !terrain}
-      <div class="absolute inset-0 grid place-items-center p-4 text-center text-ink-muted">
-        <div class="flex max-w-sm flex-col items-center gap-2">
-          <p>
-            The map comes from our own connection to the game: {describeOwnConnection(
-              own,
-            ).toLowerCase()}.
-          </p>
-          {#if own?.detail && !isOwnConnectionOpen(own)}
-            <p class="text-xs">{own.detail}</p>
-          {/if}
-          {#if slotId && !isOwnConnectionOpen(own)}
-            <button
-              type="button"
-              class="h-7 rounded-md border border-line-strong bg-surface px-2.5 text-xs text-ink hover:border-focus"
-              onclick={() => slotId && ownConnections.connect(slotId)}
-            >
-              Reconnect
-            </button>
-          {/if}
-        </div>
+      <div class="absolute inset-0 flex flex-col">
+        <LoadingPanel {slotId} awaited="the map" />
       </div>
     {/if}
 
