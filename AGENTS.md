@@ -35,6 +35,10 @@ document for the area you work on. Keep `docs/` up to date when a decision chang
 - Lead with the result, in plain words. No recap of the request or the diff.
 - Between tool calls, at most one short line, and only when something changes the plan.
 - Final message: what changed, what wasn't checked, what the user must do. A few lines.
+- **Delegated worker** (started by the orchestrator): done and nothing to add, one or two lines;
+  more only for problems, open questions or what you couldn't check. No REQUIRED MANUAL
+  VERIFICATION block. **Orchestrator** (`/orchestrator`):
+  [guides/orchestrator.md](docs/guides/orchestrator.md).
 - Tables and headings only to compare numbers.
 - Never cut: failures, skipped steps, assumptions, choices left to the user.
 
@@ -74,8 +78,8 @@ need most: `pnpm check` (typecheck, lint, test, build; once, before hand-off), `
   (its **parent**).
 - The user edits files too: check `git status` first, never revert their changes.
 - **When a task is done and working** (`pnpm check` passes, and the app was run where the change
-  shows), end your message with **REQUIRED MANUAL VERIFICATION**: what to check, and how. Then
-  wait: don't merge before the user confirms it works.
+  shows), end your message with **REQUIRED MANUAL VERIFICATION** (not a delegated worker): what
+  to check, and how. Then wait: don't merge before the user confirms it works.
 - **Once the user confirms**: squash-merge the branch into its parent as one commit, delete the
   branch, and push when the parent is `main`. Gate the merge on the check in one command
   (`set -e`), never chained with `;`.

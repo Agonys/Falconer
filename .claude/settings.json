@@ -1,0 +1,36 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Agent|mcp__t3-code__(delegate_task|t3_thread_configure|t3_thread_launch|create_threads)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/modelChoiceHook.mts\""
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "mcp__linear-server__delete_attachment",
+      "mcp__linear-server__delete_comment",
+      "mcp__linear-server__delete_diff_comment",
+      "mcp__linear-server__delete_home_resource",
+      "mcp__linear-server__delete_review_criterion",
+      "mcp__linear-server__delete_status_update",
+      "mcp__linear-server__share_issue",
+      "mcp__linear-server__share_document",
+      "mcp__linear-server__unshare_issue",
+      "mcp__linear-server__unshare_document",
+      "mcp__linear-server__merge_diff",
+      "mcp__linear-server__submit_diff_review",
+      "mcp__linear-server__request_linear_review",
+      "mcp__linear-server__save_release",
+      "mcp__linear-server__save_release_note",
+      "mcp__linear-server__retire_issue_label",
+      "mcp__linear-server__retire_project_label"
+    ]
+  }
+}

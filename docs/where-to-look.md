@@ -21,5 +21,6 @@ Entry format, one line per task, so a new area is added the same way: **Task** �
 - **Updates, installers, releases** → [updates.md](updates.md), [packaging.md](packaging.md) · `src/main/updates/`
 - **An IPC channel** → [guides/ipc.md](guides/ipc.md) · `src/main/ipc/`
 - **Tests** → [guides/testing.md](guides/testing.md) · `tests/`
+- **Running the day as orchestrator, delegating, the board (Linear), models** → [guides/orchestrator.md](guides/orchestrator.md) · `.claude/settings.json` · `scripts/checkModelChoice.mts`
 - **Logs** → [guides/logging.md](guides/logging.md) · `src/main/logging/`
 - **What comes next** → [docs/planning/](planning/) (only when asked)

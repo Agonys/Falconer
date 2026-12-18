@@ -36,6 +36,11 @@ working, in order of cost: `pnpm vitest run <file>` (about 1 s), `pnpm typecheck
   its first change to the repo, the whole first prompt and the whole session: calls, reads, docs read,
   tokens ([optimization-plan.md](../optimization-plan.md)).
 
+## Hooks
+
+- `scripts/modelChoiceHook.mts`: not run by hand; Claude Code runs it before every agent start and
+  blocks a model or effort outside the list ([orchestrator.md](orchestrator.md)).
+
 ## Packaging and releases (ask the user first)
 
 - `pnpm dist`: the Windows installer into `release/`. `pnpm dist:linux`: the AppImage.
