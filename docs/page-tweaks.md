@@ -67,6 +67,7 @@ Each tweak's document is the `README.md` of its feature folder, with the reasons
 - [Window positions](../src/features/windowPositions/README.md): remembered spots for windows the game doesn't save.
 - [Minimize buttons](../src/features/minimizeWindows/README.md): − / ❐ on more game windows.
 - [Resizable market](../src/features/marketWindow/README.md): a grip to resize the market.
+- [Friend invite button](../src/features/friendInvite/README.md): invite an online friend from their row.
 - [Simple icons](../src/features/navIcons/README.md): line icons in the top bar.
 - [Top bar](../src/features/topBar/README.md): show or hide top bar items; NPC Shop and Auction buttons.
 - [Twitch](../src/features/twitchPlayer/README.md): keeping the stamina bonus: the game's player minimized, and minimal mode's own players.

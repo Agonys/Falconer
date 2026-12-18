@@ -1,5 +1,6 @@
 import { FloatingTextsController } from '@features/floatingTexts/page/FloatingTextsController';
 import { FrameRateController } from '@features/frameRate/page/FrameRateController';
+import { FriendInviteController } from '@features/friendInvite/page';
 import { HuntLootListController } from '@features/huntLoot/page/HuntLootListController';
 import { LightingController } from '@features/lighting/page/LightingController';
 import { LootColorsController } from '@features/lootColors/page/LootColorsController';
@@ -57,6 +58,7 @@ function start(): void {
     new WindowPositionsController(pageSettings, pageWindowSpots, domObserver),
     new MinimizeWindowsController(pageSettings, domObserver),
     new MarketResizeController(pageSettings, domObserver),
+    new FriendInviteController(pageSettings, domObserver, gameState),
     new NavIconsController(pageSettings),
     new TopBarController(pageSettings, domObserver, gameState),
     new TwitchKeepPlayingController(),

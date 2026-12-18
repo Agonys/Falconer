@@ -26,6 +26,8 @@ export interface AnalyzerValue {
 export interface GameState {
   /** Opens the trade window on a tab; sends one message if the tab isn't loaded yet. */
   selectTradeTab(tab: TradeTab): void;
+  /** The Friends List menu's "Invite to party"; sends one message. */
+  partyInviteByName?(name: string): void;
   inventory?: () => GameInventory | null;
   /** What the NPCs pay, by item id. */
   npcSellPrices?: () => ReadonlyMap<number, number>;

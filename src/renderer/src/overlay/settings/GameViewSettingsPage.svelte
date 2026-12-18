@@ -69,6 +69,12 @@
     isOn={settings.resizableMarket}
     onToggle={(resizableMarket) => onChange({ resizableMarket })}
   />
+  <ToggleSetting
+    title="Friend invite button"
+    description="A + button at the end of every online friend's row in the Friends List: one click invites them to your party, as right-click → Invite to party does."
+    isOn={settings.friendInviteButton}
+    onToggle={(friendInviteButton) => onChange({ friendInviteButton })}
+  />
 </SettingsSection>
 
 <SettingsSection title="Performance">

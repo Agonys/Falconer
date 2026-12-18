@@ -25,6 +25,8 @@ export interface GameViewSettings {
   minimizeButtons: boolean;
   /** A grip in the market's bottom right corner resizes it; the size is kept per game view. */
   resizableMarket: boolean;
+  /** An invite button at the end of every online friend's row in the Friends List. */
+  friendInviteButton: boolean;
   /** A hunt's possible loot as Multiview had it: rows toggle Take, Sell | Depot | Guild buttons. */
   huntLootList: boolean;
   /** Line icons instead of the pictures on the game's top-bar buttons. */
@@ -76,6 +78,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
     rememberWindowPositions: true,
     minimizeButtons: true,
     resizableMarket: true,
+    friendInviteButton: true,
     huntLootList: true,
     simpleNavIcons: false,
     frameRateLimit: 0,
