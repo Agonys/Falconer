@@ -73,4 +73,5 @@ Each tweak's document is the `README.md` of its feature folder, with the reasons
 - [Twitch](../src/features/twitchPlayer/README.md): keeping the stamina bonus: the game's player minimized, and minimal mode's own players.
 - [Loot colours](../src/features/lootColors/README.md): inventory slots coloured by item value; shareable codes.
 - [Hunt loot list](../src/features/huntLoot/README.md): simpler hunt loot list.
+- [Hunt report columns](../src/features/huntReportColumns/README.md): the "Last hunt" report in three columns.
 - [Portrait](../src/features/portrait/README.md): the character's portrait for the top bar tile.

@@ -12,6 +12,7 @@ const VALID_GAME_VIEWS = {
   minimizeButtons: true,
   resizableMarket: true,
   friendInviteButton: true,
+  huntReportColumns: true,
   huntLootList: false,
   simpleNavIcons: false,
   frameRateLimit: 30,

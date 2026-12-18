@@ -20,6 +20,7 @@ function sanitizeGameViewSettings(stored: unknown): GameViewSettings {
     minimizeButtons,
     resizableMarket,
     friendInviteButton,
+    huntReportColumns,
     huntLootList,
     simpleNavIcons,
     frameRateLimit,
@@ -45,6 +46,8 @@ function sanitizeGameViewSettings(stored: unknown): GameViewSettings {
       typeof resizableMarket === 'boolean' ? resizableMarket : defaults.resizableMarket,
     friendInviteButton:
       typeof friendInviteButton === 'boolean' ? friendInviteButton : defaults.friendInviteButton,
+    huntReportColumns:
+      typeof huntReportColumns === 'boolean' ? huntReportColumns : defaults.huntReportColumns,
     huntLootList: typeof huntLootList === 'boolean' ? huntLootList : defaults.huntLootList,
     simpleNavIcons: typeof simpleNavIcons === 'boolean' ? simpleNavIcons : defaults.simpleNavIcons,
     frameRateLimit: isFrameRateLimit(frameRateLimit) ? frameRateLimit : defaults.frameRateLimit,

@@ -75,6 +75,12 @@
     isOn={settings.friendInviteButton}
     onToggle={(friendInviteButton) => onChange({ friendInviteButton })}
   />
+  <ToggleSetting
+    title="Hunt report columns"
+    description="A ▥ button in the header of the Last hunt report switches it between one column and three."
+    isOn={settings.huntReportColumns}
+    onToggle={(huntReportColumns) => onChange({ huntReportColumns })}
+  />
 </SettingsSection>
 
 <SettingsSection title="Performance">

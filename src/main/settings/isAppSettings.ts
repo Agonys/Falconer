@@ -28,6 +28,7 @@ export function isAppSettings(value: unknown): value is AppSettings {
     minimizeButtons,
     resizableMarket,
     friendInviteButton,
+    huntReportColumns,
     huntLootList,
     simpleNavIcons,
     frameRateLimit,
@@ -44,6 +45,7 @@ export function isAppSettings(value: unknown): value is AppSettings {
     typeof minimizeButtons === 'boolean' &&
     typeof resizableMarket === 'boolean' &&
     typeof friendInviteButton === 'boolean' &&
+    typeof huntReportColumns === 'boolean' &&
     typeof huntLootList === 'boolean' &&
     typeof simpleNavIcons === 'boolean' &&
     isFrameRateLimit(frameRateLimit) &&

@@ -27,6 +27,8 @@ export interface GameViewSettings {
   resizableMarket: boolean;
   /** An invite button at the end of every online friend's row in the Friends List. */
   friendInviteButton: boolean;
+  /** A button in the game's "Last hunt" report that switches it to three columns. */
+  huntReportColumns: boolean;
   /** A hunt's possible loot as Multiview had it: rows toggle Take, Sell | Depot | Guild buttons. */
   huntLootList: boolean;
   /** Line icons instead of the pictures on the game's top-bar buttons. */
@@ -79,6 +81,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
     minimizeButtons: true,
     resizableMarket: true,
     friendInviteButton: true,
+    huntReportColumns: true,
     huntLootList: true,
     simpleNavIcons: false,
     frameRateLimit: 0,

@@ -2,6 +2,7 @@ import { FloatingTextsController } from '@features/floatingTexts/page/FloatingTe
 import { FrameRateController } from '@features/frameRate/page/FrameRateController';
 import { FriendInviteController } from '@features/friendInvite/page';
 import { HuntLootListController } from '@features/huntLoot/page/HuntLootListController';
+import { HuntReportColumnsController } from '@features/huntReportColumns/page';
 import { LightingController } from '@features/lighting/page/LightingController';
 import { LootColorsController } from '@features/lootColors/page/LootColorsController';
 import { MarketResizeController } from '@features/marketWindow/page/MarketResizeController';
@@ -65,6 +66,7 @@ function start(): void {
     new PortraitController(domObserver),
     new LootColorsController(pageSettings, domObserver, gameState, auctionPrices),
     new HuntLootListController(pageSettings, domObserver),
+    new HuntReportColumnsController(pageSettings, domObserver),
   ]);
   Logger.info('started:', registry.names.join(', '));
 }
