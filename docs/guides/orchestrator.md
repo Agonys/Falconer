@@ -73,7 +73,8 @@ model; Sonnet's effort defaults to high).
   port) without clicking or changing anything there. A worker in a worktree detaches it when
   done (AGENTS.md), since git lets only one checkout hold a branch.
 - **Branches**: each task its own branch from `main`. Work that builds on another task starts
-  from that task's branch (its parent), or shares it.
+  from that task's branch (its parent), or shares it. The brief tells a worker in a new worktree
+  to rename its `t3/…` branch to the task's (`git branch -m`), not to create a second one.
 - **The brief** is self-contained: the issue, what done looks like, which docs and code to read
   (the orchestrator has read them; the worker doesn't search for them), what not to touch. The
   worker loads AGENTS.md itself: don't repeat its rules.
