@@ -4,7 +4,7 @@ interface HuntLootListStyleNames {
   segmentsClass: string;
 }
 
-/** As in Multiview's HuntLootList; every rule is under the list's class, so off undoes it. */
+/** As in Multiview's HuntLootList; every rule is under the class on `<html>`, so off undoes it. */
 export function getHuntLootListStyles({
   listSelector,
   rowSelector,
@@ -13,8 +13,10 @@ export function getHuntLootListStyles({
   const segments = `${listSelector} .${segmentsClass}`;
 
   return `
-    /* Row: the whole tile toggles "Take"; checkbox hidden; dimmed when not taken. */
-    ${rowSelector}:not(.always) { cursor: pointer; user-select: none; transition: background .12s, opacity .12s, box-shadow .12s; }
+    /* Row: the whole tile toggles "Take"; checkbox hidden; dimmed when not taken.
+       No transitions here: the game redraws the list, and a new row under the mouse would fade
+       its highlight in again. */
+    ${rowSelector}:not(.always) { cursor: pointer; user-select: none; }
     ${rowSelector}:not(.always):hover { background: #262b40; }
     ${rowSelector}:not(.always):not(.ignored) { box-shadow: inset 3px 0 0 #7aa2f7; }
     ${rowSelector}.ignored { opacity: .5; }
@@ -61,7 +63,6 @@ export function getHuntLootListStyles({
       font-weight: 600;
       line-height: 1.2;
       cursor: pointer;
-      transition: background .12s, color .12s;
     }
     ${segments} button:first-child { border-left: 0; }
     ${segments} button:hover:not(:disabled):not(.active) { background: #262b40; color: #c0caf5; }

@@ -18,15 +18,17 @@ Settings → Loot → Simpler loot list (`huntLoot/page/HuntLootListController.t
   sets the select's value and fires `change`, exactly what the game's own controls do. The game
   also sets them in place (presets, imports) without a DOM change, so the buttons follow on every
   page change and every 0.5 s, writing only what changed.
-- All the styles sit under a `falconer-hunt-loot` class on the list: off removes it and the
-  buttons, and the game's list is back.
+- All the styles sit under a `falconer-hunt-loot` class on `<html>`: the game redraws the whole
+  list after a dispatch change, and rows styled only afterwards fade their blue edge in again.
+  For the same reason nothing in the list has a transition.
+  Off removes it and the buttons, and the game's list is back.
 
 ## Where the code is
 
 `src/features/huntLoot/page/` (the game page's side):
 
 - `page/HuntLootListController.ts`: Clicks that already do their own thing: the dispatch cell, and the Take label (its checkbox).
-- `page/getHuntLootListStyles.ts`: As in Multiview's HuntLootList; every rule is under the list's class, so off undoes it.
+- `page/getHuntLootListStyles.ts`: As in Multiview's HuntLootList; every rule is under the class on `<html>`, so off undoes it.
 
 Outside this folder (files that belong to it or name it; its setting, if any, is in `AppSettings` and `sanitizeAppSettings`):
 

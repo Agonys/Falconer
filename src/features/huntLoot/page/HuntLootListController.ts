@@ -10,7 +10,11 @@ const SELECT_SELECTOR = 'select.hunt-loot-dispatch';
 const TAKE_CHECKBOX_SELECTOR = '.hunt-loot-auto';
 /** Clicks that already do their own thing: the dispatch cell, and the Take label (its checkbox). */
 const OWN_CLICKS_SELECTOR = '.hunt-loot-sell-cell, label.hunt-loot-take';
-const LIST_CLASS = 'falconer-hunt-loot';
+/**
+ * On <html>, not on the list: the game redraws the whole list after a change, and rows styled only
+ * a frame later fade their edge in again.
+ */
+const ROOT_CLASS = 'falconer-hunt-loot';
 const ROW_MARK = 'falconerRow';
 const SEGMENTS_CLASS = 'falconer-dispatch-segments';
 const ACTIVE_CLASS = 'active';
@@ -38,8 +42,8 @@ export class HuntLootListController extends BaseController {
   init(): void {
     addStyles(
       getHuntLootListStyles({
-        listSelector: `${LIST_SELECTOR}.${LIST_CLASS}`,
-        rowSelector: `${LIST_SELECTOR}.${LIST_CLASS} ${ROW_SELECTOR}`,
+        listSelector: `html.${ROOT_CLASS} ${LIST_SELECTOR}`,
+        rowSelector: `html.${ROOT_CLASS} ${LIST_SELECTOR} ${ROW_SELECTOR}`,
         segmentsClass: SEGMENTS_CLASS,
       }),
     );
@@ -50,6 +54,7 @@ export class HuntLootListController extends BaseController {
 
   private update(): void {
     const isOn = this.settings.current.huntLootList;
+    document.documentElement.classList.toggle(ROOT_CLASS, isOn);
 
     for (const list of document.querySelectorAll<HTMLElement>(LIST_SELECTOR)) {
       if (isOn) enhance(list);
@@ -60,14 +65,12 @@ export class HuntLootListController extends BaseController {
 
 // Writes only on a change: the observer sees class and attribute changes.
 function enhance(list: HTMLElement): void {
-  if (!list.classList.contains(LIST_CLASS)) list.classList.add(LIST_CLASS);
-
   for (const row of list.querySelectorAll<HTMLElement>(ROW_SELECTOR)) {
     if (row.dataset[ROW_MARK]) continue;
 
     row.dataset[ROW_MARK] = '1';
     row.addEventListener('click', (event) => {
-      if (!list.classList.contains(LIST_CLASS)) return;
+      if (!document.documentElement.classList.contains(ROOT_CLASS)) return;
       if (event.target instanceof Element && event.target.closest(OWN_CLICKS_SELECTOR)) return;
 
       row.querySelector<HTMLElement>(TAKE_CHECKBOX_SELECTOR)?.click();
@@ -80,9 +83,6 @@ function enhance(list: HTMLElement): void {
 }
 
 function restore(list: HTMLElement): void {
-  if (!list.classList.contains(LIST_CLASS)) return;
-
-  list.classList.remove(LIST_CLASS);
   for (const segments of list.querySelectorAll(`.${SEGMENTS_CLASS}`)) segments.remove();
 }
 
