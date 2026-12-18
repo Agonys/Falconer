@@ -45,6 +45,21 @@ of the character: level and vocation, health, mana, experience into the level an
 in violet text, without stripes on the bar. Equipment and other details come
 later, below these. Display only.
 
+## The Hunt screen
+
+So far its first view, the list of hunts (`screens/hunt/HuntList.svelte`), under the line saying
+where the character is: a grid of tiles, one per hunt in the game's order, each with
+the name, at most two monsters' outfits from the library (hover names them) and a "+X" for the
+rest, then the player's records
+(`bests.solo`, and `bests.party` when there is one: XP/h and gp/h, a loss in red). Nothing is
+clickable yet.
+
+The data is `hunt-catalog`, which the server sends by itself 1–2.5 s after `authenticate` (seen
+in the recordings, on the page's socket and on ours), so the screen asks the game for nothing.
+Our socket's list is kept on its connection, also after it closes, and by the window
+(`stores/huntLists`), so the screen draws it at once when opened again. `portrait` is the index of the
+one monster the game shows as a hunt's face: the tile draws it first.
+
 ## The Map screen
 
 The Map screen (minimal mode only, `screens/map/`) draws our socket's `WorldMap` (`src/core/map`):

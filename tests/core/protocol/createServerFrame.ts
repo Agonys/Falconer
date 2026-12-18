@@ -17,6 +17,7 @@ export const TEST_TABLES: ProtocolTables = {
     'chat-message': 12,
     'creature-health': 20,
     'creature-disappear': 21,
+    'hunt-catalog': 22,
     pong: 40,
   },
   outgoing: { authenticate: 2, ping: 5, walk: 9, 'twitch-watching': 227 },

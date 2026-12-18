@@ -146,6 +146,16 @@ export class Workspace {
     return this.paneSlotIds.map((slotId) => this.getSlot(slotId));
   }
 
+  /**
+   * The slots whose pane exists, in tile order: those on screen, and every minimal character's,
+   * whose screen waits hidden so switching to it shows it at once.
+   */
+  get mountedSlots(): Slot[] {
+    return this.slots.filter(
+      (slot) => this.isOnScreen(slot.id) || slot.character?.mode === 'minimal',
+    );
+  }
+
   get focusedSlot(): Slot {
     return this.getSlot(this.focusedSlotId);
   }

@@ -152,6 +152,44 @@ describe('GameSession', () => {
     expect(state.scenarioId).toBeNull();
   });
 
+  it('keeps each hunt with its monsters, leaving out what is wrong', () => {
+    const colors = { head: 1, body: 2, legs: 3, feet: 4 };
+    const state = play([
+      {
+        type: 'hunt-catalog',
+        hunts: [
+          {
+            id: 'rat-hunt',
+            name: 'Rat Cellars',
+            bests: {
+              solo: { experiencePerHour: 18000, balancePerHour: -11500 },
+              party: { experiencePerHour: 'much' },
+            },
+            monsters: [
+              { name: 'Rat', outfitId: 21 },
+              { name: 'Cave Rat', outfitId: 56, outfitColors: colors },
+              { name: 'No look' },
+            ],
+          },
+          { name: 'No id' },
+        ],
+      },
+    ]);
+
+    expect(state.hunts).toEqual([
+      {
+        id: 'rat-hunt',
+        name: 'Rat Cellars',
+        monsters: [
+          { name: 'Rat', outfitId: 21, outfitColors: null },
+          { name: 'Cave Rat', outfitId: 56, outfitColors: colors },
+        ],
+        portraitIndex: 0,
+        bests: { solo: { experiencePerHour: 18000, balancePerHour: -11500 }, party: null },
+      },
+    ]);
+  });
+
   it('counts types no handler reads', () => {
     const state = play([{ type: 'world-effect' }, { type: 'world-effect' }]);
 

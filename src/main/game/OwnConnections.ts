@@ -6,6 +6,7 @@ import { extractProtocol } from '@core/protocol/extractProtocol';
 import { GameSession } from '@core/session/GameSession';
 import { Logger } from '@main/logging/Logger';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
+import type { HuntSummary } from '@shared/views/HuntSummary';
 import type {
   OwnConnectionCloser,
   OwnConnectionState,
@@ -37,6 +38,8 @@ export interface OwnConnectionEvents {
   /** The Map screen's terrain changed (another instance, or none once closed). */
   onMapTerrain(slotId: string, terrain: MapTerrain | null): void;
   onMapCreatures(slotId: string, creatures: MapCreature[]): void;
+  /** Our socket was told the hunt catalog, for the Hunt screen. */
+  onHunts(slotId: string, hunts: HuntSummary[]): void;
 }
 
 interface Connection {
@@ -49,6 +52,8 @@ interface Connection {
   socket: OwnSocket | null;
   /** While the socket is open: where everything is, for the Map screen. */
   map: WorldMap | null;
+  /** The hunt catalog our socket was told; kept after it closes. */
+  hunts: HuntSummary[] | null;
   /** Bumped by every connect and disconnect: an older attempt still running stops there. */
   attempt: number;
   /** What it tells the game of the slot's Twitch player, while the socket is open. */
@@ -150,6 +155,11 @@ export class OwnConnections {
     return { terrain: map?.terrain ?? null, creatures: map?.creatureList ?? [] };
   }
 
+  /** The hunt catalog our socket in the slot was told; null before it came. */
+  huntsOf(slotId: string): HuntSummary[] | null {
+    return this.connections.get(slotId)?.hunts ?? null;
+  }
+
   /** Every slot's connection, as it is now: for a window that loads again. */
   get statuses(): OwnConnectionStatus[] {
     return [...this.connections.values()].map(({ status }) => ({ ...status }));
@@ -191,6 +201,7 @@ export class OwnConnections {
       isHandedBack: false,
       socket: null,
       map: null,
+      hunts: null,
       twitch: null,
       isTwitchPlaying: false,
       isTwitchWanted: false,
@@ -294,7 +305,14 @@ export class OwnConnections {
         },
       });
       // The same handlers as the page's socket: the tile follows the character from ours.
-      new GameSession(socket, reporter.followSession());
+      const report = reporter.followSession();
+      new GameSession(socket, (state) => {
+        report(state);
+        if (!state.hunts || state.hunts === connection.hunts) return;
+
+        connection.hunts = state.hunts;
+        if (this.connections.get(slotId) === connection) this.events.onHunts(slotId, state.hunts);
+      });
       connection.socket = socket;
       connection.map = map;
       // As the game's own Twitch window: only while the player plays (`TwitchPlayers`).

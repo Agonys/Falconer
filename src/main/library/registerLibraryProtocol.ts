@@ -42,7 +42,6 @@ export function readIconUrl(url: string): IconRequest | null {
     kind: kind as SpriteKind,
     id: Number(id),
     colors: colors?.length === 4 ? [colors[0], colors[1], colors[2], colors[3]] : undefined,
-    isMoving: parsed.searchParams.get('moving') === '1',
   };
 }
 

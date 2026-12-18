@@ -36,6 +36,8 @@
   --color-mana: #4f8ff0;
   --color-loss: #f0605a;
   --color-gain: #4cc771;
+  /** Gold pieces earned, as the game colours them. */
+  --color-gold: #e5b25a;
   /* Experience towards the next level, and stamina: their bars. */
   --color-experience: #f08c2e;
   --color-stamina: #2bb5a6;

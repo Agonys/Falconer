@@ -29,8 +29,11 @@ creature's `outfitId` and `outfitColors` (head, body, legs, feet) are an outfit'
   file, so an update renders them again.
 - **Animated where the game animates.** Items with phases (potions, fields) and outfits come as
   animated PNG (APNG: full alpha, unlike a GIF's 256 colours and on-off see-through). Outfits
-  face south; standing when standing moves (breathing, flames), else walking. Spell icons are
-  the game's GIFs as they are.
+  face south and always walk, one cycle in 540 ms, as the game's own windows play them (its
+  hunts, prey and bestiary pictures). Spell icons are the game's GIFs as they are.
+- **Outfits without margins.** The art sits anywhere in its 64×64 tile, so each outfit is cut to
+  one box over all its frames' visible pixels and centred in a square: drawn at one size, they all
+  look about alike, as in the game.
 - **Fast.** Rendered pictures are kept on disk and the last 600 in memory, decoded sheets the
   last 48. A sheet decodes in 4–40 ms; a kept picture comes in 0 ms.
 

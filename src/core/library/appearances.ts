@@ -157,3 +157,22 @@ export function spriteIndex(
     layer
   );
 }
+
+/**
+ * How many phases an animation really has: the list can hold the same cycle several times over,
+ * and the game plays only one of them.
+ */
+export function cycleLength(info: SpriteInfo): number {
+  const phases = Math.max(1, info.phases.length);
+  const perPhase = info.patternDepth * info.patternHeight * info.patternWidth * info.layers;
+  for (let length = 1; length < phases; length++) {
+    if (phases % length !== 0) continue;
+
+    const repeats = info.spriteIds
+      .slice(length * perPhase, phases * perPhase)
+      .every((spriteId, index) => spriteId === info.spriteIds[index]);
+    if (repeats) return length;
+  }
+
+  return phases;
+}

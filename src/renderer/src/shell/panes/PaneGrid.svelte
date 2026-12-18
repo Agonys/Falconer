@@ -12,8 +12,11 @@
   ]}
   {@attach overlayLayer.trackArea()}
 >
-  {#each workspace.paneSlots as slot (slot.id)}
-    <div class="grid min-h-0 min-w-0">
+  {#each workspace.mountedSlots as slot (slot.id)}
+    <div
+      class={['min-h-0 min-w-0', workspace.isOnScreen(slot.id) ? 'grid' : 'hidden']}
+      style:order={workspace.paneSlotIds.indexOf(slot.id)}
+    >
       <Pane {slot} />
     </div>
   {/each}

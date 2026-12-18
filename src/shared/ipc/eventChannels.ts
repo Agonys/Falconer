@@ -5,6 +5,7 @@ import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import type { GameViewAccount } from '@shared/views/GameViewAccount';
 import type { GameViewCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
+import type { HuntSummary } from '@shared/views/HuntSummary';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
 import type { MapCreature, MapTerrain } from '@shared/views/SlotMap';
 import type { TwitchPlayerState } from '@shared/views/TwitchPlayerState';
@@ -28,6 +29,9 @@ export interface EventChannels {
 
   /** The slot's own connection (minimal mode's socket): a new state, or a ping back. */
   'game-views:own-status': OwnConnectionStatus;
+
+  /** The hunt catalog our own socket for this slot was told. */
+  'game-views:hunt-list': { slotId: string; hunts: HuntSummary[] };
 
   /** The Map screen's terrain for this slot, from our own socket: another instance, or none. */
   'game-views:map-terrain': { slotId: string; terrain: MapTerrain | null };

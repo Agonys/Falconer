@@ -3,10 +3,12 @@ import { dirname, join } from 'node:path';
 import {
   type Appearance,
   type AppearanceIndex,
+  cycleLength,
   type FrameGroup,
   readAppearances,
   spriteIndex,
 } from '@core/library/appearances';
+import { cropToContent } from '@core/library/cropToContent';
 import { applyOutfitMask, type OutfitColors } from '@core/library/outfitColors';
 import {
   type DecodedSheet,
@@ -29,15 +31,14 @@ const ICONS_KEPT = 600;
 const MIN_FRAME_MS = 50;
 /** An outfit facing south: the directions go north, east, south, west. */
 const SOUTH = 2;
-const IDLE_GROUP = 0;
 const MOVING_GROUP = 1;
 /**
- * A walking outfit plays one whole cycle in this long, however many frames it has (3 or 8): the
- * game stretches the cycle over one step the same way. About the pace of a creature walking.
+ * An outfit plays one whole walking cycle in this long, however many frames it has (2 or 8), as
+ * in the game's own windows.
  */
-const WALK_CYCLE_MS = 800;
+const WALK_CYCLE_MS = 540;
 /** Bump when a picture is drawn differently, so kept ones are drawn again. */
-const RENDER_VERSION = 2;
+const RENDER_VERSION = 3;
 
 export type SpriteKind = 'item' | 'outfit' | 'effect' | 'missile';
 
@@ -47,8 +48,6 @@ export type IconRequest =
       id: number;
       /** Outfits: head, body, legs, feet. */
       colors?: OutfitColors;
-      /** Outfits: the walking animation even when standing has one. */
-      isMoving?: boolean;
     }
   | { kind: 'spell'; id: string };
 
@@ -222,14 +221,13 @@ export class GameLibrary {
     request: Exclude<IconRequest, { kind: 'spell' }>,
     catalog: Catalog,
   ): Promise<Buffer | null> {
-    const group = pickGroup(appearance, request);
+    const group = pickGroup(appearance, request.kind);
     if (!group) return null;
 
     const info = group.sprite;
     const isOutfit = request.kind === 'outfit';
     const x = isOutfit ? Math.min(SOUTH, info.patternWidth - 1) : 0;
-    const phaseCount = Math.max(1, info.phases.length);
-    const isWalkCycle = isOutfit && group.fixedGroup === MOVING_GROUP && phaseCount > 1;
+    const phaseCount = isOutfit ? cycleLength(info) : Math.max(1, info.phases.length);
     const firstSprite = info.spriteIds[spriteIndex(info, { x })];
     const firstEntry = findSheet(catalog.sheets, firstSprite);
     if (!firstEntry) return null;
@@ -252,13 +250,26 @@ export class GameLibrary {
         );
         applyOutfitMask(pixels, mask, request.colors);
       }
-      const delayMs = isWalkCycle
+      const delayMs = isOutfit
         ? WALK_CYCLE_MS / phaseCount
         : Math.max(MIN_FRAME_MS, info.phases[phase]?.durationMin ?? 0);
       frames.push({ pixels, delayMs });
     }
 
-    return encodeApng(frames, width, height);
+    // An outfit's art sits anywhere in its tile: without its margins they all look alike in size.
+    if (!isOutfit) return encodeApng(frames, width, height);
+
+    const cropped = cropToContent(
+      frames.map((frame) => frame.pixels),
+      width,
+      height,
+    );
+
+    return encodeApng(
+      cropped.frames.map((pixels, index) => ({ pixels, delayMs: frames[index].delayMs })),
+      cropped.size,
+      cropped.size,
+    );
   }
 
   /** One sprite's pixels, at the given size (a sprite of another size is drawn at the top left). */
@@ -426,31 +437,21 @@ function findSheet(sheets: SheetEntry[], spriteId: number | undefined): SheetEnt
 }
 
 /**
- * Items: their one group. Outfits: standing when it moves (breathing, flames), else walking,
- * so a picture is animated whenever the game has an animation for it.
+ * Items: their one group. Outfits: walking, even when standing is animated too, as the game's
+ * own windows show monsters.
  */
-function pickGroup(
-  appearance: Appearance,
-  request: Exclude<IconRequest, { kind: 'spell' }>,
-): FrameGroup | null {
+function pickGroup(appearance: Appearance, kind: SpriteKind): FrameGroup | null {
   const groups = appearance.frameGroups;
-  if (request.kind !== 'outfit') return groups[0] ?? null;
+  const moving = kind === 'outfit' && groups.find((group) => group.fixedGroup === MOVING_GROUP);
 
-  const idle = groups.find((group) => group.fixedGroup === IDLE_GROUP) ?? groups[0];
-  const moving = groups.find((group) => group.fixedGroup === MOVING_GROUP);
-  if (request.isMoving && moving) return moving;
-  if (idle && idle.sprite.phases.length > 1) return idle;
-
-  return moving ?? idle ?? null;
+  return moving || (groups[0] ?? null);
 }
 
 function iconKey(request: IconRequest): string {
   if (request.kind === 'spell') return `spell-${request.id}`;
 
   const colors = request.colors ? `-${request.colors.join('.')}` : '';
-  const moving = request.isMoving ? '-moving' : '';
-
-  return `${request.kind}-${request.id}${colors}${moving}`;
+  return `${request.kind}-${request.id}${colors}`;
 }
 
 function stripExtension(file: string): string {

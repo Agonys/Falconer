@@ -190,6 +190,7 @@ export function createPageLayers(
       huntReturnNotices.add(slotId, characterName, line),
     onMapTerrain: (slotId, terrain) => send('game-views:map-terrain', { slotId, terrain }),
     onMapCreatures: (slotId, creatures) => send('game-views:map-creatures', { slotId, creatures }),
+    onHunts: (slotId, hunts) => send('game-views:hunt-list', { slotId, hunts }),
     onTwitchWanted: (slotId, isWanted) => twitchPlayers.setOpen(slotId, isWanted),
   });
 

@@ -30,7 +30,25 @@ function appearancesFile(): Uint8Array {
     ),
   ]);
 
+  // Outfit 3: walking, the same two sprites twice over; standing is another, still, picture.
+  const walking = encodeMessage([
+    field(1, 1),
+    field(
+      3,
+      encodeMessage([
+        field(5, [0, 1, 0, 1]),
+        field(
+          6,
+          encodeMessage(
+            [1, 2, 3, 4].map(() => field(6, encodeMessage([field(1, 100), field(2, 100)]))),
+          ),
+        ),
+      ]),
+    ),
+  ]);
+
   return encodeMessage([
+    field(2, encodeMessage([field(1, 3), field(2, still), field(2, walking)])),
     field(
       1,
       encodeMessage([
@@ -68,7 +86,7 @@ function site() {
 }
 
 /** The first frame's first pixel, and how many frames. */
-function readPng(bytes: Uint8Array): { firstPixel: number[]; frames: number } {
+function readPng(bytes: Uint8Array) {
   const buffer = Buffer.from(bytes);
   let pos = 8;
   const data: Buffer[] = [];
@@ -82,7 +100,16 @@ function readPng(bytes: Uint8Array): { firstPixel: number[]; frames: number } {
   }
   const raw = inflateSync(Buffer.concat(data));
 
-  return { firstPixel: [...raw.subarray(1, 5)], frames };
+  const delays: number[] = [];
+  for (let at = buffer.indexOf('fcTL'); at >= 0; at = buffer.indexOf('fcTL', at + 4))
+    delays.push(buffer.readUInt16BE(at + 24));
+
+  return {
+    firstPixel: [...raw.subarray(1, 5)],
+    frames,
+    width: buffer.readUInt32BE(16),
+    delays,
+  };
 }
 
 let folder = '';
@@ -91,13 +118,26 @@ afterEach(() => {
 });
 
 describe('GameLibrary', () => {
+  it('draws an outfit walking, one cycle in the game’s pace, without its margins', async () => {
+    folder = mkdtempSync(join(tmpdir(), 'falconer-library-'));
+    const library = new GameLibrary(folder, site().fetcher);
+
+    const icon = await library.icon({ kind: 'outfit', id: 3 });
+
+    expect(readPng(icon?.bytes ?? new Uint8Array())).toMatchObject({
+      frames: 2,
+      width: 1,
+      delays: [270, 270],
+    });
+  });
+
   it('builds an item from its sheet, animated when the game animates it', async () => {
     folder = mkdtempSync(join(tmpdir(), 'falconer-library-'));
     const library = new GameLibrary(folder, site().fetcher);
 
     const still = await library.icon({ kind: 'item', id: 1 });
     expect(still?.mimeType).toBe('image/png');
-    expect(readPng(still?.bytes ?? new Uint8Array())).toEqual({
+    expect(readPng(still?.bytes ?? new Uint8Array())).toMatchObject({
       firstPixel: [255, 0, 0, 255],
       frames: 1,
     });
@@ -160,11 +200,10 @@ describe('files from the game pages', () => {
 describe('readIconUrl', () => {
   it('reads items, outfits with colours, and spells, and nothing else', () => {
     expect(readIconUrl('falconer-icon://item/3428')).toMatchObject({ kind: 'item', id: 3428 });
-    expect(readIconUrl('falconer-icon://outfit/130?colors=114.82.114.114&moving=1')).toEqual({
+    expect(readIconUrl('falconer-icon://outfit/130?colors=114.82.114.114')).toEqual({
       kind: 'outfit',
       id: 130,
       colors: [114, 82, 114, 114],
-      isMoving: true,
     });
     expect(readIconUrl('falconer-icon://spell/front-sweep')).toEqual({
       kind: 'spell',

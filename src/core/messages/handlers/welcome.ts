@@ -7,7 +7,7 @@ export const welcome = defineHandler('welcome', (message, state) => {
   if (!isFiniteNumber(message.playerId)) return;
 
   // The hunt catalog and unhandled counts aren't the character's: they stay.
-  const { huntNames, unhandledCounts } = state;
-  Object.assign(state, createSessionState(), { huntNames, unhandledCounts });
+  const { huntNames, hunts, unhandledCounts } = state;
+  Object.assign(state, createSessionState(), { huntNames, hunts, unhandledCounts });
   state.playerId = message.playerId;
 });

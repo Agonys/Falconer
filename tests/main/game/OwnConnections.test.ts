@@ -52,6 +52,10 @@ class FakeSocket implements GameSocket {
     this.onopen?.();
     this.onmessage?.({ data: createServerFrame('welcome', { playerId: 7 }).buffer });
   }
+
+  receive({ type, ...fields }: GameMessage): void {
+    this.onmessage?.({ data: createServerFrame(type, fields).buffer });
+  }
 }
 
 function answer(body: unknown, status = 200): SiteResponse {
@@ -75,6 +79,7 @@ describe('OwnConnections', () => {
   let statuses: OwnConnectionStatus[];
   let connections: OwnConnections;
   let wanted: string[];
+  let catalogs: string[];
 
   const last = (): OwnConnectionStatus | undefined => statuses.at(-1);
 
@@ -83,12 +88,14 @@ describe('OwnConnections', () => {
     vi.stubGlobal('WebSocket', FakeSocket);
     statuses = [];
     wanted = [];
+    catalogs = [];
     const events: OwnConnectionEvents = {
       onStatus: (status) => statuses.push(status),
       onCharacter: () => {},
       onHuntReturn: () => {},
       onMapTerrain: () => {},
       onMapCreatures: () => {},
+      onHunts: (slotId, hunts) => catalogs.push(`${slotId} ${hunts.length}`),
       onTwitchWanted: (slotId, isWanted) => wanted.push(`${slotId} ${isWanted}`),
     };
     connections = new OwnConnections(
@@ -169,6 +176,18 @@ describe('OwnConnections', () => {
     expect(first?.readyState).toBe(3);
     expect(statuses.some((status) => status.state === 'closed')).toBe(false);
     expect(connections.statuses).toHaveLength(1);
+  });
+
+  it('passes the hunt catalog on, and keeps it for a screen opened later', async () => {
+    await connections.connect('slot-1', 'Sekional');
+    expect(connections.huntsOf('slot-1')).toBeNull();
+
+    FakeSocket.last?.receive({
+      type: 'hunt-catalog',
+      hunts: [{ id: 'rat-hunt', name: 'Rat Cellars', monsters: [] }],
+    });
+    expect(catalogs).toEqual(['slot-1 1']);
+    expect(connections.huntsOf('slot-1')).toHaveLength(1);
   });
 
   describe('Twitch', () => {

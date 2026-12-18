@@ -1,22 +1,7 @@
 import { defineHandler } from '@core/messages/defineHandler';
-import type { OutfitColors } from '@core/session/SessionState';
+import { toOutfitColors } from '@core/messages/toOutfitColors';
 import { speciesKey } from '@core/session/speciesKey';
 import { isFiniteNumber, isRecord, isString } from '@core/utils/validators';
-
-function toOutfitColors(value: unknown): OutfitColors | null {
-  if (!isRecord(value)) return null;
-
-  const { head, body, legs, feet } = value;
-  if (
-    !isFiniteNumber(head) ||
-    !isFiniteNumber(body) ||
-    !isFiniteNumber(legs) ||
-    !isFiniteNumber(feet)
-  )
-    return null;
-
-  return { head, body, legs, feet };
-}
 
 /**
  * The player's bestiary counts, sent with each kill that raised them. A count that rose during

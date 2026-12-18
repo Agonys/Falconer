@@ -120,10 +120,15 @@
     if (!canvas || width === 0 || height === 0) return;
 
     const ratio = window.devicePixelRatio;
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    context = canvas.getContext('2d');
-    context?.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const pixelWidth = Math.round(width * ratio);
+    const pixelHeight = Math.round(height * ratio);
+    // Setting a canvas's size clears it: a pane shown again keeps its picture until redrawn.
+    if (!context || canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+      context = canvas.getContext('2d');
+      context?.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
     requestDraw();
   });
 
@@ -134,7 +139,8 @@
 
     frame = requestAnimationFrame(() => {
       frame = 0;
-      if (!context) return;
+      // A hidden pane has no size: nothing to draw.
+      if (!context || width === 0) return;
 
       isAttached = camera.isAttached;
       const now = performance.now();

@@ -8,6 +8,7 @@ interface GameViewHandlers {
   'game-views:focus': InvokeHandler<'game-views:focus'>;
   'game-views:reload': InvokeHandler<'game-views:reload'>;
   'game-views:map': InvokeHandler<'game-views:map'>;
+  'game-views:hunts': InvokeHandler<'game-views:hunts'>;
   'game-views:own-connect': InvokeHandler<'game-views:own-connect'>;
   'game-views:own-hand-back': InvokeHandler<'game-views:own-hand-back'>;
   'game-views:own-statuses': InvokeHandler<'game-views:own-statuses'>;
@@ -70,6 +71,10 @@ export function createGameViewHandlers(
     'game-views:map': {
       isValidRequest: isSlotRequest,
       handle: ({ slotId }) => ownConnections.mapOf(slotId),
+    },
+    'game-views:hunts': {
+      isValidRequest: isSlotRequest,
+      handle: ({ slotId }) => ownConnections.huntsOf(slotId),
     },
     'game-views:own-connect': {
       isValidRequest: isConnectRequest,

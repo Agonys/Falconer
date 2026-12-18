@@ -189,6 +189,8 @@ export interface SessionState {
   scenarioId: string | null;
   /** Hunt id → its name, from the game's hunt catalog. */
   huntNames: Record<string, string>;
+  /** The hunt catalog, in the game's order; null until it came. */
+  hunts: HuntSummary[] | null;
   /** null until one came. */
   huntReturn: HuntReturn | null;
   /**
@@ -203,7 +205,24 @@ export interface SessionState {
   unhandledCounts: Record<string, number>;
 }
 
-/** A monster as the game draws it (`creature-appear`). */
+/** One hunt of the catalog (`hunt-catalog`): what the Hunt screen shows of it. */
+export interface HuntSummary {
+  id: string;
+  name: string;
+  monsters: MonsterLook[];
+  /** The monster the game shows as the hunt's face. */
+  portraitIndex: number;
+  /** The player's best runs there; null without one. */
+  bests: { solo: HuntRecord | null; party: HuntRecord | null };
+}
+
+export interface HuntRecord {
+  experiencePerHour: number;
+  /** Profit in gold; negative is a loss. */
+  balancePerHour: number;
+}
+
+/** A monster as the game draws it (`creature-appear`, `hunt-catalog`). */
 export interface MonsterLook {
   /** As the game writes it: `Cobra Scout`. */
   name: string;
@@ -267,6 +286,7 @@ export function createSessionState(): SessionState {
     party: null,
     scenarioId: null,
     huntNames: {},
+    hunts: null,
     huntReturn: null,
     bestiary: null,
     monsterLooks: {},

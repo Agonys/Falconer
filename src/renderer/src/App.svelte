@@ -5,6 +5,7 @@
   import TileRow from '@renderer/shell/topBar/TileRow.svelte';
   import { arrangement } from '@renderer/stores/arrangement.svelte';
   import { gameViewAreas, syncKeyboard } from '@renderer/stores/gameViewAreas.svelte';
+  import { huntLists } from '@renderer/stores/huntLists.svelte';
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
   import { ownConnections } from '@renderer/stores/ownConnections.svelte';
   import { settingsStore } from '@renderer/stores/settings.svelte';
@@ -26,6 +27,7 @@
 
   // Minimal mode's own sockets, per slot.
   $effect(() => ownConnections.follow());
+  $effect(() => huntLists.follow());
   // Minimal mode's Twitch players, off screen: whether each plays.
   $effect(() => twitchPlayers.follow());
 

@@ -76,6 +76,10 @@ pane at a time has the **focus**: a coloured frame, and the same colour on its t
 
 ## Switching without flicker
 
+A minimal character's screen stays mounted, hidden, while its slot is off screen
+(`workspace.mountedSlots`): switching to it (a tile, F1–F4, Ctrl+1–4) shows it as it was, scroll
+position and a dragged map included, with nothing read or loaded again.
+
 A game view must never be seen while it changes size: its page lays itself out again, the zoom
 arrives after the size, and the map is black until it has drawn. `GameViews` in main does:
 

@@ -5,6 +5,7 @@ import type { RestartSettings } from '@shared/settings/restartSettings';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import type { GameViewPlacement } from '@shared/views/GameViewPlacement';
+import type { HuntSummary } from '@shared/views/HuntSummary';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
 import type { SlotMap } from '@shared/views/SlotMap';
 import type { TwitchPlayerState } from '@shared/views/TwitchPlayerState';
@@ -69,6 +70,9 @@ export interface InvokeChannels {
 
   /** The slot's map as it is now, for a Map screen that opens; changes come as events. */
   'game-views:map': { request: { slotId: string }; response: SlotMap };
+
+  /** The hunt catalog our socket in the slot was told, for the Hunt screen; null before. */
+  'game-views:hunts': { request: { slotId: string }; response: HuntSummary[] | null };
 
   /** What the overlay shows above the game views: Settings, the Alt covers or nothing. */
   'shell:set-overlay': { request: OverlayState; response: undefined };
