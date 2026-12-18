@@ -69,7 +69,7 @@ process: four players took about 290 MB there, against 4 × 120 MB as four windo
 - Only the page's own console is logged (`logPageMessages`): the players' frames, Twitch's
   warnings included ("MaxListenersExceededWarning", "Playhead stalling"), aren't.
 - The pane's round Twitch button (bottom right; purple with a red dot while live, struck through
-  when off) and the Hunt screen's switch turn it off or on. Off, its frame is removed (the page
+  when off) and the Character screen's switch turn it off or on. Off, its frame is removed (the page
   and its processes too if it was the last), `twitch-watching { on: false }` goes out, and the
   stamina bonus stops (the player's choice). It stays off for that slot, across reconnects, for
   this run (`OwnConnections.setTwitchClosed`, `isTwitchClosed` in the connection's status).
@@ -95,7 +95,7 @@ Outside this folder (files that belong to it or name it; its setting, if any, is
 - `src/main/views/twitchPlayersPage.ts`
 - `src/preload/twitchPlayer.ts`
 - `src/renderer/src/App.svelte`
-- `src/renderer/src/screens/HuntScreen.svelte`
+- `src/renderer/src/screens/character/CharacterScreen.svelte`
 - `src/renderer/src/shell/panes/TwitchButton.svelte`
 - `src/renderer/src/stores/twitchPlayers.svelte.ts`
 - `src/shared/ipc/eventChannels.ts`

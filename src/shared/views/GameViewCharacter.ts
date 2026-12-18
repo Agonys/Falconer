@@ -66,7 +66,7 @@ export interface ManaShield {
   endsAt: number;
 }
 
-/** The numbers behind the bars (TEMPORARY: minimal mode's Hunt screen shows them for now). */
+/** The numbers behind the bars (minimal mode's Character screen). */
 export interface CharacterStats {
   health: number;
   maxHealth: number;

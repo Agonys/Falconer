@@ -10,6 +10,7 @@ import Scale from '@lucide/svelte/icons/scale';
 import Shield from '@lucide/svelte/icons/shield';
 import Skull from '@lucide/svelte/icons/skull';
 import Swords from '@lucide/svelte/icons/swords';
+import UserRound from '@lucide/svelte/icons/user-round';
 import Users from '@lucide/svelte/icons/users';
 import type { CharacterMode } from '@renderer/types/character';
 import type { GameViewDefinition, ViewDefinition } from '@renderer/types/view';
@@ -32,6 +33,7 @@ export const INSIGHT_VIEWS: ViewDefinition[] = [
 /** Stand-in for the feature manifests of docs/features.md: the rail's Game group, per character. */
 export const GAME_VIEWS: GameViewDefinition[] = [
   { id: GAME_PAGE_VIEW_ID, label: 'Game', icon: Gamepad2, modes: ['regular'] },
+  { id: 'character', label: 'Character', icon: UserRound, modes: ['minimal'] },
   { id: 'hunt', label: 'Hunt', icon: Swords, modes: ['minimal'] },
   { id: 'map', label: 'Map', icon: MapIcon, modes: ['minimal'] },
   { id: 'prey', label: 'Prey', icon: Crosshair, modes: ['minimal'] },

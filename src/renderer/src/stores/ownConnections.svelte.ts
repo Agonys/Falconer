@@ -65,7 +65,7 @@ class OwnConnectionsStore {
       .catch((error: unknown) => Logger.error(`${slotId}: own connection not started`, error));
   }
 
-  /** Minimal mode's Twitch player off or on: the pane's Twitch button, or the Hunt screen's switch. */
+  /** Minimal mode's Twitch player off or on: the pane's Twitch button, or the Character screen's switch. */
   setTwitchClosed(slotId: string, isClosed: boolean): void {
     window.falconer
       .invoke('game-views:own-twitch', { slotId, isClosed })

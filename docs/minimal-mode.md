@@ -37,6 +37,14 @@ the character switched back to regular (the player clicks Play there). Decided w
 The stamina bonus works in minimal mode too: each character has its own Twitch player and sends
 `twitch-watching` ([the Twitch README](../src/features/twitchPlayer/README.md), "Minimal mode").
 
+## The Character screen
+
+The Character screen (minimal mode only, `screens/character/`) shows what the app already tracks
+of the character: level and vocation, health, mana, experience into the level and stamina
+(`buildCharacterBars`), and its Twitch player with the switch. The Twitch bonus on stamina is said
+in violet text, without stripes on the bar. Equipment and other details come
+later, below these. Display only.
+
 ## The Map screen
 
 The Map screen (minimal mode only, `screens/map/`) draws our socket's `WorldMap` (`src/core/map`):

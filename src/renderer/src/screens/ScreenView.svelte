@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Character } from '@renderer/types/character';
   import type { ViewDefinition } from '@renderer/types/view';
+  import CharacterScreen from './character/CharacterScreen.svelte';
   import HuntScreen from './HuntScreen.svelte';
   import MapScreen from './map/MapScreen.svelte';
   import PlaceholderScreen from './PlaceholderScreen.svelte';
@@ -21,7 +22,9 @@
     <view.icon class="text-ink-muted" size={18} aria-hidden="true" />{view.label}
   </h3>
 
-  {#if view.id === 'hunt'}
+  {#if view.id === 'character'}
+    <CharacterScreen {character} />
+  {:else if view.id === 'hunt'}
     <HuntScreen {character} />
   {:else if view.id === 'map'}
     <MapScreen {character} />

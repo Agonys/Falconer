@@ -424,7 +424,7 @@ export class OwnConnections {
 
   /**
    * The player turned the slot's Twitch player off (closed, its stamina bonus stops) or on again,
-   * from the pane's Twitch button or the Hunt screen.
+   * from the pane's Twitch button or the Character screen.
    */
   setTwitchClosed(slotId: string, isClosed: boolean): void {
     if (this.closedTwitch.has(slotId) === isClosed) return;

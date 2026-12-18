@@ -155,11 +155,11 @@ keeps F12 for DevTools.
 
 Top to bottom:
 
-| Group                                                                    | Focused pane is minimal                                              | Focused pane is regular                                                 |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| **Insight** (Overview, Drops, Analysis, Loot presets)                    | A page of its own, in place of the panes (below)                     | Same                                                                    |
-| **Game** (Game, Hunt, Prey, Guild, Bestiary, Cyclopedia, Market, Social) | Our screens; **Game** greyed out                                     | **Game**: the page itself. Our screens greyed out (they're in the game) |
-| **Party** (bottom)                                                       | Live, all characters, in the game's party order (not the tile order) | Same                                                                    |
+| Group                                                                               | Focused pane is minimal                                              | Focused pane is regular                                                 |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **Insight** (Overview, Drops, Analysis, Loot presets)                               | A page of its own, in place of the panes (below)                     | Same                                                                    |
+| **Game** (Game, Character, Hunt, Prey, Guild, Bestiary, Cyclopedia, Market, Social) | Our screens; **Game** greyed out                                     | **Game**: the page itself. Our screens greyed out (they're in the game) |
+| **Party** (bottom)                                                                  | Live, all characters, in the game's party order (not the tile order) | Same                                                                    |
 
 **Insight is a separate page, not a character's view.** It's about every character at once, so
 it opens in place of the whole pane area, whatever the layout; the game pages stay loaded and

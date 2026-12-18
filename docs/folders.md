@@ -91,7 +91,7 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
 
 - `shell/`: `topBar/` (tiles, update badge, layout picker), `rail/` (rail, party panel), `panes/`
   ([layout.md](layout.md)).
-- `screens/`: what a pane shows (Hunt, `map/`, `insight/`, placeholders).
+- `screens/`: what a pane shows (`character/`, Hunt, `map/`, `insight/`, placeholders).
 - `overlay/`: `Overlay.svelte`, `SettingsDialog` and `settings/` pages, `ArrangeCovers`,
   `ExitDialog`.
 - `updateWindow/`: the update window.
