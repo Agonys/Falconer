@@ -18,11 +18,11 @@
 
 <!-- The party's kills this hunt: a row per species, its share of all as a bar. -->
 <section
-  class="flex min-w-0 flex-col gap-2 rounded-md border border-line bg-surface-raised p-2.5"
+  class="flex min-w-0 flex-col gap-2 rounded-md border border-line bg-surface-raised p-2.5 h-full"
   aria-label="Kills this hunt"
 >
   <header class="flex items-baseline justify-between gap-2">
-    <h4 class="text-[11px] font-semibold tracking-[0.06em] text-ink-muted uppercase">Kills</h4>
+    <h4 class="text-[11px] font-semibold tracking-[0.06em] text-ink-muted uppercase">Kills ({kills.rows.length} species)</h4>
     {#if kills.total > 0}
       <span class="truncate font-mono text-[11px] text-ink-muted">
         <span class="text-sm font-bold text-ink">{kills.total.toLocaleString('en-US')}</span>
@@ -34,9 +34,9 @@
   {#if kills.rows.length === 0}
     <p class="text-xs text-ink-muted">None counted yet in this hunt.</p>
   {:else}
-    <ul class="max-h-64 overflow-y-auto pr-0.5">
+    <ul class="max-h-32 overflow-y-auto pr-1">
       {#each kills.rows as kill (kill.species)}
-        <li class="flex items-center gap-2 border-t border-line py-1.5 first:border-t-0">
+        <li class="flex items-center gap-2 border-t mt-1 first:mt-0 border-line py-1.5 first:border-t-0">
           <GameIcon
             src={kill.look ? outfitIconUrl(kill.look.outfitId, kill.look.outfitColors ?? undefined) : null}
             fallback={Skull}
@@ -44,7 +44,7 @@
           />
           <span class="flex min-w-0 flex-1 flex-col gap-0.5">
             <span class="truncate text-xs">{kill.name}</span>
-            <span class="truncate font-mono text-[11px] text-ink-muted">
+            <span class="truncate font-mono text-[11px] text-ink-muted mb-0.5">
               {rate(kill.perHour)} · {Math.round(kill.percent)}% of kills
             </span>
             <span class="h-1 overflow-hidden rounded-full bg-line-strong" aria-hidden="true">

@@ -6,8 +6,10 @@
   import { abbreviateVocation } from '@renderer/game/vocations';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import {
+    expPerSecond,
     formatDuration,
     huntDurationMs,
+    MS_PER_HOUR,
     type OverviewCharacter,
     perHour,
     sessionLeftMs,
@@ -61,12 +63,19 @@
       : null,
   );
 
-
-  const experiencePerHour = $derived(
+  const experiencePerSecond = $derived(
     hunt && inGame.playerId !== null
-      ? perHour(hunt.experienceByPlayer[inGame.playerId] ?? 0, hunt, now)
+      ? expPerSecond(hunt.experienceByPlayer[inGame.playerId] ?? 0, hunt, now)
       : null,
+  )
+  const experiencePerHour = $derived(experiencePerSecond ? experiencePerSecond * (MS_PER_HOUR / 1000) : null)
+
+  const remainingTimeToLevelUp = $derived(
+    stats?.experienceNeeded && stats.experience && experiencePerSecond
+    ? formatDuration(((stats.experienceNeeded - stats.experience) / experiencePerSecond) * 1000, true)
+    : null
   );
+
   /** What's carried, as a share of all it can: the bar fills as the backpack does. */
   const capacityPercent = $derived(
     stats?.capacity && stats.freeCapacity !== null
@@ -195,7 +204,7 @@
     {/if}
     {#if levelPercent !== null}
       <div class="col-span-full">
-        <VitalMeter label="Level {(character.level ?? 0) + 1}" value="{levelPercent.toFixed(1)}%">
+        <VitalMeter label="Level {(character.level ?? 0) + 1}" value="({remainingTimeToLevelUp}) {levelPercent.toFixed(1)}%">
           <VitalBar
             percent={levelPercent}
             color="var(--color-experience)"

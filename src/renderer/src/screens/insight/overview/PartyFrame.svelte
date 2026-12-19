@@ -38,11 +38,6 @@
   const experiencePerHour = $derived(
     tally && experience !== null ? perHour(experience, tally, now) : null,
   );
-  const startTime = $derived(
-    tally
-      ? new Date(tally.startedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
-      : null,
-  );
 
   function amount(value: number | null | undefined): string {
     return value == null ? UNKNOWN : formatCompactNumber(Math.round(value));
@@ -55,7 +50,6 @@
 
   function toneOfBalance(balance: number): 'neutral' | 'gain' | 'loss' {
     if (balance === 0) return 'neutral';
-
     return balance > 0 ? 'gain' : 'loss';
   }
 </script>
@@ -68,28 +62,21 @@
   ]}
   aria-label="Party of {group.members.length}"
 >
-  <header class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+  <header class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
     <h3 class="text-sm font-bold">Party of {group.members.length}</h3>
-    {#if place}<span class="text-xs text-ink-muted">{place}</span>{/if}
+    {#if place}
+      <span class="text-xs text-ink-muted">·</span>
+      <span class="text-xs text-ink-muted">{place}</span>{/if}
+    {#if tally}
+        <span class="text-xs text-ink-muted">·</span>
+        <span class="text-xs text-ink-muted">Hunt time: {formatDuration(huntDurationMs(tally, now))}h</span>
+    {/if}
   </header>
 
   <!-- The party's numbers and damage on the left, its kills to the right; narrow, one column. -->
   <div class="grid items-start gap-2 @min-[820px]:grid-cols-[minmax(0,1fr)_minmax(260px,340px)]">
     <div class="flex min-w-0 flex-col gap-2">
       <div class="grid grid-cols-[repeat(auto-fit,minmax(116px,1fr))] gap-2">
-        <StatTile
-          label="Hunt time"
-          value={tally ? formatDuration(huntDurationMs(tally, now)) : UNKNOWN}
-          detail={startTime ? `Started ${startTime}` : UNKNOWN}
-          title={tally?.endedAt ? 'The last hunt: back in the city' : "The game's hunt clock"}
-        />
-        <StatTile
-          label="Balance"
-          value={signed(money?.balance)}
-          detail="{signed(money?.balancePerHour)}/h"
-          tone={toneOfBalance(money?.balance ?? 0)}
-          title="Profit less waste of our characters in the party"
-        />
         <StatTile
           label="Total XP"
           value={amount(experience)}
@@ -109,6 +96,13 @@
           detail="{amount(money?.wastePerHour)}/h"
           tone={(money?.waste ?? 0) > 0 ? 'loss' : 'neutral'}
           title="The potions and runes our characters in the party used"
+        />
+        <StatTile
+          label="Balance"
+          value={signed(money?.balance)}
+          detail="{signed(money?.balancePerHour)}/h"
+          tone={toneOfBalance(money?.balance ?? 0)}
+          title="Profit less waste of our characters in the party"
         />
       </div>
       <DamageShare members={group.members} />

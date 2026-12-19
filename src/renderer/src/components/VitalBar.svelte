@@ -29,7 +29,7 @@
 <div
   class={[
     'relative overflow-hidden rounded-[3px] bg-line-strong',
-    thin ? 'h-[5px]' : thick ? 'h-3' : 'h-[7px]',
+    thin ? 'h-1.25' : thick ? 'h-3' : 'h-1.75',
   ]}
   title={shieldPercent === null ? `${label} ${percent}%` : `${label} ${percent}%, magic shield ${shieldPercent}%`}
 >

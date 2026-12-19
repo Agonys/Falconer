@@ -46,7 +46,7 @@
     {/each}
   </div>
 
-  <ul class="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+  <ul class="flex flex-wrap gap-x-6 gap-y-1 text-xs">
     {#each shares as share, index (share.id)}
       <li class="flex min-w-0 items-center gap-1.5">
         <span
@@ -58,7 +58,7 @@
         {#if share.initials}
           <span class="text-[11px] font-semibold text-ink-muted">{share.initials}</span>
         {/if}
-        <span class="font-mono text-ink-muted">{Math.round(share.percent)}%</span>
+        <span class="font-mono text-ink-muted mt-0.5">{Math.round(share.percent)}%</span>
       </li>
     {/each}
   </ul>

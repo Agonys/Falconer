@@ -30,5 +30,5 @@
     {label}
   </span>
   <span class={['truncate font-mono text-xl font-bold', TEXT_CLASSES[tone]]}>{value}</span>
-  <span class="truncate font-mono text-[11px] text-ink-muted">{detail}</span>
+  <span class="truncate font-mono text-[12px] text-ink-muted">{detail}</span>
 </div>
