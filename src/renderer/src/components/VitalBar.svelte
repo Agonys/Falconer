@@ -8,6 +8,8 @@
     fromRight?: boolean;
     /** The 5px bar of the collapsed rail instead of 7px. */
     thin?: boolean;
+    /** The 12px bar of Insight's cards. */
+    thick?: boolean;
     /** A magic shield over the bar, in percents of the whole bar, as the game draws it. */
     shieldPercent?: number | null;
     /** The Twitch viewer bonus: violet stripes across the whole bar. */
@@ -20,6 +22,7 @@
     label,
     fromRight = false,
     thin = false,
+    thick = false,
     shieldPercent = null,
     isTwitchBoosted = false,
   }: Props = $props();
@@ -27,7 +30,10 @@
 
 <!-- The track is lighter than the rail, so the bar's end shows even when it's nearly empty. -->
 <div
-  class={['relative overflow-hidden rounded-[3px] bg-line-strong', thin ? 'h-[5px]' : 'h-[7px]']}
+  class={[
+    'relative overflow-hidden rounded-[3px] bg-line-strong',
+    thin ? 'h-[5px]' : thick ? 'h-3' : 'h-[7px]',
+  ]}
   title={shieldPercent === null ? `${label} ${percent}%` : `${label} ${percent}%, magic shield ${shieldPercent}%`}
 >
   <div class={['h-full', fromRight && 'ml-auto']} style:width="{percent}%" style:background={color}></div>

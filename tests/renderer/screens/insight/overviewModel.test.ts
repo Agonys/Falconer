@@ -1,4 +1,5 @@
 import {
+  damageShares,
   groupByParty,
   longestTally,
   type OverviewCharacter,
@@ -7,6 +8,7 @@ import {
   partyMoney,
   perHour,
   sessionLeftMs,
+  summarizeKills,
 } from '@renderer/screens/insight/overview/overviewModel';
 import type {
   InGameCharacter,
@@ -157,16 +159,55 @@ describe('sessionLeftMs', () => {
 });
 
 describe('partyMoney', () => {
-  it('sums profit and waste of ours with a tally, null with none', () => {
+  it('sums ours, each rate over its own counting; null with none', () => {
     const first = entry('slot-1', 1, { leaderId: 1, ids: [1, 2] });
-    first.inGame.hunt = hunt({ lootValue: 1000, waste: 200 });
+    first.inGame.hunt = hunt({ countingSince: 0, lootValue: 1000, waste: 200 });
     const second = entry('slot-2', 2, { leaderId: 1, ids: [1, 2] });
-    second.inGame.hunt = hunt({ lootValue: 500, waste: 50 });
+    second.inGame.hunt = hunt({ countingSince: 1_800_000, lootValue: 500, waste: 50 });
 
-    expect(partyMoney([first, second, entry('slot-3', 3, null)])).toEqual({
+    expect(partyMoney([first, second, entry('slot-3', 3, null)], 3_600_000)).toEqual({
       profit: 1500,
       waste: 250,
+      balance: 1250,
+      profitPerHour: 2000,
+      wastePerHour: 300,
+      balancePerHour: 1700,
     });
-    expect(partyMoney([entry('slot-3', 3, null)])).toBeNull();
+    expect(partyMoney([entry('slot-3', 3, null)], 0)).toBeNull();
+    expect(partyMoney([first], 1_000)?.profitPerHour).toBeNull();
+  });
+});
+
+describe('damageShares', () => {
+  it("gives each member's part, by id whatever the party list's order", () => {
+    const shares = damageShares([
+      { ...member(2), damage: 300 },
+      { ...member(1), damage: 100 },
+    ]);
+
+    expect(shares.map(({ id, percent }) => [id, percent])).toEqual([
+      [1, 25],
+      [2, 75],
+    ]);
+    expect(damageShares([member(1)])[0].percent).toBe(0);
+  });
+});
+
+describe('summarizeKills', () => {
+  it('gives the total, each share and rate over the tally', () => {
+    const kills = [
+      { species: 'a', name: 'A', count: 30, look: null },
+      { species: 'b', name: 'B', count: 10, look: null },
+    ];
+    const summary = summarizeKills(kills, hunt(), 1_800_000);
+
+    expect(summary.total).toBe(40);
+    expect(summary.perHour).toBe(80);
+    expect(summary.rows.map(({ percent, perHour }) => [percent, perHour])).toEqual([
+      [75, 60],
+      [25, 20],
+    ]);
+    expect(summarizeKills(kills, null, 0).perHour).toBeNull();
+    expect(summarizeKills([], hunt(), 1_800_000)).toEqual({ total: 0, perHour: 0, rows: [] });
   });
 });

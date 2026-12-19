@@ -14,6 +14,7 @@
   } from './overviewModel';
   import RateCell from './RateCell.svelte';
   import SourcesPanel from './SourcesPanel.svelte';
+  import VitalMeter from './VitalMeter.svelte';
 
   interface Props {
     entry: OverviewCharacter;
@@ -143,56 +144,67 @@
     </button>
   </header>
 
-  <div class="grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1">
-    <VitalBar
-      percent={inGame.healthPercent ?? 0}
-      color={healthColor(inGame.healthPercent ?? 0)}
-      label="Health"
-    />
-    <span class="min-w-9 text-right font-mono text-[11px] text-ink-muted">{inGame.healthPercent ?? '?'}%</span>
-    <VitalBar
-      percent={inGame.manaPercent ?? 0}
-      color="var(--color-mana)"
-      label="Mana"
-      shieldPercent={inGame.manaShield?.percent ?? null}
-    />
-    <span class="min-w-9 text-right font-mono text-[11px] text-ink-muted">{inGame.manaPercent ?? '?'}%</span>
-    {#if levelPercent !== null}
+  <div class="grid grid-cols-2 gap-x-3 gap-y-2">
+    <VitalMeter label="HP" value="{inGame.healthPercent ?? '?'}%">
       <VitalBar
-        percent={levelPercent}
-        color="var(--color-experience)"
-        label="Level {(character.level ?? 0) + 1}"
+        percent={inGame.healthPercent ?? 0}
+        color={healthColor(inGame.healthPercent ?? 0)}
+        label="Health"
+        thick
       />
-      <span class="min-w-9 text-right font-mono text-[11px] text-ink-muted">{levelPercent.toFixed(1)}%</span>
-    {/if}
+    </VitalMeter>
+    <VitalMeter label="Mana" value="{inGame.manaPercent ?? '?'}%">
+      <VitalBar
+        percent={inGame.manaPercent ?? 0}
+        color="var(--color-mana)"
+        label="Mana"
+        shieldPercent={inGame.manaShield?.percent ?? null}
+        thick
+      />
+    </VitalMeter>
     {#if stats?.staminaMinutes != null}
-      <VitalBar
-        percent={Math.min(100, (stats.staminaMinutes / STAMINA_MAX_MINUTES) * 100)}
-        color="var(--color-stamina)"
-        label={stats.hasTwitchStamina ? 'Stamina, Twitch ×1.5' : 'Stamina'}
-        isTwitchBoosted={stats.hasTwitchStamina}
-      />
-      <span
-        class={[
-          'min-w-9 text-right font-mono text-[11px]',
-          stats.staminaMinutes < STAMINA_LOW_MINUTES ? 'text-loss' : 'text-ink-muted',
-        ]}
+      <VitalMeter
+        label="Stamina"
+        value={formatDuration(stats.staminaMinutes * 60_000)}
+        badge={stats.hasTwitchStamina ? '×1.5' : null}
+        isLow={stats.staminaMinutes < STAMINA_LOW_MINUTES}
         title="Stamina left"
       >
-        {formatDuration(stats.staminaMinutes * 60_000)}
-      </span>
+        <VitalBar
+          percent={Math.min(100, (stats.staminaMinutes / STAMINA_MAX_MINUTES) * 100)}
+          color="var(--color-stamina)"
+          label={stats.hasTwitchStamina ? 'Stamina, Twitch ×1.5' : 'Stamina'}
+          isTwitchBoosted={stats.hasTwitchStamina}
+          thick
+        />
+      </VitalMeter>
     {/if}
     {#if capacityPercent !== null && stats?.freeCapacity != null}
-      <VitalBar percent={capacityPercent} color="var(--color-capacity)" label="Capacity used" />
-      <span
-        class={[
-          'min-w-9 text-right font-mono text-[11px]',
-          capacityPercent > 100 - CAPACITY_LOW_PERCENT ? 'text-loss' : 'text-ink-muted',
-        ]}
+      <VitalMeter
+        label="Capacity"
+        value={formatOunces(stats.freeCapacity)}
+        isLow={capacityPercent > 100 - CAPACITY_LOW_PERCENT}
         title="Free capacity"
       >
-        {formatOunces(stats.freeCapacity)}
-      </span>
+        <VitalBar
+          percent={capacityPercent}
+          color="var(--color-capacity)"
+          label="Capacity used"
+          thick
+        />
+      </VitalMeter>
+    {/if}
+    {#if levelPercent !== null}
+      <div class="col-span-full">
+        <VitalMeter label="Level {(character.level ?? 0) + 1}" value="{levelPercent.toFixed(1)}%">
+          <VitalBar
+            percent={levelPercent}
+            color="var(--color-experience)"
+            label="Level {(character.level ?? 0) + 1}"
+            thick
+          />
+        </VitalMeter>
+      </div>
     {/if}
   </div>
 

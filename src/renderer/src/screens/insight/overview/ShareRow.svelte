@@ -28,7 +28,7 @@
 </script>
 
 <!-- A share of a whole: the row itself fills to it, as the game's hunt report draws it. -->
-<div class="relative flex h-9 items-center gap-2 overflow-hidden rounded bg-surface-raised pr-2 pl-0.5 text-xs">
+<div class="relative flex h-9 flex-none items-center gap-2 overflow-hidden rounded bg-surface-raised pr-2 pl-0.5 text-xs">
   <div
     class="absolute inset-y-0 left-0"
     style:width="{Math.max(0, Math.min(100, percent))}%"

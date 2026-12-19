@@ -1,6 +1,7 @@
 <script lang="ts">
   import { workspace } from '@renderer/stores/workspace.svelte';
   import CharacterCard from './CharacterCard.svelte';
+  import { frameSpanClass, pageColumnsClass } from './overviewLayout';
   import { groupByParty, type OverviewCharacter } from './overviewModel';
   import PartyFrame from './PartyFrame.svelte';
 
@@ -32,16 +33,23 @@
 
 <!-- TEMPORARY prototype: every character at once, by party, each once. -->
 {#if groups.length > 0}
-  <div class="flex flex-wrap items-start gap-3">
-    {#each groups as group (group.key)}
-      {#if group.members}
-        <PartyFrame group={{ ...group, members: group.members }} {now} />
-      {:else}
-        <div class="max-w-md min-w-0" style:flex="1 1 300px">
-          <CharacterCard entry={group.characters[0]} {now} />
-        </div>
-      {/if}
-    {/each}
+  <!-- Its own container: the columns follow this width. -->
+  <div class="@container">
+    <div class={['grid grid-flow-row-dense items-start gap-3', pageColumnsClass(inGame.length)]}>
+      {#each groups as group (group.key)}
+        {#if group.members}
+          <PartyFrame
+            group={{ ...group, members: group.members }}
+            spanClass={frameSpanClass(group.characters.length, inGame.length)}
+            {now}
+          />
+        {:else}
+          <div class="w-full max-w-2xl min-w-0">
+            <CharacterCard entry={group.characters[0]} {now} />
+          </div>
+        {/if}
+      {/each}
+    </div>
   </div>
 {:else}
   <p class="text-ink-muted">Nobody is in the game yet.</p>

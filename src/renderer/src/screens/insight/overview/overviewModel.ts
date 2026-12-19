@@ -118,20 +118,104 @@ export function sessionLeftMs(endsAt: number | null, now: number): number | null
   return endsAt === null ? null : Math.max(0, endsAt - now);
 }
 
-/** What the party members' own counters sum to. */
+/** The money of the party's members that are ours. */
 export interface PartyMoney {
   profit: number;
   waste: number;
+  balance: number;
+  /** null until any of ours counted a minute. */
+  profitPerHour: number | null;
+  wastePerHour: number | null;
+  balancePerHour: number | null;
+}
+
+/**
+ * Each character counts since its own moment, so the party's rate is the sum of their rates,
+ * not the total over one duration.
+ */
+function sumPerHour(
+  hunts: InGameHunt[],
+  amountOf: (hunt: InGameHunt) => number,
+  now: number,
+): number | null {
+  const rates = hunts.flatMap((hunt) => perHour(amountOf(hunt), hunt, now) ?? []);
+  if (rates.length === 0) return null;
+
+  return rates.reduce((sum, rate) => sum + rate, 0);
 }
 
 /** The sum of the profit and waste of the party's members that are ours; null: none counted. */
-export function partyMoney(characters: OverviewCharacter[]): PartyMoney | null {
-  const counted = characters.flatMap(({ inGame }) => (inGame.hunt ? [inGame.hunt] : []));
-  if (counted.length === 0) return null;
+export function partyMoney(characters: OverviewCharacter[], now: number): PartyMoney | null {
+  const hunts = characters.flatMap(({ inGame }) => (inGame.hunt ? [inGame.hunt] : []));
+  if (hunts.length === 0) return null;
+
+  const profit = hunts.reduce((sum, hunt) => sum + hunt.lootValue, 0);
+  const waste = hunts.reduce((sum, hunt) => sum + hunt.waste, 0);
 
   return {
-    profit: counted.reduce((sum, hunt) => sum + hunt.lootValue, 0),
-    waste: counted.reduce((sum, hunt) => sum + hunt.waste, 0),
+    profit,
+    waste,
+    balance: profit - waste,
+    profitPerHour: sumPerHour(hunts, (hunt) => hunt.lootValue, now),
+    wastePerHour: sumPerHour(hunts, (hunt) => hunt.waste, now),
+    balancePerHour: sumPerHour(hunts, (hunt) => hunt.lootValue - hunt.waste, now),
+  };
+}
+
+/** One member's part of the damage the party's counters show. */
+export interface DamageShare {
+  id: number;
+  name: string;
+  damage: number;
+  /** 0–100. */
+  percent: number;
+}
+
+/** Every member's part of the party's damage, by id: the order holds as the numbers change. */
+export function damageShares(members: InGamePartyMember[]): DamageShare[] {
+  const total = members.reduce((sum, member) => sum + member.damage, 0);
+
+  return members
+    .map(({ id, name, damage }) => ({
+      id,
+      name,
+      damage,
+      percent: total > 0 ? (damage / total) * 100 : 0,
+    }))
+    .sort((first, second) => first.id - second.id);
+}
+
+/** One species in the kills list. */
+export interface KillRow extends PartyKills {
+  /** Of all the party's kills, 0–100. */
+  percent: number;
+  /** null until a minute was counted. */
+  perHour: number | null;
+}
+
+export interface KillSummary {
+  total: number;
+  perHour: number | null;
+  rows: KillRow[];
+}
+
+/** The party's kills with their shares and rates, over the tally that counted longest. */
+export function summarizeKills(
+  kills: PartyKills[],
+  tally: InGameHunt | null,
+  now: number,
+): KillSummary {
+  const total = kills.reduce((sum, kill) => sum + kill.count, 0);
+  const rateOf = (count: number): number | null => (tally ? perHour(count, tally, now) : null);
+
+  return {
+    total,
+    perHour: rateOf(total),
+    rows: kills.map((kill) => ({
+      ...kill,
+      percent: total > 0 ? (kill.count / total) * 100 : 0,
+      perHour: rateOf(kill.count),
+    })),
   };
 }
 

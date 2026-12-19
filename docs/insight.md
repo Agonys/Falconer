@@ -8,9 +8,19 @@ Per character: XP, profit, waste and balance per hour and in total, capacity, da
 by spell, rune, weapon or ammo (with the game's pictures from the [library](library.md)), and the
 party's kills (`screens/insight/overview/`).
 
-- **Party header:** hunt time, then the sums of profit (green) and waste (red) of our characters
-  in it, from their own tallies; kills at the far right, one row per species (64 px picture, name,
-  count), wrapping.
+- **Party panel** (parties only; a character alone is just its card): tiles for hunt time (with
+  its start time), balance, XP, profit and waste, each total with its rate per hour. Money is
+  our characters' only; each counts since its own moment, so the party's rate is the sum of their
+  rates. XP is the whole party's, over the tally that counted longest.
+- **Damage share:** one bar over every member, strangers too, from the party list's `damage`
+  counters, ordered by member id so segments keep their place and colour.
+- **Kills** (beside them): total and per hour, then a row per species (picture, name, rate, share
+  as a bar, count), scrolling when long. Rates are over the longest tally, so they jump with the
+  bestiary counts (below).
+- **Layout** (`overviewLayout.ts`): cards stay about 420 px or wider; columns follow the number
+  of our characters, so four are 2×2 or 4×1, never 3+1.
+- **Card:** HP and mana side by side, stamina (with "×1.5" under the Twitch boost) and capacity,
+  then the level bar, then rates and damage or healing by source.
 - **Session left** (hourglass by the Watch button): `player-stats.huntSessionRemainingMs` (a
   number of ms, as the game's own code checks it; null in the city; the catalog shows a string
   only because the recorder redacts keys containing "n") plus the time the message
