@@ -174,7 +174,6 @@
           percent={Math.min(100, (stats.staminaMinutes / STAMINA_MAX_MINUTES) * 100)}
           color="var(--color-stamina)"
           label={stats.hasTwitchStamina ? 'Stamina, Twitch ×1.5' : 'Stamina'}
-          isTwitchBoosted={stats.hasTwitchStamina}
           thick
         />
       </VitalMeter>
