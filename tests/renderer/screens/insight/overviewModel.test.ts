@@ -190,6 +190,9 @@ describe('damageShares', () => {
       [2, 75],
     ]);
     expect(damageShares([member(1)])[0].percent).toBe(0);
+    expect(damageShares([{ ...member(1), level: 8 }])[0].initials).toBe('K');
+    expect(damageShares([{ ...member(1), level: 100 }])[0].initials).toBe('EK');
+    expect(damageShares([{ ...member(1), vocation: '' }])[0].initials).toBeNull();
   });
 });
 

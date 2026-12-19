@@ -55,6 +55,9 @@
           aria-hidden="true"
         ></span>
         <span class="truncate">{share.name}</span>
+        {#if share.initials}
+          <span class="text-[11px] font-semibold text-ink-muted">{share.initials}</span>
+        {/if}
         <span class="font-mono text-ink-muted">{Math.round(share.percent)}%</span>
       </li>
     {/each}

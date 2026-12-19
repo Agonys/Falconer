@@ -1,3 +1,4 @@
+import { abbreviateVocation, readGameVocation } from '@renderer/game/vocations';
 import type { Character } from '@renderer/types/character';
 import type {
   InGameCharacter,
@@ -166,9 +167,17 @@ export function partyMoney(characters: OverviewCharacter[], now: number): PartyM
 export interface DamageShare {
   id: number;
   name: string;
+  /** `ED`, as players shorten the vocation; null when unknown. */
+  initials: string | null;
   damage: number;
   /** 0–100. */
   percent: number;
+}
+
+function vocationInitials(gameName: string, level: number): string | null {
+  const vocation = readGameVocation(gameName, level);
+
+  return vocation === 'None' ? null : abbreviateVocation(vocation);
 }
 
 /** Every member's part of the party's damage, by id: the order holds as the numbers change. */
@@ -176,9 +185,10 @@ export function damageShares(members: InGamePartyMember[]): DamageShare[] {
   const total = members.reduce((sum, member) => sum + member.damage, 0);
 
   return members
-    .map(({ id, name, damage }) => ({
+    .map(({ id, name, vocation, level, damage }) => ({
       id,
       name,
+      initials: vocationInitials(vocation, level),
       damage,
       percent: total > 0 ? (damage / total) * 100 : 0,
     }))
