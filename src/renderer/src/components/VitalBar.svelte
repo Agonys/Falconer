@@ -12,8 +12,6 @@
     thick?: boolean;
     /** A magic shield over the bar, in percents of the whole bar, as the game draws it. */
     shieldPercent?: number | null;
-    /** The Twitch viewer bonus: violet stripes across the whole bar. */
-    isTwitchBoosted?: boolean;
   }
 
   let {
@@ -24,7 +22,6 @@
     thin = false,
     thick = false,
     shieldPercent = null,
-    isTwitchBoosted = false,
   }: Props = $props();
 </script>
 
@@ -44,8 +41,5 @@
       style:width="{shieldPercent}%"
       style:background="repeating-linear-gradient(135deg, #7ff0ff 0 3px, rgb(8 30 48 / 72%) 3px 6px)"
     ></div>
-  {/if}
-  {#if isTwitchBoosted}
-    <div class="absolute inset-0 bg-stripes-twitch"></div>
   {/if}
 </div>

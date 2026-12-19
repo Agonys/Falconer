@@ -109,12 +109,6 @@
   }
 }
 
-/* The Twitch viewer bonus over a stamina bar: violet diagonal stripes. */
-@utility bg-stripes-twitch {
-  background: repeating-linear-gradient(-45deg, var(--color-twitch) 0 4px, transparent 4px 8px);
-  opacity: 0.7;
-}
-
 /* Stand-ins for native views: striped so they read as "not ours". */
 @utility bg-stripes-site {
   background: repeating-linear-gradient(
