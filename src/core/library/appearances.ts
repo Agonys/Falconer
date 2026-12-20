@@ -34,6 +34,8 @@ export interface Appearance {
   id: number;
   name: string | null;
   frameGroups: FrameGroup[];
+  /** How far up and left the game draws it (`flags.shift`), in pixels. */
+  shift: { x: number; y: number };
 }
 
 export type AppearanceIndex = Record<AppearanceKind, Map<number, Appearance>>;
@@ -104,15 +106,34 @@ function readFrameGroup(reader: ProtoReader): FrameGroup | null {
   return sprite && { fixedGroup, sprite };
 }
 
+/** Of the flags, only the shift (field 26): x is its field 1, y its field 2. */
+function readShift(reader: ProtoReader, shift: { x: number; y: number }): void {
+  while (!reader.done) {
+    const { field, wireType } = reader.tag();
+    if (field !== 26 || wireType !== 2) {
+      reader.skip(wireType);
+      continue;
+    }
+    const sub = reader.sub();
+    while (!sub.done) {
+      const tag = sub.tag();
+      if (tag.field === 1 && tag.wireType === 0) shift.x = sub.varint();
+      else if (tag.field === 2 && tag.wireType === 0) shift.y = sub.varint();
+      else sub.skip(tag.wireType);
+    }
+  }
+}
+
 function readAppearance(reader: ProtoReader): Appearance {
-  const appearance: Appearance = { id: 0, name: null, frameGroups: [] };
+  const appearance: Appearance = { id: 0, name: null, frameGroups: [], shift: { x: 0, y: 0 } };
   while (!reader.done) {
     const { field, wireType } = reader.tag();
     if (field === 1 && wireType === 0) appearance.id = reader.varint();
     else if (field === 2 && wireType === 2) {
       const group = readFrameGroup(reader.sub());
       if (group) appearance.frameGroups.push(group);
-    } else if (field === 4 && wireType === 2) appearance.name = reader.string() || null;
+    } else if (field === 3 && wireType === 2) readShift(reader.sub(), appearance.shift);
+    else if (field === 4 && wireType === 2) appearance.name = reader.string() || null;
     else reader.skip(wireType);
   }
 

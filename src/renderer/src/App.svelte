@@ -4,6 +4,7 @@
   import Rail from '@renderer/shell/rail/Rail.svelte';
   import TileRow from '@renderer/shell/topBar/TileRow.svelte';
   import { arrangement } from '@renderer/stores/arrangement.svelte';
+  import { characterSheets } from '@renderer/stores/characterSheets.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
   import { gameViewAreas, syncKeyboard } from '@renderer/stores/gameViewAreas.svelte';
   import { huntLists } from '@renderer/stores/huntLists.svelte';
@@ -31,6 +32,7 @@
   $effect(() => ownConnections.follow());
   $effect(() => huntLists.follow());
   $effect(() => preyViews.follow());
+  $effect(() => characterSheets.follow());
   $effect(() => cyclopedia.follow());
   // Minimal mode's Twitch players, off screen: whether each plays.
   $effect(() => twitchPlayers.follow());

@@ -17,7 +17,7 @@ import type { GameViewDefinition, ViewDefinition } from '@renderer/types/view';
 
 export const GAME_PAGE_VIEW_ID = 'game';
 
-const FIRST_MINIMAL_SCREEN_ID = 'hunt';
+const FIRST_MINIMAL_SCREEN_ID = 'character';
 
 /**
  * The Insight group: pages of their own, about every character at once, the same in both modes.

@@ -10,6 +10,7 @@ const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
   'game-views:reload': true,
   'game-views:map': true,
   'game-views:hunts': true,
+  'game-views:character-sheet-view': true,
   'game-views:prey-view': true,
   'game-views:prey-pick': true,
   'game-views:prey-reroll': true,

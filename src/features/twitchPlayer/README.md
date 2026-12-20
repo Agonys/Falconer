@@ -95,7 +95,7 @@ Outside this folder (files that belong to it or name it; its setting, if any, is
 - `src/main/views/twitchPlayersPage.ts`
 - `src/preload/twitchPlayer.ts`
 - `src/renderer/src/App.svelte`
-- `src/renderer/src/screens/character/CharacterScreen.svelte`
+- `src/renderer/src/screens/character/TwitchPlayerRow.svelte`
 - `src/renderer/src/shell/panes/TwitchButton.svelte`
 - `src/renderer/src/stores/twitchPlayers.svelte.ts`
 - `src/shared/ipc/eventChannels.ts`

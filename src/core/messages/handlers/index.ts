@@ -1,6 +1,7 @@
 import type { MessageHandler } from '@core/messages/defineHandler';
 import { bestiaryProgress, monsterAppear } from './bestiary';
 import { creatureAppear } from './creatureAppear';
+import { creatureOutfit } from './creatureOutfit';
 import { cyclopediaCatalog } from './cyclopediaCatalog';
 import { ammoRules, inventoryDelta, playerInventory } from './equipment';
 import { huntCatalog } from './huntCatalog';
@@ -27,6 +28,7 @@ import { welcome } from './welcome';
 export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   welcome,
   creatureAppear,
+  creatureOutfit,
   monsterAppear,
   playerStats,
   playerVitals,

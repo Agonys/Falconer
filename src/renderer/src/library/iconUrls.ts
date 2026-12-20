@@ -1,3 +1,5 @@
+import type { CharacterSheet } from '@shared/views/CharacterSheet';
+
 /**
  * The game's pictures, as `<img src>` URLs: main builds them from the game's own files on first
  * use and keeps them (`falconer-icon://`, docs/library.md). Animated where the game animates.
@@ -16,6 +18,22 @@ export function outfitIconUrl(
   const query = colors ? `?colors=${colors.head}.${colors.body}.${colors.legs}.${colors.feet}` : '';
 
   return `${SCHEME}outfit/${outfitId}${query}`;
+}
+
+/** A player's own picture: still unless walking, on its mount only when asked. */
+export function characterIconUrl(
+  outfit: NonNullable<CharacterSheet['outfit']>,
+  isWalking: boolean,
+  isMounted: boolean,
+): string {
+  const { outfitId, colors, addons, mountId } = outfit;
+  const query = new URLSearchParams({ addons: String(addons) });
+  if (colors) query.set('colors', `${colors.head}.${colors.body}.${colors.legs}.${colors.feet}`);
+  if (mountId !== null) query.set('mount', String(mountId));
+  if (isMounted) query.set('mounted', '1');
+  if (isWalking) query.set('walking', '1');
+
+  return `${SCHEME}character/${outfitId}?${query}`;
 }
 
 /** The game's own spell icon (a GIF), by the spell's id in messages (`front-sweep`). */

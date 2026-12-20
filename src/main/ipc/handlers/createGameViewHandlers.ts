@@ -10,6 +10,7 @@ interface GameViewHandlers {
   'game-views:map': InvokeHandler<'game-views:map'>;
   'game-views:hunts': InvokeHandler<'game-views:hunts'>;
   'game-views:cyclopedia': InvokeHandler<'game-views:cyclopedia'>;
+  'game-views:character-sheet-view': InvokeHandler<'game-views:character-sheet-view'>;
   'game-views:prey-view': InvokeHandler<'game-views:prey-view'>;
   'game-views:prey-pick': InvokeHandler<'game-views:prey-pick'>;
   'game-views:prey-reroll': InvokeHandler<'game-views:prey-reroll'>;
@@ -97,6 +98,10 @@ export function createGameViewHandlers(
     'game-views:cyclopedia': {
       isValidRequest: isSlotRequest,
       handle: ({ slotId }) => ownConnections.requestCyclopedia(slotId),
+    },
+    'game-views:character-sheet-view': {
+      isValidRequest: isSlotRequest,
+      handle: ({ slotId }) => ownConnections.sheetOf(slotId),
     },
     'game-views:prey-view': {
       isValidRequest: isSlotRequest,

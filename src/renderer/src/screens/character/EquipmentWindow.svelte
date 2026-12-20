@@ -1,0 +1,75 @@
+<script lang="ts">
+  import { characterSheets } from '@renderer/stores/characterSheets.svelte';
+  import { workspace } from '@renderer/stores/workspace.svelte';
+  import type { Character } from '@renderer/types/character';
+  import ItemCell from './ItemCell.svelte';
+
+  interface Props {
+    character: Character;
+  }
+
+  let { character }: Props = $props();
+
+  const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
+  const inventory = $derived(slotId ? (characterSheets.get(slotId)?.inventory ?? null) : null);
+  /** Hundredths of an oz; null until said. */
+  const freeCapacity = $derived(
+    slotId ? (workspace.inGame[slotId]?.stats?.freeCapacity ?? null) : null,
+  );
+
+  const isSideBySide = $derived(workspace.isEquipmentSideBySide);
+
+  /** The equipment as the game lays it out: three columns, the middle one higher. */
+  const GEAR_COLUMNS = [
+    { slots: ['amulet', 'weapon', 'ring'], offset: 'pt-5' },
+    { slots: ['helmet', 'armor', 'legs', 'boots'], offset: '' },
+    { slots: ['backpack', 'shield', 'ammo'], offset: 'pt-5' },
+  ];
+
+  const bags = $derived(
+    inventory
+      ? [
+          { title: 'Satchel', items: inventory.satchel },
+          { title: 'Backpack', items: inventory.backpack },
+        ]
+      : [],
+  );
+</script>
+
+{#if inventory}
+  <div class={['flex', isSideBySide ? 'items-start gap-4.5' : 'flex-col gap-3']}>
+    <div class="flex flex-none flex-col items-center gap-1">
+      <fieldset class="flex min-w-0 items-start gap-1" aria-label="Equipment">
+        {#each GEAR_COLUMNS as { slots, offset } (slots[0])}
+          <div class="flex flex-col gap-1 {offset}">
+            {#each slots as slot (slot)}
+              <ItemCell item={inventory.equipment[slot] ?? null} emptyLabel={slot} />
+            {/each}
+          </div>
+        {/each}
+      </fieldset>
+      {#if freeCapacity !== null}
+        <p class="text-xs text-ink-muted">
+          Capacity <span class="font-mono">{(freeCapacity / 100).toFixed(2)} oz</span>
+        </p>
+      {/if}
+    </div>
+
+    <!-- As many 40px cells in a row as the window has room for. -->
+    <div class={['flex flex-col gap-2', isSideBySide ? 'min-w-0 flex-1' : 'w-full']}>
+      {#each bags as { title, items } (title)}
+        <fieldset class="flex min-w-0 flex-col gap-1" aria-label={title}>
+          <h5 class="text-xs font-semibold">{title}</h5>
+          <div class="grid grid-cols-[repeat(auto-fill,2.5rem)] gap-1">
+            <!-- A slot is its place: the cells are keyed by it. -->
+            {#each items as item, index (index)}
+              <ItemCell {item} />
+            {/each}
+          </div>
+        </fieldset>
+      {/each}
+    </div>
+  </div>
+{:else}
+  <p class="text-xs text-ink-muted">The game hasn't said what's carried yet.</p>
+{/if}

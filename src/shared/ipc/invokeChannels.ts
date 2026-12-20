@@ -4,6 +4,7 @@ import type { NotificationEventId, SoundChoice } from '@shared/settings/notifica
 import type { RestartSettings } from '@shared/settings/restartSettings';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
+import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
 import type { GameViewPlacement } from '@shared/views/GameViewPlacement';
 import type { HuntSummary } from '@shared/views/HuntSummary';
@@ -78,6 +79,11 @@ export interface InvokeChannels {
   'game-views:cyclopedia': { request: { slotId: string }; response: CyclopediaAnswer };
   'game-views:hunts': { request: { slotId: string }; response: HuntSummary[] | null };
 
+  /** What our socket in the slot was told, for a Character screen that opens. */
+  'game-views:character-sheet-view': {
+    request: { slotId: string };
+    response: CharacterSheet | null;
+  };
   /** The prey our socket in the slot was told, for a Prey screen that opens. */
   'game-views:prey-view': { request: { slotId: string }; response: PreyView | null };
 

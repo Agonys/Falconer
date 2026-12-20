@@ -1,0 +1,50 @@
+<script lang="ts">
+  import { characterSheets } from '@renderer/stores/characterSheets.svelte';
+  import { workspace } from '@renderer/stores/workspace.svelte';
+  import type { Character } from '@renderer/types/character';
+  import { buildCharacterBars } from './buildCharacterBars';
+  import CharacterPicture from './CharacterPicture.svelte';
+  import CharacterStatBars from './CharacterStatBars.svelte';
+  import { describeTwitchBonus } from './describeTwitchBonus';
+  import TwitchPlayerRow from './TwitchPlayerRow.svelte';
+
+  interface Props {
+    character: Character;
+  }
+
+  let { character }: Props = $props();
+
+  const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
+  const stats = $derived(slotId ? (workspace.inGame[slotId]?.stats ?? null) : null);
+  const sheet = $derived(slotId ? characterSheets.get(slotId) : null);
+  const bars = $derived(stats ? buildCharacterBars(stats, character.level) : []);
+  const gold = $derived(sheet?.gold ?? null);
+</script>
+
+<div class="flex items-center gap-3">
+  <CharacterPicture name={character.name} outfit={sheet?.outfit ?? null} />
+  <dl class="grid min-w-0 grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
+    <dt class="text-ink-muted">Name</dt>
+    <dd class="truncate font-semibold">{character.name}</dd>
+    <dt class="text-ink-muted">Class</dt>
+    <dd>{character.vocation === 'None' ? '—' : character.vocation}</dd>
+    <dt class="text-ink-muted">Level</dt>
+    <dd>{character.level ?? '—'}</dd>
+    <dt class="text-ink-muted">Gold</dt>
+    <dd class="font-mono">{gold === null ? '—' : gold.toLocaleString()}</dd>
+  </dl>
+</div>
+
+<CharacterStatBars name={character.name} {bars} />
+
+{#if sheet && sheet.twitchBonusIds.length > 0}
+  <ul class="flex flex-wrap gap-1" aria-label="Twitch bonuses">
+    {#each sheet.twitchBonusIds as id (id)}
+      <li class="rounded border border-twitch px-1.5 py-0.5 text-xs text-twitch">
+        {describeTwitchBonus(id)}
+      </li>
+    {/each}
+  </ul>
+{/if}
+
+<TwitchPlayerRow {character} />

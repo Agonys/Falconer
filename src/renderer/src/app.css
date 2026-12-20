@@ -121,3 +121,90 @@
 @utility bg-stripes-game {
   background: repeating-linear-gradient(135deg, #10233a 0 14px, #0d1d30 14px 28px);
 }
+
+/* Where a dragged window of the Character screen would land (gridstack). */
+.grid-stack-placeholder > .placeholder-content {
+  border: 1px dashed var(--color-focus);
+  border-radius: 6px;
+}
+
+/*
+ * A Character window fills its place, so its border is where the resize handles are. Lower than its
+ * content, the content scrolls inside.
+ */
+.grid-stack-item [data-window-body] {
+  height: 100%;
+}
+
+/*
+ * A Character window's resize handles (gridstack): nothing until pointed at, then a thin bar fades
+ * in along the border they move, or around the corner. The selectors outweigh gridstack's own.
+ */
+.grid-stack > .grid-stack-item > .ui-resizable-handle {
+  background-image: none;
+  transform: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    border: 0 solid rgb(255 255 255 / 0.55);
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+
+  &:hover::after,
+  &:active::after {
+    opacity: 1;
+  }
+
+  /* Narrow, to leave a scrolling window's scrollbar within reach. */
+  &.ui-resizable-e,
+  &.ui-resizable-w {
+    width: 6px;
+    cursor: ew-resize;
+  }
+
+  &.ui-resizable-s {
+    cursor: ns-resize;
+  }
+
+  &.ui-resizable-se {
+    cursor: nwse-resize;
+  }
+
+  &.ui-resizable-sw {
+    cursor: nesw-resize;
+  }
+
+  &.ui-resizable-e::after {
+    inset: 0 0 0 auto;
+    border-right-width: 2px;
+  }
+
+  &.ui-resizable-w::after {
+    inset: 0 auto 0 0;
+    border-left-width: 2px;
+  }
+
+  &.ui-resizable-s::after {
+    inset: auto 0 0;
+    border-bottom-width: 2px;
+  }
+
+  &.ui-resizable-se::after {
+    inset: 0;
+    border-width: 0 2px 2px 0;
+    border-bottom-right-radius: 6px;
+  }
+
+  &.ui-resizable-sw::after {
+    inset: 0;
+    border-width: 0 0 2px 2px;
+    border-bottom-left-radius: 6px;
+  }
+}
+
+/* A Character window is being dragged or resized (screens/character/heldCursor.ts). */
+:root.is-holding-window * {
+  cursor: var(--held-cursor) !important;
+}

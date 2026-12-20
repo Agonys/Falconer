@@ -9,6 +9,8 @@ describe('isWorkspacePreferences', () => {
       isWorkspacePreferences({
         layoutId: 'columns',
         isRailCollapsed: false,
+        characterLayouts: {},
+        isEquipmentSideBySide: false,
         tileOrder: TILE_ORDER,
       }),
     ).toBe(true);
@@ -17,7 +19,13 @@ describe('isWorkspacePreferences', () => {
   it.each([
     {
       case: 'an unknown layout',
-      value: { layoutId: 'three-panes', isRailCollapsed: false, tileOrder: TILE_ORDER },
+      value: {
+        layoutId: 'three-panes',
+        isRailCollapsed: false,
+        tileOrder: TILE_ORDER,
+        characterLayouts: {},
+        isEquipmentSideBySide: false,
+      },
     },
     { case: 'a missing field', value: { layoutId: 'grid', isRailCollapsed: false } },
     {
@@ -29,6 +37,8 @@ describe('isWorkspacePreferences', () => {
       value: {
         layoutId: 'grid',
         isRailCollapsed: false,
+        characterLayouts: {},
+        isEquipmentSideBySide: false,
         tileOrder: ['slot-1', 'slot-1', 'slot-2', 'slot-3'],
       },
     },
@@ -37,6 +47,8 @@ describe('isWorkspacePreferences', () => {
       value: {
         layoutId: 'grid',
         isRailCollapsed: false,
+        characterLayouts: {},
+        isEquipmentSideBySide: false,
         tileOrder: ['slot-1', 'slot-2', 'slot-3', 'slot-5'],
       },
     },

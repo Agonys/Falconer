@@ -1,6 +1,6 @@
 {
   "name": "falconer",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "private": true,
   "description": "Desktop client for huntera.com.br: up to 4 characters, each in the game's own page or in a light view of our own.",
   "main": "out/main/index.js",
@@ -41,6 +41,7 @@
     "electron-updater": "~6.8.11",
     "electron-vite": "^6.0.0",
     "fflate": "^0.8.4",
+    "gridstack": "14.1.1",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "tailwindcss": "4.3.5",

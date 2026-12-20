@@ -2,6 +2,7 @@ import type { OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
 import type { PlaySoundRequest } from '@shared/sounds/PlaySoundRequest';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
+import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { Cyclopedia } from '@shared/views/Cyclopedia';
 import type { GameViewAccount } from '@shared/views/GameViewAccount';
 import type { GameViewCharacter } from '@shared/views/GameViewCharacter';
@@ -38,6 +39,8 @@ export interface EventChannels {
 
   /** The prey and gold our own socket for this slot was told; null once it closed. */
   'game-views:prey': { slotId: string; view: PreyView | null };
+  /** The outfit and inventory our socket for this slot was told; null once it closed. */
+  'game-views:character-sheet': { slotId: string; sheet: CharacterSheet | null };
 
   /** The Map screen's terrain for this slot, from our own socket: another instance, or none. */
   'game-views:map-terrain': { slotId: string; terrain: MapTerrain | null };

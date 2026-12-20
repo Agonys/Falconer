@@ -1,3 +1,4 @@
+import type { CharacterLayouts } from './CharacterLayouts';
 import type { LayoutId } from './layoutIds';
 import { SLOT_IDS } from './tileOrder';
 
@@ -7,6 +8,10 @@ export interface WorkspacePreferences {
   isRailCollapsed: boolean;
   /** The slot ids in tile order, as the player last dragged them. */
   tileOrder: string[];
+  /** The Character screen's windows, where the player moved or resized them. */
+  characterLayouts: CharacterLayouts;
+  /** The Character screen's Equipment window: the bags beside the equipment, not under it. */
+  isEquipmentSideBySide: boolean;
 }
 
 /** A first start, or a file that can't be read. */
@@ -14,4 +19,6 @@ export const DEFAULT_WORKSPACE_PREFERENCES: WorkspacePreferences = {
   layoutId: 'single',
   isRailCollapsed: false,
   tileOrder: [...SLOT_IDS],
+  characterLayouts: {},
+  isEquipmentSideBySide: false,
 };

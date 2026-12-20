@@ -4,8 +4,9 @@ import type { GameLibrary, IconRequest, SpriteKind } from './GameLibrary';
 
 /**
  * `falconer-icon://item/3428`, `falconer-icon://outfit/130?colors=114.82.114.114`,
- * `falconer-icon://spell/front-sweep`, `falconer-icon://ui/prey-wildcard`: the library's pictures for an `<img>`. Registered before
- * the app is ready (`registerLibraryScheme`), served once it is.
+ * `falconer-icon://character/129?colors=0.1.2.3&addons=3&mount=387&mounted=1&walking=1`,
+ * `falconer-icon://spell/front-sweep`, `falconer-icon://ui/prey-wildcard`: the library's
+ * pictures for an `<img>`. Registered before the app is ready (`registerLibraryScheme`), served once it is.
  */
 export const LIBRARY_SCHEME = 'falconer-icon';
 
@@ -30,7 +31,8 @@ export function readIconUrl(url: string): IconRequest | null {
   const kind = parsed.hostname;
   const id = decodeURIComponent(parsed.pathname.replace(/^\//, ''));
   if (kind === 'spell' || kind === 'ui') return ASSET_ID.test(id) ? { kind, id } : null;
-  if (!SPRITE_KINDS.includes(kind as SpriteKind) || !/^\d{1,7}$/.test(id)) return null;
+  const isSprite = SPRITE_KINDS.includes(kind as SpriteKind);
+  if ((!isSprite && kind !== 'character') || !/^\d{1,7}$/.test(id)) return null;
 
   const colors = parsed.searchParams
     .get('colors')
@@ -38,10 +40,22 @@ export function readIconUrl(url: string): IconRequest | null {
     .map(Number)
     .filter((color) => Number.isInteger(color) && color >= 0 && color < 256);
 
-  return {
-    kind: kind as SpriteKind,
+  const picture = {
     id: Number(id),
-    colors: colors?.length === 4 ? [colors[0], colors[1], colors[2], colors[3]] : undefined,
+    colors:
+      colors?.length === 4 ? ([colors[0], colors[1], colors[2], colors[3]] as const) : undefined,
+  };
+  if (isSprite) return { kind: kind as SpriteKind, ...picture };
+
+  const mount = parsed.searchParams.get('mount') ?? '';
+
+  return {
+    kind: 'character',
+    ...picture,
+    addons: Number(parsed.searchParams.get('addons')) & 3,
+    mountId: /^\d{1,7}$/.test(mount) ? Number(mount) : null,
+    isMounted: parsed.searchParams.has('mounted'),
+    isWalking: parsed.searchParams.has('walking'),
   };
 }
 

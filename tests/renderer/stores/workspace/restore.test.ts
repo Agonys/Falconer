@@ -6,7 +6,13 @@ const TILE_ORDER = ['slot-1', 'slot-2', 'slot-3', 'slot-4'];
 describe('restore', () => {
   it('opens the remembered layout with its panes filled in tile order', () => {
     const workspace = createTestWorkspace('single');
-    workspace.restore({ layoutId: 'grid', isRailCollapsed: false, tileOrder: TILE_ORDER });
+    workspace.restore({
+      layoutId: 'grid',
+      isRailCollapsed: false,
+      characterLayouts: {},
+      isEquipmentSideBySide: false,
+      tileOrder: TILE_ORDER,
+    });
     expect(workspace.paneSlotIds).toEqual(['slot-1', 'slot-2', 'slot-3', 'slot-4']);
   });
 
@@ -14,6 +20,8 @@ describe('restore', () => {
     const preferences = {
       layoutId: 'columns',
       isRailCollapsed: true,
+      characterLayouts: {},
+      isEquipmentSideBySide: false,
       tileOrder: ['slot-3', 'slot-1', 'slot-4', 'slot-2'],
     } as const;
     const workspace = createTestWorkspace('single');
@@ -26,6 +34,8 @@ describe('restore', () => {
     workspace.restore({
       layoutId: 'grid',
       isRailCollapsed: false,
+      characterLayouts: {},
+      isEquipmentSideBySide: false,
       tileOrder: ['slot-4', 'slot-2', 'slot-1', 'slot-3'],
     });
     expect(workspace.slots.map((slot) => slot.id)).toEqual([
@@ -42,6 +52,8 @@ describe('restore', () => {
     workspace.restore({
       layoutId: 'columns',
       isRailCollapsed: false,
+      characterLayouts: {},
+      isEquipmentSideBySide: false,
       tileOrder: ['slot-3', 'slot-1', 'slot-4', 'slot-2'],
     });
     expect(workspace.focusedSlotId).toBe('slot-3');

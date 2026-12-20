@@ -8,6 +8,7 @@ import { Logger } from '@renderer/utils/Logger';
 import { switchTiming } from '@renderer/utils/SwitchTiming';
 import type { SiteAccount } from '@shared/views/GameViewAccount';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
+import type { CharacterLayouts, WindowPlace } from '@shared/workspace/CharacterLayouts';
 import type { LayoutId } from '@shared/workspace/layoutIds';
 import { SLOT_IDS } from '@shared/workspace/tileOrder';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
@@ -72,6 +73,9 @@ export class Workspace {
 
   /** Only the player collapses the rail; no layout does it for them. */
   isRailCollapsed = $state(false);
+  // Replaced whole, and plain: it is copied to main as it is.
+  characterLayouts = $state.raw<CharacterLayouts>({});
+  isEquipmentSideBySide = $state(false);
 
   /**
    * The Insight page shown in place of the panes (the rail's Insight group), or null for the
@@ -100,6 +104,8 @@ export class Workspace {
       layoutId,
       isRailCollapsed: this.isRailCollapsed,
       tileOrder: this.slots.map((slot) => slot.id),
+      characterLayouts: this.characterLayouts,
+      isEquipmentSideBySide: this.isEquipmentSideBySide,
     };
   }
 
@@ -115,6 +121,8 @@ export class Workspace {
     this.restoreTileOrder(preferences.tileOrder);
     this.setLayout(preferences.layoutId);
     this.isRailCollapsed = preferences.isRailCollapsed;
+    this.characterLayouts = preferences.characterLayouts;
+    this.isEquipmentSideBySide = preferences.isEquipmentSideBySide;
     Logger.info('workspace restored', preferences);
   }
 
@@ -493,6 +501,21 @@ export class Workspace {
 
     Logger.info(`Insight: ${this.insightViewId} closed, back to the panes`);
     this.insightViewId = null;
+  }
+
+  /** Where the player put the Character screen's windows, on a grid this many columns wide. */
+  saveCharacterLayout(columns: number, places: Record<string, WindowPlace>): void {
+    const layout = { ...this.characterLayouts[columns], ...places };
+    this.characterLayouts = { ...this.characterLayouts, [columns]: layout };
+  }
+
+  toggleEquipmentSideBySide(): void {
+    this.isEquipmentSideBySide = !this.isEquipmentSideBySide;
+  }
+
+  resetCharacterLayout(columns: number): void {
+    const { [columns]: _dropped, ...others } = this.characterLayouts;
+    this.characterLayouts = others;
   }
 
   toggleRailCollapsed(): void {

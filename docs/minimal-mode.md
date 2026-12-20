@@ -48,11 +48,54 @@ So a closed connection shows the panel even where data is kept (the hunt list).
 
 ## The Character screen
 
-The Character screen (minimal mode only, `screens/character/`) shows what the app already tracks
-of the character: level and vocation, health, mana, experience into the level and stamina
-(`buildCharacterBars`), and its Twitch player with the switch. The Twitch bonus on stamina is said
-in violet text, without stripes on the bar. Equipment and other details come
-later, below these. Display only.
+The Character screen (minimal mode only, `screens/character/`) is what a character shows on
+entering minimal mode. Buttons at the top open and close six windows (panels on the page, one
+component each, listed in `characterWindows.ts`): Character overview, Prey, Equipment,
+Expeditions (guild only), Imbuements and Bestiary. All are open at first; what's closed is kept per
+character in memory only (`stores/characterWindows`). Display only: it sends no game message.
+Prey, Expeditions, Imbuements and Bestiary are placeholders.
+
+The button in Equipment's title bar puts the satchel and backpack beside the equipment instead of
+under it (`isEquipmentSideBySide` in `workspace.json`, one for all characters); beside it the bags
+have as many cells in a row as the window leaves them.
+
+**The grid** (`CharacterGrid.svelte`, on [gridstack.js](https://gridstackjs.com)): a window is
+dragged by its title and resized by its sides and bottom corners, snapping to cells. It stays
+wherever it's put, empty space around it or not; one dropped on another pushes that one down.
+
+- The grid reaches the pane's bottom at least, so a window can be dragged anywhere on screen; the
+  pane scrolls only when the windows are taller than it.
+- The pane's width picks 24, 48 or 72 columns (from 0, 1050 and 1600 px), so each pane of a split
+  layout has its own.
+- Pointing at a resizable side or bottom corner fades a thin bar in along it (`app.css`).
+- While a window is held, the dashed squares windows snap to show behind them
+  (`GridLines.svelte`), and the pointer keeps the move or resize cursor (`heldCursor.ts`).
+- A window is never narrower than its `minWidthPx`. It is as high as its content until the player
+  drags it lower; past that it scrolls. It can't be made higher than its content.
+- Without a saved layout the windows are pulled up into up to three groups side by side, one where they don't
+  fit (`arrangeWindows.ts`).
+- A move or resize is saved in `workspace.json` (`characterLayouts`), one layout per column count,
+  shared by all characters. "Reset layout" drops the one of the width on screen.
+- Nothing is re-arranged while a window is held: the grid growing can bring a scrollbar, and so a
+  new width.
+
+**Character overview** (`OverviewWindow.svelte`):
+
+- Picture, name, class, level and gold.
+- Health, mana, experience into the level and stamina (`buildCharacterBars`), the Twitch bonuses
+  on (viewer, broadcast, follower) and the Twitch player with its switch.
+
+The picture stands still and faces south; "Walk" animates it, "Mount" (with a mount only) puts it
+on the mount. The outfit, addons, colours and mount come from the player's own `creature-appear`
+and `creature-outfit`; the items from `player-inventory` and `inventory-delta`. Both, with the
+gold and Twitch bonuses, go to the window as `game-views:character-sheet`
+(`stores/characterSheets`); the rest is the tile's own numbers.
+
+**Equipment** (`EquipmentWindow.svelte`): 40×40 cells: the equipment
+laid out as the game's, free capacity, satchel and backpack (as wide as the room left), stack
+counts. Each item has the hunt
+details' tooltip (`components/itemTooltip/`), filled from the inventory message itself (with the
+charges and time left) and the game's prices, so nothing is asked of the game. No imbuement marks.
 
 ## The Hunt screen
 

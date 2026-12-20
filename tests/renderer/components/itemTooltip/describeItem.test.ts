@@ -1,5 +1,5 @@
 import { toItemStats } from '@core/messages/toItemStats';
-import { describeItem } from '@renderer/screens/hunt/loot/describeItem';
+import { describeItem } from '@renderer/components/itemTooltip/describeItem';
 import { describe, expect, it } from 'vitest';
 
 describe('describeItem', () => {

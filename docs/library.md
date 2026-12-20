@@ -38,6 +38,15 @@ creature's `outfitId` and `outfitColors` (head, body, legs, feet) are an outfit'
 - **Fast.** Rendered pictures are kept on disk and the last 600 in memory, decoded sheets the
   last 48. A sheet decodes in 4–40 ms; a kept picture comes in 0 ms.
 
+## A player's picture
+
+`falconer-icon://character/<outfitId>?colors=…&addons=3&mount=387&mounted=1&walking=1`
+(`characterIconUrl`, drawn by `core/library/drawCharacter.ts`): the Character screen's. A player
+outfit's sprites have patterns x (direction), y (0 the body, 1 and 2 the addons, drawn over it) and
+z (1: riding); frame group 0 is standing, 1 walking. The mount is an outfit of its own, drawn under
+the rider, moved up and left by its `flags.shift`. All poses of one character are cut to the same
+box, so switching keeps its size.
+
 ## Using it in the window
 
 - `<img src={itemIconUrl(3161)}>`, `outfitIconUrl(130, colors)`, `spellIconUrl('front-sweep')`

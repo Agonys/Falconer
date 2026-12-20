@@ -18,6 +18,6 @@ describe('toggleMode', () => {
   it('moves the character to a view the new mode has', () => {
     const workspace = createTestWorkspace();
     workspace.toggleMode('character-1');
-    expect(workspace.getCharacter('character-1').viewId).toBe('hunt');
+    expect(workspace.getCharacter('character-1').viewId).toBe('character');
   });
 });

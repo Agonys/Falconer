@@ -20,7 +20,7 @@ describe('getViewAfterModeSwitch', () => {
   });
 
   it('lands on the first minimal screen when leaving the game page', () => {
-    expect(getViewAfterModeSwitch(GAME_PAGE_VIEW_ID, 'minimal')).toBe('hunt');
+    expect(getViewAfterModeSwitch(GAME_PAGE_VIEW_ID, 'minimal')).toBe('character');
   });
 
   it('lands on the game page when leaving a minimal screen', () => {

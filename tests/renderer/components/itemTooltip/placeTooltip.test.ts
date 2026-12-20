@@ -1,4 +1,4 @@
-import { placeTooltip } from '@renderer/screens/hunt/loot/placeTooltip';
+import { placeTooltip } from '@renderer/components/itemTooltip/placeTooltip';
 import { describe, expect, it } from 'vitest';
 
 describe('placeTooltip', () => {

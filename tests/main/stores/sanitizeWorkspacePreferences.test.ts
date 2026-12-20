@@ -7,6 +7,8 @@ describe('sanitizeWorkspacePreferences', () => {
     const stored = {
       layoutId: 'grid',
       isRailCollapsed: true,
+      characterLayouts: {},
+      isEquipmentSideBySide: false,
       tileOrder: ['slot-3', 'slot-1', 'slot-4', 'slot-2'],
     };
     expect(sanitizeWorkspacePreferences(stored)).toEqual(stored);
@@ -17,6 +19,8 @@ describe('sanitizeWorkspacePreferences', () => {
     expect(sanitizeWorkspacePreferences(stored)).toEqual({
       layoutId: 'single',
       isRailCollapsed: true,
+      characterLayouts: {},
+      isEquipmentSideBySide: false,
       tileOrder: ['slot-1', 'slot-2', 'slot-3', 'slot-4'],
     });
   });

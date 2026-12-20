@@ -8,6 +8,34 @@ export interface Player {
   vocation: string | null;
 }
 
+/** How the player's own creature looks (`creature-appear`, `creature-outfit`). */
+export interface Outfit {
+  outfitId: number;
+  colors: OutfitColors | null;
+  /** The addons worn, as bits: 1 the first, 2 the second. */
+  addons: number;
+  /** The mount's appearance; null without one. */
+  mountId: number | null;
+}
+
+/** One item, or one stack of them, as carried. */
+export interface CarriedItem {
+  /** An equipment slot's is its look while worn. */
+  itemId: number;
+  count: number;
+  /** What the message says it does: its name, attack, weight, the charges or time left… */
+  stats: ItemStats;
+}
+
+/** What the player carries, item by item (`player-inventory`, `inventory-delta`). */
+export interface Inventory {
+  /** By slot (`weapon`, `armor`, `backpack`…); an empty slot is null or absent. */
+  equipment: Record<string, CarriedItem | null>;
+  /** Every slot of each, in order; null is an empty one. */
+  backpack: (CarriedItem | null)[];
+  satchel: (CarriedItem | null)[];
+}
+
 export interface Vitals {
   health: number;
   maxHealth: number;
@@ -186,6 +214,10 @@ export interface SessionState {
    * equipment, by slot. The satchel weighs nothing. null until `player-inventory` came.
    */
   carried: { backpack: Record<number, number>; equipment: Record<string, number> } | null;
+  /** null until `player-inventory` came. */
+  inventory: Inventory | null;
+  /** null until the player's own creature appeared. */
+  outfit: Outfit | null;
   itemValues: ItemValues;
   /** The player's own choices of price, by item id (`analyzer-values`). */
   analyzerValues: Record<number, AnalyzerValue>;
@@ -374,6 +406,8 @@ export function createSessionState(): SessionState {
     ammoItemIds: [],
     capacity: null,
     carried: null,
+    inventory: null,
+    outfit: null,
     itemValues: { npc: {}, auction: {} },
     analyzerValues: {},
     hunt: null,

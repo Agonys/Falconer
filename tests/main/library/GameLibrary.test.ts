@@ -219,3 +219,19 @@ describe('readIconUrl', () => {
     expect(readIconUrl('falconer-icon://item/abc')).toBeNull();
   });
 });
+
+describe('readIconUrl of a character', () => {
+  it('reads the pose, the addons and the mount', () => {
+    const url = 'falconer-icon://character/129?addons=3&colors=1.2.3.4&mount=387&walking=1';
+
+    expect(readIconUrl(url)).toEqual({
+      kind: 'character',
+      id: 129,
+      colors: [1, 2, 3, 4],
+      addons: 3,
+      mountId: 387,
+      isMounted: false,
+      isWalking: true,
+    });
+  });
+});

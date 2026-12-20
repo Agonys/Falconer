@@ -9,6 +9,7 @@ import {
   spriteIndex,
 } from '@core/library/appearances';
 import { cropToContent } from '@core/library/cropToContent';
+import { type CharacterLook, drawCharacter, type Sprite } from '@core/library/drawCharacter';
 import { applyOutfitMask, type OutfitColors } from '@core/library/outfitColors';
 import {
   type DecodedSheet,
@@ -52,6 +53,7 @@ export type IconRequest =
       /** Outfits: head, body, legs, feet. */
       colors?: OutfitColors;
     }
+  | ({ kind: 'character'; id: number } & CharacterLook)
   | { kind: 'spell'; id: string }
   | { kind: 'ui'; id: string };
 
@@ -215,10 +217,10 @@ export class GameLibrary {
     const kept = await readFile(file).catch(() => null);
     if (kept) return { bytes: kept, mimeType: 'image/png' };
 
-    const appearance = (await this.loadAppearances())[request.kind].get(request.id);
-    if (!appearance) return null;
-
-    const png = await this.render(appearance, request, catalog);
+    const png =
+      request.kind === 'character'
+        ? await this.renderCharacter(request, catalog)
+        : await this.render(request, catalog);
     if (!png) return null;
 
     await writeAtomically(file, png);
@@ -226,11 +228,41 @@ export class GameLibrary {
     return { bytes: png, mimeType: 'image/png' };
   }
 
-  private async render(
-    appearance: Appearance,
-    request: Exclude<IconRequest, { kind: 'spell' | 'ui' }>,
+  private async renderCharacter(
+    request: Extract<IconRequest, { kind: 'character' }>,
     catalog: Catalog,
   ): Promise<Buffer | null> {
+    const { outfit } = await this.loadAppearances();
+    const rider = outfit.get(request.id);
+    if (!rider) return null;
+
+    const mount = request.mountId === null ? null : (outfit.get(request.mountId) ?? null);
+    const picture = await drawCharacter(rider, mount, request, (spriteId) =>
+      this.sprite(catalog, spriteId),
+    );
+    if (!picture) return null;
+
+    return encodeApng(picture.frames, picture.size, picture.size);
+  }
+
+  /** One sprite at its own size; null when no sheet has it. */
+  private async sprite(catalog: Catalog, spriteId: number): Promise<Sprite | null> {
+    const entry = findSheet(catalog.sheets, spriteId);
+    if (!entry) return null;
+
+    const { width, height } = SPRITE_LAYOUTS[entry.layout] ?? SPRITE_LAYOUTS[0];
+    const pixels = await this.spritePixels(catalog, spriteId, width, height);
+
+    return { pixels, width, height };
+  }
+
+  private async render(
+    request: Extract<IconRequest, { kind: SpriteKind }>,
+    catalog: Catalog,
+  ): Promise<Buffer | null> {
+    const appearance = (await this.loadAppearances())[request.kind].get(request.id);
+    if (!appearance) return null;
+
     const group = pickGroup(appearance, request.kind);
     if (!group) return null;
 
@@ -459,6 +491,12 @@ function pickGroup(appearance: Appearance, kind: SpriteKind): FrameGroup | null 
 
 function iconKey(request: IconRequest): string {
   if (request.kind === 'spell' || request.kind === 'ui') return `${request.kind}-${request.id}`;
+  if (request.kind === 'character') {
+    const { id, colors, addons, mountId, isMounted, isWalking } = request;
+    const look = [colors?.join('.') ?? 'plain', addons, mountId ?? 0].join('-');
+
+    return `character-${id}-${look}-${isMounted ? 'mounted' : 'foot'}-${isWalking ? 'walking' : 'still'}`;
+  }
 
   const colors = request.colors ? `-${request.colors.join('.')}` : '';
   return `${request.kind}-${request.id}${colors}`;

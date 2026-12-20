@@ -1,5 +1,11 @@
 import { defineHandler } from '@core/messages/defineHandler';
-import type { EquippedItem, SessionState } from '@core/session/SessionState';
+import { toItemStats } from '@core/messages/toItemStats';
+import type {
+  CarriedItem,
+  EquippedItem,
+  Inventory,
+  SessionState,
+} from '@core/session/SessionState';
 import { isFiniteNumber, isRecord, isString } from '@core/utils/validators';
 
 /** An equipment slot's item: `{ itemId, name, equippedItemId? }`; anything else is an empty slot. */
@@ -17,6 +23,31 @@ function weightOf(item: unknown): number {
   if (!isRecord(item) || !isFiniteNumber(item.weight)) return 0;
 
   return item.weight * (isFiniteNumber(item.count) ? item.count : 1);
+}
+
+/** A carried item for showing; a worn one looks as it does equipped. */
+function readCarried(item: unknown, isWorn: boolean): CarriedItem | null {
+  const stats = toItemStats(item);
+  if (!stats || !isRecord(item)) return null;
+
+  const itemId =
+    isWorn && isFiniteNumber(item.equippedItemId) ? item.equippedItemId : (item.itemId as number);
+  const { count, duration } = item;
+  // A carried item says the time it has left, the Cyclopedia how long a new one lasts.
+  if (isRecord(duration) && isFiniteNumber(duration.remainingMs))
+    stats.durationMs = duration.remainingMs;
+
+  return { itemId, count: isFiniteNumber(count) ? count : 1, stats };
+}
+
+function readInventory(slots: unknown[], satchel: unknown, equipment: object): Inventory {
+  return {
+    equipment: Object.fromEntries(
+      Object.entries(equipment).map(([slot, item]) => [slot, readCarried(item, true)]),
+    ),
+    backpack: slots.map((item) => readCarried(item, false)),
+    satchel: Array.isArray(satchel) ? satchel.map((item) => readCarried(item, false)) : [],
+  };
 }
 
 /**
@@ -38,9 +69,52 @@ export const playerInventory = defineHandler('player-inventory', (message, state
   }
 
   state.carried = carried;
+  state.inventory = readInventory(slots, message.satchel, equipment);
   if (isFiniteNumber(message.gold)) state.gold = message.gold;
   if ('weapon' in equipment) state.weapon = readItem(equipment.weapon);
 });
+
+/** The same change, in the items shown: `inventory` is a copy of our own to write in. */
+function placeItem(change: Record<string, unknown>, inventory: Inventory): void {
+  const { container, slot, index, item } = change;
+  if (container === 'equipment' && isString(slot)) {
+    inventory.equipment[slot] = readCarried(item, true);
+    return;
+  }
+  if (container !== 'backpack' && container !== 'satchel') return;
+  if (!isFiniteNumber(index) || !Number.isInteger(index) || index < 0 || index >= 1000) return;
+
+  inventory[container][index] = readCarried(item, false);
+}
+
+/** A container at its size as the game says it (unsaid: as it is), holes as empty slots. */
+function resize(items: (CarriedItem | null)[], size: unknown): (CarriedItem | null)[] {
+  const isSize = isFiniteNumber(size) && Number.isInteger(size) && size >= 0 && size < 1000;
+  const length = isSize ? size : items.length;
+
+  return Array.from({ length }, (_, index) => items[index] ?? null);
+}
+
+/** A new inventory with the changes in: whoever compares the old one sees it changed. */
+function changeInventory(
+  inventory: Inventory,
+  changes: unknown[],
+  slotCount: unknown,
+  satchelCount: unknown,
+): Inventory {
+  const next: Inventory = {
+    equipment: { ...inventory.equipment },
+    backpack: [...inventory.backpack],
+    satchel: [...inventory.satchel],
+  };
+  for (const change of changes) {
+    if (isRecord(change)) placeItem(change, next);
+  }
+  next.backpack = resize(next.backpack, slotCount);
+  next.satchel = resize(next.satchel, satchelCount);
+
+  return next;
+}
 
 function readChange(change: unknown, state: SessionState): void {
   if (!isRecord(change)) return;
@@ -72,6 +146,9 @@ export const inventoryDelta = defineHandler('inventory-delta', (message, state) 
 
   for (const change of message.changes) readChange(change, state);
   trimBackpack(message.slotCount, state);
+  const { changes, slotCount, satchelCount } = message;
+  if (state.inventory)
+    state.inventory = changeInventory(state.inventory, changes, slotCount, satchelCount);
 });
 
 /** `ammo-rules`: `rules: [{ itemId, conditions?, enabled? }]`, the ammo the server may pick. */

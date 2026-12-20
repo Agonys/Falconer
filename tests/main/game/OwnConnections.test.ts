@@ -98,6 +98,7 @@ describe('OwnConnections', () => {
       onMapCreatures: () => {},
       onHunts: (slotId, hunts) => catalogs.push(`${slotId} ${hunts.length}`),
       onPrey: () => {},
+      onSheet: () => {},
       onTwitchWanted: (slotId, isWanted) => wanted.push(`${slotId} ${isWanted}`),
     };
     connections = new OwnConnections(
