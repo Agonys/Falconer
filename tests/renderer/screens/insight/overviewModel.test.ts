@@ -1,5 +1,6 @@
 import {
   damageShares,
+  formatDuration,
   groupByParty,
   longestTally,
   type OverviewCharacter,
@@ -104,9 +105,9 @@ describe('groupByParty', () => {
 });
 
 describe('rates', () => {
-  it('is per hour of counting, nothing before a minute, and stops with the hunt', () => {
+  it('is per hour of counting, nothing before a second, and stops with the hunt', () => {
     const counting = hunt({ countingSince: 0 });
-    expect(perHour(100, counting, 59_000)).toBeNull();
+    expect(perHour(100, counting, 999)).toBeNull();
     expect(perHour(100, counting, 1_800_000)).toBe(200);
     expect(perHour(100, hunt({ endedAt: 900_000 }), 99_000_000)).toBe(400);
   });
@@ -150,6 +151,14 @@ describe('partyKills', () => {
   });
 });
 
+describe('formatDuration', () => {
+  it('gives hours and the minutes left over, with units if asked', () => {
+    expect(formatDuration(67 * 60_000)).toBe('1:07');
+    expect(formatDuration(67 * 60_000, true)).toBe('1h 07 min');
+    expect(formatDuration(7 * 60_000, true)).toBe('07 min');
+  });
+});
+
 describe('sessionLeftMs', () => {
   it('counts down to the end, never below 0, and null when not said', () => {
     expect(sessionLeftMs(10_000, 4_000)).toBe(6_000);
@@ -174,20 +183,20 @@ describe('partyMoney', () => {
       balancePerHour: 1700,
     });
     expect(partyMoney([entry('slot-3', 3, null)], 0)).toBeNull();
-    expect(partyMoney([first], 1_000)?.profitPerHour).toBeNull();
+    expect(partyMoney([first], 999)?.profitPerHour).toBeNull();
   });
 });
 
 describe('damageShares', () => {
-  it("gives each member's part, by id whatever the party list's order", () => {
+  it("gives each member's part, in the party list's order", () => {
     const shares = damageShares([
       { ...member(2), damage: 300 },
       { ...member(1), damage: 100 },
     ]);
 
     expect(shares.map(({ id, percent }) => [id, percent])).toEqual([
-      [1, 25],
       [2, 75],
+      [1, 25],
     ]);
     expect(damageShares([member(1)])[0].percent).toBe(0);
     expect(damageShares([{ ...member(1), level: 8 }])[0].initials).toBe('K');

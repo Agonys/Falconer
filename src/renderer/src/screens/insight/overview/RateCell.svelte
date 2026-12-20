@@ -4,7 +4,7 @@
 
   interface Props {
     label: string;
-    /** Per hour; null until a minute was counted. */
+    /** Per hour; null until a second was counted. */
     perHour: number | null;
     /** Since we began counting; null when unknown. */
     total: number | null;

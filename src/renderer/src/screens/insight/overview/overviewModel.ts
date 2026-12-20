@@ -8,8 +8,6 @@ import type {
 } from '@shared/views/GameViewCharacter';
 
 export const MS_PER_HOUR = 3_600_000;
-/** Less than this counted, and a rate says more about luck than the hunt. */
-const MIN_COUNTED_MS = 60_000;
 const MS_PER_SECOND = 1_000;
 
 /** One of our characters in the game. */
@@ -62,7 +60,7 @@ export function huntDurationMs(hunt: InGameHunt, now: number): number {
 /** Exp per hour based on second metric. */
 export function perHour(amount: number, hunt: InGameHunt, now: number): number | null {
   const perSecond = expPerSecond(amount, hunt, now);
-  const expPerHour = perSecond ? perSecond * (MS_PER_HOUR / 1000) : null;
+  const expPerHour = perSecond === null ? null : perSecond * (MS_PER_HOUR / 1000);
 
   return expPerHour;
 }
@@ -133,7 +131,7 @@ export interface PartyMoney {
   profit: number;
   waste: number;
   balance: number;
-  /** null until any of ours counted a minute. */
+  /** null until any of ours counted a second. */
   profitPerHour: number | null;
   wastePerHour: number | null;
   balancePerHour: number | null;
@@ -206,7 +204,7 @@ export function damageShares(members: InGamePartyMember[]): DamageShare[] {
 export interface KillRow extends PartyKills {
   /** Of all the party's kills, 0–100. */
   percent: number;
-  /** null until a minute was counted. */
+  /** null until a second was counted. */
   perHour: number | null;
 }
 
@@ -244,7 +242,7 @@ export function summarizeKills(
 export function formatDuration(ms: number, formatWithUnits = false): string {
   const minutes = Math.floor(ms / 60_000);
   const hours = Math.floor(minutes / 60);
-  const stringifiedMinutes = String(minutes & 60).padStart(2, '0');
+  const stringifiedMinutes = String(minutes % 60).padStart(2, '0');
 
   if (formatWithUnits) {
     const hoursString = hours > 0 ? `${hours}h ` : '';
