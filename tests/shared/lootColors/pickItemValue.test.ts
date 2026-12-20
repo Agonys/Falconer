@@ -1,4 +1,4 @@
-import { pickItemValue } from '@features/lootColors/page/pickItemValue';
+import { pickItemValue } from '@shared/lootColors/pickItemValue';
 import { describe, expect, it } from 'vitest';
 
 describe('pickItemValue', () => {

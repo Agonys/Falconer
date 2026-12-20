@@ -1,4 +1,5 @@
 import type { OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
+import type { LootColorSettings } from '@shared/settings/lootColors';
 import type { PlaySoundRequest } from '@shared/sounds/PlaySoundRequest';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
@@ -56,6 +57,9 @@ export interface EventChannels {
 
   /** To the overlay page: what to show now. */
   'overlay:state-changed': OverlayState;
+
+  /** To the window: a setting changed; these are Settings → Loot's now. */
+  'shell:loot-colors-changed': LootColorSettings;
 
   /** To the window: Settings was closed in the overlay. */
   'shell:settings-closed': null;

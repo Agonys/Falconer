@@ -18,6 +18,7 @@ const EVENT_CHANNEL_NAMES: Record<EventChannel, true> = {
   'game-views:map-terrain': true,
   'game-views:map-creatures': true,
   'overlay:state-changed': true,
+  'shell:loot-colors-changed': true,
   'shell:settings-closed': true,
   'shell:panes-swapped': true,
   'shell:play-sound': true,

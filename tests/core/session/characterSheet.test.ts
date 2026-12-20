@@ -105,8 +105,13 @@ describe('the inventory', () => {
     send(inventory);
     send({ type: 'item-values', npc: [[101, 900]], auction: [] });
 
+    send({ type: 'analyzer-values', entries: [{ itemId: 101, mode: 'custom', value: 5 }] });
+
     const sheet = toCharacterSheet(session.snapshot, null);
-    expect(sheet?.inventory?.equipment.weapon).toMatchObject({ npcValue: 900 });
+    expect(sheet?.inventory?.equipment.weapon).toMatchObject({
+      npcValue: 900,
+      analyzerValue: { mode: 'custom', value: 5 },
+    });
   });
 
   it('is told to the window only when something shown changed', () => {

@@ -5,7 +5,8 @@
 Settings → Loot (`lootColors/page/LootColorsController.ts`, rules in
 `shared/settings/lootColors.ts`): each inventory slot (backpack, satchel, worn) takes the colour
 of the first gold range its item's value is in, as Multiview's PriceHighlights did, but with the
-ranges in settings.json for every game view instead of a window in each page.
+ranges in settings.json for every game view instead of a window in each page. Minimal mode's
+Character page colours its equipment and bag cells the same way.
 
 - **Ranges:** a colour, a lower and an upper end, both counted; either may be empty (no limit).
   The first range that matches wins, so their order counts (moved with the arrows). A range with
@@ -13,7 +14,7 @@ ranges in settings.json for every game view instead of a window in each page.
 - **The value follows the item's menu → Analyzer value** (the game's `analyzerValues`, `npc` when
   never set): Npc Value is the NPC price (`npcSellPrices`), or the auction price when the NPCs
   don't buy it; Auction Value is the auction price, or the NPC price when it has none; Own value is
-  the player's number. A price of 0 counts as none (`pickItemValue.ts`).
+  the player's number. A price of 0 counts as none (`shared/lootColors/pickItemValue.ts`).
 - **The auction prices** aren't in the game's state: a chunk keeps them in a map filled from
   `item-values`, read through the getter exported next to it, both found by their code's shape
   as in Multiview (`page/game/AuctionPrices.ts`). Not found, Auction Value falls back to NPC.
@@ -34,7 +35,15 @@ ranges in settings.json for every game view instead of a window in each page.
 
 - `page/LootColorsController.ts`: Prices change without the page changing (a new auction price, a new Analyzer value).
 - `page/getLootColorsStyles.ts`: A coloured slot: its border and a soft glow inside, as in Multiview.
-- `page/pickItemValue.ts`: The item's choice in its menu → Analyzer value; none is `npc`.
+
+Shared with the Character page: `shared/lootColors/pickItemValue.ts` (the value by the item's
+Analyzer value choice; none is `npc`) and `shared/lootColors/getLootColorShadow.ts` (the glow).
+
+Minimal mode: `toCharacterSheet` adds each item's `analyzerValue` (from `analyzer-values`) to its
+two prices (`item-values`); `ItemCell` takes its colour from `findItemLootColor`, and the ranges
+come to the window through the `lootColors` store (`shell:loot-colors`,
+`shell:loot-colors-changed`). `analyzer-values` was never recorded (not in the message catalog):
+until the game sends it, an item counts at its NPC price.
 
 Outside this folder (files that belong to it or name it; its setting, if any, is in `AppSettings` and `sanitizeAppSettings`):
 
@@ -62,4 +71,6 @@ Kernel parts it imports:
 - `@page/dom/addStyles`
 - `@page/game/AuctionPrices`
 - `@page/game/GameStateHook`
+- `@shared/lootColors/getLootColorShadow`
+- `@shared/lootColors/pickItemValue`
 - `@shared/settings/lootColors`

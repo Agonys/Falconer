@@ -86,7 +86,7 @@ game views (`falconerGame.saveWindowSpot`, `showPortrait`); `keepTwitchPlaying.t
 `ipc/` (channel contract, `FalconerApi`, allowlists), `logging/`, `workspace/` (tracked monsters, layout and slot
 ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readShellShortcut`,
 `GameViewCharacter`, `CharacterSheet`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`), `sounds/`,
-`twitch/`.
+`twitch/`, `lootColors/` (`pickItemValue`, `getLootColorShadow`).
 
 ## `src/renderer/`: the windows' pages (Svelte 5)
 
@@ -100,7 +100,7 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
   `ExitDialog`.
 - `updateWindow/`: the update window.
 - `stores/`: `$state` stores (`workspace`, `arrangement`, `settings`, `gameViewAreas`,
-  `overlayLayer`, `ownConnections`, `huntLists`, `huntSearches`, `huntPages`, `huntAnalyses`, `cyclopedia`, `preyViews`, `characterSheets`, `characterWindows`, `twitchPlayers`, `updateStatus`).
+  `overlayLayer`, `ownConnections`, `huntLists`, `huntSearches`, `huntPages`, `huntAnalyses`, `cyclopedia`, `preyViews`, `characterSheets`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`).
 - `components/` (no app state), `definitions/` (`layouts`, `views`), `types/`, `game/`
   (vocations, health colours), `library/` (icon URLs, item names), `utils/` (`Logger`,
   `SwitchTiming`, `playSound`, `formatCompactNumber`), `assets/`.

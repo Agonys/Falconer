@@ -220,6 +220,7 @@ export function createPageLayers(
 
   settings.onChange((changed) => {
     gameViews.applySettings(changed.gameViews);
+    send('shell:loot-colors-changed', changed.gameViews.lootColors);
     void customSounds.prune(changed);
   });
   windowSpots.onChange((spots) => gameViews.applyWindowSpots(spots));

@@ -1,19 +1,28 @@
-import type { CarriedItem, ItemValues, SessionState } from '@core/session/SessionState';
+import type { CarriedItem, SessionState } from '@core/session/SessionState';
 import type { CharacterSheet, SheetItem } from '@shared/views/CharacterSheet';
 import { toSheetExpeditions } from './toSheetExpeditions';
 
-function toSheetItem(item: CarriedItem | null, values: ItemValues): SheetItem | null {
+type PriceState = Pick<SessionState, 'itemValues' | 'analyzerValues'>;
+
+function toSheetItem(item: CarriedItem | null, state: PriceState): SheetItem | null {
   if (!item) return null;
 
-  return { ...item, npcValue: values.npc[item.itemId], auctionValue: values.auction[item.itemId] };
+  const { npc, auction } = state.itemValues;
+
+  return {
+    ...item,
+    npcValue: npc[item.itemId],
+    auctionValue: auction[item.itemId],
+    analyzerValue: state.analyzerValues[item.itemId],
+  };
 }
 
 /** The items with their prices, only those carried: the game's price lists are thousands long. */
 function toSheetInventory(state: SessionState): CharacterSheet['inventory'] {
-  const { inventory, itemValues } = state;
+  const { inventory } = state;
   if (!inventory) return null;
 
-  const price = (item: CarriedItem | null) => toSheetItem(item, itemValues);
+  const price = (item: CarriedItem | null) => toSheetItem(item, state);
 
   return {
     equipment: Object.fromEntries(

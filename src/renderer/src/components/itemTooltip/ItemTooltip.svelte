@@ -22,6 +22,7 @@
     max?: number | null;
     /** The hovered button's classes. */
     class: string;
+    style?: string;
     children: Snippet;
   }
 
@@ -34,6 +35,7 @@
     rarity,
     max = null,
     class: buttonClass,
+    style,
     children,
   }: Props = $props();
 
@@ -72,6 +74,7 @@
 <button
   type="button"
   class={buttonClass}
+  {style}
   aria-label={name}
   aria-describedby={tooltipId}
   onpointerenter={show}

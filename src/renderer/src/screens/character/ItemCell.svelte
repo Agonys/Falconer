@@ -3,7 +3,10 @@
   import GameIcon from '@renderer/components/GameIcon.svelte';
   import ItemTooltip from '@renderer/components/itemTooltip/ItemTooltip.svelte';
   import { itemIconUrl } from '@renderer/library/iconUrls';
+  import { lootColors } from '@renderer/stores/lootColors.svelte';
+  import { getLootColorShadow } from '@shared/lootColors/getLootColorShadow';
   import type { SheetItem } from '@shared/views/CharacterSheet';
+  import { findItemLootColor } from './findItemLootColor';
 
   interface Props {
     item: SheetItem | null;
@@ -12,6 +15,9 @@
   }
 
   let { item, emptyLabel }: Props = $props();
+
+  /** Settings → Loot's colour for what it's worth; null: none. */
+  const lootColor = $derived(item ? findItemLootColor(item, lootColors.settings) : null);
 
   /** One 40×40 cell, as the game's inventory has them. */
   const CELL_CLASSES =
@@ -26,6 +32,9 @@
     npcValue={item.npcValue}
     auctionValue={item.auctionValue}
     class="{CELL_CLASSES} cursor-default hover:border-focus"
+    style={lootColor
+      ? `border-color: ${lootColor}; box-shadow: ${getLootColorShadow(lootColor)}`
+      : undefined}
   >
     <GameIcon src={itemIconUrl(item.itemId)} fallback={Package} size={32} />
     {#if item.tier}

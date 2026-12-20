@@ -1,8 +1,13 @@
-import type { AnalyzerValue } from '@page/game/GameStateHook';
+/** The item's menu → Analyzer value: how the player wants it counted. */
+export interface AnalyzerChoice {
+  mode: 'npc' | 'auction' | 'custom';
+  /** The player's own price, with `custom`. */
+  value?: number | null;
+}
 
 export interface ItemPrices {
   /** The item's choice in its menu → Analyzer value; none is `npc`. */
-  analyzerValue: AnalyzerValue | undefined;
+  analyzerValue: AnalyzerChoice | undefined;
   npc: number | null;
   auction: number | null;
 }

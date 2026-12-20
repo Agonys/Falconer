@@ -4,9 +4,9 @@ import type { DomObserver } from '@page/dom/DomObserver';
 import type { AuctionPrices } from '@page/game/AuctionPrices';
 import type { GameInventory, GameItem, GameStateHook } from '@page/game/GameStateHook';
 import type { PageSettings } from '@page/PageSettings';
+import { pickItemValue } from '@shared/lootColors/pickItemValue';
 import { findLootColorRule } from '@shared/settings/lootColors';
 import { getLootColorsStyles } from './getLootColorsStyles';
-import { pickItemValue } from './pickItemValue';
 
 const SLOTS =
   '.inventory-window .slot[data-pack], .inventory-window .slot[data-satchel], .inventory-window .slot[data-equip]';

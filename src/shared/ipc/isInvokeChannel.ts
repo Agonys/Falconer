@@ -23,6 +23,7 @@ const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
   'game-views:twitch-broadcast': true,
   'twitch-player:states': true,
   'library:item-names': true,
+  'shell:loot-colors': true,
   'shell:set-overlay': true,
   'overlay:state': true,
   'overlay:close-settings': true,

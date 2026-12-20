@@ -1,6 +1,7 @@
 // The window's copy of the core's inventory and outfit: core and shared import nothing from
 // each other.
 
+import type { AnalyzerChoice } from '@shared/lootColors/pickItemValue';
 import type { ItemStats } from './Cyclopedia';
 import type { GuildExpeditionsView } from './Expeditions';
 
@@ -28,6 +29,8 @@ export interface SheetItem {
   /** The NPCs' and the market's price of one; absent: not said. */
   npcValue?: number;
   auctionValue?: number;
+  /** The player's menu → Analyzer value for it; absent: never set. */
+  analyzerValue?: AnalyzerChoice;
 }
 
 export interface SheetMonster {

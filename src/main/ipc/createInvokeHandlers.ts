@@ -1,4 +1,5 @@
 import type { GameLibrary } from '@main/library/GameLibrary';
+import type { Settings } from '@main/settings/Settings';
 import type { Stores } from '@main/stores/createStores';
 import type { PageLayers } from '@main/views/createPageLayers';
 import type { InvokeChannel } from '@shared/ipc/invokeChannels';
@@ -30,6 +31,7 @@ export function createInvokeHandlers(
   updates: AppUpdateControls,
   { gameViews, overlay, ownConnections, twitchPlayers }: PageLayers,
   library: GameLibrary,
+  settings: Settings,
 ): InvokeHandlers<AppWindowChannel> {
   return {
     'app:ping': pingHandler,
@@ -37,6 +39,10 @@ export function createInvokeHandlers(
     ...createAppUpdateHandlers(updates),
     ...createGameViewHandlers(gameViews, ownConnections),
     'shell:set-overlay': createSetOverlayHandler(overlay),
+    'shell:loot-colors': {
+      isValidRequest: (request): request is null => request === null,
+      handle: () => settings.current.gameViews.lootColors,
+    },
     'library:item-names': {
       isValidRequest: (request): request is { ids: number[] } =>
         typeof request === 'object' &&

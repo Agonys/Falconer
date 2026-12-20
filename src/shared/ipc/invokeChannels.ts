@@ -1,5 +1,6 @@
 import type { ExitAnswer, OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
 import type { AppSettings } from '@shared/settings/AppSettings';
+import type { LootColorSettings } from '@shared/settings/lootColors';
 import type { NotificationEventId, SoundChoice } from '@shared/settings/notificationSettings';
 import type { RestartSettings } from '@shared/settings/restartSettings';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
@@ -106,6 +107,8 @@ export interface InvokeChannels {
   };
 
   /** What the overlay shows above the game views: Settings, the Alt covers or nothing. */
+  /** Settings → Loot, for the Character screen's item cells: as the window loads. */
+  'shell:loot-colors': { request: null; response: LootColorSettings };
   'shell:set-overlay': { request: OverlayState; response: undefined };
 
   /** The overlay page's state when it loads; changes come as `overlay:state-changed`. */

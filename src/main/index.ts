@@ -95,6 +95,7 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
       },
       pageLayers,
       library,
+      settings,
     ),
   );
   window.once('ready-to-show', () => window.show());

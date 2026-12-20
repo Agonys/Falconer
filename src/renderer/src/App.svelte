@@ -8,6 +8,7 @@
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
   import { gameViewAreas, syncKeyboard } from '@renderer/stores/gameViewAreas.svelte';
   import { huntLists } from '@renderer/stores/huntLists.svelte';
+  import { lootColors } from '@renderer/stores/lootColors.svelte';
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
   import { ownConnections } from '@renderer/stores/ownConnections.svelte';
   import { preyViews } from '@renderer/stores/preyViews.svelte';
@@ -33,6 +34,7 @@
   $effect(() => huntLists.follow());
   $effect(() => preyViews.follow());
   $effect(() => characterSheets.follow());
+  $effect(() => lootColors.follow());
   $effect(() => cyclopedia.follow());
   // Minimal mode's Twitch players, off screen: whether each plays.
   $effect(() => twitchPlayers.follow());
