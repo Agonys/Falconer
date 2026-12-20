@@ -364,16 +364,20 @@ export class OwnConnections {
       this.setState(connection, 'ticket');
       const answer = await site.callApi('POST', '/api/game-tickets', { characterId });
       if (!isCurrent()) return;
+
       const ticket = isRecord(answer.body) ? answer.body.ticket : null;
       const url = isRecord(answer.body) ? answer.body.websocketUrl : null;
-      if (typeof ticket !== 'string' || typeof url !== 'string')
+
+      if (typeof ticket !== 'string' || typeof url !== 'string') {
         throw new Error(`no ticket: ${describeAnswer(answer)}`);
+      }
       Logger.info(`${name}: ticket from ${slotId}`, { url });
 
       const startedAt = Date.now();
       const floorChanges = this.readFloorChanges(site, name);
       const tables = await extractProtocol(site.fetchText);
       if (!isCurrent()) return;
+
       Logger.info(
         `${name}: protocol read in ${Date.now() - startedAt} ms, client ${tables.clientVersion}`,
       );
@@ -381,16 +385,19 @@ export class OwnConnections {
       const userAgent = site.userAgent();
       const map = new WorldMap(await floorChanges);
       if (!isCurrent()) return;
+
       let creaturesTimer: NodeJS.Timeout | undefined;
       const sendCreatures = (): void => {
         creaturesTimer = undefined;
         if (connection.map === map) this.events.onMapCreatures(slotId, map.creatureList);
       };
+
       const reporter = new CharacterReporter(
         name,
         (character) => this.events.onCharacter(slotId, character),
         (...line) => this.events.onHuntReturn(slotId, ...line),
       );
+
       const socket = new OwnSocket({
         ticket,
         url,
@@ -400,13 +407,16 @@ export class OwnConnections {
           if (state === 'closed') return;
           this.setState(connection, state);
           Logger.info(`${name}: ${state}`);
+
           if (state === 'in-game') this.followTwitch(connection);
         },
         onLatency: (latencyMs) => {
           connection.status.latencyMs = latencyMs;
           connection.status.pongs += 1;
-          if (this.connections.get(slotId) === connection)
+          if (this.connections.get(slotId) === connection) {
             this.events.onStatus({ ...connection.status });
+          }
+
           Logger.debug(`${name}: pong in ${latencyMs} ms`);
         },
         onClose: ({ code, reason, isTakenOver, isOurs }) => {
@@ -593,9 +603,13 @@ export class OwnConnections {
   setTwitchClosed(slotId: string, isClosed: boolean): void {
     if (this.closedTwitch.has(slotId) === isClosed) return;
 
-    if (isClosed) this.closedTwitch.add(slotId);
-    else this.closedTwitch.delete(slotId);
+    if (isClosed) {
+      this.closedTwitch.add(slotId);
+    } else {
+      this.closedTwitch.delete(slotId);
+    }
     Logger.info(`${slotId}: Twitch player turned ${isClosed ? 'off' : 'on'} by the player`);
+
     const connection = this.connections.get(slotId);
     if (!connection) return;
 
@@ -608,14 +622,14 @@ export class OwnConnections {
    * player turned it off, and says `twitch-watching` as that player plays; closes it otherwise.
    */
   private followTwitch(connection: Connection): void {
-    const isWanted =
-      connection.status.state === 'in-game' &&
-      !connection.isHandedBack &&
-      !connection.status.isTwitchClosed;
-    connection.twitch?.setPlaying(isWanted && connection.isTwitchPlaying);
-    const isCurrent = this.connections.get(connection.status.slotId) === connection;
-    if (isCurrent) this.events.onStatus({ ...connection.status });
-    if (isWanted === connection.isTwitchWanted) return;
+    const { status, isHandedBack, isTwitchPlaying, twitch, isTwitchWanted } = connection;
+
+    const isWanted = status.state === 'in-game' && !isHandedBack && !status.isTwitchClosed;
+    twitch?.setPlaying(isWanted && isTwitchPlaying);
+
+    const isCurrent = this.connections.get(status.slotId) === connection;
+    if (isCurrent) this.events.onStatus({ ...status });
+    if (isWanted === isTwitchWanted) return;
 
     connection.isTwitchWanted = isWanted;
     if (!isWanted) connection.isTwitchPlaying = false;
@@ -628,7 +642,8 @@ export class OwnConnections {
     connection.status.since = Date.now();
     if (state !== 'closed') connection.status.closedBy = null;
     // A replaced connection closing late says nothing: the slot has a newer one.
-    if (this.connections.get(connection.status.slotId) === connection)
+    if (this.connections.get(connection.status.slotId) === connection) {
       this.events.onStatus({ ...connection.status });
+    }
   }
 }
