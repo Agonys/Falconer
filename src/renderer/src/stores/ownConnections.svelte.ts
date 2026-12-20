@@ -72,6 +72,20 @@ class OwnConnectionsStore {
       .catch((error: unknown) => Logger.error(`${slotId}: Twitch player not changed`, error));
   }
 
+  /** Sends one `twitch-open`: only from the player's click. */
+  openTwitch(slotId: string): void {
+    window.falconer
+      .invoke('game-views:twitch-open', { slotId })
+      .catch((error: unknown) => Logger.error(`${slotId}: Twitch account not asked`, error));
+  }
+
+  /** Sends one `twitch-broadcast`: only from the player's click. */
+  setTwitchBroadcast(slotId: string, isOn: boolean): void {
+    window.falconer
+      .invoke('game-views:twitch-broadcast', { slotId, isOn })
+      .catch((error: unknown) => Logger.error(`${slotId}: broadcast agreement not changed`, error));
+  }
+
   private handBack(slotId: string): void {
     window.falconer
       .invoke('game-views:own-hand-back', { slotId })

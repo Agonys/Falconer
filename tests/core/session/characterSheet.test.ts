@@ -121,3 +121,58 @@ describe('the inventory', () => {
     expect(toCharacterSheet(session.snapshot, sent)?.twitchBonusIds).toEqual(['twitch-loot']);
   });
 });
+
+describe('the bestiary', () => {
+  const hunts = [
+    {
+      id: 'rat-hunt',
+      name: 'Rats',
+      monsters: [{ name: 'Cave Rat', outfitId: 56, bestiaryId: 'caveRat' }],
+    },
+  ];
+
+  it('tells the counts, and the hunt’s monsters only while on it', () => {
+    const { session, send } = startSession();
+    send({ type: 'creature-appear', creature: SELF });
+    send({ type: 'hunt-catalog', hunts });
+    send({ type: 'bestiary-progress', kills: { caveRat: 3 }, stages: {}, killsRequired: 2500 });
+    send({ type: 'bestiary-progress', kills: { rat: 1 }, stages: { rat: 2 } });
+
+    expect(toCharacterSheet(session.snapshot, null)).toMatchObject({
+      bestiary: { kills: { caveRat: 3, rat: 1 }, stages: { rat: 2 }, killsRequired: 2500 },
+      hunt: null,
+    });
+
+    send({ type: 'instance-enter', scenarioId: 'rat-hunt' });
+
+    expect(toCharacterSheet(session.snapshot, null)?.hunt).toEqual({
+      name: 'Rats',
+      monsters: [{ id: 'caveRat', name: 'Cave Rat', outfitId: 56, outfitColors: null }],
+      tally: null,
+    });
+
+    send({ type: 'hunt-analyzer-session', startedAt: 1, durationMs: 0 });
+    send({ type: 'bestiary-progress', kills: { caveRat: 5 } });
+
+    expect(toCharacterSheet(session.snapshot, null)?.hunt?.tally).toMatchObject({
+      kills: { caveRat: 2 },
+    });
+  });
+});
+
+describe('the Twitch link', () => {
+  it('is known once the game says, and gone where there is no Twitch', () => {
+    const { session, send } = startSession();
+    send({ type: 'creature-appear', creature: SELF });
+    expect(toCharacterSheet(session.snapshot, null)?.twitch).toBeNull();
+
+    send({ type: 'twitch-state', available: true, linked: true, broadcast: true });
+    expect(toCharacterSheet(session.snapshot, null)?.twitch).toEqual({
+      isLinked: true,
+      isBroadcasting: true,
+    });
+
+    send({ type: 'twitch-state', available: false, linked: false });
+    expect(toCharacterSheet(session.snapshot, null)?.twitch).toBeNull();
+  });
+});

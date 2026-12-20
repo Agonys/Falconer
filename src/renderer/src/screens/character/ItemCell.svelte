@@ -28,11 +28,30 @@
     class="{CELL_CLASSES} cursor-default hover:border-focus"
   >
     <GameIcon src={itemIconUrl(item.itemId)} fallback={Package} size={32} />
+    {#if item.tier}
+      <span
+        class="absolute top-px right-px h-3 min-w-3 rounded-sm border border-gold/70 bg-black/75 px-px text-center text-[9px] leading-2.5 font-bold text-gold"
+        title="Tier {item.tier}"
+      >
+        {item.tier}
+      </span>
+    {/if}
     {#if item.count > 1}
       <span
-        class="absolute right-0.5 bottom-0 font-mono text-[10px] leading-3 [text-shadow:0_0_2px_black]"
+        class={[
+          'absolute right-0.5 font-mono text-[10px] leading-3 [text-shadow:0_0_2px_black]',
+          item.durationLeft === undefined ? 'bottom-0' : 'bottom-1',
+        ]}
       >
         {item.count}
+      </span>
+    {/if}
+    {#if item.durationLeft !== undefined}
+      <span
+        class="absolute inset-x-0.5 bottom-px h-[3px] overflow-hidden rounded-sm bg-black/55"
+        aria-hidden="true"
+      >
+        <span class="block h-full bg-ink" style:width="{item.durationLeft * 100}%"></span>
       </span>
     {/if}
   </ItemTooltip>

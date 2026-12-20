@@ -21,6 +21,7 @@ import type { MapCreature, MapTerrain, SlotMap } from '@shared/views/SlotMap';
 import { CharacterReporter, type HuntReturnListener } from './CharacterReporter';
 import { cyclopediaCatalog } from './CyclopediaCatalog';
 import type { SiteAccess, SiteResponse } from './createSiteAccess';
+import { expeditionFamiliesCatalog } from './ExpeditionFamiliesCatalog';
 import { MessageRecorder } from './MessageRecorder';
 import { toCharacterSheet } from './toCharacterSheet';
 
@@ -205,15 +206,26 @@ export class OwnConnections {
 
   /** The player's click on "Select": one `prey-pick`, from the slot's character in the game. */
   pickPrey(slotId: string, slot: number, index: number): void {
-    this.sendPrey(slotId, { type: 'prey-pick', slot, index });
+    this.sendClick(slotId, { type: 'prey-pick', slot, index });
   }
 
   /** The player's click on "New list": one `prey-list-reroll`. */
   rerollPreyList(slotId: string, slot: number): void {
-    this.sendPrey(slotId, { type: 'prey-list-reroll', slot });
+    this.sendClick(slotId, { type: 'prey-list-reroll', slot });
   }
 
-  private sendPrey(slotId: string, message: GameMessage): void {
+  /** The player's click: one `twitch-open`, which the game answers with `twitch-state`. */
+  openTwitch(slotId: string): void {
+    this.sendClick(slotId, { type: 'twitch-open' });
+  }
+
+  /** The player's click on the broadcast switch: one `twitch-broadcast`. */
+  setTwitchBroadcast(slotId: string, isOn: boolean): void {
+    this.sendClick(slotId, { type: 'twitch-broadcast', on: isOn });
+  }
+
+  /** One message for one click, from the slot's character in the game. */
+  private sendClick(slotId: string, message: GameMessage): void {
     const connection = this.connections.get(slotId);
     if (connection?.status.state !== 'in-game' || connection.isHandedBack) return;
 
@@ -233,7 +245,7 @@ export class OwnConnections {
   }
 
   private followSheet(connection: Connection, state: SessionState): void {
-    const sheet = toCharacterSheet(state, connection.sheet);
+    const sheet = toCharacterSheet(state, connection.sheet, expeditionFamiliesCatalog.get());
     if (sheet === connection.sheet) return;
 
     connection.sheet = sheet;
@@ -396,6 +408,7 @@ export class OwnConnections {
       new GameSession(socket, (state) => {
         report(state);
         this.followPrey(connection, state);
+        if (state.guild) expeditionFamiliesCatalog.load(site.fetchText);
         this.followSheet(connection, state);
         if (!state.hunts || state.hunts === connection.hunts) return;
 

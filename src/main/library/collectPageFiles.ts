@@ -6,7 +6,7 @@ export type LibraryPathOf = (url: string) => string | null;
 export type KeepFile = (path: string, bytes: Uint8Array) => void;
 
 /**
- * What the game page downloads anyway, sheets and spell icons as it draws, the library keeps:
+ * What the game page downloads anyway, sheets, spell and imbuement icons as it draws, the library keeps:
  * the page's response bodies through the debugger already attached (`attachDevTools`). Read
  * only, after the page has its copy; the page can't tell.
  */

@@ -18,9 +18,17 @@ interface GameViewHandlers {
   'game-views:own-hand-back': InvokeHandler<'game-views:own-hand-back'>;
   'game-views:own-statuses': InvokeHandler<'game-views:own-statuses'>;
   'game-views:own-twitch': InvokeHandler<'game-views:own-twitch'>;
+  'game-views:twitch-open': InvokeHandler<'game-views:twitch-open'>;
+  'game-views:twitch-broadcast': InvokeHandler<'game-views:twitch-broadcast'>;
 }
 
 const MAX_NAME_LENGTH = 40;
+
+function isBroadcastRequest(request: unknown): request is { slotId: string; isOn: boolean } {
+  return (
+    isSlotRequest(request) && typeof (Object(request) as { isOn?: unknown }).isOn === 'boolean'
+  );
+}
 
 function isSlotRequest(request: unknown): request is { slotId: string } {
   return typeof (Object(request) as { slotId?: unknown }).slotId === 'string';
@@ -143,6 +151,22 @@ export function createGameViewHandlers(
       isValidRequest: isTwitchRequest,
       handle: ({ slotId, isClosed }) => {
         ownConnections.setTwitchClosed(slotId, isClosed);
+
+        return undefined;
+      },
+    },
+    'game-views:twitch-open': {
+      isValidRequest: isSlotRequest,
+      handle: ({ slotId }) => {
+        ownConnections.openTwitch(slotId);
+
+        return undefined;
+      },
+    },
+    'game-views:twitch-broadcast': {
+      isValidRequest: isBroadcastRequest,
+      handle: ({ slotId, isOn }) => {
+        ownConnections.setTwitchBroadcast(slotId, isOn);
 
         return undefined;
       },

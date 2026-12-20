@@ -1,5 +1,6 @@
 import type { CharacterLayouts } from './CharacterLayouts';
 import type { LayoutId } from './layoutIds';
+import type { TrackedMonsters } from './TrackedMonsters';
 import { SLOT_IDS } from './tileOrder';
 
 /** What the window remembers between starts: workspace.json in the data folder. */
@@ -12,6 +13,8 @@ export interface WorkspacePreferences {
   characterLayouts: CharacterLayouts;
   /** The Character screen's Equipment window: the bags beside the equipment, not under it. */
   isEquipmentSideBySide: boolean;
+  /** The Character screen's Bestiary window: the monsters each character tracks. */
+  trackedMonsters: TrackedMonsters;
 }
 
 /** A first start, or a file that can't be read. */
@@ -21,4 +24,5 @@ export const DEFAULT_WORKSPACE_PREFERENCES: WorkspacePreferences = {
   tileOrder: [...SLOT_IDS],
   characterLayouts: {},
   isEquipmentSideBySide: false,
+  trackedMonsters: {},
 };

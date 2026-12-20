@@ -23,6 +23,8 @@ export interface CharacterWindowDefinition {
   label: string;
   icon: Component<{ size?: number; 'aria-hidden'?: 'true' }>;
   body: Component<{ character: Character }>;
+  /** Only for a character in a guild. */
+  needsGuild?: boolean;
   /** Buttons in its title bar. */
   actions?: Component;
 }
@@ -54,6 +56,7 @@ export const CHARACTER_WINDOWS: CharacterWindowDefinition[] = [
     label: 'Expeditions',
     icon: Flag,
     body: ExpeditionsWindow,
+    needsGuild: true,
   },
   {
     column: 2,

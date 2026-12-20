@@ -23,6 +23,7 @@ import { encodeApng, type ImageFrame } from './encodeApng';
 /** Where the game page loads its pictures from; the number changes with game updates. */
 export const THINGS_URL = 'https://huntera.com.br/things/1332';
 export const SPELL_ICONS_URL = 'https://huntera.com.br/assets/spells';
+export const IMBUEMENT_ICONS_URL = 'https://huntera.com.br/assets/imbuements';
 
 /** The game's own interface pictures we show. */
 export const UI_ICONS_URL = 'https://huntera.com.br/assets/ui';
@@ -42,7 +43,7 @@ const MOVING_GROUP = 1;
  */
 const WALK_CYCLE_MS = 540;
 /** Bump when a picture is drawn differently, so kept ones are drawn again. */
-const RENDER_VERSION = 3;
+const RENDER_VERSION = 4;
 
 export type SpriteKind = 'item' | 'outfit' | 'effect' | 'missile';
 
@@ -55,6 +56,7 @@ export type IconRequest =
     }
   | ({ kind: 'character'; id: number } & CharacterLook)
   | { kind: 'spell'; id: string }
+  | { kind: 'imbuement'; id: string }
   | { kind: 'ui'; id: string };
 
 export interface Icon {
@@ -144,7 +146,7 @@ export class GameLibrary {
 
   /**
    * Where a URL the game page loads belongs in the library: its data files and sheets
-   * (`things/…`) and spell icons (`spells/…`); null for anything else.
+   * (`things/…`), spell icons (`spells/…`) and imbuements' (`imbuements/…`); else null.
    */
   pathOf(url: string): string | null {
     const file = url.split('?')[0];
@@ -156,6 +158,10 @@ export class GameLibrary {
     if (file.startsWith(`${SPELL_ICONS_URL}/`)) {
       const name = file.slice(SPELL_ICONS_URL.length + 1);
       return /^[a-z0-9-]{1,64}\.gif$/.test(name) ? `spells/${name}` : null;
+    }
+    if (file.startsWith(`${IMBUEMENT_ICONS_URL}/`)) {
+      const name = file.slice(IMBUEMENT_ICONS_URL.length + 1);
+      return /^[a-z0-9-]{1,64}\.png$/.test(name) ? `imbuements/${name}` : null;
     }
 
     return null;
@@ -200,6 +206,15 @@ export class GameLibrary {
       return { bytes, mimeType: 'image/gif' };
     }
 
+    if (request.kind === 'imbuement') {
+      const bytes = await this.cached(
+        `imbuements/${request.id}.png`,
+        `${IMBUEMENT_ICONS_URL}/${request.id}.png`,
+      );
+
+      return { bytes, mimeType: 'image/png' };
+    }
+
     if (request.kind === 'ui') {
       const bytes = await this.cached(`ui/${request.id}.png`, `${UI_ICONS_URL}/${request.id}.png`);
 
@@ -242,7 +257,7 @@ export class GameLibrary {
     );
     if (!picture) return null;
 
-    return encodeApng(picture.frames, picture.size, picture.size);
+    return encodeApng(picture.frames, picture.width, picture.height);
   }
 
   /** One sprite at its own size; null when no sheet has it. */
@@ -309,8 +324,8 @@ export class GameLibrary {
 
     return encodeApng(
       cropped.frames.map((pixels, index) => ({ pixels, delayMs: frames[index].delayMs })),
-      cropped.size,
-      cropped.size,
+      cropped.width,
+      cropped.width,
     );
   }
 
@@ -490,7 +505,8 @@ function pickGroup(appearance: Appearance, kind: SpriteKind): FrameGroup | null 
 }
 
 function iconKey(request: IconRequest): string {
-  if (request.kind === 'spell' || request.kind === 'ui') return `${request.kind}-${request.id}`;
+  if (request.kind === 'spell' || request.kind === 'imbuement' || request.kind === 'ui')
+    return `${request.kind}-${request.id}`;
   if (request.kind === 'character') {
     const { id, colors, addons, mountId, isMounted, isWalking } = request;
     const look = [colors?.join('.') ?? 'plain', addons, mountId ?? 0].join('-');

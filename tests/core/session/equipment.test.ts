@@ -37,6 +37,28 @@ describe('equipment', () => {
     });
   });
 
+  it('says an item’s tier, and what’s left of the duration of a used one', () => {
+    const { session, send } = startSession();
+    const legs = (remainingMs: number) => ({
+      ...ROD,
+      duration: { remainingMs, totalMs: 1000 },
+    });
+    send({
+      type: 'player-inventory',
+      slots: [legs(1000), legs(999), { ...ROD, tier: 0 }],
+      equipment: { legs: { ...ROD, tier: 2 } },
+    });
+
+    const { inventory } = session.snapshot;
+    expect(inventory?.equipment.legs?.tier).toBe(2);
+    expect(inventory?.backpack.map((item) => item?.durationLeft)).toEqual([
+      undefined,
+      0.999,
+      undefined,
+    ]);
+    expect(inventory?.backpack[2]?.tier).toBeUndefined();
+  });
+
   it('follows weapon changes and ignores other slots', () => {
     const { session, send } = startSession();
     send({ type: 'player-inventory', slots: [], equipment: { weapon: ROD } });
@@ -131,5 +153,30 @@ describe('ammo', () => {
 
     expect(session.snapshot.ammoItemIds).toEqual([35901, 15793]);
     expect(session.snapshot.weapon?.usesAmmo).toBe(true);
+  });
+});
+
+describe('imbuements', () => {
+  it('keeps what a carried item is imbued with', () => {
+    const { session, send } = startSession();
+    const imbuement = {
+      slot: 0,
+      id: 'vampirism-1',
+      name: 'Basic Vampirism',
+      category: 'life-leech',
+      tier: 1,
+      description: 'Life leech 5%',
+      remainingMs: 1000,
+      totalMs: 2000,
+    };
+    send({
+      type: 'player-inventory',
+      slots: [],
+      equipment: { weapon: { ...ROD, imbuements: [imbuement, { slot: 1 }] }, armor: ROD },
+    });
+
+    const { category: _, ...kept } = imbuement;
+    expect(session.snapshot.inventory?.equipment.weapon?.imbuements).toEqual([kept]);
+    expect(session.snapshot.inventory?.equipment.armor).not.toHaveProperty('imbuements');
   });
 });

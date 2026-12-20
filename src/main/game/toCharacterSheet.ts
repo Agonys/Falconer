@@ -1,5 +1,6 @@
 import type { CarriedItem, ItemValues, SessionState } from '@core/session/SessionState';
 import type { CharacterSheet, SheetItem } from '@shared/views/CharacterSheet';
+import { toSheetExpeditions } from './toSheetExpeditions';
 
 function toSheetItem(item: CarriedItem | null, values: ItemValues): SheetItem | null {
   if (!item) return null;
@@ -23,6 +24,30 @@ function toSheetInventory(state: SessionState): CharacterSheet['inventory'] {
   };
 }
 
+function toSheetBestiary(state: SessionState): CharacterSheet['bestiary'] {
+  const { bestiary, bestiaryStages, bestiaryKillsRequired } = state;
+
+  return (
+    bestiary && { kills: bestiary, stages: bestiaryStages, killsRequired: bestiaryKillsRequired }
+  );
+}
+
+function toSheetHunt({ scenarioId, hunts, hunt: counted }: SessionState): CharacterSheet['hunt'] {
+  const hunt = hunts?.find(({ id }) => id === scenarioId);
+  if (!hunt) return null;
+
+  const monsters = hunt.monsters.flatMap(({ bestiaryId, name, outfitId, outfitColors }) =>
+    bestiaryId ? [{ id: bestiaryId, name, outfitId, outfitColors }] : [],
+  );
+
+  const tally =
+    counted && counted.endedAt === null
+      ? { kills: { ...counted.killsBySpecies }, countingSince: counted.countingSince }
+      : null;
+
+  return { name: hunt.name, monsters, tally };
+}
+
 /**
  * What the Character screen is told of a session: the one sent before while nothing in it
  * changed, and null while there is nothing to tell.
@@ -30,6 +55,7 @@ function toSheetInventory(state: SessionState): CharacterSheet['inventory'] {
 export function toCharacterSheet(
   state: SessionState,
   sent: CharacterSheet | null,
+  families: Record<string, string[]> = {},
 ): CharacterSheet | null {
   const { outfit, gold, statusIds } = state;
   if (!sent && !outfit && !state.inventory) return null;
@@ -39,6 +65,10 @@ export function toCharacterSheet(
     inventory: toSheetInventory(state),
     gold,
     twitchBonusIds: statusIds.filter((id) => id.startsWith('twitch-')).sort(),
+    twitch: state.twitch,
+    bestiary: toSheetBestiary(state),
+    hunt: toSheetHunt(state),
+    expeditions: toSheetExpeditions(state, families),
   };
 
   return sent && JSON.stringify(sent) === JSON.stringify(sheet) ? sent : sheet;

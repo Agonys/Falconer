@@ -5,11 +5,12 @@
   import { type GridItemHTMLElement, GridStack, type GridStackNode } from 'gridstack';
   import 'gridstack/dist/gridstack.min.css';
   import { untrack } from 'svelte';
-  import { type Arrangement, arrangeWindows, countColumns } from './arrangeWindows';
+  import { arrangeWindows, countColumns } from './arrangeWindows';
   import CharacterWindow from './CharacterWindow.svelte';
   import type { CharacterWindowDefinition } from './characterWindows';
   import GridLines from './GridLines.svelte';
   import { holdCursor, releaseCursor, resizeCursorOf } from './heldCursor';
+import { placeWindows } from './placeWindows';
 
   interface Props {
     character: Character;
@@ -42,8 +43,12 @@
   const cellPx = $derived(widthPx / columns);
   const saved = $derived(workspace.characterLayouts[columns]);
   /** The windows on the grid, by id. */
-  const items = new Map<string, HTMLElement>();
-  let itemsRevision = $state(0);
+  const items = new Map<string, GridItemHTMLElement>();
+  let revision = $state(0);
+  /** Each window's content height as it was last placed: only another one places them again. */
+  const placedHeights = new WeakMap<Element, number>();
+  /** The next frame's look at the sizes: nothing is moved from inside a ResizeObserver. */
+  let sizeCheck = 0;
   /** The resized window's rows when the player took hold of it, and its limit. */
   let resizeStart: { rows?: number; limit?: boolean | number } = {};
 
@@ -60,11 +65,32 @@
     workspace.saveCharacterLayout(current.getColumn(), Object.fromEntries(places));
   }
 
+  function contentOf(element: Element): HTMLElement {
+    return element.querySelector('[data-window-content]') as HTMLElement;
+  }
+
+  /** Takes the grid's width and, when a window's content changed its height, places again. */
+  function checkSizes(element: HTMLElement): void {
+    cancelAnimationFrame(sizeCheck);
+    sizeCheck = requestAnimationFrame(() => {
+      widthPx = element.getBoundingClientRect().width;
+      const isChanged = [...items.values()].some((item) => {
+        const content = contentOf(item);
+        return placedHeights.get(content) !== content.offsetHeight;
+      });
+      if (isChanged) revision += 1;
+    });
+  }
+
   function createGrid(element: HTMLElement) {
+    // Built at the pane's width, so no window is first laid out at another one.
+    const startPx = element.getBoundingClientRect().width;
+    const startColumns = countColumns(startPx);
     const created = GridStack.init(
       {
         auto: false,
-        cellHeight: INITIAL_ROW_PX,
+        column: startColumns,
+        cellHeight: startPx ? startPx / startColumns : INITIAL_ROW_PX,
         margin: GAP_PX,
         mode: 'top',
         animate: false,
@@ -115,12 +141,14 @@
         created.resizeToContent(item as GridItemHTMLElement);
       });
     });
-    const observer = new ResizeObserver(() => (widthPx = element.getBoundingClientRect().width));
+    const observer = new ResizeObserver(() => checkSizes(element));
     observer.observe(element);
+    untrack(() => (widthPx = startPx));
     grid = created;
 
     return () => {
       observer.disconnect();
+      cancelAnimationFrame(sizeCheck);
       element.removeEventListener('mousedown', readHandle, true);
       releaseCursor();
       grid = undefined;
@@ -133,13 +161,10 @@
       const current = grid;
       if (!current) return;
 
-      // Its own height, also while the window is lower than it.
-      const content = element.querySelector('[data-window-content]') as HTMLElement;
-      // Content that comes later (an inventory) makes its window higher.
-      const observer = new ResizeObserver(() => {
-        const node = (element as GridItemHTMLElement).gridstackNode;
-        if (node?.sizeToContent) current.resizeToContent(element);
-      });
+      // Its own height, also while the window is lower than it. Content that comes later (an
+      // inventory) changes it.
+      const content = contentOf(element);
+      const observer = new ResizeObserver(() => checkSizes(current.el));
       untrack(() => {
         current.makeWidget(element, {
           id,
@@ -147,8 +172,8 @@
           // Not the window: it fills its place.
           resizeToContentParent: '[data-window-scroll]',
         });
-        items.set(id, element);
-        itemsRevision += 1;
+        items.set(id, element as GridItemHTMLElement);
+        revision += 1;
       });
       observer.observe(content);
 
@@ -157,56 +182,31 @@
         items.delete(id);
         // A destroyed grid has nothing to take the window out of.
         if (current.engine) current.removeWidget(element, false, false);
-        untrack(() => (itemsRevision += 1));
+        untrack(() => (revision += 1));
       };
     };
   }
 
-  /** A window the saved layout doesn't know (closed until now) takes the first free spot. */
-  function placeUnsaved(
-    current: GridStack,
-    arranged: Arrangement[],
-    places: Record<string, WindowPlace>,
-  ): void {
-    for (const { id } of arranged) {
-      const element = items.get(id) as GridItemHTMLElement | undefined;
-      const node = element?.gridstackNode;
-      if (!element || !node || places[id]) continue;
-
-      const spot = { x: 0, y: 0, w: node.w, h: node.h };
-      const others = current.engine.nodes.filter((other) => other !== node);
-      current.engine.findEmptyPosition(spot, others);
-      current.update(element, { x: spot.x, y: spot.y });
-    }
-  }
-
-  // Also after a saved layout changes, so a second pane follows the first.
+  // Also after a saved layout or a window's content changes, so a second pane follows the first.
   $effect(() => {
     const current = grid;
-    if (!current || isMoving || widthPx === 0 || itemsRevision === 0) return;
+    if (!current || isMoving || widthPx === 0 || revision === 0) return;
 
     const arranged = arrangeWindows(windows, widthPx, saved);
     untrack(() => {
-      // The default arrangement is pulled up; the player's stays where it was put.
-      current.engine.mode = saved ? 'float' : 'top';
       if (current.getColumn() !== columns) current.column(columns, 'none');
       current.cellHeight(cellPx);
-      const minH = Math.ceil(MIN_HEIGHT_PX / cellPx);
-      current.batchUpdate();
-      for (const { id, x, y, w, h, minW } of arranged) {
-        const element = items.get(id);
-        if (!element) continue;
-
-        const height = h === undefined ? {} : { h };
-        const sizeToContent = h ?? NO_LIMIT_ROWS;
-        current.update(element, { x, y, w, minW, minH, sizeToContent, ...height });
+      placeWindows(current, {
+        elements: items,
+        arranged,
+        saved,
+        minRows: Math.ceil(MIN_HEIGHT_PX / cellPx),
+        noLimitRows: NO_LIMIT_ROWS,
+      });
+      for (const element of items.values()) {
+        const content = contentOf(element);
+        placedHeights.set(content, content.offsetHeight);
       }
-      current.batchUpdate(false);
-      for (const { id } of arranged) {
-        const element = items.get(id);
-        if (element) current.resizeToContent(element);
-      }
-      if (saved) placeUnsaved(current, arranged, saved);
     });
   });
 </script>

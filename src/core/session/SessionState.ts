@@ -19,12 +19,35 @@ export interface Outfit {
 }
 
 /** One item, or one stack of them, as carried. */
+/** What one of an item's imbuement slots holds (the inventory messages' `imbuements`). */
+export interface Imbuement {
+  /** Which of the item's slots, from 0. */
+  slot: number;
+  /** `vampirism-1`; the game names its picture by it. */
+  id: string;
+  /** `Basic Vampirism`. */
+  name: string;
+  /** 1 to 3. */
+  tier: number;
+  /** What it gives, in the game's words. */
+  description: string;
+  /** Hunting time left, and what a whole one lasts. */
+  remainingMs: number;
+  totalMs: number;
+}
+
 export interface CarriedItem {
   /** An equipment slot's is its look while worn. */
   itemId: number;
   count: number;
   /** What the message says it does: its name, attack, weight, the charges or time left… */
   stats: ItemStats;
+  /** Absent: none. */
+  imbuements?: Imbuement[];
+  /** The forge's tier (T1 up); absent: none. */
+  tier?: number;
+  /** What's left of its duration, 0 to 1; absent: all of it, or it has none. */
+  durationLeft?: number;
 }
 
 /** What the player carries, item by item (`player-inventory`, `inventory-delta`). */
@@ -241,10 +264,35 @@ export interface SessionState {
    * the first came.
    */
   bestiary: Record<string, number> | null;
+  /** Stages unlocked past each species' first, and the kills that complete a first stage. */
+  bestiaryStages: Record<string, number>;
+  bestiaryKillsRequired: number | null;
   /** How each monster species seen looks, by its bestiary species (`cobraScout`). */
   monsterLooks: Record<string, MonsterLook>;
+  /** The character's guild (`guild-info`); null without one, or until said. */
+  guild: { expeditions: GuildExpeditions | null } | null;
+  /** The account's Twitch link (`twitch-state`); null until said, or with no Twitch at all. */
+  twitch: { isLinked: boolean; isBroadcasting: boolean } | null;
   /** Messages received per type that no handler reads yet: the to-do list of the client. */
   unhandledCounts: Record<string, number>;
+}
+
+/** The guild's kill assignments (`guild-info`, `guild-expeditions`). */
+export interface GuildExpeditions {
+  /** When new ones come (ms since 1970). */
+  endsAt: number;
+  assignments: ExpeditionAssignment[];
+}
+
+export interface ExpeditionAssignment {
+  /** `restless-dead`. */
+  familyId: string;
+  label: string;
+  tier: number;
+  quota: number;
+  progress: number;
+  /** How many of the thresholds have paid. */
+  milestonesPaid: number;
 }
 
 /** One hunt of the catalog (`hunt-catalog`): what the Hunt screen shows of it. */
@@ -294,6 +342,9 @@ export interface HuntRecord {
 
 /** A monster's statistics, as the game's Cyclopedia has them (`cyclopedia-catalog`). */
 export interface MonsterStats {
+  name: string;
+  outfitId: number;
+  outfitColors: MonsterLook['outfitColors'];
   maxHealth: number;
   experience: number;
   speed: number;
@@ -418,7 +469,11 @@ export function createSessionState(): SessionState {
     cyclopedia: null,
     huntReturn: null,
     bestiary: null,
+    bestiaryStages: {},
+    bestiaryKillsRequired: null,
     monsterLooks: {},
+    guild: null,
+    twitch: null,
     unhandledCounts: {},
   };
 }

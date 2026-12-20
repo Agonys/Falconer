@@ -3,6 +3,7 @@
   import LoaderCircle from '@lucide/svelte/icons/loader-circle';
   import Lock from '@lucide/svelte/icons/lock';
   import type { Prey } from '@shared/views/Prey';
+  import { countPreyTimeLeft } from './countPreyTimeLeft';
   import { formatPreyTime } from './formatPreyTime';
   import PreyActive from './PreyActive.svelte';
   import PreyLocked from './PreyLocked.svelte';
@@ -25,8 +26,7 @@
   let { prey, index, gold, now, isPending, isBusy, isRefused, onPick, onReroll }: Props = $props();
 
   const slot = $derived(prey.slots[index]);
-  const usedMs = $derived(prey.countingSince === null ? 0 : Math.max(0, now - prey.countingSince));
-  const remainingMs = $derived(Math.max(0, slot.remainingMs - usedMs));
+  const remainingMs = $derived(countPreyTimeLeft(prey, slot, now));
 </script>
 
 <section

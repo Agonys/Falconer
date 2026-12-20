@@ -3,6 +3,9 @@ import type { ItemValues } from './ItemValues';
 
 /** A monster's statistics, as the game's Cyclopedia has them (`cyclopedia-catalog`). */
 export interface MonsterStats {
+  name: string;
+  outfitId: number;
+  outfitColors: { head: number; body: number; legs: number; feet: number } | null;
   maxHealth: number;
   experience: number;
   speed: number;

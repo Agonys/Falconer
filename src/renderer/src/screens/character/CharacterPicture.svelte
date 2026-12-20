@@ -1,6 +1,5 @@
 <script lang="ts">
   import UserRound from '@lucide/svelte/icons/user-round';
-  import GameIcon from '@renderer/components/GameIcon.svelte';
   import { characterIconUrl } from '@renderer/library/iconUrls';
   import type { CharacterSheet } from '@shared/views/CharacterSheet';
 
@@ -13,6 +12,7 @@
 
   let isWalking = $state(false);
   let isMounted = $state(false);
+  let failedSrc = $state<string | null>(null);
 
   const hasMount = $derived(outfit !== null && outfit.mountId !== null);
   const src = $derived(
@@ -27,7 +27,17 @@
 </script>
 
 <figure class="flex flex-none flex-col items-center gap-1" aria-label="{name}'s picture">
-  <GameIcon {src} fallback={UserRound} size={96} />
+  <!--
+    Twice the game's pixels, never smoothed. Its own shape, so no empty room around it; the last
+    picture stays while the next one loads.
+  -->
+  {#if src && failedSrc !== src}
+    <img {src} alt="" class="[image-rendering:pixelated] [zoom:2]" onerror={() => (failedSrc = src)} />
+  {:else}
+    <span class="grid size-24 place-items-center">
+      <UserRound size={43} class="text-ink-muted" aria-hidden="true" />
+    </span>
+  {/if}
   <div class="flex gap-1">
     {#each toggles as { text, isOn, toggle } (text)}
       <button

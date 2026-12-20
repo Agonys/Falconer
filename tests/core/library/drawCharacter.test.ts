@@ -50,17 +50,37 @@ describe('drawCharacter', () => {
 
     expect(still.picture?.frames).toHaveLength(1);
     expect(walking.picture?.frames).toHaveLength(2);
-    expect(walking.picture?.size).toBe(still.picture?.size);
+    expect(walking.picture?.width).toBe(still.picture?.width);
+    expect(walking.picture?.height).toBe(still.picture?.height);
+  });
+
+  it('cuts the picture on foot without the mount’s room', async () => {
+    // The rider fills 2 of 4 pixels across; the mount all 4.
+    const sprite = (across: number) => {
+      const pixels = new Uint8Array(4 * 4 * 4);
+      for (let y = 0; y < 4; y++) pixels.fill(255, y * 16, y * 16 + across * 4);
+      return { pixels, width: 4, height: 4 };
+    };
+    const loadSprite = async (id: number) => sprite(id >= 5000 ? 4 : 2);
+    const widthOf = async (isMounted: boolean) => {
+      const look = { addons: 0, mountId: 5000, isMounted, isWalking: false };
+      const rider = appearance(1000, 1, 2);
+      const picture = await drawCharacter(rider, appearance(5000, 1, 1), look, loadSprite);
+      return picture?.width;
+    };
+
+    expect([await widthOf(false), await widthOf(true)]).toEqual([2, 4]);
   });
 
   it('draws the worn addons, the riding pose and the mount, all facing south', async () => {
     const { asked } = await draw({ addons: 2, isMounted: true, isWalking: false });
 
-    // Standing group: body (y 0) and the second addon (y 2), x 2; z 1 is riding.
-    expect(asked).toContain(1000 + 2);
-    expect(asked).toContain(1000 + 8 + 2);
-    expect(asked).not.toContain(1000 + 4 + 2);
+    // Standing group, x 2, z 1 (riding): body (y 0) and the second addon (y 2).
     expect(asked).toContain(1000 + 12 + 2);
+    expect(asked).toContain(1000 + 20 + 2);
+    expect(asked).not.toContain(1000 + 16 + 2);
+    // Mounted: nothing of the pose on foot is drawn.
+    expect(asked).not.toContain(1000 + 2);
     expect(asked).toContain(5000 + 2);
   });
 });

@@ -6,10 +6,12 @@ import type { PartyMember } from '@renderer/types/partyMember';
 import type { Slot } from '@renderer/types/slot';
 import { Logger } from '@renderer/utils/Logger';
 import { switchTiming } from '@renderer/utils/SwitchTiming';
+import type { SheetMonster } from '@shared/views/CharacterSheet';
 import type { SiteAccount } from '@shared/views/GameViewAccount';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { CharacterLayouts, WindowPlace } from '@shared/workspace/CharacterLayouts';
 import type { LayoutId } from '@shared/workspace/layoutIds';
+import { MAX_TRACKED_MONSTERS, type TrackedMonsters } from '@shared/workspace/TrackedMonsters';
 import { SLOT_IDS } from '@shared/workspace/tileOrder';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
 
@@ -76,6 +78,7 @@ export class Workspace {
   // Replaced whole, and plain: it is copied to main as it is.
   characterLayouts = $state.raw<CharacterLayouts>({});
   isEquipmentSideBySide = $state(false);
+  trackedMonsters = $state.raw<TrackedMonsters>({});
 
   /**
    * The Insight page shown in place of the panes (the rail's Insight group), or null for the
@@ -106,6 +109,7 @@ export class Workspace {
       tileOrder: this.slots.map((slot) => slot.id),
       characterLayouts: this.characterLayouts,
       isEquipmentSideBySide: this.isEquipmentSideBySide,
+      trackedMonsters: this.trackedMonsters,
     };
   }
 
@@ -123,6 +127,7 @@ export class Workspace {
     this.isRailCollapsed = preferences.isRailCollapsed;
     this.characterLayouts = preferences.characterLayouts;
     this.isEquipmentSideBySide = preferences.isEquipmentSideBySide;
+    this.trackedMonsters = preferences.trackedMonsters;
     Logger.info('workspace restored', preferences);
   }
 
@@ -507,6 +512,30 @@ export class Workspace {
   saveCharacterLayout(columns: number, places: Record<string, WindowPlace>): void {
     const layout = { ...this.characterLayouts[columns], ...places };
     this.characterLayouts = { ...this.characterLayouts, [columns]: layout };
+  }
+
+  /** Adds nothing past the limit, or a monster the character already tracks. */
+  trackMonster(characterId: string, monster: SheetMonster): void {
+    const tracked = this.trackedMonsters[characterId] ?? [];
+    if (tracked.length >= MAX_TRACKED_MONSTERS) return;
+    if (tracked.some(({ id }) => id === monster.id)) return;
+
+    const added = { ...monster, isFavourite: false };
+    this.trackedMonsters = { ...this.trackedMonsters, [characterId]: [...tracked, added] };
+  }
+
+  untrackMonster(characterId: string, monsterId: string): void {
+    const tracked = this.trackedMonsters[characterId] ?? [];
+    const kept = tracked.filter(({ id }) => id !== monsterId);
+    this.trackedMonsters = { ...this.trackedMonsters, [characterId]: kept };
+  }
+
+  toggleFavouriteMonster(characterId: string, monsterId: string): void {
+    const tracked = this.trackedMonsters[characterId] ?? [];
+    const changed = tracked.map((monster) =>
+      monster.id === monsterId ? { ...monster, isFavourite: !monster.isFavourite } : monster,
+    );
+    this.trackedMonsters = { ...this.trackedMonsters, [characterId]: changed };
   }
 
   toggleEquipmentSideBySide(): void {

@@ -2,15 +2,40 @@
 // each other.
 
 import type { ItemStats } from './Cyclopedia';
+import type { GuildExpeditionsView } from './Expeditions';
+
+export interface SheetImbuement {
+  slot: number;
+  id: string;
+  name: string;
+  tier: number;
+  description: string;
+  remainingMs: number;
+  totalMs: number;
+}
 
 export interface SheetItem {
   itemId: number;
   count: number;
   /** What it does, as the game said of this one. */
   stats: ItemStats;
+  /** Absent: none. */
+  imbuements?: SheetImbuement[];
+  /** The forge's tier (T1 up); absent: none. */
+  tier?: number;
+  /** What's left of its duration, 0 to 1; absent: all of it, or it has none. */
+  durationLeft?: number;
   /** The NPCs' and the market's price of one; absent: not said. */
   npcValue?: number;
   auctionValue?: number;
+}
+
+export interface SheetMonster {
+  /** Its bestiary species (`cobraScout`). */
+  id: string;
+  name: string;
+  outfitId: number;
+  outfitColors: { head: number; body: number; legs: number; feet: number } | null;
 }
 
 /** What the Character screen is told of a slot's character, beyond its tile's numbers. */
@@ -32,4 +57,21 @@ export interface CharacterSheet {
   gold: number | null;
   /** The Twitch viewer bonuses on: `twitch-stamina`, `twitch-loot`, `twitch-follow`. */
   twitchBonusIds: string[];
+  /** The account's Twitch link; null until the game said. */
+  twitch: { isLinked: boolean; isBroadcasting: boolean } | null;
+  /** null until `bestiary-progress` came. */
+  bestiary: {
+    kills: Record<string, number>;
+    stages: Record<string, number>;
+    killsRequired: number | null;
+  } | null;
+  /** The monsters of the hunt the character is on; null anywhere else. */
+  hunt: {
+    name: string;
+    monsters: SheetMonster[];
+    /** Kills of each species since `countingSince` (ms since 1970); null once it ended. */
+    tally: { kills: Record<string, number>; countingSince: number } | null;
+  } | null;
+  /** null without a guild, or until the game said. */
+  expeditions: GuildExpeditionsView | null;
 }

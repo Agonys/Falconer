@@ -38,6 +38,8 @@ export interface SiteAccess {
  */
 export function createSiteAccess(page: WebContents, name: string): SiteAccess {
   let fingerprint: string | null = null;
+  // Kept: the files are still fetched once minimal mode has closed the page.
+  const { session } = page;
   page.session.webRequest.onBeforeSendHeaders(
     { urls: [`${SITE_URL}/api/*`] },
     ({ requestHeaders }, callback) => {
@@ -81,13 +83,13 @@ export function createSiteAccess(page: WebContents, name: string): SiteAccess {
       return (await page.executeJavaScript(script)) as SiteResponse;
     },
     fetchText: async (path) => {
-      const response = await page.session.fetch(`${SITE_URL}/${path}`, { cache: 'no-store' });
+      const response = await session.fetch(`${SITE_URL}/${path}`, { cache: 'no-store' });
       if (!response.ok) throw new Error(`${path || 'the page'}: HTTP ${response.status}`);
 
       return response.text();
     },
     fetchBytes: async (path) => {
-      const response = await page.session.fetch(`${SITE_URL}/${path}`, { cache: 'no-store' });
+      const response = await session.fetch(`${SITE_URL}/${path}`, { cache: 'no-store' });
       if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
 
       return new Uint8Array(await response.arrayBuffer());

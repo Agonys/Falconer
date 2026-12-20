@@ -36,6 +36,8 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `connection/`: `OwnSocket` (minimal mode's socket), `TwitchWatching`.
 - `map/`: `WorldMap`, `readFloorChanges` (minimal mode's Map screen).
 - `prey/`: `readPrey` (`prey-state`), `rebasePrey`, `isHunting` (minimal mode's Prey screen).
+- `guild/`: `readExpeditionFamilies` (which monsters each expedition counts, from the site's
+  scripts).
 - `library/`: decoders for the game's pictures ([library.md](library.md)).
 - `utils/`: validators.
 
@@ -50,7 +52,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   `listenToGamePages` for the game pages' one message.
 - `game/`: reading the game. `PageTap` (regular mode: the page's socket through the DevTools
   protocol), `OwnConnections` (minimal mode: one socket per slot), `CharacterReporter`,
-  `followCharacter`, `toInGameCharacter`, `toCharacterSheet`, `createSiteAccess` (the site's API through a slot's
+  `followCharacter`, `toInGameCharacter`, `toCharacterSheet`, `toSheetExpeditions`, `ExpeditionFamiliesCatalog`, `createSiteAccess` (the site's API through a slot's
   page), `MessageRecorder`, `runPageTweaks`.
 - `views/`: the native views over the window's page, built by `createPageLayers`: `GameViews`
   (one per regular character; placing, standby, covers), `createGameView`, `Overlay` /
@@ -81,7 +83,7 @@ game views (`falconerGame.saveWindowSpot`, `showPortrait`); `keepTwitchPlaying.t
 
 ## `src/shared/`: used by both sides
 
-`ipc/` (channel contract, `FalconerApi`, allowlists), `logging/`, `workspace/` (layout and slot
+`ipc/` (channel contract, `FalconerApi`, allowlists), `logging/`, `workspace/` (tracked monsters, layout and slot
 ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readShellShortcut`,
 `GameViewCharacter`, `CharacterSheet`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`), `sounds/`,
 `twitch/`.

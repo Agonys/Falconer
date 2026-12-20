@@ -9,8 +9,16 @@ import { isFiniteNumber, isRecord, isString } from '@core/utils/validators';
  * or the same character on two connections, adds nothing more.
  */
 export const bestiaryProgress = defineHandler('bestiary-progress', (message, state) => {
-  const { kills } = message;
+  const { kills, stages, killsRequired } = message;
   if (!isRecord(kills)) return;
+
+  if (isFiniteNumber(killsRequired)) state.bestiaryKillsRequired = killsRequired;
+  if (isRecord(stages)) {
+    const unlocked = Object.entries(stages).filter((entry): entry is [string, number] =>
+      isFiniteNumber(entry[1]),
+    );
+    state.bestiaryStages = { ...state.bestiaryStages, ...Object.fromEntries(unlocked) };
+  }
 
   // The first lists every species killed so far: nothing to count yet.
   const previous = state.bestiary;

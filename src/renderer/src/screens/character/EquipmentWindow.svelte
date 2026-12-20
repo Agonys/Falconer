@@ -17,6 +17,14 @@
     slotId ? (workspace.inGame[slotId]?.stats?.freeCapacity ?? null) : null,
   );
 
+  /** Of the whole capacity, as the Insight overview shows it; null until both are said. */
+  const usedPercent = $derived.by(() => {
+    const capacity = slotId ? workspace.inGame[slotId]?.stats?.capacity : null;
+    if (!capacity || freeCapacity === null) return null;
+
+    return Math.min(100, Math.max(0, (1 - freeCapacity / capacity) * 100));
+  });
+
   const isSideBySide = $derived(workspace.isEquipmentSideBySide);
 
   /** The equipment as the game lays it out: three columns, the middle one higher. */
@@ -52,6 +60,12 @@
         <p class="text-xs text-ink-muted">
           Capacity <span class="font-mono">{(freeCapacity / 100).toFixed(2)} oz</span>
         </p>
+      {/if}
+      {#if usedPercent !== null}
+        <!-- The number above says what's left. -->
+        <div class="h-1.5 w-32 overflow-hidden rounded-sm bg-surface-raised" aria-hidden="true">
+          <div class="h-full bg-capacity" style:width="{usedPercent}%"></div>
+        </div>
       {/if}
     </div>
 

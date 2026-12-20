@@ -4,6 +4,7 @@ import { creatureAppear } from './creatureAppear';
 import { creatureOutfit } from './creatureOutfit';
 import { cyclopediaCatalog } from './cyclopediaCatalog';
 import { ammoRules, inventoryDelta, playerInventory } from './equipment';
+import { guildExpeditions, guildInfo } from './guild';
 import { huntCatalog } from './huntCatalog';
 import {
   creatureHit,
@@ -22,6 +23,7 @@ import { playerStats } from './playerStats';
 import { playerVitals } from './playerVitals';
 import { preyResult, preyState } from './preyState';
 import { systemMessage } from './systemMessage';
+import { twitchState } from './twitch';
 import { welcome } from './welcome';
 
 /** Every handler a session runs. A new one goes here too. */
@@ -53,4 +55,7 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   huntCatalog,
   cyclopediaCatalog,
   systemMessage,
+  guildInfo,
+  guildExpeditions,
+  twitchState,
 ];

@@ -13,18 +13,24 @@
 
   let { character }: Props = $props();
 
+  const slotId = $derived(
+    workspace.slots.find((slot) => slot.character?.id === character.id)?.id,
+  );
+  const hasGuild = $derived(Boolean(slotId && characterSheets.get(slotId)?.expeditions));
+  const windows = $derived(
+    CHARACTER_WINDOWS.filter(({ needsGuild }) => !needsGuild || hasGuild),
+  );
   const openWindows = $derived(
-    CHARACTER_WINDOWS.filter(({ id }) => characterWindows.isOpen(character.id, id)),
+    windows.filter(({ id }) => characterWindows.isOpen(character.id, id)),
   );
 
   onMount(() => {
-    const slot = workspace.slots.find((candidate) => candidate.character?.id === character.id);
-    if (slot) characterSheets.load(slot.id);
+    if (slotId) characterSheets.load(slotId);
   });
 </script>
 
 <fieldset class="flex flex-none flex-wrap gap-1" aria-label="Windows">
-  {#each CHARACTER_WINDOWS as { id, label, icon: Icon } (id)}
+  {#each windows as { id, label, icon: Icon } (id)}
     {@const isOpen = characterWindows.isOpen(character.id, id)}
     <button
       type="button"

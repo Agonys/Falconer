@@ -32,8 +32,9 @@ export type LoadSprite = (spriteId: number) => Promise<Sprite | null>;
 
 export interface CharacterPicture {
   frames: { pixels: Uint8Array; delayMs: number }[];
-  /** Each frame is this many pixels square. */
-  size: number;
+  /** Each frame's pixels, across and down. */
+  width: number;
+  height: number;
 }
 
 /** A sprite and how far up and left of the common bottom right corner it goes. */
@@ -134,8 +135,8 @@ function flatten(layers: Layer[], width: number, height: number): Uint8Array {
 }
 
 /**
- * The asked pose, cut to one box over every pose this character has (still, walking, on foot,
- * mounted), so switching between them keeps its size and place.
+ * The asked pose, cut to what's visible still and walking, so "Walk" keeps its size and place.
+ * On foot and mounted are cut apart: a rider would else stand in the mount's empty room.
  */
 export async function drawCharacter(
   rider: Appearance,
@@ -144,15 +145,12 @@ export async function drawCharacter(
   loadSprite: LoadSprite,
 ): Promise<CharacterPicture | null> {
   const isMounted = look.isMounted && mount !== null;
-  const poses: Pose[] = [false, true].flatMap((isWalking) =>
-    (mount ? [false, true] : [false]).map((onMount) => ({ isMounted: onMount, isWalking })),
-  );
   const frames: Layer[][] = [];
   let first = 0;
   let count = 0;
-  for (const pose of poses) {
-    const drawn = await poseFrames(rider, mount, look, pose, loadSprite);
-    if (pose.isMounted === isMounted && pose.isWalking === look.isWalking) {
+  for (const isWalking of [false, true]) {
+    const drawn = await poseFrames(rider, mount, look, { isMounted, isWalking }, loadSprite);
+    if (isWalking === look.isWalking) {
       first = frames.length;
       count = drawn.length;
     }
@@ -167,12 +165,14 @@ export async function drawCharacter(
     frames.map((frame) => flatten(frame, width, height)),
     width,
     height,
+    { isSquare: false },
   );
 
   return {
     frames: cropped.frames
       .slice(first, first + count)
       .map((pixels) => ({ pixels, delayMs: WALK_CYCLE_MS / count })),
-    size: cropped.size,
+    width: cropped.width,
+    height: cropped.height,
   };
 }

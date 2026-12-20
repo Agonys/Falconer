@@ -225,6 +225,9 @@ describe('GameSession', () => {
 
   it("keeps the Cyclopedia's monster statistics, leaving out what is wrong", () => {
     const rat = {
+      name: 'Rat',
+      outfitId: 21,
+      outfitColors: null,
       maxHealth: 20,
       experience: 5,
       speed: 134,

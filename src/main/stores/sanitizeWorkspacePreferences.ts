@@ -1,5 +1,6 @@
 import { isCharacterLayouts } from '@shared/workspace/CharacterLayouts';
 import { isLayoutId } from '@shared/workspace/layoutIds';
+import { isTrackedMonsters } from '@shared/workspace/TrackedMonsters';
 import { isTileOrder } from '@shared/workspace/tileOrder';
 import {
   DEFAULT_WORKSPACE_PREFERENCES,
@@ -9,7 +10,8 @@ import {
 /** Valid preferences from anything: each field that is missing or wrong gets its default. */
 export function sanitizeWorkspacePreferences(stored: unknown): WorkspacePreferences {
   const fields = Object(stored) as Record<string, unknown>;
-  const { layoutId, isRailCollapsed, tileOrder, characterLayouts, isEquipmentSideBySide } = fields;
+  const { layoutId, isRailCollapsed, tileOrder, characterLayouts } = fields;
+  const { isEquipmentSideBySide, trackedMonsters } = fields;
 
   return {
     layoutId: isLayoutId(layoutId) ? layoutId : DEFAULT_WORKSPACE_PREFERENCES.layoutId,
@@ -22,5 +24,6 @@ export function sanitizeWorkspacePreferences(stored: unknown): WorkspacePreferen
       : [...DEFAULT_WORKSPACE_PREFERENCES.tileOrder],
     characterLayouts: isCharacterLayouts(characterLayouts) ? characterLayouts : {},
     isEquipmentSideBySide: isEquipmentSideBySide === true,
+    trackedMonsters: isTrackedMonsters(trackedMonsters) ? trackedMonsters : {},
   };
 }

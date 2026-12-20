@@ -1,12 +1,14 @@
 /**
  * Cuts the see-through margins off a picture's frames (RGBA, all the same size): one box over
- * every frame's visible pixels, so an animation doesn't jitter, centred in a square.
+ * every frame's visible pixels, so an animation doesn't jitter; centred in a square unless asked
+ * to keep the box's own shape.
  */
 export function cropToContent(
   frames: Uint8Array[],
   width: number,
   height: number,
-): { frames: Uint8Array[]; size: number } {
+  { isSquare = true } = {},
+): { frames: Uint8Array[]; width: number; height: number } {
   let left = width;
   let top = height;
   let right = -1;
@@ -24,25 +26,27 @@ export function cropToContent(
     }
   }
   // Nothing visible at all: a single see-through pixel.
-  if (right < 0) return { frames: frames.map(() => new Uint8Array(4)), size: 1 };
+  if (right < 0) return { frames: frames.map(() => new Uint8Array(4)), width: 1, height: 1 };
 
   const boxWidth = right - left + 1;
   const boxHeight = bottom - top + 1;
   const size = Math.max(boxWidth, boxHeight);
-  const offsetX = Math.floor((size - boxWidth) / 2);
-  const offsetY = Math.floor((size - boxHeight) / 2);
+  const outWidth = isSquare ? size : boxWidth;
+  const outHeight = isSquare ? size : boxHeight;
+  const offsetX = Math.floor((outWidth - boxWidth) / 2);
+  const offsetY = Math.floor((outHeight - boxHeight) / 2);
   const cropped = frames.map((pixels) => {
-    const square = new Uint8Array(size * size * 4);
+    const out = new Uint8Array(outWidth * outHeight * 4);
     for (let row = 0; row < boxHeight; row++) {
       const from = ((top + row) * width + left) * 4;
-      square.set(
+      out.set(
         pixels.subarray(from, from + boxWidth * 4),
-        ((offsetY + row) * size + offsetX) * 4,
+        ((offsetY + row) * outWidth + offsetX) * 4,
       );
     }
 
-    return square;
+    return out;
   });
 
-  return { frames: cropped, size };
+  return { frames: cropped, width: outWidth, height: outHeight };
 }

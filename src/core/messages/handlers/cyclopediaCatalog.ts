@@ -1,6 +1,7 @@
 import { defineHandler } from '@core/messages/defineHandler';
 import { toItemStats } from '@core/messages/toItemStats';
 import { toLootRarity } from '@core/messages/toLootRarity';
+import { toOutfitColors } from '@core/messages/toOutfitColors';
 import type { MonsterDrop, MonsterStats } from '@core/session/SessionState';
 import { isFiniteNumber, isRecord, isString } from '@core/utils/validators';
 
@@ -19,6 +20,8 @@ function toDrops(value: unknown): MonsterDrop[] {
 
 function toStats(monster: Record<string, unknown>): MonsterStats | null {
   const { maxHealth, experience, speed, attack, loot, killsRequired, bestiaryClass } = monster;
+  const { name, outfitId, outfitColors } = monster;
+  if (!isString(name) || !isFiniteNumber(outfitId)) return null;
   if (!isFiniteNumber(maxHealth) || !isFiniteNumber(experience)) return null;
   if (!isFiniteNumber(speed) || !isFiniteNumber(killsRequired) || !isRecord(attack)) return null;
 
@@ -26,6 +29,9 @@ function toStats(monster: Record<string, unknown>): MonsterStats | null {
   if (!isFiniteNumber(min) || !isFiniteNumber(max) || !isFiniteNumber(intervalMs)) return null;
 
   return {
+    name,
+    outfitId,
+    outfitColors: toOutfitColors(outfitColors),
     maxHealth,
     experience,
     speed,

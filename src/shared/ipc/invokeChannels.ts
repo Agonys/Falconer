@@ -96,6 +96,15 @@ export interface InvokeChannels {
   /** One `prey-list-reroll`: only on the player's click. */
   'game-views:prey-reroll': { request: { slotId: string; slot: number }; response: undefined };
 
+  /** One `twitch-open`: only on the player's click. */
+  'game-views:twitch-open': { request: { slotId: string }; response: undefined };
+
+  /** One `twitch-broadcast`: only on the player's click. */
+  'game-views:twitch-broadcast': {
+    request: { slotId: string; isOn: boolean };
+    response: undefined;
+  };
+
   /** What the overlay shows above the game views: Settings, the Alt covers or nothing. */
   'shell:set-overlay': { request: OverlayState; response: undefined };
 

@@ -31,7 +31,8 @@ creature's `outfitId` and `outfitColors` (head, body, legs, feet) are an outfit'
 - **Animated where the game animates.** Items with phases (potions, fields) and outfits come as
   animated PNG (APNG: full alpha, unlike a GIF's 256 colours and on-off see-through). Outfits
   face south and always walk, one cycle in 540 ms, as the game's own windows play them (its
-  hunts, prey and bestiary pictures). Spell icons are the game's GIFs as they are.
+  hunts, prey and bestiary pictures). Spell icons are the game's GIFs as they are; imbuements' are its PNGs (`assets/imbuements/<id>.png`,
+  `imbuementIconUrl`).
 - **Outfits without margins.** The art sits anywhere in its 64×64 tile, so each outfit is cut to
   one box over all its frames' visible pixels and centred in a square: drawn at one size, they all
   look about alike, as in the game.
@@ -44,8 +45,9 @@ creature's `outfitId` and `outfitColors` (head, body, legs, feet) are an outfit'
 (`characterIconUrl`, drawn by `core/library/drawCharacter.ts`): the Character screen's. A player
 outfit's sprites have patterns x (direction), y (0 the body, 1 and 2 the addons, drawn over it) and
 z (1: riding); frame group 0 is standing, 1 walking. The mount is an outfit of its own, drawn under
-the rider, moved up and left by its `flags.shift`. All poses of one character are cut to the same
-box, so switching keeps its size.
+the rider, moved up and left by its `flags.shift`. The picture is cut to what's visible, not made
+square: still and walking share one box, so "Walk" keeps its size and place; mounted has its own.
+The window shows it at twice the game's pixels.
 
 ## Using it in the window
 

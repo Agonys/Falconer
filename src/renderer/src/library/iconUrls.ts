@@ -41,6 +41,11 @@ export function spellIconUrl(spellId: string): string {
   return `${SCHEME}spell/${encodeURIComponent(spellId)}`;
 }
 
+/** The game's picture of an imbuement, by its id in messages (`vampirism-1`). */
+export function imbuementIconUrl(imbuementId: string): string {
+  return `${SCHEME}imbuement/${encodeURIComponent(imbuementId)}`;
+}
+
 /** One of the game's interface pictures, by its file's name (`prey-wildcard`). */
 export function uiIconUrl(name: string): string {
   return `${SCHEME}ui/${name}`;

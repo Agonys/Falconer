@@ -1,4 +1,5 @@
 import { defineHandler } from '@core/messages/defineHandler';
+import { toImbuements } from '@core/messages/toImbuements';
 import { toItemStats } from '@core/messages/toItemStats';
 import type {
   CarriedItem,
@@ -25,6 +26,17 @@ function weightOf(item: unknown): number {
   return item.weight * (isFiniteNumber(item.count) ? item.count : 1);
 }
 
+/** `{ remainingMs, totalMs }`: the part left of a used one; null for one never used. */
+function readDurationLeft(duration: unknown): number | null {
+  if (!isRecord(duration)) return null;
+
+  const { remainingMs, totalMs } = duration;
+  if (!isFiniteNumber(remainingMs) || !isFiniteNumber(totalMs)) return null;
+  if (totalMs <= 0 || remainingMs >= totalMs) return null;
+
+  return Math.max(0, remainingMs / totalMs);
+}
+
 /** A carried item for showing; a worn one looks as it does equipped. */
 function readCarried(item: unknown, isWorn: boolean): CarriedItem | null {
   const stats = toItemStats(item);
@@ -32,12 +44,19 @@ function readCarried(item: unknown, isWorn: boolean): CarriedItem | null {
 
   const itemId =
     isWorn && isFiniteNumber(item.equippedItemId) ? item.equippedItemId : (item.itemId as number);
-  const { count, duration } = item;
+  const { count, duration, tier } = item;
   // A carried item says the time it has left, the Cyclopedia how long a new one lasts.
   if (isRecord(duration) && isFiniteNumber(duration.remainingMs))
     stats.durationMs = duration.remainingMs;
 
-  return { itemId, count: isFiniteNumber(count) ? count : 1, stats };
+  const carried: CarriedItem = { itemId, count: isFiniteNumber(count) ? count : 1, stats };
+  const imbuements = toImbuements(item.imbuements);
+  if (imbuements.length > 0) carried.imbuements = imbuements;
+  if (isFiniteNumber(tier) && tier > 0) carried.tier = tier;
+  const durationLeft = readDurationLeft(duration);
+  if (durationLeft !== null) carried.durationLeft = durationLeft;
+
+  return carried;
 }
 
 function readInventory(slots: unknown[], satchel: unknown, equipment: object): Inventory {

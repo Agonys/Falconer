@@ -52,8 +52,8 @@ The Character screen (minimal mode only, `screens/character/`) is what a charact
 entering minimal mode. Buttons at the top open and close six windows (panels on the page, one
 component each, listed in `characterWindows.ts`): Character overview, Prey, Equipment,
 Expeditions (guild only), Imbuements and Bestiary. All are open at first; what's closed is kept per
-character in memory only (`stores/characterWindows`). Display only: it sends no game message.
-Prey, Expeditions, Imbuements and Bestiary are placeholders.
+character in memory only (`stores/characterWindows`). Display only: it sends a game message only on a
+click: the Bestiary's `cyclopedia-request`, `twitch-open` and `twitch-broadcast` (below).
 
 The button in Equipment's title bar puts the satchel and backpack beside the equipment instead of
 under it (`isEquipmentSideBySide` in `workspace.json`, one for all characters); beside it the bags
@@ -78,6 +78,17 @@ wherever it's put, empty space around it or not; one dropped on another pushes t
   shared by all characters. "Reset layout" drops the one of the width on screen.
 - Nothing is re-arranged while a window is held: the grid growing can bring a scrollbar, and so a
   new width.
+- The grid is built at the pane's width, and places again only for a new width or a content's new
+  height, looked at in the next frame, never inside a `ResizeObserver`.
+
+**Expeditions** (`ExpeditionsWindow.svelte`): the window and its button show only for a character in
+a guild. `guild-info` comes unasked right after `welcome` (`guild: null` without a guild) and
+`guild-expeditions` as the guild kills, so nothing is requested. It shows the time until new
+assignments and, for each, its name, its monsters, the counter and a bar with the thresholds (25%
+pays 1 guild point, 50% 1, 100% 3: the game's own, fixed in `ExpeditionCard.svelte`). No message
+says which monsters a family counts: main reads that list from the site's scripts once a run
+(`core/guild/readExpeditionFamilies.ts`), only for a character in a guild. Their pictures are
+those seen on screen, else the hunt catalog's; a monster with neither shows its name.
 
 **Character overview** (`OverviewWindow.svelte`):
 
@@ -91,11 +102,46 @@ and `creature-outfit`; the items from `player-inventory` and `inventory-delta`. 
 gold and Twitch bonuses, go to the window as `game-views:character-sheet`
 (`stores/characterSheets`); the rest is the tile's own numbers.
 
+**Broadcast switch** (`TwitchBroadcast.svelte`, beside the Twitch player's): "Agree to broadcast
+gameplay", for a linked account; unlinked, a "Link Twitch account" button, disabled for now. The
+game says which only when asked (`twitch-state` answers `twitch-open`), and nothing is sent by
+itself: until then a button "Twitch: show broadcast setting" sends one `twitch-open`. The switch
+sends one `twitch-broadcast { on }` and shows what the game answers.
+
+**Prey** (`PreyWindow.svelte`): one entry per unlocked slot (a locked one is left out): an active
+prey in a compact entry (small picture, name and time left, boost, a bar of the time left; the
+stars on hover), else a dashed box, "No active prey. Click here to
+select." A click opens the Prey screen. It reads the same `stores/preyViews` as that screen.
+
 **Equipment** (`EquipmentWindow.svelte`): 40×40 cells: the equipment
-laid out as the game's, free capacity, satchel and backpack (as wide as the room left), stack
+laid out as the game's, free capacity (with a bar of how much is used), satchel and backpack (as wide as the room left), stack
 counts. Each item has the hunt
 details' tooltip (`components/itemTooltip/`), filled from the inventory message itself (with the
-charges and time left) and the game's prices, so nothing is asked of the game. No imbuement marks.
+charges and time left) and the game's prices, so nothing is asked of the game. No imbuement marks. As in the
+game's inventory: a gold square with the tier at the top right, and a thin bar at the bottom for
+what's left of a duration, here only once some of it is used (`remainingMs` below `totalMs`), as
+last said by the game. Charges have no bar.
+
+**Imbuements** (`ImbuementsWindow.svelte`): one row per worn item with imbuement slots (its cell,
+with the item's tooltip) and, beside it, its slots: an applied imbuement as a badge with the game's
+icon, name, power (Basic, Intricate, Powerful) and the hunting time left (red under a fifth of the
+whole, as the game marks it), what it gives on hover; an empty one as a dashed square. A faded one
+(no time left) is an empty slot. All from the items of `player-inventory` and `inventory-delta`
+(`imbuements`): the time left is what the last of those said, the window counts nothing down.
+Carried items that aren't worn are not listed.
+
+**Bestiary** (`BestiaryWindow.svelte`): on a hunt, its monsters (`hunt-catalog` and the scenario);
+always, up to 10 tracked ones, each with its picture, tier and the progress of the stage its kills
+have reached (`bestiaryStage.ts`, counted as the game's own tracker does: the first stage is
+`killsRequired` kills, each next one twice as long, and the tier only counts stages unlocked). The
+counts, unlocked stages and `killsRequired` come by themselves in `bestiary-progress`, all through
+`game-views:character-sheet`. While a hunt runs, a monster killed in it also shows about how long until its stage is filled:
+the hunt tally's kills of it over the time counted (`estimateFillMs.ts`, after a minute of
+counting). **The tracked list is ours**, per character, in `workspace.json`
+(`trackedMonsters`), with favourites (first in the list; the game has none). The game keeps its own
+list in `window-layout.windows.bestiary.picks`; we don't read it, and writing it would take a
+`set-window-layout`. "Add monster" searches the Cyclopedia's monsters: while the app has none, that
+click sends one `cyclopedia-request`, as opening a hunt does.
 
 ## The Hunt screen
 

@@ -5,7 +5,8 @@ import type { GameLibrary, IconRequest, SpriteKind } from './GameLibrary';
 /**
  * `falconer-icon://item/3428`, `falconer-icon://outfit/130?colors=114.82.114.114`,
  * `falconer-icon://character/129?colors=0.1.2.3&addons=3&mount=387&mounted=1&walking=1`,
- * `falconer-icon://spell/front-sweep`, `falconer-icon://ui/prey-wildcard`: the library's
+ * `falconer-icon://spell/front-sweep`, `falconer-icon://imbuement/vampirism-1`,
+ * `falconer-icon://ui/prey-wildcard`: the library's
  * pictures for an `<img>`. Registered before the app is ready (`registerLibraryScheme`), served once it is.
  */
 export const LIBRARY_SCHEME = 'falconer-icon';
@@ -30,7 +31,8 @@ export function readIconUrl(url: string): IconRequest | null {
 
   const kind = parsed.hostname;
   const id = decodeURIComponent(parsed.pathname.replace(/^\//, ''));
-  if (kind === 'spell' || kind === 'ui') return ASSET_ID.test(id) ? { kind, id } : null;
+  if (kind === 'spell' || kind === 'imbuement' || kind === 'ui')
+    return ASSET_ID.test(id) ? { kind, id } : null;
   const isSprite = SPRITE_KINDS.includes(kind as SpriteKind);
   if ((!isSprite && kind !== 'character') || !/^\d{1,7}$/.test(id)) return null;
 

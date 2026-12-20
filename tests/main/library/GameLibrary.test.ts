@@ -181,6 +181,9 @@ describe('files from the game pages', () => {
     );
     expect(library.pathOf(`${THINGS_URL}/catalog-content.json`)).toBeNull();
     expect(library.pathOf(`${SPELL_ICONS_URL}/front-sweep.gif?v=2`)).toBe('spells/front-sweep.gif');
+    expect(library.pathOf('https://huntera.com.br/assets/imbuements/vampirism-1.png')).toBe(
+      'imbuements/vampirism-1.png',
+    );
     expect(library.pathOf('https://huntera.com.br/assets/ui/logo.png')).toBeNull();
     expect(library.pathOf(`${THINGS_URL}/../secrets-${hash}.dat`)).toBeNull();
   });
@@ -215,6 +218,10 @@ describe('readIconUrl', () => {
       id: 'prey-wildcard',
     });
     expect(readIconUrl('falconer-icon://ui/..%2Fsecrets')).toBeNull();
+    expect(readIconUrl('falconer-icon://imbuement/vampirism-1')).toEqual({
+      kind: 'imbuement',
+      id: 'vampirism-1',
+    });
     expect(readIconUrl('falconer-icon://shop/1')).toBeNull();
     expect(readIconUrl('falconer-icon://item/abc')).toBeNull();
   });
