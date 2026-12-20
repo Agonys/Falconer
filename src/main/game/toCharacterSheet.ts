@@ -1,10 +1,21 @@
+import { findDispatchReach } from '@core/dispatch/dispatchMessages';
 import type { CarriedItem, SessionState } from '@core/session/SessionState';
 import type { CharacterSheet, SheetItem } from '@shared/views/CharacterSheet';
 import { toSheetExpeditions } from './toSheetExpeditions';
 
-type PriceState = Pick<SessionState, 'itemValues' | 'analyzerValues'>;
+type ItemState = Pick<
+  SessionState,
+  'itemValues' | 'analyzerValues' | 'imbuementMaterialIds' | 'creatureProductIds'
+>;
 
-function toSheetItem(item: CarriedItem | null, state: PriceState): SheetItem | null {
+/** As the game's tooltip: an imbuement's material isn't also called a creature product. */
+function findMaterial(itemId: number, state: ItemState): SheetItem['material'] {
+  if (state.imbuementMaterialIds.includes(itemId)) return 'imbuement';
+
+  return state.creatureProductIds.includes(itemId) ? 'creature' : undefined;
+}
+
+function toSheetItem(item: CarriedItem | null, state: ItemState): SheetItem | null {
   if (!item) return null;
 
   const { npc, auction } = state.itemValues;
@@ -14,6 +25,7 @@ function toSheetItem(item: CarriedItem | null, state: PriceState): SheetItem | n
     npcValue: npc[item.itemId],
     auctionValue: auction[item.itemId],
     analyzerValue: state.analyzerValues[item.itemId],
+    material: findMaterial(item.itemId, state),
   };
 }
 
@@ -30,6 +42,18 @@ function toSheetInventory(state: SessionState): CharacterSheet['inventory'] {
     ),
     backpack: inventory.backpack.map(price),
     satchel: inventory.satchel.map(price),
+  };
+}
+
+function toSheetDispatch(state: SessionState): CharacterSheet['dispatch'] {
+  const { dispatch, scenarioId, hunts, isPremium, guild } = state;
+  const huntIds = hunts?.map(({ id }) => id) ?? [];
+
+  return {
+    ...dispatch,
+    reach: findDispatchReach(scenarioId, huntIds),
+    isPremium,
+    isInGuild: guild !== null,
   };
 }
 
@@ -74,6 +98,7 @@ export function toCharacterSheet(
     attributes: state.attributes,
     premiumEndsAt: state.premiumEndsAt,
     inventory: toSheetInventory(state),
+    dispatch: toSheetDispatch(state),
     gold,
     twitchBonusIds: statusIds.filter((id) => id.startsWith('twitch-')).sort(),
     twitch: state.twitch,

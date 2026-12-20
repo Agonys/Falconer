@@ -3,6 +3,7 @@
 
 import type { AnalyzerChoice } from '@shared/lootColors/pickItemValue';
 import type { ItemStats } from './Cyclopedia';
+import type { DispatchView } from './DispatchLoot';
 import type { GuildExpeditionsView } from './Expeditions';
 
 export interface SheetImbuement {
@@ -26,6 +27,11 @@ export interface SheetItem {
   tier?: number;
   /** What's left of its duration, 0 to 1; absent: all of it, or it has none. */
   durationLeft?: number;
+  isSellLocked?: true;
+  isBound?: true;
+  isImbued?: true;
+  /** What the game's tooltip calls it; absent: neither. */
+  material?: 'imbuement' | 'creature';
   /** The NPCs' and the market's price of one; absent: not said. */
   npcValue?: number;
   auctionValue?: number;
@@ -80,6 +86,7 @@ export interface CharacterSheet {
     backpack: (SheetItem | null)[];
     satchel: (SheetItem | null)[];
   } | null;
+  dispatch: DispatchView;
   /** The gold carried; null until said. */
   gold: number | null;
   /** The Twitch viewer bonuses on: `twitch-stamina`, `twitch-loot`, `twitch-follow`. */

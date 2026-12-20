@@ -1,3 +1,4 @@
+import { createDispatchState, type DispatchState } from '@core/dispatch/DispatchState';
 import type { Prey, PreyResult } from '@core/prey/Prey';
 
 /** The player's own character, as far as the messages told so far. */
@@ -48,6 +49,10 @@ export interface CarriedItem {
   tier?: number;
   /** What's left of its duration, 0 to 1; absent: all of it, or it has none. */
   durationLeft?: number;
+  /** What keeps it out of a sale (`sellLocked`, `bound`, `imbuements`); absent: nothing does. */
+  isSellLocked?: true;
+  isBound?: true;
+  isImbued?: true;
 }
 
 /** What the player carries, item by item (`player-inventory`, `inventory-delta`). */
@@ -298,6 +303,11 @@ export interface SessionState {
   guild: { expeditions: GuildExpeditions | null } | null;
   /** The account's Twitch link (`twitch-state`); null until said, or with no Twitch at all. */
   twitch: { isLinked: boolean; isBroadcasting: boolean } | null;
+  dispatch: DispatchState;
+  /** The items imbuements take (`imbuement-materials`). */
+  imbuementMaterialIds: number[];
+  /** The creature products among the market's items (`market-items`). */
+  creatureProductIds: number[];
   /** Messages received per type that no handler reads yet: the to-do list of the client. */
   unhandledCounts: Record<string, number>;
 }
@@ -501,6 +511,9 @@ export function createSessionState(): SessionState {
     monsterLooks: {},
     guild: null,
     twitch: null,
+    dispatch: createDispatchState(),
+    imbuementMaterialIds: [],
+    creatureProductIds: [],
     unhandledCounts: {},
   };
 }

@@ -53,11 +53,29 @@ entering minimal mode. Buttons at the top open and close six windows (panels on 
 component each, listed in `characterWindows.ts`): Character overview, Prey, Equipment,
 Expeditions (guild only), Imbuements and Bestiary. All are open at first; what's closed is kept per
 character in memory only (`stores/characterWindows`). Display only: it sends a game message only on a
-click: the Bestiary's `cyclopedia-request`, `twitch-open` and `twitch-broadcast` (below).
+click: the Bestiary's `cyclopedia-request`, `twitch-open`, `twitch-broadcast` and "Dispatch loot" (below).
 
 The button in Equipment's title bar puts the satchel and backpack beside the equipment instead of
 under it (`isEquipmentSideBySide` in `workspace.json`, one for all characters); beside it the bags
 have as many cells in a row as the window leaves them.
+
+**Dispatch loot** (`DispatchDialog.svelte`, opened from Equipment; over the pane only), as the
+game's window, read from its code:
+
+- Lists each kind in the backpack (not the satchel or worn; no coins). Locked, bound, imbued and
+  tiered copies aren't sold or given to the guild; imbued ones aren't stored either
+  (`shared/dispatchLoot/`). Total: the marked items; gold: the sold ones at the NPC price.
+- A mark is kept by the server: each click sends one `quick-sell-configure`; the game answers
+  `quick-sell-update`. Nothing is marked by us.
+- "Dispatch": `shop-quick-sell` in the city (no cooldown), `hunt-quick-sell` in a hunt or boss
+  run, nothing elsewhere. The cooldown is `hunt-quick-sell-state`'s `remainingMs`.
+- Auto dispatch is the server's (`hunt-sell-rules`, Premium, in a hunt): a switch sends one
+  `set-hunt-sell-rules`. Before it sells, the state carries `previewMs`; the window then offers
+  "Skip this one" (`hunt-sell-skip`). The game opens its window by itself then; we don't.
+
+Item tooltips say "Imbuement material" (`imbuement-materials`) or, else, "Creature product"
+(`market-items`, category 24), as the game's do. Its "Addon material" (a list in its code) isn't
+read, so one of those in category 24 is called a creature product.
 
 **The grid** (`CharacterGrid.svelte`, on [gridstack.js](https://gridstackjs.com)): a window is
 dragged by its title and resized by its sides and bottom corners, snapping to cells. It stays

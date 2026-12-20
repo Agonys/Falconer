@@ -32,28 +32,30 @@
 </script>
 
 <!-- A minimal character's own screen, in its pane. -->
-<div
-  data-screen-scroll
-  class="flex h-full flex-col gap-3 overflow-auto rounded bg-surface p-4 @max-[520px]:gap-2 @max-[520px]:p-2.5"
->
-  <h3 class="flex items-center gap-2 text-lg font-bold @max-[520px]:text-[15px]">
-    <view.icon class="text-ink-muted" size={18} aria-hidden="true" />{view.label}
-  </h3>
+<div class="relative h-full">
+  <div
+    data-screen-scroll
+    class="flex h-full flex-col gap-3 overflow-auto rounded bg-surface p-4 @max-[520px]:gap-2 @max-[520px]:p-2.5"
+  >
+    <h3 class="flex items-center gap-2 text-lg font-bold @max-[520px]:text-[15px]">
+      <view.icon class="text-ink-muted" size={18} aria-hidden="true" />{view.label}
+    </h3>
 
-  {#if isWaiting}
-    <LoadingPanel {slotId} awaited={character.name} />
-  {:else if view.id === 'character'}
-    <CharacterScreen {character} />
-  {:else if view.id === 'hunt'}
-    <HuntScreen {character} />
-  {:else if view.id === 'map'}
-    <MapScreen {character} />
-  {:else if view.id === 'prey'}
-    <PreyScreen {character} />
-  {:else}
-    <PlaceholderScreen
-      {view}
-      note="Minimal mode only: in regular mode the game's own page has it."
-    />
-  {/if}
+    {#if isWaiting}
+      <LoadingPanel {slotId} awaited={character.name} />
+    {:else if view.id === 'character'}
+      <CharacterScreen {character} />
+    {:else if view.id === 'hunt'}
+      <HuntScreen {character} />
+    {:else if view.id === 'map'}
+      <MapScreen {character} />
+    {:else if view.id === 'prey'}
+      <PreyScreen {character} />
+    {:else}
+      <PlaceholderScreen
+        {view}
+        note="Minimal mode only: in regular mode the game's own page has it."
+      />
+    {/if}
+  </div>
 </div>

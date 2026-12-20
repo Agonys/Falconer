@@ -1,5 +1,11 @@
 import { type GameSocket, OwnSocket } from '@core/connection/OwnSocket';
 import { TwitchWatching } from '@core/connection/TwitchWatching';
+import type { DispatchDestination, SellRules } from '@core/dispatch/DispatchState';
+import {
+  createDispatchMessage,
+  createMarkMessage,
+  createSellRulesMessage,
+} from '@core/dispatch/dispatchMessages';
 import { readFloorChanges } from '@core/map/readFloorChanges';
 import { WorldMap } from '@core/map/WorldMap';
 import { extractProtocol } from '@core/protocol/extractProtocol';
@@ -68,6 +74,8 @@ interface Connection {
   hunts: HuntSummary[] | null;
   /** The prey and gold our socket was told, while it's open. */
   prey: PreyView | null;
+  /** What the socket was told so far. */
+  session: GameSession | null;
   /** What the Character screen shows of it, while the socket is open. */
   sheet: CharacterSheet | null;
   /** Bumped by every connect and disconnect: an older attempt still running stops there. */
@@ -214,6 +222,39 @@ export class OwnConnections {
     this.sendClick(slotId, { type: 'prey-list-reroll', slot });
   }
 
+  /** The player's click on a dispatch mark: one `quick-sell-configure`. */
+  markForDispatch(slotId: string, itemId: number, destination: DispatchDestination | null): void {
+    this.sendClick(slotId, createMarkMessage(itemId, destination));
+  }
+
+  /** The player's click on "Dispatch": one message, none while the game wouldn't send it. */
+  dispatchLoot(slotId: string): void {
+    const dispatch = this.connections.get(slotId)?.sheet?.dispatch;
+    if (!dispatch) return;
+
+    const message = createDispatchMessage(dispatch.reach, dispatch.cooldownEndsAt, Date.now());
+    if (message) this.sendClick(slotId, message);
+  }
+
+  /** The player's click on "Skip this one": the server's coming sale is off. */
+  skipHuntSell(slotId: string): void {
+    if (this.connections.get(slotId)?.sheet?.dispatch.preview)
+      this.sendClick(slotId, { type: 'hunt-sell-skip' });
+  }
+
+  /** The player's click on a "Sell on its own when…" switch: one `set-hunt-sell-rules`. */
+  setSellRules(slotId: string, rules: SellRules): void {
+    if (!this.sendClick(slotId, createSellRulesMessage(rules))) return;
+
+    // The game takes the choice as made; it may not send it back.
+    const connection = this.connections.get(slotId);
+    const state = connection?.session?.snapshot;
+    if (!connection || !state) return;
+
+    state.dispatch = { ...state.dispatch, sellRules: { ...rules } };
+    this.followSheet(connection, state);
+  }
+
   /** The player's click: one `twitch-open`, which the game answers with `twitch-state`. */
   openTwitch(slotId: string): void {
     this.sendClick(slotId, { type: 'twitch-open' });
@@ -225,12 +266,14 @@ export class OwnConnections {
   }
 
   /** One message for one click, from the slot's character in the game. */
-  private sendClick(slotId: string, message: GameMessage): void {
+  private sendClick(slotId: string, message: GameMessage): boolean {
     const connection = this.connections.get(slotId);
-    if (connection?.status.state !== 'in-game' || connection.isHandedBack) return;
+    if (connection?.status.state !== 'in-game' || connection.isHandedBack) return false;
 
-    if (connection.socket?.send(message))
-      Logger.info(`own ${connection.status.characterName}: ${message.type}`, message);
+    const isSent = connection.socket?.send(message) === true;
+    if (isSent) Logger.info(`own ${connection.status.characterName}: ${message.type}`, message);
+
+    return isSent;
   }
 
   private followPrey(connection: Connection, state: SessionState): void {
@@ -296,6 +339,7 @@ export class OwnConnections {
       map: null,
       hunts: null,
       prey: null,
+      session: null,
       sheet: null,
       twitch: null,
       isTwitchPlaying: false,
@@ -405,7 +449,7 @@ export class OwnConnections {
       });
       // The same handlers as the page's socket: the tile follows the character from ours.
       const report = reporter.followSession();
-      new GameSession(socket, (state) => {
+      connection.session = new GameSession(socket, (state) => {
         report(state);
         this.followPrey(connection, state);
         if (state.guild) expeditionFamiliesCatalog.load(site.fetchText);

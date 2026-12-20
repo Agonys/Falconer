@@ -29,6 +29,7 @@
     itemId={item.itemId}
     name={item.count > 1 ? `${item.count} × ${item.stats.name}` : item.stats.name}
     stats={item.stats}
+    material={item.material}
     npcValue={item.npcValue}
     auctionValue={item.auctionValue}
     class="{CELL_CLASSES} cursor-default hover:border-focus"

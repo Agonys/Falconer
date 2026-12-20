@@ -55,6 +55,10 @@ function readCarried(item: unknown, isWorn: boolean): CarriedItem | null {
   if (isFiniteNumber(tier) && tier > 0) carried.tier = tier;
   const durationLeft = readDurationLeft(duration);
   if (durationLeft !== null) carried.durationLeft = durationLeft;
+  if (item.sellLocked === true) carried.isSellLocked = true;
+  if (item.bound === true) carried.isBound = true;
+  // As the game: the field being there at all, whatever is in it.
+  if (item.imbuements) carried.isImbued = true;
 
   return carried;
 }

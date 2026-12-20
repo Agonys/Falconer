@@ -2,6 +2,7 @@
   import { characterSheets } from '@renderer/stores/characterSheets.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
+  import DispatchButton from './DispatchButton.svelte';
   import ItemCell from './ItemCell.svelte';
 
   interface Props {
@@ -11,7 +12,8 @@
   let { character }: Props = $props();
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
-  const inventory = $derived(slotId ? (characterSheets.get(slotId)?.inventory ?? null) : null);
+  const sheet = $derived(slotId ? characterSheets.get(slotId) : null);
+  const inventory = $derived(sheet?.inventory ?? null);
   /** Hundredths of an oz; null until said. */
   const freeCapacity = $derived(
     slotId ? (workspace.inGame[slotId]?.stats?.freeCapacity ?? null) : null,
@@ -71,6 +73,9 @@
 
     <!-- As many 40px cells in a row as the window has room for. -->
     <div class={['flex flex-col gap-2', isSideBySide ? 'min-w-0 flex-1' : 'w-full']}>
+      {#if sheet}
+        <div><DispatchButton characterId={character.id} view={sheet.dispatch} /></div>
+      {/if}
       {#each bags as { title, items } (title)}
         <fieldset class="flex min-w-0 flex-col gap-1" aria-label={title}>
           <h5 class="text-xs font-semibold">{title}</h5>

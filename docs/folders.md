@@ -35,6 +35,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `session/`: `GameSession` (one entry into the game, from a `MessageSource`), `SessionState`.
 - `connection/`: `OwnSocket` (minimal mode's socket), `TwitchWatching`.
 - `map/`: `WorldMap`, `readFloorChanges` (minimal mode's Map screen).
+- `dispatch/`: `DispatchState`, `dispatchMessages` (minimal mode's "Dispatch loot").
 - `prey/`: `readPrey` (`prey-state`), `rebasePrey`, `isHunting` (minimal mode's Prey screen).
 - `guild/`: `readExpeditionFamilies` (which monsters each expedition counts, from the site's
   scripts).
@@ -86,7 +87,8 @@ game views (`falconerGame.saveWindowSpot`, `showPortrait`); `keepTwitchPlaying.t
 `ipc/` (channel contract, `FalconerApi`, allowlists), `logging/`, `workspace/` (tracked monsters, layout and slot
 ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readShellShortcut`,
 `GameViewCharacter`, `CharacterSheet`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`), `sounds/`,
-`twitch/`, `lootColors/` (`pickItemValue`, `getLootColorShadow`).
+`twitch/`, `lootColors/` (`pickItemValue`, `getLootColorShadow`),
+`dispatchLoot/` (which items can go where, totals).
 
 ## `src/renderer/`: the windows' pages (Svelte 5)
 

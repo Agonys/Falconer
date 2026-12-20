@@ -3,6 +3,7 @@ import { bestiaryProgress, monsterAppear } from './bestiary';
 import { creatureAppear } from './creatureAppear';
 import { creatureOutfit } from './creatureOutfit';
 import { cyclopediaCatalog } from './cyclopediaCatalog';
+import { huntQuickSellState, huntSellRules, quickSellUpdate } from './dispatchLoot';
 import { ammoRules, inventoryDelta, playerInventory } from './equipment';
 import { guildExpeditions, guildInfo } from './guild';
 import { huntCatalog } from './huntCatalog';
@@ -17,6 +18,7 @@ import {
   projectileMove,
 } from './huntTally';
 import { instanceEnter } from './instanceEnter';
+import { imbuementMaterials, marketItems } from './itemMaterials';
 import { analyzerValues, itemValues } from './itemValues';
 import { partyUpdate } from './partyUpdate';
 import { playerStats } from './playerStats';
@@ -58,4 +60,9 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   guildInfo,
   guildExpeditions,
   twitchState,
+  quickSellUpdate,
+  huntQuickSellState,
+  huntSellRules,
+  imbuementMaterials,
+  marketItems,
 ];

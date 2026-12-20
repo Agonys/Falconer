@@ -7,6 +7,7 @@ import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
+import type { DispatchDestination, SellRules } from '@shared/views/DispatchLoot';
 import type { GameViewPlacement } from '@shared/views/GameViewPlacement';
 import type { HuntSummary } from '@shared/views/HuntSummary';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
@@ -96,6 +97,21 @@ export interface InvokeChannels {
 
   /** One `prey-list-reroll`: only on the player's click. */
   'game-views:prey-reroll': { request: { slotId: string; slot: number }; response: undefined };
+
+  /** One `quick-sell-configure`: only on the player's click; null takes the mark off. */
+  'game-views:dispatch-mark': {
+    request: { slotId: string; itemId: number; destination: DispatchDestination | null };
+    response: undefined;
+  };
+  /** One `hunt-quick-sell` or `shop-quick-sell`: only on the player's click on "Dispatch". */
+  'game-views:dispatch-loot': { request: { slotId: string }; response: undefined };
+  /** One `hunt-sell-skip`: only on the player's click. */
+  'game-views:dispatch-skip': { request: { slotId: string }; response: undefined };
+  /** One `set-hunt-sell-rules`: only on the player's click on a switch. */
+  'game-views:dispatch-rules': {
+    request: { slotId: string; rules: SellRules };
+    response: undefined;
+  };
 
   /** One `twitch-open`: only on the player's click. */
   'game-views:twitch-open': { request: { slotId: string }; response: undefined };

@@ -2,6 +2,8 @@ import type { OwnConnections } from '@main/game/OwnConnections';
 import type { InvokeHandler } from '@main/ipc/InvokeHandler';
 import type { GameViews } from '@main/views/GameViews';
 import { isGameViewPlacements } from '@main/views/isGameViewPlacements';
+import { DISPATCH_DESTINATIONS } from '@shared/dispatchLoot/buildDispatchRows';
+import type { DispatchDestination, SellRules } from '@shared/views/DispatchLoot';
 
 interface GameViewHandlers {
   'game-views:place': InvokeHandler<'game-views:place'>;
@@ -14,6 +16,10 @@ interface GameViewHandlers {
   'game-views:prey-view': InvokeHandler<'game-views:prey-view'>;
   'game-views:prey-pick': InvokeHandler<'game-views:prey-pick'>;
   'game-views:prey-reroll': InvokeHandler<'game-views:prey-reroll'>;
+  'game-views:dispatch-mark': InvokeHandler<'game-views:dispatch-mark'>;
+  'game-views:dispatch-loot': InvokeHandler<'game-views:dispatch-loot'>;
+  'game-views:dispatch-skip': InvokeHandler<'game-views:dispatch-skip'>;
+  'game-views:dispatch-rules': InvokeHandler<'game-views:dispatch-rules'>;
   'game-views:own-connect': InvokeHandler<'game-views:own-connect'>;
   'game-views:own-hand-back': InvokeHandler<'game-views:own-hand-back'>;
   'game-views:own-statuses': InvokeHandler<'game-views:own-statuses'>;
@@ -64,6 +70,28 @@ function isPreyPickRequest(
   request: unknown,
 ): request is { slotId: string; slot: number; index: number } {
   return isPreySlotRequest(request) && isIndex((Object(request) as { index?: unknown }).index);
+}
+
+function isDispatchMarkRequest(
+  request: unknown,
+): request is { slotId: string; itemId: number; destination: DispatchDestination | null } {
+  const { itemId, destination } = Object(request) as { itemId?: unknown; destination?: unknown };
+
+  return (
+    isSlotRequest(request) &&
+    isIndex(itemId) &&
+    (destination === null || DISPATCH_DESTINATIONS.includes(destination as DispatchDestination))
+  );
+}
+
+function isSellRulesRequest(request: unknown): request is { slotId: string; rules: SellRules } {
+  const rules = Object((Object(request) as { rules?: unknown }).rules) as Partial<SellRules>;
+
+  return (
+    isSlotRequest(request) &&
+    typeof rules.onCapacityFull === 'boolean' &&
+    typeof rules.everyHalfHour === 'boolean'
+  );
 }
 
 export function createGameViewHandlers(
@@ -127,6 +155,38 @@ export function createGameViewHandlers(
       isValidRequest: isPreySlotRequest,
       handle: ({ slotId, slot }) => {
         ownConnections.rerollPreyList(slotId, slot);
+
+        return undefined;
+      },
+    },
+    'game-views:dispatch-mark': {
+      isValidRequest: isDispatchMarkRequest,
+      handle: ({ slotId, itemId, destination }) => {
+        ownConnections.markForDispatch(slotId, itemId, destination);
+
+        return undefined;
+      },
+    },
+    'game-views:dispatch-loot': {
+      isValidRequest: isSlotRequest,
+      handle: ({ slotId }) => {
+        ownConnections.dispatchLoot(slotId);
+
+        return undefined;
+      },
+    },
+    'game-views:dispatch-skip': {
+      isValidRequest: isSlotRequest,
+      handle: ({ slotId }) => {
+        ownConnections.skipHuntSell(slotId);
+
+        return undefined;
+      },
+    },
+    'game-views:dispatch-rules': {
+      isValidRequest: isSellRulesRequest,
+      handle: ({ slotId, rules }) => {
+        ownConnections.setSellRules(slotId, rules);
 
         return undefined;
       },

@@ -3,6 +3,7 @@
   import GameIcon from '@renderer/components/GameIcon.svelte';
   import { itemIconUrl } from '@renderer/library/iconUrls';
   import { RARITY_CLASSES } from '@renderer/screens/hunt/loot/rarityClasses';
+  import type { SheetItem } from '@shared/views/CharacterSheet';
   import type { ItemStats } from '@shared/views/Cyclopedia';
   import type { LootRarity } from '@shared/views/HuntSummary';
   import type { Snippet } from 'svelte';
@@ -18,6 +19,8 @@
     auctionValue: number | undefined;
     /** Only where a list says it (hunt loot). */
     rarity?: LootRarity;
+    /** Only where the item's lists were told (what is carried). */
+    material?: SheetItem['material'];
     /** The most one drop gives. */
     max?: number | null;
     /** The hovered button's classes. */
@@ -33,11 +36,17 @@
     npcValue,
     auctionValue,
     rarity,
+    material,
     max = null,
     class: buttonClass,
     style,
     children,
   }: Props = $props();
+
+  const MATERIALS = {
+    imbuement: { label: 'Imbuement material', classes: 'text-mana' },
+    creature: { label: 'Creature product', classes: 'text-loss' },
+  };
 
   const tooltipId = $props.id();
   const lines = $derived(stats ? describeItem(stats) : []);
@@ -101,6 +110,9 @@
       {/if}
     </div>
   </div>
+  {#if material}
+    <p class={['mt-1.5 font-bold', MATERIALS[material].classes]}>{MATERIALS[material].label}</p>
+  {/if}
   {#if max}
     <p class="mt-1.5 text-experience">Up to {max}</p>
   {/if}

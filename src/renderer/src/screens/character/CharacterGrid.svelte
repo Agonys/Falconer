@@ -221,8 +221,9 @@ import { placeWindows } from './placeWindows';
 </button>
 
 <!-- The negative margin lines the outer windows up with the buttons above. -->
-<!-- Down to the pane's bottom at least, so the whole screen takes a window. -->
-<div class="relative -mx-1 flex flex-[1_0_auto] flex-col">
+<!-- Down to the pane's bottom at least, so the whole screen takes a window. Isolated: gridstack's
+     handles have a z-index of their own, above anything laid over the screen. -->
+<div class="relative isolate -mx-1 flex flex-[1_0_auto] flex-col">
   {#if isMoving && widthPx > 0}
     <GridLines {cellPx} />
   {/if}
