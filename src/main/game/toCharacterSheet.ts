@@ -62,6 +62,8 @@ export function toCharacterSheet(
 
   const sheet: CharacterSheet = {
     outfit,
+    attributes: state.attributes,
+    premiumEndsAt: state.premiumEndsAt,
     inventory: toSheetInventory(state),
     gold,
     twitchBonusIds: statusIds.filter((id) => id.startsWith('twitch-')).sort(),

@@ -10,6 +10,7 @@ import { isFiniteNumber } from '@core/utils/validators';
  */
 export const preyState = defineHandler('prey-state', (message, state) => {
   if (typeof message.premium === 'boolean') state.isPremium = message.premium;
+  state.premiumEndsAt = isFiniteNumber(message.premiumEndsAt) ? message.premiumEndsAt : null;
 
   const prey = readPrey(message);
   if (!prey) return;

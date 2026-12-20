@@ -1,4 +1,5 @@
 import { defineHandler } from '@core/messages/defineHandler';
+import { readAttributes } from '@core/messages/readAttributes';
 import type { SessionState } from '@core/session/SessionState';
 import { isFiniteNumber, isString } from '@core/utils/validators';
 import { readVitals } from './playerVitals';
@@ -25,6 +26,7 @@ export const playerStats = defineHandler('player-stats', (message, state) => {
   if (isFiniteNumber(message.capacity)) state.capacity = message.capacity;
 
   readHuntSession(message.huntSessionRemainingMs, state);
+  state.attributes = readAttributes(message) ?? state.attributes;
 
   const { experience, experienceNeeded, staminaMs, staminaDraining } = message;
   if ([experience, experienceNeeded, staminaMs].every(isFiniteNumber))

@@ -92,9 +92,14 @@ those seen on screen, else the hunt catalog's; a monster with neither shows its 
 
 **Character overview** (`OverviewWindow.svelte`):
 
-- Picture, name, class, level and gold.
+- Picture, name, class, level, account (Free, or Premium with its days left from `prey-state`)
+  and gold.
 - Health, mana, experience into the level and stamina (`buildCharacterBars`), the Twitch bonuses
   on (viewer, broadcast, follower) and the Twitch player with its switch.
+- The rest of the game's portrait card (`CharacterAttributes.svelte`): skills, damage, armor,
+  defense, bestiary damage and forge dust from `player-stats` (`core/messages/readAttributes.ts`);
+  the share experience levels (`shareRange`) and the party bonus (`partyShareBonus`, from two
+  members on) by the game's own formulas. The card's experience scroll gauge isn't shown.
 
 The picture stands still and faces south; "Walk" animates it, "Mount" (with a mount only) puts it
 on the mount. The outfit, addons, colours and mount come from the player's own `creature-appear`

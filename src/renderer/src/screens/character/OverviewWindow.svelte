@@ -3,8 +3,10 @@
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
   import { buildCharacterBars } from './buildCharacterBars';
+  import CharacterAttributes from './CharacterAttributes.svelte';
   import CharacterPicture from './CharacterPicture.svelte';
   import CharacterStatBars from './CharacterStatBars.svelte';
+  import { describeAccount } from './describeAccount';
   import { describeTwitchBonus } from './describeTwitchBonus';
   import TwitchPlayerRow from './TwitchPlayerRow.svelte';
 
@@ -15,10 +17,14 @@
   let { character }: Props = $props();
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
-  const stats = $derived(slotId ? (workspace.inGame[slotId]?.stats ?? null) : null);
+  const inGame = $derived(slotId ? workspace.inGame[slotId] : null);
+  const stats = $derived(inGame?.stats ?? null);
   const sheet = $derived(slotId ? characterSheets.get(slotId) : null);
   const bars = $derived(stats ? buildCharacterBars(stats, character.level) : []);
   const gold = $derived(sheet?.gold ?? null);
+  const account = $derived(
+    describeAccount(inGame?.isPremium ?? null, sheet?.premiumEndsAt ?? null, Date.now()),
+  );
 </script>
 
 <div class="flex items-center gap-3">
@@ -30,12 +36,22 @@
     <dd>{character.vocation === 'None' ? '—' : character.vocation}</dd>
     <dt class="text-ink-muted">Level</dt>
     <dd>{character.level ?? '—'}</dd>
+    <dt class="text-ink-muted">Account</dt>
+    <dd>{account}</dd>
     <dt class="text-ink-muted">Gold</dt>
     <dd class="font-mono">{gold === null ? '—' : gold.toLocaleString()}</dd>
   </dl>
 </div>
 
 <CharacterStatBars name={character.name} {bars} />
+
+{#if sheet?.attributes}
+  <CharacterAttributes
+    attributes={sheet.attributes}
+    level={character.level}
+    party={inGame?.party ?? null}
+  />
+{/if}
 
 {#if sheet && sheet.twitchBonusIds.length > 0}
   <ul class="flex flex-wrap gap-1" aria-label="Twitch bonuses">

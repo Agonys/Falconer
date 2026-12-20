@@ -38,6 +38,26 @@ export interface SheetMonster {
   outfitColors: { head: number; body: number; legs: number; feet: number } | null;
 }
 
+export interface SheetSkill {
+  /** `fist`, `club`, `sword`, `axe`, `distance`, `shielding`, `magic`. */
+  id: string;
+  level: number;
+  /** What gear adds to it, not counted in `level`. */
+  bonus: number;
+}
+
+export interface SheetAttributes {
+  skills: SheetSkill[];
+  attackMin: number;
+  attackMax: number;
+  armor: number;
+  defense: number;
+  /** Whole percents over the usual damage. */
+  bestiaryDamage: number;
+  forgeDust: number;
+  forgeDustCap: number;
+}
+
 /** What the Character screen is told of a slot's character, beyond its tile's numbers. */
 export interface CharacterSheet {
   /** null until the player's own creature appeared. */
@@ -47,6 +67,10 @@ export interface CharacterSheet {
     addons: number;
     mountId: number | null;
   } | null;
+  /** null until `player-stats` came. */
+  attributes: SheetAttributes | null;
+  /** When premium ends, in ms since 1970; null when not said. */
+  premiumEndsAt: number | null;
   /** null until `player-inventory` came. */
   inventory: {
     equipment: Record<string, SheetItem | null>;

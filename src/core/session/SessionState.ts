@@ -195,6 +195,27 @@ export interface HuntReturn {
   count: number;
 }
 
+/** A skill as the game's character card shows it: the level, and what gear adds to it. */
+export interface SkillLevel {
+  /** `fist`, `club`, `sword`, `axe`, `distance`, `shielding`, `magic`. */
+  id: string;
+  level: number;
+  bonus: number;
+}
+
+/** The skills and combat numbers of `player-stats`. */
+export interface Attributes {
+  skills: SkillLevel[];
+  attackMin: number;
+  attackMax: number;
+  armor: number;
+  defense: number;
+  /** Whole percents over the usual damage. */
+  bestiaryDamage: number;
+  forgeDust: number;
+  forgeDustCap: number;
+}
+
 /**
  * Everything one game session knows. Plain data only: it is copied to the window as it is.
  */
@@ -212,6 +233,10 @@ export interface SessionState {
   huntSessionEndsAt: number | null;
   /** Whether the account is premium (`prey-state`); null until said. */
   isPremium: boolean | null;
+  /** When premium ends, in ms since 1970 (`prey-state`); null when not said. */
+  premiumEndsAt: number | null;
+  /** null until `player-stats` came. */
+  attributes: Attributes | null;
   /** The prey slots (`prey-state`); null until said. */
   prey: Prey | null;
   /** The game's answer to the last prey action (`prey-result`). */
@@ -449,6 +474,8 @@ export function createSessionState(): SessionState {
     progress: null,
     huntSessionEndsAt: null,
     isPremium: null,
+    premiumEndsAt: null,
+    attributes: null,
     prey: null,
     preyResult: null,
     gold: null,
