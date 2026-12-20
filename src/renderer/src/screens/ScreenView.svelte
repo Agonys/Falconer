@@ -9,6 +9,7 @@
   import LoadingPanel from './loading/LoadingPanel.svelte';
   import MapScreen from './map/MapScreen.svelte';
   import PlaceholderScreen from './PlaceholderScreen.svelte';
+  import PreyScreen from './prey/PreyScreen.svelte';
 
   interface Props {
     character: Character;
@@ -18,7 +19,7 @@
   let { character, view }: Props = $props();
 
   /** The screens that show what our socket said of the character; the others don't wait. */
-  const DATA_VIEW_IDS = ['character', 'hunt', 'map'];
+  const DATA_VIEW_IDS = ['character', 'hunt', 'map', 'prey'];
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
   const isWaiting = $derived(
@@ -47,6 +48,8 @@
     <HuntScreen {character} />
   {:else if view.id === 'map'}
     <MapScreen {character} />
+  {:else if view.id === 'prey'}
+    <PreyScreen {character} />
   {:else}
     <PlaceholderScreen
       {view}

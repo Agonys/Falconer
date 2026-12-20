@@ -4,13 +4,13 @@ import type { GameLibrary, IconRequest, SpriteKind } from './GameLibrary';
 
 /**
  * `falconer-icon://item/3428`, `falconer-icon://outfit/130?colors=114.82.114.114`,
- * `falconer-icon://spell/front-sweep`: the library's pictures for an `<img>`. Registered before
+ * `falconer-icon://spell/front-sweep`, `falconer-icon://ui/prey-wildcard`: the library's pictures for an `<img>`. Registered before
  * the app is ready (`registerLibraryScheme`), served once it is.
  */
 export const LIBRARY_SCHEME = 'falconer-icon';
 
 const SPRITE_KINDS: readonly SpriteKind[] = ['item', 'outfit', 'effect', 'missile'];
-const SPELL_ID = /^[a-z0-9-]{1,64}$/;
+const ASSET_ID = /^[a-z0-9-]{1,64}$/;
 
 export function registerLibraryScheme(): void {
   protocol.registerSchemesAsPrivileged([
@@ -29,7 +29,7 @@ export function readIconUrl(url: string): IconRequest | null {
 
   const kind = parsed.hostname;
   const id = decodeURIComponent(parsed.pathname.replace(/^\//, ''));
-  if (kind === 'spell') return SPELL_ID.test(id) ? { kind, id } : null;
+  if (kind === 'spell' || kind === 'ui') return ASSET_ID.test(id) ? { kind, id } : null;
   if (!SPRITE_KINDS.includes(kind as SpriteKind) || !/^\d{1,7}$/.test(id)) return null;
 
   const colors = parsed.searchParams

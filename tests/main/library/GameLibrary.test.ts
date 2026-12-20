@@ -210,6 +210,11 @@ describe('readIconUrl', () => {
       id: 'front-sweep',
     });
     expect(readIconUrl('falconer-icon://spell/..%2Fsecrets')).toBeNull();
+    expect(readIconUrl('falconer-icon://ui/prey-wildcard')).toEqual({
+      kind: 'ui',
+      id: 'prey-wildcard',
+    });
+    expect(readIconUrl('falconer-icon://ui/..%2Fsecrets')).toBeNull();
     expect(readIconUrl('falconer-icon://shop/1')).toBeNull();
     expect(readIconUrl('falconer-icon://item/abc')).toBeNull();
   });

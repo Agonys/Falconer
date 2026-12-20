@@ -193,6 +193,7 @@ export function createPageLayers(
     onMapTerrain: (slotId, terrain) => send('game-views:map-terrain', { slotId, terrain }),
     onMapCreatures: (slotId, creatures) => send('game-views:map-creatures', { slotId, creatures }),
     onHunts: (slotId, hunts) => send('game-views:hunt-list', { slotId, hunts }),
+    onPrey: (slotId, view) => send('game-views:prey', { slotId, view }),
     onTwitchWanted: (slotId, isWanted) => twitchPlayers.setOpen(slotId, isWanted),
   });
 

@@ -38,6 +38,7 @@ export const playerInventory = defineHandler('player-inventory', (message, state
   }
 
   state.carried = carried;
+  if (isFiniteNumber(message.gold)) state.gold = message.gold;
   if ('weapon' in equipment) state.weapon = readItem(equipment.weapon);
 });
 
@@ -66,6 +67,7 @@ function trimBackpack(slotCount: unknown, state: SessionState): void {
 
 /** `inventory-delta`: `changes: [{ container, slot?, index?, item | null }]`, what moved. */
 export const inventoryDelta = defineHandler('inventory-delta', (message, state) => {
+  if (isFiniteNumber(message.gold)) state.gold = message.gold;
   if (!Array.isArray(message.changes)) return;
 
   for (const change of message.changes) readChange(change, state);

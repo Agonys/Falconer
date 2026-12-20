@@ -35,6 +35,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `session/`: `GameSession` (one entry into the game, from a `MessageSource`), `SessionState`.
 - `connection/`: `OwnSocket` (minimal mode's socket), `TwitchWatching`.
 - `map/`: `WorldMap`, `readFloorChanges` (minimal mode's Map screen).
+- `prey/`: `readPrey` (`prey-state`), `rebasePrey`, `isHunting` (minimal mode's Prey screen).
 - `library/`: decoders for the game's pictures ([library.md](library.md)).
 - `utils/`: validators.
 
@@ -92,12 +93,12 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
 - `shell/`: `topBar/` (tiles, update badge, layout picker), `rail/` (rail, party panel), `panes/`
   ([layout.md](layout.md)).
 - `screens/`: what a pane shows (`character/`, Hunt in `hunt/`: `HuntScreen`, `HuntToolbar` and `HuntSwitch` with `list/`,
-  `analysis/`, `detail/` and `loot/`, `map/`, `insight/` with `overview/` (party panel, cards, their models), placeholders, the loading panel in `loading/`).
+  `analysis/`, `detail/` and `loot/`, `map/`, `prey/`, `insight/` with `overview/` (party panel, cards, their models), placeholders, the loading panel in `loading/`).
 - `overlay/`: `Overlay.svelte`, `SettingsDialog` and `settings/` pages, `ArrangeCovers`,
   `ExitDialog`.
 - `updateWindow/`: the update window.
 - `stores/`: `$state` stores (`workspace`, `arrangement`, `settings`, `gameViewAreas`,
-  `overlayLayer`, `ownConnections`, `huntLists`, `huntSearches`, `huntPages`, `huntAnalyses`, `cyclopedia`, `twitchPlayers`, `updateStatus`).
+  `overlayLayer`, `ownConnections`, `huntLists`, `huntSearches`, `huntPages`, `huntAnalyses`, `cyclopedia`, `preyViews`, `twitchPlayers`, `updateStatus`).
 - `components/` (no app state), `definitions/` (`layouts`, `views`), `types/`, `game/`
   (vocations, health colours), `library/` (icon URLs, item names), `utils/` (`Logger`,
   `SwitchTiming`, `playSound`, `formatCompactNumber`), `assets/`.

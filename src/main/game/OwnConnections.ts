@@ -3,7 +3,9 @@ import { TwitchWatching } from '@core/connection/TwitchWatching';
 import { readFloorChanges } from '@core/map/readFloorChanges';
 import { WorldMap } from '@core/map/WorldMap';
 import { extractProtocol } from '@core/protocol/extractProtocol';
+import type { GameMessage } from '@core/protocol/messageTypes';
 import { GameSession } from '@core/session/GameSession';
+import type { SessionState } from '@core/session/SessionState';
 import { Logger } from '@main/logging/Logger';
 import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
@@ -13,6 +15,7 @@ import type {
   OwnConnectionState,
   OwnConnectionStatus,
 } from '@shared/views/OwnConnectionStatus';
+import type { PreyView } from '@shared/views/Prey';
 import type { MapCreature, MapTerrain, SlotMap } from '@shared/views/SlotMap';
 import { CharacterReporter, type HuntReturnListener } from './CharacterReporter';
 import { cyclopediaCatalog } from './CyclopediaCatalog';
@@ -42,6 +45,8 @@ export interface OwnConnectionEvents {
   onMapCreatures(slotId: string, creatures: MapCreature[]): void;
   /** Our socket was told the hunt catalog, for the Hunt screen. */
   onHunts(slotId: string, hunts: HuntSummary[]): void;
+  /** What our socket was told of the prey, for the Prey screen; null once it closed. */
+  onPrey(slotId: string, view: PreyView | null): void;
 }
 
 interface Connection {
@@ -56,6 +61,8 @@ interface Connection {
   map: WorldMap | null;
   /** The hunt catalog our socket was told; kept after it closes. */
   hunts: HuntSummary[] | null;
+  /** The prey and gold our socket was told, while it's open. */
+  prey: PreyView | null;
   /** Bumped by every connect and disconnect: an older attempt still running stops there. */
   attempt: number;
   /** What it tells the game of the slot's Twitch player, while the socket is open. */
@@ -180,6 +187,40 @@ export class OwnConnections {
     return { cyclopedia: null, values, isAsked };
   }
 
+  /** The prey and gold our socket in the slot was told; null without it. */
+  preyOf(slotId: string): PreyView | null {
+    return this.connections.get(slotId)?.prey ?? null;
+  }
+
+  /** The player's click on "Select": one `prey-pick`, from the slot's character in the game. */
+  pickPrey(slotId: string, slot: number, index: number): void {
+    this.sendPrey(slotId, { type: 'prey-pick', slot, index });
+  }
+
+  /** The player's click on "New list": one `prey-list-reroll`. */
+  rerollPreyList(slotId: string, slot: number): void {
+    this.sendPrey(slotId, { type: 'prey-list-reroll', slot });
+  }
+
+  private sendPrey(slotId: string, message: GameMessage): void {
+    const connection = this.connections.get(slotId);
+    if (connection?.status.state !== 'in-game' || connection.isHandedBack) return;
+
+    if (connection.socket?.send(message))
+      Logger.info(`own ${connection.status.characterName}: ${message.type}`, message);
+  }
+
+  private followPrey(connection: Connection, state: SessionState): void {
+    const { prey, gold, preyResult } = state;
+    const sent = connection.prey;
+    if (sent ? sent.prey === prey && sent.gold === gold && sent.result === preyResult : !prey)
+      return;
+
+    connection.prey = { prey, gold, result: preyResult };
+    const { slotId } = connection.status;
+    if (this.connections.get(slotId) === connection) this.events.onPrey(slotId, connection.prey);
+  }
+
   /** Every slot's connection, as it is now: for a window that loads again. */
   get statuses(): OwnConnectionStatus[] {
     return [...this.connections.values()].map(({ status }) => ({ ...status }));
@@ -222,6 +263,7 @@ export class OwnConnections {
       socket: null,
       map: null,
       hunts: null,
+      prey: null,
       twitch: null,
       isTwitchPlaying: false,
       isTwitchWanted: false,
@@ -317,6 +359,8 @@ export class OwnConnections {
           reporter.leave();
           this.events.onMapTerrain(slotId, null);
           this.events.onMapCreatures(slotId, []);
+          connection.prey = null;
+          this.events.onPrey(slotId, null);
         },
         onDecoded: (isSent, message) => {
           // TEMPORARY, while minimal mode is built: everything we send, as sent, tickets too.
@@ -328,6 +372,7 @@ export class OwnConnections {
       const report = reporter.followSession();
       new GameSession(socket, (state) => {
         report(state);
+        this.followPrey(connection, state);
         if (!state.hunts || state.hunts === connection.hunts) return;
 
         connection.hunts = state.hunts;

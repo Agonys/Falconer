@@ -148,3 +148,29 @@ page's too, `main/game/CyclopediaCatalog`), and only when it has none does the c
 hunt send one `cyclopedia-request`. Until the answer, the statistics are dashes, with a line
 saying why. The tooltip's prices are `item-values`, sent by the server by itself. A potion's
 healing, vocations and level are written in the game's code, not sent: the tooltip lacks them.
+
+## The Prey screen
+
+The Prey screen (minimal mode only, `screens/prey/`): the game's three prey slots side by side
+(wrapping when narrow), with the prey cards (wildcards / most) and the gold carried above them.
+The data is `prey-state` (after `welcome`, after every prey action, and each minute while prey
+time runs), the gold `player-inventory` and `inventory-delta`; `OwnConnections` pushes them as
+`game-views:prey` (`stores/preyViews`).
+
+- **Selection:** the nine monsters; clicking one is only ours and shows the boost it would get
+  (the slot's `bonus`, which comes before the pick). "Select" sends one `prey-pick`, "New list"
+  one `prey-list-reroll` (free from `freeRerollAt`, else `rerollPrice` gold). While a click is
+  unanswered its slot is covered by a spinner and can't be used, and the others' actions are off
+  (until the next `prey-state` or a refusal, 5 s at most).
+- **Active:** time left and its bar, the monster, the boost and its stars (coloured by level, as
+  item rarities). "New list" asks first, since it cancels the prey.
+- **Prey time runs only on a hunt** (any scenario but `main-city`): in the recordings it stands
+  still in the city and drops 60 s a minute on a hunt. `instance-enter` rebases it
+  (`core/prey/rebasePrey.ts`).
+- **Locked:** slot 2 without premium, slot 3 without the store's slot; unlocked, they work as
+  slot 1.
+- **Not ours yet** (shown off): bonus reroll, "Pick any creature", "Auto bonus reroll", "Lock
+  prey monster", premium and the store. A slot left in "Pick any creature" (`list-selection`) by
+  the game's page says to finish there.
+- The boosts are `damage`, `defense`, `experience` and `loot`, described in our own words
+  (`describePreyBonus.ts`); another one is shown under the game's name.

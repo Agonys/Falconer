@@ -1,0 +1,98 @@
+<script lang="ts">
+  import type { Prey, PreySlot } from '@shared/views/Prey';
+  import { describePreyBonus } from './describePreyBonus';
+  import PreyCardIcon from './PreyCardIcon.svelte';
+  import PreyMonsterPicture from './PreyMonsterPicture.svelte';
+  import PreyRerollButton from './PreyRerollButton.svelte';
+  import PreyStars from './PreyStars.svelte';
+
+  interface Props {
+    prey: Prey;
+    slot: PreySlot;
+    gold: number | null;
+    now: number;
+    isPending: boolean;
+    onPick(index: number): void;
+    onReroll(): void;
+  }
+
+  let { prey, slot, gold, now, isPending, onPick, onReroll }: Props = $props();
+
+  // Picking one here is only ours: the game hears of it on "Select".
+  let selectedName = $state<string | null>(null);
+
+  const selectedIndex = $derived(
+    slot.candidates.findIndex((monster) => monster.name === selectedName),
+  );
+  const selected = $derived(slot.candidates[selectedIndex] ?? null);
+  const boost = $derived(
+    slot.bonus ? describePreyBonus(slot.bonus, selected?.name ?? null) : null,
+  );
+</script>
+
+<ul class="grid grid-cols-3 gap-2" aria-label="Monsters to choose from">
+  {#each slot.candidates as monster (monster.name)}
+    <li class="flex">
+      <button
+        type="button"
+        class={[
+          'flex w-full min-w-0 flex-col items-center gap-1.5 rounded-md border bg-surface px-1.5 py-3 hover:border-focus',
+          monster.name === selectedName ? 'border-focus' : 'border-line',
+        ]}
+        aria-pressed={monster.name === selectedName}
+        title={monster.name}
+        onclick={() => (selectedName = monster.name)}
+      >
+        <PreyMonsterPicture {monster} size={48} />
+        <span class="line-clamp-2 w-full text-center text-xs wrap-break-word">{monster.name}</span>
+      </button>
+    </li>
+  {/each}
+</ul>
+
+<div class="flex min-h-36 flex-col justify-center gap-2 rounded-md border border-line bg-surface p-3">
+  {#if selected}
+    <div class="flex gap-3">
+      <PreyMonsterPicture monster={selected} />
+      <div class="flex min-w-0 flex-col gap-1">
+        <strong class="truncate">{selected.name}</strong>
+        {#if slot.bonus && boost}
+          <span class="text-sm">{boost.label} <strong>{boost.value}</strong></span>
+          <PreyStars stars={slot.bonus.stars} />
+          <span class="text-xs text-ink-muted">{boost.description}</span>
+        {:else}
+          <span class="text-xs text-ink-muted">No boost rolled yet.</span>
+        {/if}
+      </div>
+    </div>
+    <button
+      type="button"
+      class="min-h-8 py-1 rounded-md border border-focus hover:bg-surface-sunken disabled:opacity-50"
+      disabled={isPending}
+      onclick={() => onPick(selectedIndex)}
+    >
+      Select {selected.name}
+    </button>
+  {:else}
+    <div class="flex flex-col items-center gap-2 text-center">
+      <strong>Pending monster selection</strong>
+      <span class="text-xs text-ink-muted">Select a monster and confirm it here to apply the boost.</span>
+      {#if slot.bonus && boost}
+        <span class="text-xs">{boost.label} <strong>{boost.value}</strong></span>
+        <PreyStars stars={slot.bonus.stars} />
+      {/if}
+    </div>
+  {/if}
+</div>
+
+<PreyRerollButton {slot} price={prey.rerollPrice} {gold} {now} {isPending} {onReroll} />
+
+<button
+  type="button"
+  class="flex min-h-8 py-1 items-center justify-center gap-1.5 rounded-md border border-line-strong opacity-50"
+  disabled
+  title="Only in regular mode for now"
+>
+  Pick any creature — {prey.selectCost}
+  <PreyCardIcon />
+</button>

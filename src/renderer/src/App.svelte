@@ -9,6 +9,7 @@
   import { huntLists } from '@renderer/stores/huntLists.svelte';
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
   import { ownConnections } from '@renderer/stores/ownConnections.svelte';
+  import { preyViews } from '@renderer/stores/preyViews.svelte';
   import { settingsStore } from '@renderer/stores/settings.svelte';
   import { twitchPlayers } from '@renderer/stores/twitchPlayers.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
@@ -29,6 +30,7 @@
   // Minimal mode's own sockets, per slot.
   $effect(() => ownConnections.follow());
   $effect(() => huntLists.follow());
+  $effect(() => preyViews.follow());
   $effect(() => cyclopedia.follow());
   // Minimal mode's Twitch players, off screen: whether each plays.
   $effect(() => twitchPlayers.follow());

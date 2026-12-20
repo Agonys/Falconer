@@ -1,3 +1,5 @@
+import type { Prey, PreyResult } from '@core/prey/Prey';
+
 /** The player's own character, as far as the messages told so far. */
 export interface Player {
   name: string | null;
@@ -159,6 +161,12 @@ export interface SessionState {
   huntSessionEndsAt: number | null;
   /** Whether the account is premium (`prey-state`); null until said. */
   isPremium: boolean | null;
+  /** The prey slots (`prey-state`); null until said. */
+  prey: Prey | null;
+  /** The game's answer to the last prey action (`prey-result`). */
+  preyResult: PreyResult | null;
+  /** The gold carried (`player-inventory`, `inventory-delta`); null until said. */
+  gold: number | null;
   /**
    * The effects on the player, by id (`haste`, `twitch-stamina`), as the last `player-vitals` or
    * `player-stats` listed them. Only the player's own: the party list has none.
@@ -358,6 +366,9 @@ export function createSessionState(): SessionState {
     progress: null,
     huntSessionEndsAt: null,
     isPremium: null,
+    prey: null,
+    preyResult: null,
+    gold: null,
     statusIds: [],
     weapon: null,
     ammoItemIds: [],

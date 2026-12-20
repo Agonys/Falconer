@@ -8,6 +8,7 @@ import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
 import type { GameViewPlacement } from '@shared/views/GameViewPlacement';
 import type { HuntSummary } from '@shared/views/HuntSummary';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
+import type { PreyView } from '@shared/views/Prey';
 import type { SlotMap } from '@shared/views/SlotMap';
 import type { TwitchPlayerState } from '@shared/views/TwitchPlayerState';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
@@ -76,6 +77,18 @@ export interface InvokeChannels {
   /** Sends at most one `cyclopedia-request`: only on the player's click. */
   'game-views:cyclopedia': { request: { slotId: string }; response: CyclopediaAnswer };
   'game-views:hunts': { request: { slotId: string }; response: HuntSummary[] | null };
+
+  /** The prey our socket in the slot was told, for a Prey screen that opens. */
+  'game-views:prey-view': { request: { slotId: string }; response: PreyView | null };
+
+  /** One `prey-pick`: only on the player's click. */
+  'game-views:prey-pick': {
+    request: { slotId: string; slot: number; index: number };
+    response: undefined;
+  };
+
+  /** One `prey-list-reroll`: only on the player's click. */
+  'game-views:prey-reroll': { request: { slotId: string; slot: number }; response: undefined };
 
   /** What the overlay shows above the game views: Settings, the Alt covers or nothing. */
   'shell:set-overlay': { request: OverlayState; response: undefined };

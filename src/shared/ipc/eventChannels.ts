@@ -8,6 +8,7 @@ import type { GameViewCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import type { HuntSummary } from '@shared/views/HuntSummary';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
+import type { PreyView } from '@shared/views/Prey';
 import type { MapCreature, MapTerrain } from '@shared/views/SlotMap';
 import type { TwitchPlayerState } from '@shared/views/TwitchPlayerState';
 
@@ -34,6 +35,9 @@ export interface EventChannels {
   /** The hunt catalog our own socket for this slot was told. */
   'game-views:cyclopedia': { cyclopedia: Cyclopedia };
   'game-views:hunt-list': { slotId: string; hunts: HuntSummary[] };
+
+  /** The prey and gold our own socket for this slot was told; null once it closed. */
+  'game-views:prey': { slotId: string; view: PreyView | null };
 
   /** The Map screen's terrain for this slot, from our own socket: another instance, or none. */
   'game-views:map-terrain': { slotId: string; terrain: MapTerrain | null };

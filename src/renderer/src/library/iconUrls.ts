@@ -22,3 +22,8 @@ export function outfitIconUrl(
 export function spellIconUrl(spellId: string): string {
   return `${SCHEME}spell/${encodeURIComponent(spellId)}`;
 }
+
+/** One of the game's interface pictures, by its file's name (`prey-wildcard`). */
+export function uiIconUrl(name: string): string {
+  return `${SCHEME}ui/${name}`;
+}

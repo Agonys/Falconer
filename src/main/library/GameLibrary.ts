@@ -23,6 +23,9 @@ import { encodeApng, type ImageFrame } from './encodeApng';
 export const THINGS_URL = 'https://huntera.com.br/things/1332';
 export const SPELL_ICONS_URL = 'https://huntera.com.br/assets/spells';
 
+/** The game's own interface pictures we show. */
+export const UI_ICONS_URL = 'https://huntera.com.br/assets/ui';
+
 /** Decoded sheets kept in memory: about 590 KB each. */
 const SHEETS_KEPT = 48;
 /** Rendered icons kept in memory, past the disk cache. */
@@ -49,7 +52,8 @@ export type IconRequest =
       /** Outfits: head, body, legs, feet. */
       colors?: OutfitColors;
     }
-  | { kind: 'spell'; id: string };
+  | { kind: 'spell'; id: string }
+  | { kind: 'ui'; id: string };
 
 export interface Icon {
   bytes: Uint8Array;
@@ -194,6 +198,12 @@ export class GameLibrary {
       return { bytes, mimeType: 'image/gif' };
     }
 
+    if (request.kind === 'ui') {
+      const bytes = await this.cached(`ui/${request.id}.png`, `${UI_ICONS_URL}/${request.id}.png`);
+
+      return { bytes, mimeType: 'image/png' };
+    }
+
     const catalog = await this.loadCatalog();
     const file = join(
       this.folder,
@@ -218,7 +228,7 @@ export class GameLibrary {
 
   private async render(
     appearance: Appearance,
-    request: Exclude<IconRequest, { kind: 'spell' }>,
+    request: Exclude<IconRequest, { kind: 'spell' | 'ui' }>,
     catalog: Catalog,
   ): Promise<Buffer | null> {
     const group = pickGroup(appearance, request.kind);
@@ -448,7 +458,7 @@ function pickGroup(appearance: Appearance, kind: SpriteKind): FrameGroup | null 
 }
 
 function iconKey(request: IconRequest): string {
-  if (request.kind === 'spell') return `spell-${request.id}`;
+  if (request.kind === 'spell' || request.kind === 'ui') return `${request.kind}-${request.id}`;
 
   const colors = request.colors ? `-${request.colors.join('.')}` : '';
   return `${request.kind}-${request.id}${colors}`;

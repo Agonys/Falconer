@@ -10,6 +10,9 @@ interface GameViewHandlers {
   'game-views:map': InvokeHandler<'game-views:map'>;
   'game-views:hunts': InvokeHandler<'game-views:hunts'>;
   'game-views:cyclopedia': InvokeHandler<'game-views:cyclopedia'>;
+  'game-views:prey-view': InvokeHandler<'game-views:prey-view'>;
+  'game-views:prey-pick': InvokeHandler<'game-views:prey-pick'>;
+  'game-views:prey-reroll': InvokeHandler<'game-views:prey-reroll'>;
   'game-views:own-connect': InvokeHandler<'game-views:own-connect'>;
   'game-views:own-hand-back': InvokeHandler<'game-views:own-hand-back'>;
   'game-views:own-statuses': InvokeHandler<'game-views:own-statuses'>;
@@ -38,6 +41,20 @@ function isTwitchRequest(request: unknown): request is { slotId: string; isClose
     isSlotRequest(request) &&
     typeof (Object(request) as { isClosed?: unknown }).isClosed === 'boolean'
   );
+}
+
+function isIndex(value: unknown): boolean {
+  return Number.isInteger(value) && (value as number) >= 0;
+}
+
+function isPreySlotRequest(request: unknown): request is { slotId: string; slot: number } {
+  return isSlotRequest(request) && isIndex((Object(request) as { slot?: unknown }).slot);
+}
+
+function isPreyPickRequest(
+  request: unknown,
+): request is { slotId: string; slot: number; index: number } {
+  return isPreySlotRequest(request) && isIndex((Object(request) as { index?: unknown }).index);
 }
 
 export function createGameViewHandlers(
@@ -80,6 +97,26 @@ export function createGameViewHandlers(
     'game-views:cyclopedia': {
       isValidRequest: isSlotRequest,
       handle: ({ slotId }) => ownConnections.requestCyclopedia(slotId),
+    },
+    'game-views:prey-view': {
+      isValidRequest: isSlotRequest,
+      handle: ({ slotId }) => ownConnections.preyOf(slotId),
+    },
+    'game-views:prey-pick': {
+      isValidRequest: isPreyPickRequest,
+      handle: ({ slotId, slot, index }) => {
+        ownConnections.pickPrey(slotId, slot, index);
+
+        return undefined;
+      },
+    },
+    'game-views:prey-reroll': {
+      isValidRequest: isPreySlotRequest,
+      handle: ({ slotId, slot }) => {
+        ownConnections.rerollPreyList(slotId, slot);
+
+        return undefined;
+      },
     },
     'game-views:own-connect': {
       isValidRequest: isConnectRequest,

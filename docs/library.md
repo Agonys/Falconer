@@ -12,6 +12,7 @@ public); the tests use files made for them.
 | `huntera.com.br/things/1332/catalog-content.json` | The list of everything below. `1332` is fixed in the game's code and changes with its updates.                                                                                                      |
 | `appearances-<hash>.dat`                          | Every item, outfit, effect and missile (protobuf, the public `appearances.proto` of the Tibia 12+ format): which sprites draw each frame, direction and colour layer, and items' names. About 4 MB. |
 | `sprites-<hash>.bmp.lzma`                         | 4,171 sheets of 384×384 pixels, in tiles of 32×32, 32×64, 64×32 or 64×64. Each is LZMA-packed BMP behind a small header. 8–150 KB each.                                                             |
+| `huntera.com.br/assets/ui/<name>.png`             | Interface pictures, as they are (`prey-wildcard`: `falconer-icon://ui/prey-wildcard`).                                                                                                              |
 | `huntera.com.br/assets/spells/<spellId>.gif`      | The game's spell icons, named by the same spell ids our messages have (`front-sweep`).                                                                                                              |
 
 The ids line up with the messages: an `itemId` (loot, runes, potions) is its appearance id; a
