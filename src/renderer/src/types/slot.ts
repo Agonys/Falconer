@@ -13,4 +13,6 @@ export interface Slot {
   isLoggedIn: boolean;
   /** The last character played on this account, shown while it's logged in. */
   rememberedName: string | null;
+  /** The account's characters while it's logged in, most recently played first. */
+  characterNames: string[];
 }

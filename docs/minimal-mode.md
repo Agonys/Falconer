@@ -20,6 +20,13 @@ notify, while the page shows "taken over". The tile takes our socket's character
 while ours is in. Until it's in the game the tile shows the socket's state (asking for a ticket,
 connecting, played elsewhere, couldn't connect), and a Reconnect button once it's closed.
 
+## Starting without the game
+
+A signed-in slot on the character list starts minimal mode from its tile, without `/game` loading
+([sessions-and-modes.md](sessions-and-modes.md), "Minimal mode straight from the character list").
+The same switch while the page is still entering the game cancels that entry first, and a site
+check (Turnstile) or a missing fingerprint shows the site's page instead of failing.
+
 ## Switching back, and the page
 
 Switching back to regular keeps our socket until the player enters again in the page: that
@@ -222,7 +229,9 @@ the terrain's walkable and blocked tiles from `scenario-terrain` (sent once per 
 connection, before `instance-enter`), the player's floor, the creatures from
 `creature-appear/move/health/disappear`, and the party from `party-update`. Stairs, ladders and
 holes are yellow, as on the game's minimap: the appearances with automap colour 210, read from the
-game's own appearances file at runtime (`readFloorChanges`; checked against every floor change in
+game's own appearances file at runtime (`readFloorChanges`, in the background about 3 s after the
+character is in, so it never delays a connect; the terrain is built again with them when they
+arrive, `WorldMap.setFloorChangeIds`; checked against every floor change in
 the recordings). Creatures glide on the window's own clock (`CreatureMotions`), since their
 batches come late.
 

@@ -82,6 +82,36 @@ Falconer leaves all of that to the site's page:
   show the site view in its pane, and the player clicks Play there. That's the normal path
   above.
 
+## Minimal mode straight from the character list
+
+A signed-in slot on the site's character list has a mode button on its tile too (and a picker
+when the account has several characters; the default is the top of the list, the most recently
+played). It starts minimal mode without the game page ever loading: the slot gets a minimal
+character, then `OwnConnections.connect` finds it in the account's list, asks for a ticket from
+the list page (which already sent its fingerprint) and connects. The account's names come from the
+page's own `/api/characters` answer (`SiteAccount.characterNames`).
+
+### The page entering the game (the race)
+
+The page asks for its own ticket and connects by itself, and it reconnects on its own when its
+socket closes (its log: "reconnect ticket failed (attempt 0/24)"). A ticket of ours while the page
+is entering raced those: one side took the character from the other midway, and the tile said
+minimal while the page held the session. So when the page is on `/game` and its socket isn't in
+the game yet (`SiteAccess.isEnteringGame`), minimal mode first **cancels the page's entry**
+(`leaveGame`: the page loads the character list instead; the character stays in the world), then
+asks for the ticket. The tile shows "Connecting…" from the click on. A ticket refused because the
+last session is still being saved is asked again for up to 10 s (the same click).
+
+Not checked in the game (can't enter it): that the page's reconnect really was the thief, and that
+the site accepts a ticket right after the page leaves `/game`; the cancel plus the retry cover both.
+
+### When the site wants its own page
+
+A `challengeRequired`/Turnstile answer to the ticket, or no fingerprint seen from the page yet
+(`NeedsSiteError`), ends the connection as failed with `needsSite`; the window puts the character
+back in regular mode, which shows the slot's page, and the player continues there. Nothing fails
+silently.
+
 ## Slot lifecycle
 
 ```

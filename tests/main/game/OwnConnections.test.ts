@@ -8,8 +8,11 @@ import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createServerFrame, TEST_TABLES } from '../../core/protocol/createServerFrame';
 
-vi.mock('@core/protocol/extractProtocol', () => ({
-  extractProtocol: async () => TEST_TABLES,
+vi.mock('@core/protocol/extractProtocolCached', () => ({
+  extractProtocolCached: async (fetchText: (path: string) => Promise<string>) => {
+    await fetchText('');
+    return TEST_TABLES;
+  },
   findSiteChunk: async () => '',
 }));
 vi.mock('@core/map/readFloorChanges', () => ({ readFloorChanges: async () => new Set() }));
@@ -73,12 +76,17 @@ function createSite(characters: string[]): SiteAccess {
     fetchText: vi.fn(async () => ''),
     fetchBytes: vi.fn(async () => new Uint8Array()),
     userAgent: () => 'test',
+    isEnteringGame: () => false,
+    knownCharacters: () => [],
+    rememberCharacters: () => {},
+    leaveGame: vi.fn(async () => {}),
   } as unknown as SiteAccess;
 }
 
 describe('OwnConnections', () => {
   let statuses: OwnConnectionStatus[];
   let connections: OwnConnections;
+  let events: OwnConnectionEvents;
   let wanted: string[];
   let catalogs: string[];
 
@@ -90,7 +98,7 @@ describe('OwnConnections', () => {
     statuses = [];
     wanted = [];
     catalogs = [];
-    const events: OwnConnectionEvents = {
+    events = {
       onStatus: (status) => statuses.push(status),
       onCharacter: () => {},
       onHuntReturn: () => {},
@@ -301,6 +309,119 @@ describe('OwnConnections', () => {
       FakeSocket.last?.closeWith(4000);
       expect(watching()).toEqual([{ type: 'twitch-watching', on: true }]);
       expect(wanted).toEqual(['slot-1 true', 'slot-1 false']);
+    });
+  });
+
+  describe('against the page entering the game', () => {
+    function connectionsWith(site: SiteAccess): OwnConnections {
+      return new OwnConnections(() => [{ slotId: 'slot-1', site }], events);
+    }
+
+    it('cancels the page entry before asking for its own ticket', async () => {
+      const order: string[] = [];
+      const site = createSite(['Sekional']);
+      site.isEnteringGame = () => true;
+      site.leaveGame = vi.fn(async () => {
+        order.push('leave');
+      });
+      vi.mocked(site.callApi).mockImplementation(async (method: string, path: string) => {
+        order.push(`${method} ${path}`);
+
+        return method === 'GET'
+          ? answer({ characters: [{ id: 0, name: 'Sekional' }] })
+          : answer({ ticket: 'T'.repeat(43), websocketUrl: 'wss://w1.example/ws/1/' });
+      });
+
+      await connectionsWith(site).connect('slot-1', 'Sekional');
+
+      expect(order).toEqual(['leave', 'GET /api/characters', 'POST /api/game-tickets']);
+    });
+
+    it("uses the id from the page's own character list without asking again", async () => {
+      const site = createSite(['Sekional']);
+      site.knownCharacters = () => [{ id: 5, name: 'Sekional' }];
+
+      await connectionsWith(site).connect('slot-1', 'sekional');
+
+      expect(site.callApi).not.toHaveBeenCalledWith('GET', '/api/characters');
+      expect(site.callApi).toHaveBeenCalledWith('POST', '/api/game-tickets', { characterId: 5 });
+    });
+
+    it('reads the protocol while it asks for the ticket', async () => {
+      const order: string[] = [];
+      const site = createSite(['Sekional']);
+      site.fetchText = vi.fn(async () => {
+        order.push('protocol');
+        return '';
+      });
+      vi.mocked(site.callApi).mockImplementation(async (method: string) => {
+        order.push(method);
+        return method === 'GET'
+          ? answer({ characters: [{ id: 0, name: 'Sekional' }] })
+          : answer({ ticket: 'T'.repeat(43), websocketUrl: 'wss://w1.example/ws/1/' });
+      });
+
+      await connectionsWith(site).connect('slot-1', 'Sekional');
+
+      expect(order.indexOf('protocol')).toBeGreaterThan(-1);
+      expect(order.indexOf('protocol')).toBeLessThan(order.indexOf('POST'));
+    });
+
+    it('leaves a page that is in the game alone', async () => {
+      const site = createSite(['Sekional']);
+
+      await connectionsWith(site).connect('slot-1', 'Sekional');
+
+      expect(site.leaveGame).not.toHaveBeenCalled();
+    });
+
+    it('asks again while the last session is still being saved', async () => {
+      vi.useFakeTimers();
+      const site = createSite(['Sekional']);
+      let tickets = 0;
+      vi.mocked(site.callApi).mockImplementation(async (method: string) => {
+        if (method === 'GET') return answer({ characters: [{ id: 0, name: 'Sekional' }] });
+
+        tickets += 1;
+
+        return tickets === 1
+          ? answer({ error: 'Your last session is still being saved, one moment.' }, 409)
+          : answer({ ticket: 'T'.repeat(43), websocketUrl: 'wss://w1.example/ws/1/' });
+      });
+
+      const connecting = connectionsWith(site).connect('slot-1', 'Sekional');
+      await vi.advanceTimersByTimeAsync(1_500);
+      await connecting;
+      vi.useRealTimers();
+
+      expect(tickets).toBe(2);
+      expect(FakeSocket.last).not.toBeNull();
+    });
+
+    it('asks for the site page when it wants its check', async () => {
+      const site = createSite(['Sekional']);
+      vi.mocked(site.callApi).mockImplementation(async (method: string) =>
+        method === 'GET'
+          ? answer({ characters: [{ id: 0, name: 'Sekional' }] })
+          : answer({ challengeRequired: true }, 403),
+      );
+
+      await connectionsWith(site).connect('slot-1', 'Sekional');
+
+      expect(last()).toMatchObject({ state: 'failed', needsSite: true });
+      expect(FakeSocket.last).toBeNull();
+    });
+
+    it('asks for the site page when the page has no fingerprint yet', async () => {
+      const { NeedsSiteError } = await import('@main/game/NeedsSiteError');
+      const site = createSite(['Sekional']);
+      vi.mocked(site.callApi).mockRejectedValue(
+        new NeedsSiteError("the page hasn't called the site's API yet"),
+      );
+
+      await connectionsWith(site).connect('slot-1', 'Sekional');
+
+      expect(last()).toMatchObject({ state: 'failed', needsSite: true });
     });
   });
 });

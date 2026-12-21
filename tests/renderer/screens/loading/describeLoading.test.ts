@@ -14,6 +14,7 @@ function status(
     pongs: 0,
     detail: null,
     closedBy: null,
+    needsSite: false,
     isWatchingTwitch: false,
     isTwitchClosed: false,
     since: 0,

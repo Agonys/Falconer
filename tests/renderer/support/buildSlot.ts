@@ -7,6 +7,7 @@ export function buildSlot(overrides: Partial<Slot> = {}): Slot {
     character: null,
     isLoggedIn: true,
     rememberedName: null,
+    characterNames: [],
     ...overrides,
   };
 }

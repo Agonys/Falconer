@@ -62,3 +62,11 @@ recordings of Settings → Dev mode → Record game messages
 The page tap sees the page's own `authenticate`, including its `clientVersion`. If it differs
 from what the extractor reads, log a warning: the extractor is wrong, and we learn it before a
 minimal connect fails.
+
+## Kept while the entry script keeps its name
+
+Minimal mode's connect (`extractProtocolCached`) fetches only the site's page, finds the entry
+script's name (`main-HASH.js`) and reuses the tables read before while that name is the same: the
+name carries a hash of the code and of the chunk names it links, so a release that changes the
+protocol renames it, and the scripts are walked again. A failed read isn't kept. It saves about
+1 s on every connect after the first of a run. The page's tap (regular mode) still reads fresh.

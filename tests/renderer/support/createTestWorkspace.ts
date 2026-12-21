@@ -18,6 +18,7 @@ export function createTestWorkspace(layoutId: LayoutId = 'single'): Workspace {
       id: slotId,
       character: buildCharacter({ id: `character-${index + 1}`, name: NAMES[index] }),
       rememberedName: NAMES[index],
+      characterNames: [],
     }),
   );
   const workspace = new Workspace(slots);

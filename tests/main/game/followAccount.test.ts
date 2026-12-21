@@ -53,7 +53,9 @@ describe('followAccount', () => {
     await loadList('list-1');
 
     expect(devTools.send).toHaveBeenCalledWith('Network.getResponseBody', { requestId: 'list-1' });
-    expect(accounts).toEqual([{ lastPlayedName: 'Sekional' }]);
+    expect(accounts).toEqual([
+      { lastPlayedName: 'Sekional', characterNames: ['Sekional', 'Otag'] },
+    ]);
   });
 
   it('decodes a base64 body', async () => {
@@ -64,7 +66,9 @@ describe('followAccount', () => {
     });
     await loadList('list-1');
 
-    expect(accounts).toEqual([{ lastPlayedName: 'Sekional' }]);
+    expect(accounts).toEqual([
+      { lastPlayedName: 'Sekional', characterNames: ['Sekional', 'Otag'] },
+    ]);
   });
 
   it('leaves other requests and failed answers alone', async () => {

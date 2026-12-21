@@ -67,6 +67,18 @@ describe('WorldMap', () => {
     return map;
   }
 
+  it('builds the terrain again once the floor changes are read later', () => {
+    const map = new WorldMap();
+    const stairs = { ...tile(0, 0, 7), items: [{ uid: 1, appearanceId: 1385 }] };
+    map.receive({ type: 'scenario-terrain', terrainId: 'hunt', tiles: [stairs] });
+    map.receive({ type: 'instance-enter', terrainId: 'hunt', scenarioId: 'x' });
+    expect(map.terrain?.floors[0].cells[0]).toBe(CELL_WALKABLE);
+
+    expect(map.setFloorChangeIds(new Set([1385]))).toBe('terrain');
+    expect(map.terrain?.floors[0].cells[0]).toBe(CELL_FLOOR_CHANGE);
+    expect(map.setFloorChangeIds(new Set([1385]))).toBeNull();
+  });
+
   it('shows the terrain of the instance entered, sent before it', () => {
     const map = enter();
 

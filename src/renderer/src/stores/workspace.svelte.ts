@@ -41,6 +41,7 @@ export function createEmptySlots(): Slot[] {
     character: null,
     isLoggedIn: false,
     rememberedName: null,
+    characterNames: [],
   }));
 }
 
@@ -461,12 +462,32 @@ export class Workspace {
   showAccount(slotId: string, account: SiteAccount | null): void {
     const slot = this.getSlot(slotId);
     slot.isLoggedIn = account !== null;
+    slot.characterNames = account?.characterNames ?? [];
     if (account?.lastPlayedName) slot.rememberedName = account.lastPlayedName;
     Logger.info(
       account
         ? `${slotId}: logged in, last played ${account.lastPlayedName ?? 'nobody'}`
         : `${slotId}: signed out`,
     );
+  }
+
+  /**
+   * A signed-in slot on the site's character list goes straight to minimal mode with the account's
+   * character `name`: the character exists here before any game page entered. No-op when the slot
+   * already has one (its own mode button is used then).
+   */
+  startMinimal(slotId: string, name: string): boolean {
+    const slot = this.getSlot(slotId);
+    if (slot.character || !slot.isLoggedIn) return false;
+
+    const character = createEnteredCharacter(slotId, name);
+    character.mode = 'minimal';
+    character.viewId = getViewAfterModeSwitch(character.viewId, 'minimal');
+    slot.character = character;
+    slot.rememberedName = name;
+    Logger.info(`${name}: minimal mode, straight from the character list`);
+
+    return true;
   }
 
   toggleMode(characterId: string): void {

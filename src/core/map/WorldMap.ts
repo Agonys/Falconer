@@ -130,10 +130,31 @@ export class WorldMap {
   private partyIds = new Set<number>();
 
   /** Stairs, ladders and holes, when the game's appearances could be read. */
-  private readonly floorChangeIds: ReadonlySet<number>;
+  private floorChangeIds: ReadonlySet<number>;
+  /** False while they are still being read: terrains are then kept to be built again. */
+  private hasFloorChanges: boolean;
+  private readonly rawTiles = new Map<string, unknown[]>();
 
-  constructor(floorChangeIds: ReadonlySet<number> = new Set()) {
+  constructor(floorChangeIds?: ReadonlySet<number>) {
+    this.floorChangeIds = floorChangeIds ?? new Set();
+    this.hasFloorChanges = floorChangeIds !== undefined;
+  }
+
+  /**
+   * The appearances were read after the terrain arrived (read in the background): the terrains
+   * already built are built again with the stairs, ladders and holes marked. 'terrain' when the
+   * terrain being shown changed.
+   */
+  setFloorChangeIds(floorChangeIds: ReadonlySet<number>): WorldMapChange {
     this.floorChangeIds = floorChangeIds;
+    this.hasFloorChanges = true;
+    for (const [terrainId, tiles] of this.rawTiles) {
+      this.terrains.set(terrainId, buildTerrain(terrainId, tiles, floorChangeIds));
+    }
+    const isShown = this.terrainId !== null && this.rawTiles.has(this.terrainId);
+    this.rawTiles.clear();
+
+    return isShown ? 'terrain' : null;
   }
 
   get terrain(): Terrain | null {
@@ -191,6 +212,7 @@ export class WorldMap {
 
     const terrain = buildTerrain(message.terrainId, message.tiles, this.floorChangeIds);
     this.terrains.set(message.terrainId, terrain);
+    if (!this.hasFloorChanges) this.rawTiles.set(message.terrainId, message.tiles);
     return message.terrainId === this.terrainId ? 'terrain' : null;
   }
 

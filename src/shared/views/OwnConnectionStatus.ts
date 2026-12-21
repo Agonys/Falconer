@@ -32,6 +32,11 @@ export interface OwnConnectionStatus {
   detail: string | null;
   /** Once closed. */
   closedBy: OwnConnectionCloser | null;
+  /**
+   * Failed because the site wants its own page (its Turnstile check, or its fingerprint isn't
+   * known yet): the slot shows the site's page instead, for the player to go on there.
+   */
+  needsSite: boolean;
   /** The game is told this character watches Twitch (`twitch-watching`): the stamina bonus. */
   isWatchingTwitch: boolean;
   /**

@@ -8,7 +8,7 @@ import {
 } from '@core/dispatch/dispatchMessages';
 import { readFloorChanges } from '@core/map/readFloorChanges';
 import { WorldMap } from '@core/map/WorldMap';
-import { extractProtocol } from '@core/protocol/extractProtocol';
+import { extractProtocolCached } from '@core/protocol/extractProtocolCached';
 import type { GameMessage } from '@core/protocol/messageTypes';
 import { GameSession } from '@core/session/GameSession';
 import type { SessionState } from '@core/session/SessionState';
@@ -29,14 +29,21 @@ import { cyclopediaCatalog } from './CyclopediaCatalog';
 import type { SiteAccess, SiteResponse } from './createSiteAccess';
 import { expeditionFamiliesCatalog } from './ExpeditionFamiliesCatalog';
 import { MessageRecorder } from './MessageRecorder';
+import { NeedsSiteError } from './NeedsSiteError';
+import { isSiteCheckAnswer, isTicketBusy } from './ticketAnswers';
 import { toCharacterSheet } from './toCharacterSheet';
 
 const SITE_ORIGIN = 'https://huntera.com.br';
 /** How long a connect waits for the slot's page to be opened again by the window. */
 const SITE_WAIT_MS = 5_000;
 const SITE_CHECK_MS = 100;
+/** A ticket refused while the character's last session is still being saved is asked again. */
+const TICKET_BUSY_RETRY_MS = 250;
+const TICKET_BUSY_TRIES = 40;
 /** Steps take 100–350 ms: the Map screen gets the creatures at most this often. */
 const CREATURES_INTERVAL_MS = 40;
+/** The game's appearances are read this long after the character is in: not while it loads. */
+const FLOOR_CHANGES_DELAY_MS = 3_000;
 
 /** The slots' ways to the site, as the game views have them now. */
 export type SlotSites = () => Array<{ slotId: string; site: SiteAccess }>;
@@ -330,6 +337,7 @@ export class OwnConnections {
         pongs: 0,
         detail: null,
         closedBy: null,
+        needsSite: false,
         isWatchingTwitch: false,
         isTwitchClosed: this.closedTwitch.has(slotId),
         since: Date.now(),
@@ -357,13 +365,37 @@ export class OwnConnections {
     Logger.info(`${name}: connecting in ${slotId} (minimal mode)`);
     this.setState(connection, 'finding');
 
+    const startedConnectAt = Date.now();
+    const steps: Record<string, number> = {};
+    const markStep = (step: string): void => {
+      steps[step] = Date.now() - startedConnectAt;
+    };
+
     try {
-      const { site, characterId } = await this.findCharacter(slotId, wanted);
+      const site = await this.readySite(slotId);
+      markStep('site');
+      if (!isCurrent()) return;
+
+      // The game's protocol is read while the character and the ticket are asked for: the socket
+      // needs all three, and none of them needs another.
+      const protocolStartedAt = Date.now();
+      const protocolRead = extractProtocolCached(site.fetchText).then((read) => {
+        steps.protocolMs = Date.now() - protocolStartedAt;
+        return read;
+      });
+      // Handled at once: a failure before it is awaited must not go unhandled.
+      protocolRead.catch(() => undefined);
+      const characterId = await this.findCharacterId(site, wanted);
+      markStep('character');
       if (!isCurrent()) return;
 
       this.setState(connection, 'ticket');
-      const answer = await site.callApi('POST', '/api/game-tickets', { characterId });
+      const answer = await this.requestTicket(site, characterId, isCurrent);
+      markStep('ticket');
       if (!isCurrent()) return;
+      if (isSiteCheckAnswer(answer)) {
+        throw new NeedsSiteError(`the site asks for its own check (${describeAnswer(answer)})`);
+      }
 
       const ticket = isRecord(answer.body) ? answer.body.ticket : null;
       const url = isRecord(answer.body) ? answer.body.websocketUrl : null;
@@ -373,17 +405,15 @@ export class OwnConnections {
       }
       Logger.info(`${name}: ticket from ${slotId}`, { url });
 
-      const startedAt = Date.now();
-      const floorChanges = this.readFloorChanges(site, name);
-      const tables = await extractProtocol(site.fetchText);
+      const tables = await protocolRead;
+      markStep('protocol');
       if (!isCurrent()) return;
 
-      Logger.info(
-        `${name}: protocol read in ${Date.now() - startedAt} ms, client ${tables.clientVersion}`,
-      );
+      Logger.info(`${name}: protocol read, client ${tables.clientVersion}`);
 
       const userAgent = site.userAgent();
-      const map = new WorldMap(await floorChanges);
+      // The stairs and ladders are read later, in the background (`loadFloorChanges`).
+      const map = new WorldMap();
       if (!isCurrent()) return;
 
       let creaturesTimer: NodeJS.Timeout | undefined;
@@ -407,8 +437,13 @@ export class OwnConnections {
           if (state === 'closed') return;
           this.setState(connection, state);
           Logger.info(`${name}: ${state}`);
+          markStep(state);
+          if (state === 'in-game') Logger.info(`${name}: connected, ms since the click`, steps);
 
-          if (state === 'in-game') this.followTwitch(connection);
+          if (state === 'in-game') {
+            this.followTwitch(connection);
+            this.loadFloorChanges(connection, map, site, name);
+          }
         },
         onLatency: (latencyMs) => {
           connection.status.latencyMs = latencyMs;
@@ -490,6 +525,7 @@ export class OwnConnections {
     } catch (error) {
       if (!isCurrent()) return;
       connection.status.detail = error instanceof Error ? error.message : String(error);
+      connection.status.needsSite = error instanceof NeedsSiteError;
       this.setState(connection, 'failed');
       Logger.warn(`${name}: failed`, connection.status.detail);
     }
@@ -534,6 +570,31 @@ export class OwnConnections {
     for (const slotId of this.connections.keys()) this.disconnect(slotId);
   }
 
+  /**
+   * The Map screen's stairs and ladders, read once the character is in and things are quiet (a
+   * few seconds after), so they never hold up a connect. The first read of a run is the slow one
+   * (about 5 s); later connects find it done.
+   */
+  private loadFloorChanges(
+    connection: Connection,
+    map: WorldMap,
+    site: SiteAccess,
+    name: string,
+  ): void {
+    const delayMs = this.floorChanges ? 0 : FLOOR_CHANGES_DELAY_MS;
+    setTimeout(async () => {
+      if (connection.map !== map) return;
+
+      const ids = await this.readFloorChanges(site, name);
+      if (connection.map !== map) return;
+
+      const { slotId } = connection.status;
+      if (map.setFloorChangeIds(ids) === 'terrain' && this.connections.get(slotId) === connection) {
+        this.events.onMapTerrain(slotId, map.terrain);
+      }
+    }, delayMs);
+  }
+
   /** Stairs and ladders for the Map screen; none (and a warning) when they can't be read. */
   private async readFloorChanges(site: SiteAccess, name: string): Promise<ReadonlySet<number>> {
     if (!this.floorChanges) {
@@ -569,17 +630,48 @@ export class OwnConnections {
     return find() ?? null;
   }
 
-  /** The character in the slot's account, through the slot's page. */
-  private async findCharacter(
-    slotId: string,
-    characterName: string,
-  ): Promise<{ site: SiteAccess; characterId: string | number }> {
+  /** A ticket, asked again (the same click) while the site still saves the character's last session. */
+  private async requestTicket(
+    site: SiteAccess,
+    characterId: string | number,
+    isCurrent: () => boolean,
+  ): Promise<SiteResponse> {
+    let answer = await site.callApi('POST', '/api/game-tickets', { characterId });
+    for (let tries = 1; tries < TICKET_BUSY_TRIES && isTicketBusy(answer); tries += 1) {
+      await new Promise((resolve) => setTimeout(resolve, TICKET_BUSY_RETRY_MS));
+      if (!isCurrent()) return answer;
+
+      answer = await site.callApi('POST', '/api/game-tickets', { characterId });
+    }
+
+    return answer;
+  }
+
+  /** The slot's page, once it can be asked: not entering the game, which is cancelled first. */
+  private async readySite(slotId: string): Promise<SiteAccess> {
     const site = await this.waitForSite(slotId);
     if (!site) throw new Error(`${slotId} has no page open`);
 
+    // The page is still entering the game: it asks for its own ticket and reconnects by itself,
+    // so ours would race it and one of the two would take the character from the other midway.
+    // Its entry is cancelled first: the page goes back to the character list.
+    if (site.isEnteringGame()) await site.leaveGame();
+
+    return site;
+  }
+
+  /**
+   * The character's id in the slot's account: from the list the page already loaded, else asked
+   * for through the page.
+   */
+  private async findCharacterId(site: SiteAccess, characterName: string): Promise<string | number> {
+    const wanted = characterName.trim().toLowerCase();
+    const known = site.knownCharacters().find(({ name }) => name.toLowerCase() === wanted);
+    if (known) return known.id;
+
     const answer = await site.callApi('GET', '/api/characters');
     const characterId = findCharacterId(answer.body, characterName);
-    if (characterId !== null) return { site, characterId };
+    if (characterId !== null) return characterId;
     if (answer.status !== 200) throw new Error(`no character list: ${describeAnswer(answer)}`);
     throw new Error(`${characterName} is not in this account's character list`);
   }

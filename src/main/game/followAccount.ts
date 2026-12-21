@@ -2,7 +2,7 @@ import { Logger } from '@main/logging/Logger';
 import type { SiteAccount } from '@shared/views/GameViewAccount';
 import type { DevToolsClient } from './attachDevTools';
 import { describeFailedAuthCheck } from './describeFailedAuthCheck';
-import { readLastPlayedName } from './readLastPlayedName';
+import { type ListedCharacter, readCharacterNames, readCharacters } from './readCharacterNames';
 
 const CHARACTER_LIST_PATH = '/api/characters';
 /** The site's sign-in check: any failure of it puts the page on its login form. */
@@ -47,6 +47,7 @@ export function followAccount(
   page: AccountPage,
   name: string,
   onAccount: (account: SiteAccount | null) => void,
+  onCharacters: (characters: ListedCharacter[]) => void = () => undefined,
 ): void {
   const listRequests = new Set<string>();
   let lastSent: string | undefined;
@@ -78,7 +79,10 @@ export function followAccount(
   };
 
   const readList = async (requestId: string): Promise<void> => {
-    send({ lastPlayedName: readLastPlayedName(await readBody(requestId)) });
+    const body = await readBody(requestId);
+    onCharacters(readCharacters(body));
+    const characterNames = readCharacterNames(body);
+    send({ lastPlayedName: characterNames[0] ?? null, characterNames });
   };
 
   /** The page will show its login form though its cookie may still be good: say why. */

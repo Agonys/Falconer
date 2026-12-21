@@ -43,6 +43,33 @@ class OwnConnectionsStore {
     this.statuses[status.slotId] = status;
     if (previous?.state !== status.state)
       Logger.info(`${status.slotId}: own connection ${status.state}`, status.detail ?? '');
+    if (status.state === 'failed' && status.needsSite && previous?.state !== 'failed') {
+      this.showSite(status.slotId);
+    }
+  }
+
+  /**
+   * The site wants its own page (its check, or its fingerprint isn't known yet): the character
+   * goes back to regular mode, which shows the slot's page, and the player goes on there.
+   */
+  private showSite(slotId: string): void {
+    const character = workspace.slots.find((slot) => slot.id === slotId)?.character;
+    if (character?.mode !== 'minimal') return;
+
+    Logger.info(`${slotId}: the site asks for its own page, showing it`);
+    workspace.toggleMode(character.id);
+  }
+
+  /**
+   * A signed-in slot on the character list goes to minimal mode without the game page ever
+   * loading: `name` is the account's character (the first of the list when omitted).
+   */
+  startMinimal(slotId: string, name?: string): void {
+    const slot = workspace.slots.find((candidate) => candidate.id === slotId);
+    const characterName = name ?? slot?.characterNames[0] ?? slot?.rememberedName;
+    if (!characterName || !workspace.startMinimal(slotId, characterName)) return;
+
+    this.connect(slotId);
   }
 
   /** The tile's mode button: the mode, then our socket for it. */

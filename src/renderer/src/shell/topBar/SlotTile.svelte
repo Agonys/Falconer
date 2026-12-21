@@ -23,6 +23,14 @@
   const own = $derived(ownConnections.statuses[slot.id]);
   const ownLatencyMs = $derived(own?.state === 'in-game' ? own.latencyMs : null);
 
+  /** The account's character the minimal button starts: the player's pick, else the top of the list. */
+  let pickedName = $state<string | null>(null);
+  const startName = $derived(
+    pickedName && slot.characterNames.includes(pickedName)
+      ? pickedName
+      : (slot.characterNames[0] ?? slot.rememberedName),
+  );
+
   const selectClass = 'flex min-w-0 flex-1 items-center gap-2 text-left';
   const portraitClass =
     'grid size-9 flex-none place-items-center rounded bg-surface-raised font-bold @max-[240px]/tile:hidden';
@@ -161,5 +169,29 @@
         <span class="text-ink-muted">{slot.isLoggedIn ? 'Not in game' : 'Not logged in'}</span>
       </span>
     </button>
+    {#if slot.isLoggedIn && startName}
+      {#if slot.characterNames.length > 1}
+        <select
+          class="max-w-28 min-w-0 flex-none truncate rounded-md border border-line-strong bg-surface py-1 text-xs text-ink-muted @max-[280px]/tile:hidden"
+          aria-label="Character for minimal mode"
+          title="The account's character minimal mode starts with"
+          value={startName}
+          onchange={(event) => (pickedName = event.currentTarget.value)}
+        >
+          {#each slot.characterNames as characterName (characterName)}
+            <option value={characterName}>{characterName}</option>
+          {/each}
+        </select>
+      {/if}
+      <button
+        type="button"
+        class="grid size-7 flex-none place-items-center rounded-md border border-line-strong text-ink-muted hover:text-ink"
+        title="Minimal mode with {startName}: our own connection, the game page never loads"
+        aria-label="Minimal mode"
+        onclick={() => ownConnections.startMinimal(slot.id, startName)}
+      >
+        <Feather size={15} aria-hidden="true" />
+      </button>
+    {/if}
   {/if}
 </div>

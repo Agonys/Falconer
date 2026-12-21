@@ -2,6 +2,8 @@
 export interface SiteAccount {
   /** The account's most recently played character, first in the site's character list. */
   lastPlayedName: string | null;
+  /** The account's characters in the site's order (most recently played first). */
+  characterNames: string[];
 }
 
 export interface GameViewAccount {

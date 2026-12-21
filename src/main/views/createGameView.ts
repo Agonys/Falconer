@@ -155,14 +155,18 @@ export function createGameView(
   webContents.once('destroyed', () => markLoaded());
   forwardShellKeys(webContents, events.onKey);
   keepSignInSaved(webContents.session, `slot ${slotId}`);
-  const site = createSiteAccess(webContents, `game view ${slotId}`);
+  let isInGame = false;
+  const site = createSiteAccess(webContents, `game view ${slotId}`, () => isInGame);
   const devTools = attachDevTools(webContents, `game view ${slotId}`);
   collectPageFiles(devTools, `game view ${slotId}`, events.libraryPathOf, events.keepLibraryFile);
   followCharacter(
     webContents,
     devTools,
     `game view ${slotId}`,
-    events.onCharacter,
+    (character) => {
+      isInGame = character !== null;
+      events.onCharacter(character);
+    },
     events.onHuntReturn,
   );
   followAccount(
@@ -175,6 +179,7 @@ export function createGameView(
     },
     `game view ${slotId}`,
     events.onAccount,
+    (characters) => site.rememberCharacters(characters),
   );
   const tweaks = runPageTweaks(webContents, `game view ${slotId}`, () => ({
     ...events.getTweaksState(),
