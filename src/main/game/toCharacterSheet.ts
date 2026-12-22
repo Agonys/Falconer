@@ -1,6 +1,13 @@
+import type { AccountChestState } from '@core/depot/AccountChestState';
+import {
+  CHEST_SLOT_COUNT,
+  chestExpansionPrice,
+  chestGoldCapacity,
+  chestSlotPrice,
+} from '@core/depot/accountChestPrices';
 import { findDispatchReach } from '@core/dispatch/dispatchMessages';
 import type { CarriedItem, SessionState } from '@core/session/SessionState';
-import type { CharacterSheet, SheetItem } from '@shared/views/CharacterSheet';
+import type { CharacterSheet, SheetChest, SheetItem } from '@shared/views/CharacterSheet';
 import { findMaterial } from '@shared/views/findMaterial';
 import { toSheetExpeditions } from './toSheetExpeditions';
 
@@ -45,10 +52,37 @@ function toSheetInventory(state: SessionState): CharacterSheet['inventory'] {
   };
 }
 
+function toSheetChest(chest: AccountChestState, state: ItemState): SheetChest {
+  const { gold, goldPhase, slots, piles, isBusy } = chest;
+  const phase = goldPhase + 1;
+  const price = chestExpansionPrice(phase);
+
+  return {
+    gold,
+    goldCapacity: chestGoldCapacity(goldPhase),
+    goldExpansion: price === null ? null : { phase, capacity: chestGoldCapacity(phase), price },
+    slotCount: slots,
+    totalSlotCount: CHEST_SLOT_COUNT,
+    nextSlotPrice: chestSlotPrice(slots + 1),
+    piles: piles.flatMap(({ id, item }) => {
+      const sheetItem = toSheetItem(item, state);
+
+      return sheetItem ? [{ id, item: sheetItem }] : [];
+    }),
+    isBusy,
+  };
+}
+
 function toSheetDepot(state: SessionState): CharacterSheet['depot'] {
   const { depot } = state;
 
-  return depot && { ...depot, slots: depot.slots?.map((item) => toSheetItem(item, state)) ?? null };
+  return (
+    depot && {
+      ...depot,
+      slots: depot.slots?.map((item) => toSheetItem(item, state)) ?? null,
+      chest: depot.chest && toSheetChest(depot.chest, state),
+    }
+  );
 }
 
 function toSheetDispatch(state: SessionState): CharacterSheet['dispatch'] {

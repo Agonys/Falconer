@@ -6,6 +6,7 @@ import { DISPATCH_DESTINATIONS } from '@shared/dispatchLoot/buildDispatchRows';
 import type { LootCodeEntry } from '@shared/lootCode/LootCodeEntry';
 import { MAX_LOOT_CODE_ENTRIES } from '@shared/lootCode/lootCodeFormat';
 import type { DispatchDestination, SellRules } from '@shared/views/DispatchLoot';
+import { isAccountChestRequest } from './isAccountChestRequest';
 import { isHuntActionRequest, isHuntAnswerRequest } from './isHuntEntryRequest';
 import { isItemClickRequest } from './isItemClickRequest';
 
@@ -28,6 +29,7 @@ interface GameViewHandlers {
   'game-views:depot-open': InvokeHandler<'game-views:depot-open'>;
   'game-views:depot-close': InvokeHandler<'game-views:depot-close'>;
   'game-views:depot-sort': InvokeHandler<'game-views:depot-sort'>;
+  'game-views:account-chest': InvokeHandler<'game-views:account-chest'>;
   'game-views:loot-take': InvokeHandler<'game-views:loot-take'>;
   'game-views:loot-mark-all': InvokeHandler<'game-views:loot-mark-all'>;
   'game-views:loot-import': InvokeHandler<'game-views:loot-import'>;
@@ -299,6 +301,14 @@ export function createGameViewHandlers(
       isValidRequest: isDepotSortRequest,
       handle: ({ slotId, categories }) => {
         ownConnections.sortDepot(slotId, categories);
+
+        return undefined;
+      },
+    },
+    'game-views:account-chest': {
+      isValidRequest: isAccountChestRequest,
+      handle: ({ slotId, action }) => {
+        ownConnections.clickAccountChest(slotId, action);
 
         return undefined;
       },

@@ -50,6 +50,25 @@ export interface SheetItem {
   lootDestination?: LootDestination;
 }
 
+export interface SheetChestPile {
+  id: string;
+  item: SheetItem;
+}
+
+export interface SheetChest {
+  gold: number;
+  goldCapacity: number;
+  /** The next capacity and what it costs; null: the last one is had. */
+  goldExpansion: { phase: number; capacity: number; price: number } | null;
+  /** The slots opened, of `totalSlotCount`. */
+  slotCount: number;
+  totalSlotCount: number;
+  /** What the next slot costs; null: all are open. */
+  nextSlotPrice: number | null;
+  piles: SheetChestPile[];
+  isBusy: boolean;
+}
+
 export interface SheetMonster {
   /** Its bestiary species (`cobraScout`). */
   id: string;
@@ -106,6 +125,8 @@ export interface CharacterSheet {
     sortCategories: string[];
     /** When the next sort may go (ms since 1970); null: now. */
     sortReadyAt: number | null;
+    /** null until its tab was opened and the game answered. */
+    chest: SheetChest | null;
   } | null;
   /** The items an imbuement takes (`imbuement-materials`), for items not carried too. */
   imbuementMaterialIds: number[];

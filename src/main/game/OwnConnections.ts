@@ -1,5 +1,7 @@
 import { type GameSocket, OwnSocket } from '@core/connection/OwnSocket';
 import { TwitchWatching } from '@core/connection/TwitchWatching';
+import type { AccountChestAction } from '@core/depot/AccountChestAction';
+import { createAccountChestMessage } from '@core/depot/createAccountChestMessage';
 import { createDepotState } from '@core/depot/DepotState';
 import {
   createDepotOpenMessage,
@@ -322,6 +324,17 @@ export class OwnConnections {
 
     state.depot = { ...state.depot, sortReadyAt: Date.now() + DEPOT_SORT_COOLDOWN_MS };
     this.followSheet(connection, state);
+  }
+
+  /** The player's click in the depot's Account chest tab: at most one `account-chest`. */
+  clickAccountChest(slotId: string, action: AccountChestAction): void {
+    const state = this.connections.get(slotId)?.session?.snapshot;
+    if (!state?.depot) return;
+
+    const containers = state.inventory;
+    const message = createAccountChestMessage(state.depot.chest, containers, action);
+    if (message) this.sendClick(slotId, message);
+    else Logger.info(`${slotId}: ${action.type} not sent, the chest isn't as it was clicked`);
   }
 
   /** The player's click on a "Take" box or "Take all / none": one `set-auto-loot`. */

@@ -126,8 +126,13 @@ laid out as the game's depot, read from its code and checked against recordings 
 - Main keeps whether it is open (`SessionState.depot`), so it is still there after a visit to
   another screen; a `depot-update` for a closed one is ignored. Leaving the city or the socket
   closes it.
-- The Storage grid, a search (by name, over the depot, satchel and backpack; empty cells are
-  hidden while it filters), and the satchel and backpack beside it (below it in a narrow pane).
+- Two tabs, Storage and Account chest (below), and the satchel and backpack beside them (below
+  them in a narrow pane).
+- Storage has the category filters (All, then the sort's categories with their icons), a search
+  (by name) and its grid. Filter and search are ours alone (nothing sent), work over the depot,
+  satchel and backpack together, and hide empty cells while on. What is in which category is the
+  game's rule: by `slot`, potions and ammunition also by its lists of ids (`matchesCategory`),
+  creature products by `market-items`.
 - Drags and the item's menu are the equipment's (`ItemBoard.svelte`), with the game's differences:
   a place in the depot is sent with the `uid` of what lies there, a stack dragged within the depot
   goes whole without asking.
@@ -140,7 +145,30 @@ laid out as the game's depot, read from its code and checked against recordings 
 - "Sort" opens the category order, as the game's: dragged, or moved with up and down buttons,
   each with the game's icon (`shared/views/depotSortCategories`). "Apply" sends one
   `sort-depot { categories }`, then waits a minute, as the game's does.
-- **Not built:** the Account chest tab, the category filters, the game's "n/limit" of kinds.
+- **Not built:** the game's "n/limit" of kinds.
+
+**Account chest** (the depot window's second tab, `depot/AccountChest.svelte`), shared by the
+account's characters; from the game's code and recordings (2026-12-13 and 22). It is reached
+through the depot, so in the city only.
+
+- A click on the tab sends one `account-chest { op: "open" }`; the server answers
+  `account-chest-update` (gold, `goldPhase`, the opened `slots`, `piles { id, item }`, `busy`),
+  and again around each change. While `busy` nothing else is sent. A pile is named by its `id`:
+  its item's `uid` changes with every update.
+- 40 slots, the first 4 free. Gold capacity, slot prices and expansion prices are no message's:
+  they are the game's formulas (`core/depot/accountChestPrices`). The server decides what may go
+  in; the game's window refuses nothing itself.
+- Every message is `account-chest` with an `op`: `deposit-item { from, count? }` (a click on a
+  backpack or satchel item, or a drop on the chest), `withdraw-item { pileId, count?, to? }` (a
+  click on a pile, or a drop on a bag, which is `to`), `deposit-gold` and `withdraw-gold
+  { amount }`, `unlock-slot { slot }`, `unlock-gold { phase }`. `count` only for a part.
+- A stack asks how many, Ctrl moves it whole, as in Storage. Gold is typed and unlocks are
+  confirmed in a window of ours; nothing is spent by a key press. Main looks again before
+  sending (`core/depot/createAccountChestMessage`).
+- Differences from Storage: the server picks the place inside the chest, so piles aren't moved
+  among themselves; worn items don't go in; a pile has no right-click menu, as in the game; the
+  filters and search aren't there, and the bags beside it show everything.
+- The bags' menu stays as on Storage: "Store" puts the item in the depot, as the game's does.
 
 Item tooltips say "Imbuement material" (`imbuement-materials`) or, else, "Creature product"
 (`market-items`, category 24), as the game's do. Its "Addon material" (a list in its code) isn't

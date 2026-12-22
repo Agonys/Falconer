@@ -37,7 +37,8 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `connection/`: `OwnSocket` (minimal mode's socket), `TwitchWatching`.
 - `map/`: `WorldMap`, `readFloorChanges` (minimal mode's Map screen).
 - `dispatch/`: `DispatchState`, `dispatchMessages` (minimal mode's "Dispatch loot").
-- `depot/`: `DepotState`, `depotMessages` (opening and sorting minimal mode's depot).
+- `depot/`: `DepotState`, `depotMessages` (opening and sorting minimal mode's depot),
+  `AccountChestState`, `createAccountChestMessage`, `accountChestPrices` (its Account chest).
 - `inventory/`: `ItemClick`, `createItemMessage` (what a click in an item's menu sends),
   `createMoveMessage` (what a drop sends), `createDepotTransferMessage` ("Store" and "Withdraw"),
   `findItem`, `toMessagePlace`, `ItemContainers`.
@@ -107,7 +108,7 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
 - `shell/`: `topBar/` (tiles, update badge, layout picker), `rail/` (rail, party panel), `panes/`,
   `notices/` (minimal mode's cards at the top right)
   ([layout.md](layout.md)).
-- `screens/`: what a pane shows (`character/` with its windows, `ItemBoard` (the cells items are dragged and right-clicked in), an item's menu in `itemMenu/`, dragging in `itemDrag/`, the depot window in `depot/`, Hunt in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,
+- `screens/`: what a pane shows (`character/` with its windows, `ItemBoard` (the cells items are dragged and right-clicked in), an item's menu in `itemMenu/`, dragging in `itemDrag/`, the depot window in `depot/` (with `AccountChest`, its second tab), Hunt in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,
   `analysis/`, `detail/` and `loot/`, `map/`, `prey/`, `insight/` with `overview/` (party panel, cards, their models), placeholders, the loading panel in `loading/`).
 - `overlay/`: `Overlay.svelte`, `SettingsDialog` and `settings/` pages, `ArrangeCovers`,
   `ExitDialog`.

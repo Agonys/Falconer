@@ -1,5 +1,4 @@
-import type { ItemPlace } from '@shared/views/ItemClick';
-import { readPlace } from './cellPlace';
+import { type CellPlace, readPlace } from './cellPlace';
 
 /** A press that moves less is a click. */
 const DRAG_START_PX = 5;
@@ -9,7 +8,7 @@ interface Point {
   y: number;
 }
 
-function findPlace(root: HTMLElement, element: Element | null): ItemPlace | null {
+function findPlace(root: HTMLElement, element: Element | null): CellPlace | null {
   const cell = element?.closest<HTMLElement>('[data-item-place]');
 
   // Another character's items may be beside these.
@@ -22,13 +21,13 @@ function findPlace(root: HTMLElement, element: Element | null): ItemPlace | null
  */
 export class ItemDrag {
   /** Where the held item was taken; null: nothing is held. */
-  from = $state.raw<ItemPlace | null>(null);
+  from = $state.raw<CellPlace | null>(null);
   /** The pointer, in the window. */
   point = $state.raw<Point>({ x: 0, y: 0 });
   /** The cell under the pointer. */
-  over = $state.raw<ItemPlace | null>(null);
+  over = $state.raw<CellPlace | null>(null);
 
-  private pressed: { place: ItemPlace; at: Point } | null = null;
+  private pressed: { place: CellPlace; at: Point } | null = null;
 
   press(event: PointerEvent & { currentTarget: HTMLElement }): void {
     this.cancel();
@@ -41,7 +40,7 @@ export class ItemDrag {
   /** `canTake`: there is an item to hold at that place. */
   move(
     event: PointerEvent & { currentTarget: HTMLElement },
-    canTake: (place: ItemPlace) => boolean,
+    canTake: (place: CellPlace) => boolean,
   ): void {
     if (!this.pressed) return;
     // Let go where we weren't told.
@@ -66,7 +65,7 @@ export class ItemDrag {
   }
 
   /** Where the item was let go; null when nothing was held or it is over no cell. */
-  release(event: PointerEvent & { currentTarget: HTMLElement }): ItemPlace | null {
+  release(event: PointerEvent & { currentTarget: HTMLElement }): CellPlace | null {
     if (this.from) this.track(event.currentTarget, event);
     const place = this.from && this.over;
     this.cancel();

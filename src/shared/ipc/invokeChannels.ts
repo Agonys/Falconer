@@ -6,6 +6,7 @@ import type { NotificationEventId, SoundChoice } from '@shared/settings/notifica
 import type { RestartSettings } from '@shared/settings/restartSettings';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
+import type { AccountChestAction } from '@shared/views/AccountChestAction';
 import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
 import type { DispatchDestination, SellRules } from '@shared/views/DispatchLoot';
@@ -130,6 +131,11 @@ export interface InvokeChannels {
   /** One `sort-depot`: only on the player's click on "Apply". */
   'game-views:depot-sort': {
     request: { slotId: string; categories: string[] };
+    response: undefined;
+  };
+  /** At most one `account-chest`: only on the player's click in the depot's Account chest tab. */
+  'game-views:account-chest': {
+    request: { slotId: string; action: AccountChestAction };
     response: undefined;
   };
   /** One `set-auto-loot`: only on the player's click on a "Take" box or "Take all / none". */
