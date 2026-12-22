@@ -8,8 +8,10 @@ Short workers and a thin orchestrator keep every context small.
 ## Roles
 
 - **Orchestrator**: one thread a day, on Sonnet at medium. Reads the board and the docs, writes
-  briefs, starts workers (at most two at once), tells the user what is ready. Doesn't
-  implement, except a trivial edit that costs less than a worker's start.
+  briefs, starts workers (at most two at once), tells the user what is ready. **Never changes
+  code** (`src/`, `tests/`, `scripts/`, build or config files), not even a one-line fix: every code
+  change goes to a worker, however cheap it looks. It may edit docs and skills itself when that
+  costs less than a worker's start.
 - **Worker**: one task, one branch. Investigates, changes, tests, commits on its branch, reports.
 - **User**: reviews every change, tests in the game, decides what is done, merges.
 
