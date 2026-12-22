@@ -10,6 +10,8 @@ import {
   createSellRulesMessage,
   type LootImportEntry,
 } from '@core/dispatch/dispatchMessages';
+import { createItemMessage } from '@core/inventory/createItemMessage';
+import type { ItemAction, ItemTarget } from '@core/inventory/ItemClick';
 import { readFloorChanges } from '@core/map/readFloorChanges';
 import { WorldMap } from '@core/map/WorldMap';
 import { extractProtocolCached } from '@core/protocol/extractProtocolCached';
@@ -248,6 +250,17 @@ export class OwnConnections {
   /** The player's click on a dispatch mark: one `quick-sell-configure`. */
   markForDispatch(slotId: string, itemId: number, destination: DispatchDestination | null): void {
     this.sendClick(slotId, createMarkMessage(itemId, destination));
+  }
+
+  /**
+   * The player's click in an item's menu: at most one message, none when the item isn't there any
+   * more. The server answers with what changed: nothing to keep here.
+   */
+  clickItem(slotId: string, target: ItemTarget, action: ItemAction): void {
+    const inventory = this.connections.get(slotId)?.session?.snapshot.inventory;
+    const message = inventory && createItemMessage(inventory, target, action);
+    if (message) this.sendClick(slotId, message);
+    else Logger.info(`${slotId}: ${action.type} not sent, the item isn't as it was clicked`);
   }
 
   /** The player's click on a "Take" box or "Take all / none": one `set-auto-loot`. */

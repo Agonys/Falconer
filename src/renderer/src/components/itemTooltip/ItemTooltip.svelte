@@ -27,6 +27,8 @@
     /** The hovered button's classes. */
     class: string;
     style?: string;
+    /** A right click (or the menu key), where it was. */
+    onMenu?: (point: { x: number; y: number }) => void;
     children: Snippet;
   }
 
@@ -41,6 +43,7 @@
     max = null,
     class: buttonClass,
     style,
+    onMenu,
     children,
   }: Props = $props();
 
@@ -74,6 +77,17 @@
   function hide(): void {
     tooltip?.hidePopover();
   }
+
+  function openMenu(event: MouseEvent): void {
+    if (!onMenu) return;
+
+    event.preventDefault();
+    hide();
+    // The menu key has no pointer to go by.
+    const { left, bottom } = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const isPointer = event.detail !== 0 || event.button === 2;
+    onMenu(isPointer ? { x: event.clientX, y: event.clientY } : { x: left, y: bottom });
+  }
 </script>
 
 <button
@@ -86,6 +100,7 @@
   onpointerleave={hide}
   onfocus={show}
   onblur={hide}
+  oncontextmenu={openMenu}
 >
   {@render children()}
 </button>

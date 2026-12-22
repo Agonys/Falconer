@@ -100,12 +100,12 @@ describe('the inventory', () => {
     });
   });
 
-  it('tells each item with its prices', () => {
+  it('tells each item with its prices, a worn one by its kind and not its worn look', () => {
     const { session, send } = startSession();
     send(inventory);
-    send({ type: 'item-values', npc: [[101, 900]], auction: [] });
+    send({ type: 'item-values', npc: [[100, 900]], auction: [] });
 
-    send({ type: 'analyzer-values', entries: [{ itemId: 101, mode: 'custom', value: 5 }] });
+    send({ type: 'analyzer-values', entries: [{ itemId: 100, mode: 'custom', value: 5 }] });
 
     const sheet = toCharacterSheet(session.snapshot, null);
     expect(sheet?.inventory?.equipment.weapon).toMatchObject({

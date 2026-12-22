@@ -19,6 +19,7 @@ function imbuement(slot: number, remainingMs: number): SheetImbuement {
 
 function item(imbuementSlots: number, imbuements?: SheetImbuement[]): SheetItem {
   return {
+    kindId: 1,
     itemId: 1,
     count: 1,
     stats: { name: 'thing', imbuementSlots } as SheetItem['stats'],

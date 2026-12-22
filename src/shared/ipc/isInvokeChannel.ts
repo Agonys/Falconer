@@ -15,6 +15,7 @@ const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
   'game-views:prey-pick': true,
   'game-views:prey-reroll': true,
   'game-views:dispatch-mark': true,
+  'game-views:item-click': true,
   'game-views:loot-take': true,
   'game-views:loot-mark-all': true,
   'game-views:loot-import': true,

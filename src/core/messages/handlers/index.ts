@@ -3,7 +3,13 @@ import { bestiaryProgress, monsterAppear } from './bestiary';
 import { creatureAppear } from './creatureAppear';
 import { creatureOutfit } from './creatureOutfit';
 import { cyclopediaCatalog } from './cyclopediaCatalog';
-import { autoLootUpdate, huntQuickSellState, huntSellRules, quickSellUpdate } from './dispatchLoot';
+import {
+  autoLootUpdate,
+  huntQuickSellState,
+  huntSellRules,
+  lootDestinations,
+  quickSellUpdate,
+} from './dispatchLoot';
 import { ammoRules, inventoryDelta, playerInventory } from './equipment';
 import { guildExpeditions, guildInfo } from './guild';
 import { huntCatalog } from './huntCatalog';
@@ -66,4 +72,5 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   huntSellRules,
   imbuementMaterials,
   marketItems,
+  lootDestinations,
 ];

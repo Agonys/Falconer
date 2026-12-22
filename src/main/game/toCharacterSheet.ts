@@ -6,20 +6,26 @@ import { toSheetExpeditions } from './toSheetExpeditions';
 
 type ItemState = Pick<
   SessionState,
-  'itemValues' | 'analyzerValues' | 'imbuementMaterialIds' | 'creatureProductIds'
+  | 'itemValues'
+  | 'analyzerValues'
+  | 'lootDestinations'
+  | 'imbuementMaterialIds'
+  | 'creatureProductIds'
 >;
 
 function toSheetItem(item: CarriedItem | null, state: ItemState): SheetItem | null {
   if (!item) return null;
 
+  const { kindId } = item;
   const { npc, auction } = state.itemValues;
 
   return {
     ...item,
-    npcValue: npc[item.itemId],
-    auctionValue: auction[item.itemId],
-    analyzerValue: state.analyzerValues[item.itemId],
-    material: findMaterial(item.itemId, state),
+    npcValue: npc[kindId],
+    auctionValue: auction[kindId],
+    analyzerValue: state.analyzerValues[kindId],
+    lootDestination: state.lootDestinations[kindId],
+    material: findMaterial(kindId, state),
   };
 }
 

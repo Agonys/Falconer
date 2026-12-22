@@ -5,6 +5,7 @@ import type { AnalyzerChoice } from '@shared/lootColors/pickItemValue';
 import type { ItemStats } from './Cyclopedia';
 import type { DispatchView } from './DispatchLoot';
 import type { GuildExpeditionsView } from './Expeditions';
+import type { LootDestination } from './ItemClick';
 
 export interface SheetImbuement {
   slot: number;
@@ -17,6 +18,10 @@ export interface SheetImbuement {
 }
 
 export interface SheetItem {
+  /** This very item or stack, wherever it moves; absent: not said. */
+  uid?: number;
+  /** Its kind in every list and message; `itemId` differs while some rings and boots are worn. */
+  kindId: number;
   itemId: number;
   count: number;
   /** What it does, as the game said of this one. */
@@ -30,6 +35,8 @@ export interface SheetItem {
   isSellLocked?: true;
   isBound?: true;
   isImbued?: true;
+  /** It has an equipment slot. */
+  isEquippable?: true;
   /** What the game's tooltip calls it; absent: neither. */
   material?: 'imbuement' | 'creature';
   /** The NPCs' and the market's price of one; absent: not said. */
@@ -37,6 +44,8 @@ export interface SheetItem {
   auctionValue?: number;
   /** The player's menu → Analyzer value for it; absent: never set. */
   analyzerValue?: AnalyzerChoice;
+  /** Where hunts put it; absent: the backpack. */
+  lootDestination?: LootDestination;
 }
 
 export interface SheetMonster {

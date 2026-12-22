@@ -38,6 +38,10 @@ export interface Imbuement {
 }
 
 export interface CarriedItem {
+  /** This very item or stack, wherever it moves; absent: not said. */
+  uid?: number;
+  /** Its kind in every list and message; `itemId` differs while some rings and boots are worn. */
+  kindId: number;
   /** An equipment slot's is its look while worn. */
   itemId: number;
   count: number;
@@ -53,6 +57,8 @@ export interface CarriedItem {
   isSellLocked?: true;
   isBound?: true;
   isImbued?: true;
+  /** It has an equipment slot. */
+  isEquippable?: true;
 }
 
 /** What the player carries, item by item (`player-inventory`, `inventory-delta`). */
@@ -274,6 +280,8 @@ export interface SessionState {
   itemValues: ItemValues;
   /** The player's own choices of price, by item id (`analyzer-values`). */
   analyzerValues: Record<number, AnalyzerValue>;
+  /** Where hunts put an item, by item id (`loot-destinations`); absent: the backpack. */
+  lootDestinations: Record<number, 'backpack' | 'satchel'>;
   /** The current or last hunt; null until the game started one. */
   hunt: HuntTally | null;
   /** null: not in a party. */
@@ -498,6 +506,7 @@ export function createSessionState(): SessionState {
     outfit: null,
     itemValues: { npc: {}, auction: {} },
     analyzerValues: {},
+    lootDestinations: {},
     hunt: null,
     party: null,
     scenarioId: null,

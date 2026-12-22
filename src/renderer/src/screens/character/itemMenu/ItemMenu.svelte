@@ -1,0 +1,195 @@
+<script lang="ts">
+  import DestinationButtons from '@renderer/components/DestinationButtons.svelte';
+  import { dispatchLoot } from '@renderer/stores/dispatchLoot.svelte';
+  import type { CharacterSheet, SheetItem } from '@shared/views/CharacterSheet';
+  import type { DispatchDestination } from '@shared/views/DispatchLoot';
+  import type { ItemAction, ItemTarget } from '@shared/views/ItemClick';
+  import { untrack } from 'svelte';
+  import AnalyzerValue from './AnalyzerValue.svelte';
+  import ChoiceButtons from './ChoiceButtons.svelte';
+  import DestroyItem from './DestroyItem.svelte';
+  import { describeItemMenu } from './describeItemMenu';
+  import { placeMenu } from './placeMenu';
+  import SwitchRow from './SwitchRow.svelte';
+  import { sendItemClick } from './sendItemClick';
+
+  interface Props {
+    slotId: string;
+    inventory: NonNullable<CharacterSheet['inventory']>;
+    dispatch: CharacterSheet['dispatch'];
+    item: SheetItem;
+    target: ItemTarget;
+    /** Where it was asked for, in the window. */
+    point: { x: number; y: number };
+    onClose: () => void;
+  }
+
+  let { slotId, inventory, dispatch, item, target, point, onClose }: Props = $props();
+
+  const LOOT_DESTINATIONS = [
+    { id: 'backpack', label: 'Backpack', hint: 'Hunts put it in the backpack' },
+    { id: 'satchel', label: 'Satchel', hint: 'Hunts put it in the satchel' },
+  ] as const;
+
+  const offer = $derived(describeItemMenu(inventory, item, target.place));
+  const isMarked = $derived(dispatch.markedItemIds?.includes(item.kindId) ?? false);
+  const marked = $derived(isMarked ? (dispatch.routes[item.kindId] ?? 'sell') : null);
+
+  function whyNotDispatch(destination: DispatchDestination): string | null {
+    if (dispatch.markedItemIds === null) return "The game hasn't said what's marked yet";
+    if (destination === 'sell' && item.npcValue === undefined) return 'The shop does not buy this';
+    if (destination === 'guild' && !dispatch.guildItemIds.includes(item.kindId))
+      return 'The guild bank takes creature products only';
+
+    return null;
+  }
+
+  function act(action: ItemAction): void {
+    sendItemClick({ slotId, target: $state.snapshot(target), action });
+    if (action.type === 'equip' || action.type === 'destroy') onClose();
+  }
+
+  let menu = $state<HTMLDivElement>();
+  let width = $state(0);
+  let height = $state(0);
+  let bounds = $state({ top: 0, left: 0, right: 0, bottom: 0 });
+  const place = $derived(placeMenu(point, { width, height }, bounds));
+
+  /** What had the focus: the item. */
+  let cell: Element | null = null;
+
+  /** In the top layer, so no window or pane clips it; within the pane, whose neighbours may be
+      game views, drawn over the page. */
+  function show(backdrop: HTMLDivElement): void {
+    untrack(() => open(backdrop));
+  }
+
+  function open(backdrop: HTMLDivElement): void {
+    const pane = backdrop.closest('[data-screen-scroll]') ?? document.documentElement;
+    bounds = pane.getBoundingClientRect();
+    backdrop.showPopover();
+    // Known before it is first drawn: it doesn't show at one place and jump to another.
+    width = menu?.offsetWidth ?? 0;
+    height = menu?.offsetHeight ?? 0;
+    cell = document.activeElement;
+    menu?.focus({ preventScroll: true });
+  }
+
+  function closeByKey(event: KeyboardEvent): void {
+    if (event.key !== 'Escape') return;
+
+    onClose();
+    // The keyboard goes on from the item.
+    if (cell instanceof HTMLElement) cell.focus({ preventScroll: true });
+  }
+
+  function isOnBackdrop(event: Event): boolean {
+    return event.target === event.currentTarget;
+  }
+
+  /** A press that starts in the menu (selecting the price typed) and ends outside isn't a close. */
+  let pressStartedOnBackdrop = false;
+
+  function press(event: PointerEvent): void {
+    pressStartedOnBackdrop = isOnBackdrop(event);
+    // Gone before the right click is worked out: it can open another item's menu.
+    if (pressStartedOnBackdrop && event.button === 2) onClose();
+  }
+
+  const ROW_CLASSES = 'flex items-center justify-between gap-2';
+</script>
+
+<!-- A press on a game view beside this pane isn't seen here: the window loses the focus. -->
+<svelte:window
+  onkeydown={closeByKey}
+  onblur={onClose}
+  onresize={onClose}
+/>
+
+<!-- Covers the window: the click that closes the menu presses nothing else. -->
+<!-- biome-ignore lint/a11y/noStaticElementInteractions: A mouse shortcut: Escape is the keyboard's way to close. -->
+<div
+  {@attach show}
+  popover="manual"
+  role="presentation"
+  class="fixed inset-0 m-0 size-full max-h-none max-w-none border-0 bg-transparent p-0 text-xs text-ink"
+  onpointerdown={press}
+  onclick={(event) => {
+    if (pressStartedOnBackdrop && isOnBackdrop(event)) onClose();
+  }}
+  oncontextmenu={(event) => event.preventDefault()}
+>
+  <div
+    bind:this={menu}
+    bind:offsetWidth={width}
+    bind:offsetHeight={height}
+    role="dialog"
+    aria-label={item.stats.name}
+    tabindex="-1"
+    class="absolute flex w-66 max-w-full flex-col gap-1.5 overflow-auto rounded-lg border border-line-strong bg-surface-raised p-2.5 shadow-lg outline-none"
+    style:top="{place.top}px"
+    style:left="{place.left}px"
+    style:max-height="{bounds.bottom - bounds.top}px"
+  >
+    <h5 class="text-sm font-semibold wrap-break-word first-letter:uppercase">{item.stats.name}</h5>
+
+    {#if offer.equipLabel}
+      <button
+        type="button"
+        class="min-h-7 rounded border border-line-strong px-2 hover:border-focus"
+        onclick={() => act({ type: 'equip' })}
+      >
+        {offer.equipLabel}
+      </button>
+    {/if}
+    {#if offer.canLock}
+      <SwitchRow
+        label="Lock sell"
+        hint="This one is never sold"
+        isOn={item.isSellLocked === true}
+        onSwitch={(isLocked) => act({ type: 'lock-sell', isLocked })}
+      />
+    {/if}
+
+    <section
+      class="flex flex-col gap-1.5 border-t border-line pt-1.5"
+      aria-label="Every item of this kind"
+    >
+      <p class="text-[11px] text-ink-muted">Every item of this kind</p>
+      {#if !offer.isCoin}
+        <SwitchRow
+          label="Auto loot"
+          hint={dispatch.disabledLootIds
+            ? 'Picked up while hunting'
+            : "The game hasn't said what's picked up yet"}
+          isOn={dispatch.disabledLootIds !== null &&
+            !dispatch.disabledLootIds.includes(item.kindId)}
+          isDisabled={dispatch.disabledLootIds === null}
+          onSwitch={(isTaken) => dispatchLoot.take(slotId, [item.kindId], isTaken)}
+        />
+        <div class={ROW_CLASSES}>
+          Loot goes to
+          <ChoiceButtons
+            label="Loot goes to"
+            choices={LOOT_DESTINATIONS}
+            active={item.lootDestination ?? 'backpack'}
+            onChoose={(destination) => act({ type: 'loot-destination', destination })}
+          />
+        </div>
+        <div class={ROW_CLASSES}>
+          Dispatch to
+          <DestinationButtons
+            active={marked}
+            whyNot={whyNotDispatch}
+            onChoose={(destination) => dispatchLoot.mark(slotId, item.kindId, destination)}
+          />
+        </div>
+      {/if}
+      <AnalyzerValue itemName={item.stats.name} choice={item.analyzerValue} onAction={act} />
+    </section>
+
+    <section class="flex flex-col gap-1 border-t border-line pt-1.5" aria-label="Destroy">
+      <DestroyItem {item} wholeKind={offer.wholeKind} onAction={act} />
+    </section>
+  </div>
+</div>

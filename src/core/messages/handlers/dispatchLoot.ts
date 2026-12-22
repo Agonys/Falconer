@@ -1,4 +1,5 @@
 import { defineHandler } from '@core/messages/defineHandler';
+import type { SessionState } from '@core/session/SessionState';
 import { isFiniteNumber, isRecord } from '@core/utils/validators';
 
 function areNumbers(value: unknown): value is number[] {
@@ -17,6 +18,20 @@ export const autoLootUpdate = defineHandler('auto-loot-update', (message, state)
   if (!areNumbers(disabledItemIds)) return;
 
   state.dispatch = { ...state.dispatch, disabledLootIds: disabledItemIds };
+});
+
+/** `loot-destinations`: the player's choices, all of them: `{ entries: [{ itemId, destination }] }`. */
+export const lootDestinations = defineHandler('loot-destinations', (message, state) => {
+  if (!Array.isArray(message.entries)) return;
+
+  const destinations: SessionState['lootDestinations'] = {};
+  for (const entry of message.entries) {
+    if (!isRecord(entry) || !isFiniteNumber(entry.itemId)) continue;
+
+    const { itemId, destination } = entry;
+    if (destination === 'backpack' || destination === 'satchel') destinations[itemId] = destination;
+  }
+  state.lootDestinations = destinations;
 });
 
 /** `quick-sell-update`: the marked items, and where those not sold go. */

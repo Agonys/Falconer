@@ -12,9 +12,11 @@
     item: SheetItem | null;
     /** What an empty cell is for (`helmet`), said on hover. */
     emptyLabel?: string;
+    /** A right click on the item; absent: it has no menu here. */
+    onMenu?: (item: SheetItem, point: { x: number; y: number }) => void;
   }
 
-  let { item, emptyLabel }: Props = $props();
+  let { item, emptyLabel, onMenu }: Props = $props();
 
   /** Settings → Loot's colour for what it's worth; null: none. */
   const lootColor = $derived(item ? findItemLootColor(item, lootColors.settings) : null);
@@ -36,6 +38,7 @@
     style={lootColor
       ? `border-color: ${lootColor}; box-shadow: ${getLootColorShadow(lootColor)}`
       : undefined}
+    onMenu={onMenu && ((point) => onMenu(item, point))}
   >
     <GameIcon src={itemIconUrl(item.itemId)} fallback={Package} size={32} />
     {#if item.tier}

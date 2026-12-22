@@ -11,6 +11,7 @@ import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
 import type { DispatchDestination, SellRules } from '@shared/views/DispatchLoot';
 import type { GameViewPlacement } from '@shared/views/GameViewPlacement';
 import type { HuntSummary } from '@shared/views/HuntSummary';
+import type { ItemClickRequest } from '@shared/views/ItemClick';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
 import type { PreyView } from '@shared/views/Prey';
 import type { SlotMap } from '@shared/views/SlotMap';
@@ -104,6 +105,8 @@ export interface InvokeChannels {
     request: { slotId: string; itemId: number; destination: DispatchDestination | null };
     response: undefined;
   };
+  /** At most one message: only on the player's click in an item's menu. */
+  'game-views:item-click': { request: ItemClickRequest; response: undefined };
   /** One `set-auto-loot`: only on the player's click on a "Take" box or "Take all / none". */
   'game-views:loot-take': {
     request: { slotId: string; itemIds: number[]; isTaken: boolean };

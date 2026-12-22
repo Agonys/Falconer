@@ -2,8 +2,12 @@
   import { characterSheets } from '@renderer/stores/characterSheets.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
+  import type { SheetItem } from '@shared/views/CharacterSheet';
+  import type { ItemPlace, ItemTarget } from '@shared/views/ItemClick';
   import DispatchButton from './DispatchButton.svelte';
   import ItemCell from './ItemCell.svelte';
+  import { findTarget } from './itemMenu/describeItemMenu';
+  import ItemMenu from './itemMenu/ItemMenu.svelte';
 
   interface Props {
     character: Character;
@@ -39,11 +43,23 @@
   const bags = $derived(
     inventory
       ? [
-          { title: 'Satchel', items: inventory.satchel },
-          { title: 'Backpack', items: inventory.backpack },
+          { title: 'Satchel', container: 'satchel' as const, items: inventory.satchel },
+          { title: 'Backpack', container: 'backpack' as const, items: inventory.backpack },
         ]
       : [],
   );
+
+  let menu = $state<{ target: ItemTarget; point: { x: number; y: number } } | null>(null);
+  const menuItem = $derived(menu && inventory ? findTarget(inventory, menu.target) : null);
+
+  // Closed for good once the item isn't there: back at its place, it must not open by itself.
+  $effect(() => {
+    if (menu && !menuItem) menu = null;
+  });
+
+  function openMenu(place: ItemPlace, item: SheetItem, point: { x: number; y: number }): void {
+    if (item.uid !== undefined) menu = { target: { place, uid: item.uid }, point };
+  }
 </script>
 
 {#if inventory}
@@ -53,7 +69,11 @@
         {#each GEAR_COLUMNS as { slots, offset } (slots[0])}
           <div class="flex flex-col gap-1 {offset}">
             {#each slots as slot (slot)}
-              <ItemCell item={inventory.equipment[slot] ?? null} emptyLabel={slot} />
+              <ItemCell
+                item={inventory.equipment[slot] ?? null}
+                emptyLabel={slot}
+                onMenu={(item, point) => openMenu({ container: 'equipment', slot }, item, point)}
+              />
             {/each}
           </div>
         {/each}
@@ -76,19 +96,37 @@
       {#if sheet}
         <div><DispatchButton characterId={character.id} view={sheet.dispatch} /></div>
       {/if}
-      {#each bags as { title, items } (title)}
+      {#each bags as { title, container, items } (title)}
         <fieldset class="flex min-w-0 flex-col gap-1" aria-label={title}>
           <h5 class="text-xs font-semibold">{title}</h5>
           <div class="grid grid-cols-[repeat(auto-fill,2.5rem)] gap-1">
             <!-- A slot is its place: the cells are keyed by it. -->
             {#each items as item, index (index)}
-              <ItemCell {item} />
+              <ItemCell
+                {item}
+                onMenu={(clicked, point) => openMenu({ container, index }, clicked, point)}
+              />
             {/each}
           </div>
         </fieldset>
       {/each}
     </div>
   </div>
+
+  {#if slotId && sheet && menu && menuItem}
+    <!-- Another item's menu starts anew: nothing asked or typed for the last one stays. -->
+    {#key menu}
+      <ItemMenu
+        {slotId}
+        {inventory}
+        dispatch={sheet.dispatch}
+        item={menuItem}
+        target={menu.target}
+        point={menu.point}
+        onClose={() => (menu = null)}
+      />
+    {/key}
+  {/if}
 {:else}
   <p class="text-xs text-ink-muted">The game hasn't said what's carried yet.</p>
 {/if}

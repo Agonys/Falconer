@@ -37,6 +37,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `connection/`: `OwnSocket` (minimal mode's socket), `TwitchWatching`.
 - `map/`: `WorldMap`, `readFloorChanges` (minimal mode's Map screen).
 - `dispatch/`: `DispatchState`, `dispatchMessages` (minimal mode's "Dispatch loot").
+- `inventory/`: `ItemClick`, `createItemMessage` (what a click in an item's menu sends).
 - `prey/`: `readPrey` (`prey-state`), `rebasePrey`, `isHunting` (minimal mode's Prey screen).
 - `guild/`: `readExpeditionFamilies` (which monsters each expedition counts, from the site's
   scripts).
@@ -89,7 +90,7 @@ game views (`falconerGame.saveWindowSpot`, `showPortrait`); `keepTwitchPlaying.t
 
 `ipc/` (channel contract, `FalconerApi`, allowlists), `logging/`, `workspace/` (tracked monsters, layout and slot
 ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readShellShortcut`,
-`GameViewCharacter`, `CharacterSheet`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`), `sounds/`,
+`GameViewCharacter`, `CharacterSheet`, `ItemClick`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`), `sounds/`,
 `twitch/`, `lootColors/` (`pickItemValue`, `getLootColorShadow`),
 `dispatchLoot/` (which items can go where, totals, the hunt's loot preset rows),
 `lootCode/` (the game's loot code: `encodeLootCode`, `decodeLootCode`).
@@ -100,7 +101,7 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
 
 - `shell/`: `topBar/` (tiles, update badge, layout picker), `rail/` (rail, party panel), `panes/`
   ([layout.md](layout.md)).
-- `screens/`: what a pane shows (`character/` with its windows, Hunt in `hunt/`: `HuntScreen`, `HuntToolbar` and `HuntSwitch` with `list/`,
+- `screens/`: what a pane shows (`character/` with its windows and an item's menu in `itemMenu/`, Hunt in `hunt/`: `HuntScreen`, `HuntToolbar` and `HuntSwitch` with `list/`,
   `analysis/`, `detail/` and `loot/`, `map/`, `prey/`, `insight/` with `overview/` (party panel, cards, their models), placeholders, the loading panel in `loading/`).
 - `overlay/`: `Overlay.svelte`, `SettingsDialog` and `settings/` pages, `ArrangeCovers`,
   `ExitDialog`.

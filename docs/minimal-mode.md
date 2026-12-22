@@ -87,7 +87,7 @@ entering minimal mode. Buttons at the top open and close six windows (panels on 
 component each, listed in `characterWindows.ts`): Character overview, Prey, Equipment,
 Expeditions (guild only), Imbuements and Bestiary. All are open at first; what's closed is kept per
 character in memory only (`stores/characterWindows`). Display only: it sends a game message only on a
-click: the Bestiary's `cyclopedia-request`, `twitch-open`, `twitch-broadcast` and "Dispatch loot" (below).
+click: the Bestiary's `cyclopedia-request`, `twitch-open`, `twitch-broadcast`, "Dispatch loot" and an item's menu (below).
 
 The button in Equipment's title bar puts the satchel and backpack beside the equipment instead of
 under it (`isEquipmentSideBySide` in `workspace.json`, one for all characters); beside it the bags
@@ -185,6 +185,26 @@ charges and time left) and the game's prices, so nothing is asked of the game. N
 game's inventory: a gold square with the tier at the top right, and a thin bar at the bottom for
 what's left of a duration, here only once some of it is used (`remainingMs` below `totalMs`), as
 last said by the game. Charges have no bar.
+
+**An item's menu** (`itemMenu/ItemMenu.svelte`): a right click on an item of the equipment, backpack
+or satchel. What each entry sends and when it shows are read from the game's own menu; ours shows the current choices without submenus:
+
+- **This item:** "Equip" (it has a `slot`) or "De-equip" (it's worn), both `equip-item` with its place;
+  "Lock sell", `set-sell-lock { uid, locked }`, not in the satchel nor on a bound item.
+- **Every item of its kind:** "Auto loot" and "Dispatch to", the loot preset's own two messages;
+  "Loot goes to", `set-loot-destination { itemId, destination }` (told by `loot-destinations`,
+  absent: the backpack); "Analyzer value", `set-analyzer-value { itemId, mode, value? }`, `value`
+  only for an own one. Coins have the last only.
+- **Destroy:** `destroy-backpack-item { uid, all }`. A first click asks, a second one, on a button
+  that says what and how many, sends it; not within half a second of the first, and the question
+  is taken back when the count changes. "All" shows when the bag holds another stack of the kind.
+- The menu closes when the item isn't at its place any more. Main looks again before sending
+  (`core/inventory/createItemMessage`): same place, same `uid` and, to destroy, the same count.
+- A click outside only closes it; so do Escape and leaving the window. It stays within the pane.
+- A worn ring's `itemId` is its worn look (`equippedItemId`): messages, prices and lists go by
+  `kindId`.
+- **Left out:** "Imbue" and "View on auction" (they open the shrine and the market, which minimal
+  mode doesn't have), "Open" and "Use" (`open-item`, on a few items; what they give is shown in a window of the game's).
 
 **Imbuements** (`ImbuementsWindow.svelte`): one row per worn item with imbuement slots (its cell,
 with the item's tooltip) and, beside it, its slots: an applied imbuement as a badge with the game's

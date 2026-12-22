@@ -44,12 +44,18 @@ function readCarried(item: unknown, isWorn: boolean): CarriedItem | null {
 
   const itemId =
     isWorn && isFiniteNumber(item.equippedItemId) ? item.equippedItemId : (item.itemId as number);
-  const { count, duration, tier } = item;
+  const { uid, count, duration, tier } = item;
   // A carried item says the time it has left, the Cyclopedia how long a new one lasts.
   if (isRecord(duration) && isFiniteNumber(duration.remainingMs))
     stats.durationMs = duration.remainingMs;
 
-  const carried: CarriedItem = { itemId, count: isFiniteNumber(count) ? count : 1, stats };
+  const carried: CarriedItem = {
+    kindId: item.itemId as number,
+    itemId,
+    count: isFiniteNumber(count) ? count : 1,
+    stats,
+  };
+  if (isFiniteNumber(uid)) carried.uid = uid;
   const imbuements = toImbuements(item.imbuements);
   if (imbuements.length > 0) carried.imbuements = imbuements;
   if (isFiniteNumber(tier) && tier > 0) carried.tier = tier;
@@ -59,6 +65,7 @@ function readCarried(item: unknown, isWorn: boolean): CarriedItem | null {
   if (item.bound === true) carried.isBound = true;
   // As the game: the field being there at all, whatever is in it.
   if (item.imbuements) carried.isImbued = true;
+  if (isString(item.slot)) carried.isEquippable = true;
 
   return carried;
 }

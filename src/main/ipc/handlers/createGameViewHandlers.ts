@@ -6,6 +6,7 @@ import { DISPATCH_DESTINATIONS } from '@shared/dispatchLoot/buildDispatchRows';
 import type { LootCodeEntry } from '@shared/lootCode/LootCodeEntry';
 import { MAX_LOOT_CODE_ENTRIES } from '@shared/lootCode/lootCodeFormat';
 import type { DispatchDestination, SellRules } from '@shared/views/DispatchLoot';
+import { isItemClickRequest } from './isItemClickRequest';
 
 interface GameViewHandlers {
   'game-views:place': InvokeHandler<'game-views:place'>;
@@ -19,6 +20,7 @@ interface GameViewHandlers {
   'game-views:prey-pick': InvokeHandler<'game-views:prey-pick'>;
   'game-views:prey-reroll': InvokeHandler<'game-views:prey-reroll'>;
   'game-views:dispatch-mark': InvokeHandler<'game-views:dispatch-mark'>;
+  'game-views:item-click': InvokeHandler<'game-views:item-click'>;
   'game-views:loot-take': InvokeHandler<'game-views:loot-take'>;
   'game-views:loot-mark-all': InvokeHandler<'game-views:loot-mark-all'>;
   'game-views:loot-import': InvokeHandler<'game-views:loot-import'>;
@@ -228,6 +230,14 @@ export function createGameViewHandlers(
       isValidRequest: isDispatchMarkRequest,
       handle: ({ slotId, itemId, destination }) => {
         ownConnections.markForDispatch(slotId, itemId, destination);
+
+        return undefined;
+      },
+    },
+    'game-views:item-click': {
+      isValidRequest: isItemClickRequest,
+      handle: ({ slotId, target, action }) => {
+        ownConnections.clickItem(slotId, target, action);
 
         return undefined;
       },
