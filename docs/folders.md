@@ -55,7 +55,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `game/`: reading the game. `PageTap` (regular mode: the page's socket through the DevTools
   protocol), `OwnConnections` (minimal mode: one socket per slot), `CharacterReporter`,
   `followCharacter`, `toInGameCharacter`, `toCharacterSheet`, `toSheetExpeditions`, `ExpeditionFamiliesCatalog`, `createSiteAccess` (the site's API through a slot's
-  page), `NeedsSiteError` (the site wants its own page), `ticketAnswers` (reads a ticket refusal),
+  page), `askSiteWithoutPage` (the same once that page is closed), `NeedsSiteError` (the site wants its own page), `ticketAnswers` (reads a ticket refusal),
   `readCharacterNames` / `readLastPlayedName` (the site's character list), `MessageRecorder`, `runPageTweaks`.
 - `views/`: the native views over the window's page, built by `createPageLayers`: `GameViews`
   (one per regular character; placing, standby, covers), `createGameView`, `Overlay` /

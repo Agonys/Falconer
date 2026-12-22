@@ -15,18 +15,18 @@ function toBounds(element: HTMLElement): ViewBounds {
   return { x, y, width, height };
 }
 
+/** Not in minimal mode once main says its connection does without the page (`needsPage`). */
+function needsPage(slot: (typeof workspace.slots)[number]): boolean {
+  const isMinimal = slot.character?.mode === 'minimal';
+
+  return !(isMinimal && ownConnections.statuses[slot.id]?.needsPage === false);
+}
+
 /**
  * Where the game pages go. Each regular character's page is a native view in main, drawn above
  * this window; the window only marks the area it covers, measures it and sends it on
  * (docs/layout.md, "What the panes demand of the code").
  */
-/** Not while minimal mode's socket has the character in the game: nothing needs the page then. */
-function needsPage(slot: (typeof workspace.slots)[number]): boolean {
-  const isMinimal = slot.character?.mode === 'minimal';
-
-  return !(isMinimal && ownConnections.statuses[slot.id]?.state === 'in-game');
-}
-
 class GameViewAreas {
   private readonly areas = new SvelteMap<string, HTMLElement>();
 
@@ -54,10 +54,10 @@ class GameViewAreas {
 
   /**
    * Every slot keeps its page loaded from the start: the site's page (login form or character
-   * list), then the game it goes on to. A character in minimal mode has none while our socket
+   * list), then the game it goes on to. A character in minimal mode has none from when our socket
    * has it in the game: the page is closed, freeing its memory. It opens again on the character
-   * list as soon as it's needed: our socket closed (Reconnect asks it for a ticket), or the
-   * character switched back to regular (the player clicks Play there). Only those with an area
+   * list as soon as it's needed: Reconnect got no ticket without it, or the character switched
+   * back to regular (the player clicks Play there). Only those with an area
    * on screen show it. Settings and the Alt covers are drawn over them by the overlay view. Run
    * from an effect: it reads everything that moves an area.
    */

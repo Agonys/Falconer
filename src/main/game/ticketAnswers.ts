@@ -35,3 +35,13 @@ export function isSiteCheckAnswer({ status, body }: SiteResponse): boolean {
 
   return /challenge|turnstile|captcha/i.test(sayings(body));
 }
+
+/**
+ * A ticket refused to main's own request that the slot's page may still get: anything but a
+ * session still being saved or a rate limit, where the page would only be told the same.
+ */
+export function canPageDoBetter(answer: SiteResponse): boolean {
+  if (isSiteCheckAnswer(answer)) return true;
+
+  return answer.status !== 429 && !isTicketBusy(answer);
+}

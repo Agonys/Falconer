@@ -50,6 +50,7 @@ function createGameViews({ isLoading = false } = {}) {
         pageId: views.size + 1,
         site: {
           callApi: vi.fn(),
+          callApiWithoutPage: vi.fn(),
           fetchText: vi.fn(),
           fetchBytes: vi.fn(),
           userAgent: () => 'test',

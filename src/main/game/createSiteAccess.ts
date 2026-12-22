@@ -2,6 +2,7 @@ import type { FetchBytes } from '@core/map/readFloorChanges';
 import type { FetchText } from '@core/protocol/extractProtocol';
 import { Logger } from '@main/logging/Logger';
 import type { WebContents } from 'electron';
+import { askSiteWithoutPage } from './askSiteWithoutPage';
 import { NeedsSiteError } from './NeedsSiteError';
 import type { ListedCharacter } from './readCharacterNames';
 
@@ -28,6 +29,12 @@ export interface SiteResponse {
   body: unknown;
 }
 
+export type CallApi = (
+  method: 'GET' | 'POST',
+  path: string,
+  body?: unknown,
+) => Promise<SiteResponse>;
+
 /** A slot's way to the site, through its own game view's page and partition. */
 export interface SiteAccess {
   /**
@@ -35,7 +42,12 @@ export interface SiteAccess {
    * origin, and the `x-device-fp` it last sent. Waits for a page that is still loading (up to
    * 20 s); fails if no page of the site is loaded or it hasn't called the API by then.
    */
-  callApi(method: 'GET' | 'POST', path: string, body?: unknown): Promise<SiteResponse>;
+  callApi: CallApi;
+  /**
+   * The same call made by main once the page is closed: the partition's own cookie, and the
+   * `x-device-fp` the page last sent. Fails if it never sent one.
+   */
+  callApiWithoutPage: CallApi;
   /** The site's files (the game client's scripts), never the HTTP cache. */
   fetchText: FetchText;
   /** The same, for binary files (the game's appearances). */
@@ -73,8 +85,9 @@ export function createSiteAccess(
 ): SiteAccess {
   let fingerprint: string | null = null;
   let characters: ListedCharacter[] = [];
-  // Kept: the files are still fetched once minimal mode has closed the page.
+  // Kept: the site is still asked once minimal mode has closed the page.
   const { session } = page;
+  const userAgent = page.getUserAgent();
   page.session.webRequest.onBeforeSendHeaders(
     { urls: [`${SITE_URL}/api/*`] },
     ({ requestHeaders }, callback) => {
@@ -118,6 +131,20 @@ export function createSiteAccess(
 
       return (await page.executeJavaScript(script)) as SiteResponse;
     },
+    callApiWithoutPage: async (method, path, body) => {
+      if (!fingerprint) throw new NeedsSiteError("the page hadn't called the site's API");
+
+      return askSiteWithoutPage(session, {
+        method,
+        url: `${SITE_URL}${path}`,
+        headers: {
+          [FINGERPRINT_HEADER]: fingerprint,
+          origin: SITE_URL,
+          'user-agent': userAgent,
+        },
+        body,
+      });
+    },
     fetchText: async (path) => {
       const response = await session.fetch(`${SITE_URL}/${path}`, { cache: 'no-store' });
       if (!response.ok) throw new Error(`${path || 'the page'}: HTTP ${response.status}`);
@@ -130,7 +157,7 @@ export function createSiteAccess(
 
       return new Uint8Array(await response.arrayBuffer());
     },
-    userAgent: () => page.getUserAgent(),
+    userAgent: () => userAgent,
     knownCharacters: () => characters,
     rememberCharacters: (listed) => {
       characters = listed;

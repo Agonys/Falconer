@@ -6,8 +6,9 @@ are in [sessions-and-modes.md](sessions-and-modes.md).
 ## Our own socket
 
 The tile's mode button connects the slot's character (`OwnConnections`, one socket per slot). It
-finds the character in that slot's account, asks for a ticket from the slot's page
-(`createSiteAccess`: the page's own `fetch`, with the `x-device-fp` it last sent), then
+finds the character in that slot's account, asks for a ticket through the slot's page
+(`createSiteAccess`: the page's own `fetch`, with the `x-device-fp` it last sent), or without it
+when it's closed ("Reconnect without the page" below), then
 `OwnSocket` (`src/core/connection`) sends `authenticate` and a `ping` every 5 s (`t` counts from
 the socket's start, as the page's `performance.now()` counts from its loading). No
 `client-ready`: after a login the page sent it only some 155 s later (when it first drew the map,
@@ -33,11 +34,31 @@ Switching back to regular keeps our socket until the player enters again in the 
 takeover (4000–4002) is expected and logged as such, and switching to minimal again before it
 keeps the same socket.
 
-While our socket has the character in the game, the slot's page is closed entirely (the window
-stops listing it, `gameViewAreas`), freeing all its memory. It opens again on the character list
-when it's needed: our socket closed (Reconnect asks it for a ticket, waiting for it to load), or
-the character switched back to regular (the player clicks Play there). Decided with the user
+Once our socket has the character in the game, the slot's page is closed entirely (the window
+stops listing it, `gameViewAreas`), freeing all its memory, and it stays closed after the socket
+closes. Main says when it's needed (`needsPage` in the connection's status), and it opens again on
+the character list: Reconnect got no ticket without it, or the character switched back to regular
+(the player clicks Play there). Decided with the user
 (2026-12-15): always, no "Keep warm" setting.
+
+## Reconnect without the page
+
+With the page closed, one click on Reconnect asks for the ticket from main (`askSiteWithoutPage`,
+through `SiteAccess.callApiWithoutPage`): the slot's partition with its own cookie, and the
+`x-device-fp`, user agent and character ids its page gave earlier in this run. A page that is open
+is always asked instead.
+
+The same click falls back to the page (opened again, waited for) when there is no fingerprint, no
+answer in 10 s, or a refusal, the site's check (Turnstile) included. Two refusals don't open it,
+because the page would only be told the same: a rate limit (429), and a session still being saved
+after 10 s of asking. If the game closes the socket before the character is in, the next click asks
+through the page.
+
+The log says which way was used: `…'s page is closed, asking for a ticket without it`, then
+`ticket from slot-N without its page`, or `no ticket without the page (<why>), opening it again`
+and `ticket from slot-N through its page`.
+
+Not checked in the game yet: that the site gives a ticket to a request its page didn't make.
 
 ## Twitch
 

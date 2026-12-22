@@ -37,6 +37,11 @@ export interface OwnConnectionStatus {
    * known yet): the slot shows the site's page instead, for the player to go on there.
    */
   needsSite: boolean;
+  /**
+   * The slot's page has to be open while the character is in minimal mode: the ticket is asked
+   * for through it. False once in the game, and for a connection that asks without the page.
+   */
+  needsPage: boolean;
   /** The game is told this character watches Twitch (`twitch-watching`): the stamina bonus. */
   isWatchingTwitch: boolean;
   /**

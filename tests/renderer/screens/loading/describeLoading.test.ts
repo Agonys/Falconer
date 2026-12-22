@@ -15,6 +15,7 @@ function status(
     detail: null,
     closedBy: null,
     needsSite: false,
+    needsPage: true,
     isWatchingTwitch: false,
     isTwitchClosed: false,
     since: 0,

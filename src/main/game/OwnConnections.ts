@@ -26,11 +26,11 @@ import type { PreyView } from '@shared/views/Prey';
 import type { MapCreature, MapTerrain, SlotMap } from '@shared/views/SlotMap';
 import { CharacterReporter, type HuntReturnListener } from './CharacterReporter';
 import { cyclopediaCatalog } from './CyclopediaCatalog';
-import type { SiteAccess, SiteResponse } from './createSiteAccess';
+import type { CallApi, SiteAccess, SiteResponse } from './createSiteAccess';
 import { expeditionFamiliesCatalog } from './ExpeditionFamiliesCatalog';
 import { MessageRecorder } from './MessageRecorder';
 import { NeedsSiteError } from './NeedsSiteError';
-import { isSiteCheckAnswer, isTicketBusy } from './ticketAnswers';
+import { canPageDoBetter, isSiteCheckAnswer, isTicketBusy } from './ticketAnswers';
 import { toCharacterSheet } from './toCharacterSheet';
 
 const SITE_ORIGIN = 'https://huntera.com.br';
@@ -111,6 +111,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
+function hasTicket({ body }: SiteResponse): boolean {
+  return isRecord(body) && typeof body.ticket === 'string';
+}
+
 /** What a failed answer says, without anything secret: its error fields, else its keys. */
 function describeAnswer({ status, body }: SiteResponse): string {
   if (!isRecord(body)) return `HTTP ${status}`;
@@ -171,6 +175,8 @@ export class OwnConnections {
   private readonly connections = new Map<string, Connection>();
   /** Slots whose Twitch player the player closed: kept closed across connections, for this run. */
   private readonly closedTwitch = new Set<string>();
+  /** Each slot's page as last asked, open or closed since: what a ticket without it needs. */
+  private readonly lastSites = new Map<string, SiteAccess>();
   /** The game's floor-change appearances, read once a run (4 MB); asked again after a failure. */
   private floorChanges: Promise<ReadonlySet<number>> | null = null;
 
@@ -323,11 +329,14 @@ export class OwnConnections {
       isOpen(previous.status.state)
     ) {
       previous.isHandedBack = false;
+      previous.status.needsPage = previous.status.state !== 'in-game';
       Logger.info(`own ${previous.status.characterName}: kept, back to minimal mode`);
       this.followTwitch(previous);
       return;
     }
 
+    // Minimal mode closed the page: the ticket is asked for without it first.
+    const closedSite = this.openSite(slotId) ? undefined : this.lastSites.get(slotId);
     const connection: Connection = {
       status: {
         characterName: wanted,
@@ -338,6 +347,7 @@ export class OwnConnections {
         detail: null,
         closedBy: null,
         needsSite: false,
+        needsPage: !closedSite,
         isWatchingTwitch: false,
         isTwitchClosed: this.closedTwitch.has(slotId),
         since: Date.now(),
@@ -372,7 +382,7 @@ export class OwnConnections {
     };
 
     try {
-      const site = await this.readySite(slotId);
+      let site = closedSite ?? (await this.readySite(slotId));
       markStep('site');
       if (!isCurrent()) return;
 
@@ -385,14 +395,20 @@ export class OwnConnections {
       });
       // Handled at once: a failure before it is awaited must not go unhandled.
       protocolRead.catch(() => undefined);
-      const characterId = await this.findCharacterId(site, wanted);
-      markStep('character');
+      let answer = closedSite
+        ? await this.askWithoutPage(connection, closedSite, isCurrent, markStep)
+        : await this.askForTicket(connection, site, site.callApi, isCurrent, markStep);
+      const isWithoutPage = closedSite !== undefined && answer !== null;
       if (!isCurrent()) return;
+      if (!answer) {
+        site = await this.readySite(slotId);
+        markStep('page');
+        if (!isCurrent()) return;
 
-      this.setState(connection, 'ticket');
-      const answer = await this.requestTicket(site, characterId, isCurrent);
+        answer = await this.askForTicket(connection, site, site.callApi, isCurrent, markStep);
+      }
       markStep('ticket');
-      if (!isCurrent()) return;
+      if (!answer || !isCurrent()) return;
       if (isSiteCheckAnswer(answer)) {
         throw new NeedsSiteError(`the site asks for its own check (${describeAnswer(answer)})`);
       }
@@ -403,7 +419,8 @@ export class OwnConnections {
       if (typeof ticket !== 'string' || typeof url !== 'string') {
         throw new Error(`no ticket: ${describeAnswer(answer)}`);
       }
-      Logger.info(`${name}: ticket from ${slotId}`, { url });
+      const way = isWithoutPage ? 'without its page' : 'through its page';
+      Logger.info(`${name}: ticket from ${slotId} ${way}`, { url });
 
       const tables = await protocolRead;
       markStep('protocol');
@@ -435,6 +452,8 @@ export class OwnConnections {
         createSocket: (socketUrl) => createNodeSocket(socketUrl, userAgent),
         onStatus: (state) => {
           if (state === 'closed') return;
+          // Back in regular mode meanwhile: the player enters again in the page.
+          if (state === 'in-game') connection.status.needsPage = connection.isHandedBack;
           this.setState(connection, state);
           Logger.info(`${name}: ${state}`);
           markStep(state);
@@ -466,6 +485,11 @@ export class OwnConnections {
           const detail = `${CLOSE_REASONS[closedBy]} (${code}${reason ? `: ${reason}` : ''})`;
           connection.status.detail = detail;
           connection.status.closedBy = closedBy;
+          if (isWithoutPage && !isOurs && connection.status.state !== 'in-game') {
+            // The ticket may be why: the next click asks through the page.
+            this.lastSites.delete(slotId);
+            Logger.warn(`${name}: closed before the game, the next ticket is through the page`);
+          }
           connection.map = null;
           clearTimeout(creaturesTimer);
           // Nothing more to tell the game: the socket is gone.
@@ -538,7 +562,13 @@ export class OwnConnections {
    */
   handBack(slotId: string): void {
     const connection = this.connections.get(slotId);
-    if (!connection || !isOpen(connection.status.state)) return;
+    if (!connection) return;
+
+    connection.status.needsPage = true;
+    if (!isOpen(connection.status.state)) {
+      this.events.onStatus({ ...connection.status });
+      return;
+    }
 
     if (connection.socket) {
       connection.isHandedBack = true;
@@ -615,33 +645,89 @@ export class OwnConnections {
     }
   }
 
-  /**
-   * The slot's page; minimal mode closes it while our socket is in the game, and the window opens
-   * it again once the socket is gone, a moment before a Reconnect can come.
-   */
+  private openSite(slotId: string): SiteAccess | undefined {
+    return this.slotSites().find((candidate) => candidate.slotId === slotId)?.site;
+  }
+
+  /** The slot's page; the window opens it again when a connection says it needs it. */
   private async waitForSite(slotId: string): Promise<SiteAccess | null> {
-    const find = () => this.slotSites().find((candidate) => candidate.slotId === slotId)?.site;
     for (let waited = 0; waited < SITE_WAIT_MS; waited += SITE_CHECK_MS) {
-      const site = find();
+      const site = this.openSite(slotId);
       if (site) return site;
       await new Promise((resolve) => setTimeout(resolve, SITE_CHECK_MS));
     }
 
-    return find() ?? null;
+    return this.openSite(slotId) ?? null;
+  }
+
+  /**
+   * The ticket asked for by main, the slot's page staying closed. Null when the page has to be
+   * asked after all: the window is told to open it again.
+   */
+  private async askWithoutPage(
+    connection: Connection,
+    closedSite: SiteAccess,
+    isCurrent: () => boolean,
+    markStep: (step: string) => void,
+  ): Promise<SiteResponse | null> {
+    const { slotId, characterName } = connection.status;
+    Logger.info(`own ${characterName}: ${slotId}'s page is closed, asking for a ticket without it`);
+    let why: string;
+    try {
+      const { callApiWithoutPage } = closedSite;
+      const answer = await this.askForTicket(
+        connection,
+        closedSite,
+        callApiWithoutPage,
+        isCurrent,
+        markStep,
+      );
+      if (!answer) return null;
+      if (hasTicket(answer) || !canPageDoBetter(answer)) return answer;
+
+      why = describeAnswer(answer);
+    } catch (error) {
+      why = error instanceof Error ? error.message : String(error);
+    }
+    if (!isCurrent()) return null;
+
+    Logger.warn(`own ${characterName}: no ticket without the page (${why}), opening it again`);
+    connection.status.needsPage = true;
+    this.setState(connection, 'finding');
+
+    return null;
+  }
+
+  /** Finds the character and asks for its ticket; null once a newer attempt took over. */
+  private async askForTicket(
+    connection: Connection,
+    site: SiteAccess,
+    callApi: CallApi,
+    isCurrent: () => boolean,
+    markStep: (step: string) => void,
+  ): Promise<SiteResponse | null> {
+    const { characterName } = connection.status;
+    const characterId = await this.findCharacterId(site, callApi, characterName);
+    markStep('character');
+    if (!isCurrent()) return null;
+
+    this.setState(connection, 'ticket');
+
+    return this.requestTicket(callApi, characterId, isCurrent);
   }
 
   /** A ticket, asked again (the same click) while the site still saves the character's last session. */
   private async requestTicket(
-    site: SiteAccess,
+    callApi: CallApi,
     characterId: string | number,
     isCurrent: () => boolean,
   ): Promise<SiteResponse> {
-    let answer = await site.callApi('POST', '/api/game-tickets', { characterId });
+    let answer = await callApi('POST', '/api/game-tickets', { characterId });
     for (let tries = 1; tries < TICKET_BUSY_TRIES && isTicketBusy(answer); tries += 1) {
       await new Promise((resolve) => setTimeout(resolve, TICKET_BUSY_RETRY_MS));
       if (!isCurrent()) return answer;
 
-      answer = await site.callApi('POST', '/api/game-tickets', { characterId });
+      answer = await callApi('POST', '/api/game-tickets', { characterId });
     }
 
     return answer;
@@ -656,20 +742,25 @@ export class OwnConnections {
     // so ours would race it and one of the two would take the character from the other midway.
     // Its entry is cancelled first: the page goes back to the character list.
     if (site.isEnteringGame()) await site.leaveGame();
+    this.lastSites.set(slotId, site);
 
     return site;
   }
 
   /**
    * The character's id in the slot's account: from the list the page already loaded, else asked
-   * for through the page.
+   * for.
    */
-  private async findCharacterId(site: SiteAccess, characterName: string): Promise<string | number> {
+  private async findCharacterId(
+    site: SiteAccess,
+    callApi: CallApi,
+    characterName: string,
+  ): Promise<string | number> {
     const wanted = characterName.trim().toLowerCase();
     const known = site.knownCharacters().find(({ name }) => name.toLowerCase() === wanted);
     if (known) return known.id;
 
-    const answer = await site.callApi('GET', '/api/characters');
+    const answer = await callApi('GET', '/api/characters');
     const characterId = findCharacterId(answer.body, characterName);
     if (characterId !== null) return characterId;
     if (answer.status !== 200) throw new Error(`no character list: ${describeAnswer(answer)}`);

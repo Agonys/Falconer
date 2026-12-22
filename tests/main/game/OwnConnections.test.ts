@@ -424,4 +424,117 @@ describe('OwnConnections', () => {
       expect(last()).toMatchObject({ state: 'failed', needsSite: true });
     });
   });
+
+  describe('with the page closed', () => {
+    let site: SiteAccess;
+    let isPageOpen: boolean;
+    let closing: OwnConnections;
+    const callWithoutPage = vi.fn<SiteAccess['callApi']>();
+
+    /** In the game once through the page, which then closes, and the socket after it. */
+    beforeEach(async () => {
+      callWithoutPage.mockReset();
+      site = createSite(['Sekional']);
+      site.knownCharacters = () => [{ id: 5, name: 'Sekional' }];
+      site.callApiWithoutPage = callWithoutPage;
+      isPageOpen = true;
+      // As the window: the page is open exactly while the connection needs it.
+      events.onStatus = (status) => {
+        statuses.push(status);
+        isPageOpen = status.needsPage;
+      };
+      closing = new OwnConnections(() => (isPageOpen ? [{ slotId: 'slot-1', site }] : []), events);
+      await closing.connect('slot-1', 'Sekional');
+      FakeSocket.last?.enterGame();
+      FakeSocket.last?.closeWith(1006);
+      FakeSocket.last = null;
+      vi.mocked(site.callApi).mockClear();
+    });
+
+    it('leaves the page closed once the socket is gone', () => {
+      expect(last()).toMatchObject({ state: 'closed', needsPage: false });
+    });
+
+    it('gets the ticket without opening it', async () => {
+      callWithoutPage.mockResolvedValue(
+        answer({ ticket: 'T'.repeat(43), websocketUrl: 'wss://w1.example/ws/1/' }),
+      );
+      statuses = [];
+
+      await closing.connect('slot-1', 'Sekional');
+
+      expect(callWithoutPage.mock.calls).toEqual([
+        ['POST', '/api/game-tickets', { characterId: 5 }],
+      ]);
+      expect(site.callApi).not.toHaveBeenCalled();
+      expect(statuses.some(({ needsPage }) => needsPage)).toBe(false);
+      expect(FakeSocket.last).not.toBeNull();
+    });
+
+    it.each([
+      { case: 'a site check', reply: async () => answer({ challengeRequired: true }, 403) },
+      { case: 'another refusal', reply: async () => answer(null, 403) },
+      {
+        case: 'no fingerprint, or no answer',
+        reply: async () => {
+          throw new Error('nothing');
+        },
+      },
+    ])('opens it and asks through it after $case', async ({ reply }) => {
+      callWithoutPage.mockImplementation(reply);
+
+      await closing.connect('slot-1', 'Sekional');
+
+      expect(callWithoutPage).toHaveBeenCalledTimes(1);
+      expect(site.callApi).toHaveBeenCalledTimes(1);
+      expect(FakeSocket.last).not.toBeNull();
+      FakeSocket.last?.enterGame();
+      expect(last()).toMatchObject({ state: 'in-game', needsPage: false });
+    });
+
+    it('asks through it on the next click when the socket never got into the game', async () => {
+      callWithoutPage.mockResolvedValue(
+        answer({ ticket: 'T'.repeat(43), websocketUrl: 'wss://w1.example/ws/1/' }),
+      );
+      await closing.connect('slot-1', 'Sekional');
+      FakeSocket.last?.closeWith(1008);
+
+      await closing.connect('slot-1', 'Sekional');
+
+      expect(callWithoutPage).toHaveBeenCalledTimes(1);
+      expect(site.callApi).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not ask twice when the site limits the rate', async () => {
+      callWithoutPage.mockResolvedValue(answer({ error: 'too many requests' }, 429));
+
+      await closing.connect('slot-1', 'Sekional');
+
+      expect(site.callApi).not.toHaveBeenCalled();
+      expect(last()).toMatchObject({ state: 'failed', needsSite: false, needsPage: false });
+    });
+
+    it('opens it for regular mode, and asks through it from there', async () => {
+      closing.handBack('slot-1');
+      expect(last()).toMatchObject({ state: 'closed', needsPage: true });
+
+      await closing.connect('slot-1', 'Sekional');
+
+      expect(callWithoutPage).not.toHaveBeenCalled();
+      expect(site.callApi).toHaveBeenCalledTimes(1);
+    });
+
+    it('stays closed when the player cancels before the refusal', async () => {
+      callWithoutPage.mockImplementation(async () => {
+        closing.disconnect('slot-1', 'cancelled');
+
+        return answer(null, 403);
+      });
+
+      await closing.connect('slot-1', 'Sekional');
+
+      expect(site.callApi).not.toHaveBeenCalled();
+      expect(last()).toMatchObject({ state: 'closed', needsPage: false });
+    });
+  });
 });
