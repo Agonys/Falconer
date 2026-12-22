@@ -169,9 +169,9 @@ and `creature-outfit`; the items from `player-inventory` and `inventory-delta`. 
 gold and Twitch bonuses, go to the window as `game-views:character-sheet`
 (`stores/characterSheets`); the rest is the tile's own numbers.
 
-The top bar tile of a minimal character shows the same outfit in place of the game page's
-portrait, still, on foot and framed like it (`core/library/framePortrait.ts`: the game's square
-around the head); the vocation's abbreviation while there is none
+The top bar tile and the Overview card of a minimal character show the same outfit in place of the
+game page's portrait, still, on foot and framed like it (`core/library/framePortrait.ts`: the game's
+square around the head); the vocation's abbreviation while there is none
 (`shell/topBar/MinimalPortrait.svelte`).
 
 **Broadcast switch** (`TwitchBroadcast.svelte`, beside the Twitch player's): "Agree to broadcast

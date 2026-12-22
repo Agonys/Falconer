@@ -4,6 +4,7 @@
   import VitalBar from '@renderer/components/VitalBar.svelte';
   import { healthColor } from '@renderer/game/healthColor';
   import { abbreviateVocation } from '@renderer/game/vocations';
+  import MinimalPortrait from '@renderer/shell/topBar/MinimalPortrait.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import {
     expPerSecond,
@@ -115,7 +116,9 @@
     <span
       class="grid size-10 flex-none place-items-center overflow-hidden rounded bg-surface font-bold text-ink-muted"
     >
-      {#if workspace.portraits[entry.slotId]}
+      {#if character.mode === 'minimal'}
+        <MinimalPortrait slotId={entry.slotId} fallback={abbreviateVocation(character.vocation)} />
+      {:else if workspace.portraits[entry.slotId]}
         <img
           src={workspace.portraits[entry.slotId]}
           alt=""
