@@ -9,7 +9,7 @@ on:
       publish:
         description: Publish after building
         type: choice
-        options: [no, test, release]
+        options: ["no", "test", "release"]
         default: "no"
 
 permissions:
