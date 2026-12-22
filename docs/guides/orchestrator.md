@@ -25,12 +25,17 @@ Then it proposes the day's plan and waits for the user.
 
 ## Handing over to a new thread
 
-The orchestrator starts its own successor after 3 merged tickets, or once its context passes 150k
-(a hook warns it: `scripts/contextSizeHook.mts`, set in `.claude/settings.json`, only in a thread
-started with `/orchestrator`). The user asked for this, so it needs no new yes.
+The orchestrator starts its own successor only once the hook warns that its context passed 150k
+(`scripts/contextSizeHook.mts`, set in `.claude/settings.json`, only in a thread started with
+`/orchestrator`), and only when no worker is running and nothing is In Progress on the board. The
+user asked for this, so it needs no new yes.
 
-1. Wait until no worker is running and no correction is waiting to be sent: a worker reports to
-   the thread that started it.
+The user can ask for a new thread at any time: start it then, whatever is running or In Progress.
+A running worker still reports to the thread that started it, so while one runs, say so and don't
+settle this thread.
+
+1. Unless the user asked, wait until no worker is running, no correction is waiting to be sent and
+   nothing is In Progress.
 2. Put what the board and git don't hold in a comment on its ticket.
 3. `t3_thread_launch`: message `/orchestrator`, Sonnet at medium, no `workspaceStrategy` (the
    main checkout). A new thread, not a cleared one: one thread stays one session for

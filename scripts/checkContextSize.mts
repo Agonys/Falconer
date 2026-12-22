@@ -34,7 +34,7 @@ export function checkContextSize(lines: string[]): string | null {
 
   const thousands = Math.round(contextTokens / 1000);
 
-  return `This orchestrator thread's context is at ${thousands}k tokens: hand over to a new thread once no worker is running (docs/guides/orchestrator.md).`;
+  return `This orchestrator thread's context is at ${thousands}k tokens: hand over to a new thread once no worker is running and nothing is In Progress (docs/guides/orchestrator.md).`;
 }
 
 function startsOrchestrator(entry: TranscriptEntry): boolean {
