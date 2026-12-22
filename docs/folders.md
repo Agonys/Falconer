@@ -114,7 +114,7 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
   `ExitDialog`.
 - `updateWindow/`: the update window.
 - `stores/`: `$state` stores (`workspace`, `arrangement`, `settings`, `gameViewAreas`,
-  `overlayLayer`, `ownConnections`, `huntLists`, `huntFavorites`, `huntEntries`, `huntSearches`, `huntPages`, `huntAnalyses`, `cyclopedia`, `preyViews`, `characterSheets`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`).
+  `overlayLayer`, `ownConnections`, `huntLists`, `huntFavorites`, `huntEntries`, `huntSearches`, `huntPages`, `huntAnalyses`, `mapCameras`, `cyclopedia`, `preyViews`, `characterSheets`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`).
 - `components/` (no app state), `definitions/` (`layouts`, `views`), `types/`, `game/`
   (vocations, health colours), `library/` (icon URLs, item names), `utils/` (`Logger`,
   `SwitchTiming`, `playSound`, `formatCompactNumber`), `assets/`.

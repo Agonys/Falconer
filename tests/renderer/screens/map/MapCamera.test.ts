@@ -11,7 +11,7 @@ describe('MapCamera', () => {
 
   it('stays where it was dragged, the ground going with the mouse', () => {
     const camera = new MapCamera();
-    camera.drag({ x: 10, y: 20 }, 28, -14, 14);
+    camera.drag({ x: 10, y: 20 }, 28, -14);
 
     expect(camera.isAttached).toBe(false);
 
@@ -20,11 +20,39 @@ describe('MapCamera', () => {
 
   it('follows the player again once attached', () => {
     const camera = new MapCamera();
-    camera.drag({ x: 10, y: 20 }, 28, 0, 14);
+    camera.drag({ x: 10, y: 20 }, 28, 0);
     camera.attach();
 
     expect(camera.isAttached).toBe(true);
 
     expect(camera.centerOn({ x: 50, y: 50 })).toEqual({ x: 50, y: 50 });
+  });
+
+  it('zooms within limits, and drags by the zoomed tile', () => {
+    const camera = new MapCamera();
+    camera.zoom(100);
+
+    expect(camera.cellSize).toBe(40);
+
+    camera.drag({ x: 10, y: 20 }, 80, 0);
+
+    expect(camera.centerOn({ x: 0, y: 0 })).toEqual({ x: 8, y: 20 });
+
+    camera.zoom(0.001);
+
+    expect(camera.cellSize).toBe(3);
+  });
+
+  it('keeps the dragged spot on the same terrain, and follows on another', () => {
+    const camera = new MapCamera();
+    camera.showTerrain('thais');
+    camera.drag({ x: 10, y: 20 }, 28, 0);
+    camera.showTerrain('thais');
+
+    expect(camera.isAttached).toBe(false);
+
+    camera.showTerrain('venore');
+
+    expect(camera.isAttached).toBe(true);
   });
 });

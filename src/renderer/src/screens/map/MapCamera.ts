@@ -1,14 +1,35 @@
 import type { Point } from './CreatureMotions';
 
+const MIN_CELL_SIZE = 3;
+const MAX_CELL_SIZE = 40;
+const DEFAULT_CELL_SIZE = 14;
+
 /**
- * What the middle of the map looks at: the player, until the map is dragged; then the spot it was
- * dragged to, until attached again.
+ * One character's view of the map: its zoom, and what the middle looks at. That is the player
+ * while following; once the map is dragged, the spot it was dragged to, until following again.
  */
 export class MapCamera {
   private detachedAt: Point | null = null;
+  private terrainId: string | null = null;
+  private tileSize = DEFAULT_CELL_SIZE;
 
   get isAttached(): boolean {
     return this.detachedAt === null;
+  }
+
+  /** The side of a drawn tile, in CSS pixels. */
+  get cellSize(): number {
+    return this.tileSize;
+  }
+
+  zoom(factor: number): void {
+    this.tileSize = Math.min(MAX_CELL_SIZE, Math.max(MIN_CELL_SIZE, this.tileSize * factor));
+  }
+
+  /** The terrain on screen. A spot dragged to means nothing on another one: follows there. */
+  showTerrain(terrainId: string): void {
+    if (this.terrainId !== null && this.terrainId !== terrainId) this.attach();
+    this.terrainId = terrainId;
   }
 
   /** The tile in the middle, given where the followed player is now. */
@@ -20,8 +41,8 @@ export class MapCamera {
    * Detaches: the map was dragged by this many CSS pixels since `from` was in the middle. The
    * ground goes with the mouse, so the middle moves the other way.
    */
-  drag(from: Point, movedX: number, movedY: number, cellSize: number): void {
-    this.detachedAt = { x: from.x - movedX / cellSize, y: from.y - movedY / cellSize };
+  drag(from: Point, movedX: number, movedY: number): void {
+    this.detachedAt = { x: from.x - movedX / this.tileSize, y: from.y - movedY / this.tileSize };
   }
 
   /** Follows the player again. */

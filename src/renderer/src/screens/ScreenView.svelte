@@ -48,7 +48,10 @@
     {:else if view.id === 'hunt'}
       <HuntScreen {character} />
     {:else if view.id === 'map'}
-      <MapScreen {character} />
+      <!-- One per character: nothing shown of the one before carries over. -->
+      {#key character.id}
+        <MapScreen {character} />
+      {/key}
     {:else if view.id === 'prey'}
       <PreyScreen {character} />
     {:else}

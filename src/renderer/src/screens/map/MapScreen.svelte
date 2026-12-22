@@ -3,11 +3,13 @@
   import Minus from '@lucide/svelte/icons/minus';
   import Plus from '@lucide/svelte/icons/plus';
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
+  import { mapCameras } from '@renderer/stores/mapCameras';
   import { settingsStore } from '@renderer/stores/settings.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
   import { Logger } from '@renderer/utils/Logger';
   import type { MapCreature, MapTerrain } from '@shared/views/SlotMap';
+  import { untrack } from 'svelte';
   import { CreatureMotions, type Point } from './CreatureMotions';
   import {
     drawMap,
@@ -18,7 +20,6 @@
     VOCATION_COLORS,
   } from './drawMap';
   import { isCameraKey } from './isCameraKey';
-  import { MapCamera } from './MapCamera';
 
   interface Props {
     character: Character;
@@ -26,9 +27,6 @@
 
   let { character }: Props = $props();
 
-  const MIN_CELL_SIZE = 3;
-  const MAX_CELL_SIZE = 40;
-  const DEFAULT_CELL_SIZE = 14;
   const ZOOM_STEP = 1.2;
   /** A press that moves less than this is a click, not a drag. */
   const DRAG_START_PX = 3;
@@ -38,15 +36,16 @@
   // Typed arrays and whole lists, replaced on each update: no deep proxies.
   let terrain = $state.raw<MapTerrain | null>(null);
   let creatures = $state.raw<MapCreature[]>([]);
-  let cellSize = $state(DEFAULT_CELL_SIZE);
+  // Fixed for this screen's life: ScreenView makes a new one for another character.
+  const camera = untrack(() => mapCameras.get(character.id));
+  let cellSize = $state(camera.cellSize);
   let width = $state(0);
   let height = $state(0);
   let canvas = $state<HTMLCanvasElement>();
   let context: CanvasRenderingContext2D | null = null;
   const motions = new CreatureMotions();
-  const camera = new MapCamera();
-  /** The camera's state as drawn last, for the indicator. */
-  let isAttached = $state(true);
+  /** The camera's state as drawn last, for the Follow button. */
+  let isFollowing = $state(camera.isAttached);
   /** The tile drawn in the middle last: where a drag starts from. */
   let drawnCenter: Point = { x: 0, y: 0 };
   /** The mouse button held on the map, and what was in the middle when it went down. */
@@ -57,7 +56,6 @@
     const id = slotId;
     if (!id) return;
 
-    camera.attach();
     let isOpen = true;
     window.falconer
       .invoke('game-views:map', { slotId: id })
@@ -137,7 +135,7 @@
       // A hidden pane has no size: nothing to draw.
       if (!context || width === 0) return;
 
-      isAttached = camera.isAttached;
+      isFollowing = camera.isAttached;
       const now = performance.now();
       const positionOf = (creature: MapCreature) => motions.positionOf(creature, now);
       drawnCenter = camera.centerOn(
@@ -169,14 +167,15 @@
   $effect(() => () => cancelAnimationFrame(frame));
 
   function zoom(factor: number): void {
-    cellSize = Math.min(MAX_CELL_SIZE, Math.max(MIN_CELL_SIZE, cellSize * factor));
+    camera.zoom(factor);
+    cellSize = camera.cellSize;
   }
 
-  // A spot dragged to means nothing on another terrain: follow the player there.
   const terrainId = $derived(terrain?.terrainId);
   $effect(() => {
-    void terrainId;
-    camera.attach();
+    if (!terrainId) return;
+
+    camera.showTerrain(terrainId);
     requestDraw();
   });
 
@@ -195,7 +194,7 @@
     if (!press.isDrag && Math.hypot(movedX, movedY) < DRAG_START_PX) return;
     if (!press.isDrag) press = { ...press, isDrag: true };
 
-    camera.drag(press.center, movedX, movedY, cellSize);
+    camera.drag(press.center, movedX, movedY);
     requestDraw();
   }
 
@@ -203,16 +202,20 @@
     press = null;
   }
 
+  function follow(): void {
+    press = null;
+    camera.attach();
+    requestDraw();
+  }
+
   /** Space follows the player again, on the focused pane's map only. */
-  function attachBySpace(event: KeyboardEvent): void {
+  function followBySpace(event: KeyboardEvent): void {
     if (workspace.selectedSlotId !== slotId || settingsStore.isOpen) return;
     if (!isCameraKey(event)) return;
 
     // Also keeps a focused button from being pressed, and the screen from scrolling.
     event.preventDefault();
-    press = null;
-    camera.attach();
-    requestDraw();
+    follow();
   }
 
   // Not passive: the wheel zooms the map instead of scrolling the screen.
@@ -230,7 +233,7 @@
   });
 </script>
 
-<svelte:window onkeydown={attachBySpace} />
+<svelte:window onkeydown={followBySpace} />
 
 <div class="flex min-h-0 flex-1 flex-col gap-2">
   <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
@@ -288,12 +291,21 @@
       </div>
     {/if}
 
-    {#if terrain && self && isAttached}
-      <div
-        class="pointer-events-none absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-line bg-surface-raised/80 px-2 py-0.5 text-[11px] whitespace-nowrap text-ink-muted"
+    {#if terrain && self}
+      <button
+        type="button"
+        class={[
+          'absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] whitespace-nowrap hover:border-focus',
+          isFollowing
+            ? 'border-focus/70 bg-[color-mix(in_srgb,var(--color-focus)_22%,var(--color-surface-raised))] text-ink'
+            : 'border-line-strong bg-surface-raised text-ink-muted',
+        ]}
+        aria-pressed={isFollowing}
+        title="Follow your character (Space)"
+        onclick={follow}
       >
-        <LocateFixed size={12} aria-hidden="true" />Following
-      </div>
+        <LocateFixed size={12} aria-hidden="true" />Follow
+      </button>
     {/if}
 
     <div class="absolute right-2 bottom-2 flex flex-col gap-1">
