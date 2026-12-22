@@ -49,16 +49,16 @@ settle this thread.
 Team **Falconer**, issues `FAL-<n>`; the server is `linear-server`, set up for this folder only, so
 only the orchestrator in the main checkout has it.
 
-- **Backlog is the user's**: tickets still being refined. Never list it (`list_issues` once per
-  status: Todo, In Progress), never open or change an issue in it, unless the user
+- **Backlog is the user's**: tickets still being refined. Never list it (`ListIssues` filtered to the
+  Todo and In Progress statuses), never open or change an issue in it, unless the user
   names the issue.
 - At the start, list those two by title only; open one issue in full only to brief its worker.
 - **A board update goes in the same step** as the call it belongs to (delegating, sending a
   correction, replying), not in a step of its own: every step reads the whole context again.
 - One comment per ticket, when its worker starts; a correction adds none, unless the thread or
   branch changed. A ticket the user had moved to To Review goes back to In Progress.
-- The orchestrator may create issues, change their status and comment (`save_issue`,
-  `save_comment`). Deleting, sharing, merging diffs and releases are blocked in
+- The orchestrator may create issues, change their status and comment (`CreateIssue` /
+  `UpdateIssue`, `PostComment`). Deleting, sharing, merging diffs and releases are blocked in
   `.claude/settings.json`.
 - An issue's comment holds the worker's thread link and branch, so a later day picks it up.
 - A branch carries its issue's id: `fix/FAL-12-tooltip-width`.

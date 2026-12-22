@@ -53,7 +53,31 @@
       "mcp__linear-server__save_release",
       "mcp__linear-server__save_release_note",
       "mcp__linear-server__retire_issue_label",
-      "mcp__linear-server__retire_project_label"
+      "mcp__linear-server__retire_project_label",
+      "mcp__linear-server__DeleteAttachment",
+      "mcp__linear-server__DeleteAutomation",
+      "mcp__linear-server__DeleteComment",
+      "mcp__linear-server__DeleteDocument",
+      "mcp__linear-server__DeleteDocumentTemplate",
+      "mcp__linear-server__DeleteInitiativeLabel",
+      "mcp__linear-server__DeleteIssue",
+      "mcp__linear-server__DeleteIssueLabel",
+      "mcp__linear-server__DeleteIssueView",
+      "mcp__linear-server__DeleteProject",
+      "mcp__linear-server__DeleteProjectLabel",
+      "mcp__linear-server__DeleteProjectMilestone",
+      "mcp__linear-server__DeleteProjectUpdate",
+      "mcp__linear-server__DeleteProjectUpdateDraft",
+      "mcp__linear-server__DeleteProjectView",
+      "mcp__linear-server__DeleteReviewCriterion",
+      "mcp__linear-server__DeleteTeamResource",
+      "mcp__linear-server__DeleteUserSkill",
+      "mcp__linear-server__DeleteWorkspaceResource",
+      "mcp__linear-server__ShareDocument",
+      "mcp__linear-server__RetireInitiativeLabel",
+      "mcp__linear-server__RetireIssueLabel",
+      "mcp__linear-server__RetireProjectLabel",
+      "mcp__linear-server__RemoveTeamMember"
     ]
   }
 }
