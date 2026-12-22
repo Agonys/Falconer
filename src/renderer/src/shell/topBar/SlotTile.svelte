@@ -145,7 +145,7 @@
       ]}
       aria-pressed={isMinimal}
       title={isMinimal
-        ? `Minimal mode: our own connection${ownLatencyMs === null ? '' : ` (${ownLatencyMs} ms)`}. Click for the game page, then enter again there.`
+        ? `Minimal mode: our own connection${ownLatencyMs === null ? '' : ` (${ownLatencyMs} ms)`}. Click for the game page${isOwnInGame ? ', already in the game' : ', then enter there'}.`
         : 'Game page. Click for minimal mode: our own connection takes the character over.'}
       aria-label="Minimal mode"
       onclick={() => ownConnections.toggleMode(slot.id)}

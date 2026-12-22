@@ -151,17 +151,28 @@ The game allows one connection per character, and the newer one wins. So a switc
 
 **Minimal → regular** (one click: Switch on the tile)
 
-1. Show the slot's site view in its pane.
-   It opens again on the character select (a few seconds). The player clicks Play.
-2. The page connects, and the server closes our socket with 4000–4002. That's expected, because
-   we asked for the switch. `PageTapSource` takes over feeding the same `GameSession`.
+1. The slot's site view shows in its pane. Closed in minimal mode, it opens again on the
+   character list (a few seconds).
+2. With our socket in the game, `OwnConnections.handBack` asks for one ticket through that page
+   (`POST /api/game-tickets`), writes the site's own handover and loads `/game`
+   (`toHandoverScript`, `SiteAccess.enterGame`). Nothing is clicked in the page.
+3. The page connects and sends its own `authenticate`, and the server closes our socket with
+   4000–4002. That's expected, because we asked for the switch. `PageTapSource` takes over feeding
+   the same `GameSession`.
 
-The second click (enter/Play in the page) is the player's own click in the game's page. We don't
-click in the page for them.
+The handover is `sessionStorage['tibia-web.admission-handover']` = `{ admission, at }`, what the
+site writes before it reloads into `/game`: the game reads it once on loading, removes it, drops
+it when `at` is older than 60 s, and uses `admission` (the ticket's answer) as is. Its `/game`
+route only asks for an admission. It's written as the old page unloads, so that page can't take it.
 
-Possible later: make minimal → regular one click by asking for the ticket ourselves and handing
-it to the page through the same sessionStorage handover. Only if the page accepts a handover it
-didn't write. Check before building.
+The click is not finished for the player, who then clicks Play as before, when: the ticket is
+refused (the site's check included), the page is already entering, it isn't in the game after
+20 s, or the player switched to minimal again. Each is a warning in the log. It's asked once,
+never retried. A character our socket doesn't hold (connecting, played elsewhere, disconnected)
+is not sent in either: a mode switch doesn't take it from somewhere else.
+
+Not checked in the game yet: that the page enters with a handover it didn't write, and that the
+server accepts its ticket.
 
 ## Reconnect in minimal mode
 

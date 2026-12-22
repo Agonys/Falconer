@@ -33,7 +33,7 @@ export function isOwnConnectionOpen(status: OwnConnectionStatus | undefined): bo
 /**
  * Minimal mode's own sockets, one per slot, as main says (`OwnConnections`). Switching a
  * character to minimal connects ours; back to regular hands the character to the game page,
- * where the player enters again.
+ * sent into the game.
  */
 class OwnConnectionsStore {
   statuses = $state<Record<string, OwnConnectionStatus>>({});

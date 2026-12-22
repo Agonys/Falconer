@@ -87,6 +87,7 @@ function createSite(characters: string[]): SiteAccess {
     knownCharacters: () => [],
     rememberCharacters: () => {},
     leaveGame: vi.fn(async () => {}),
+    enterGame: vi.fn(async () => true),
   } as unknown as SiteAccess;
 }
 
@@ -330,6 +331,85 @@ describe('OwnConnections', () => {
       FakeSocket.last?.closeWith(4000);
       expect(watching()).toEqual([{ type: 'twitch-watching', on: true }]);
       expect(wanted).toEqual(['slot-1 true', 'slot-1 false']);
+    });
+  });
+
+  describe('the switch back entering the page', () => {
+    let site: SiteAccess;
+
+    async function switchBackInGame(): Promise<OwnConnections> {
+      const own = new OwnConnections(() => [{ slotId: 'slot-1', site }], events);
+      await own.connect('slot-1', 'Sekional');
+      FakeSocket.last?.enterGame();
+      vi.mocked(site.callApi).mockClear();
+      own.handBack('slot-1');
+
+      return own;
+    }
+
+    const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+    const ticketAsks = (): unknown[] =>
+      vi.mocked(site.callApi).mock.calls.filter(([, path]) => path === '/api/game-tickets');
+
+    beforeEach(() => {
+      site = createSite(['Sekional']);
+    });
+
+    it('sends the page in with one new ticket, which never reaches the log', async () => {
+      await switchBackInGame();
+      await settle();
+
+      expect(ticketAsks()).toHaveLength(1);
+      expect(site.enterGame).toHaveBeenCalledExactlyOnceWith({
+        ticket: TICKET,
+        websocketUrl: WEBSOCKET_URL,
+      });
+      expect(FakeSocket.last?.readyState).toBe(1);
+      expect(JSON.stringify(logged)).not.toContain(TICKET);
+    });
+
+    it('leaves the page where it is when no ticket is given, asking once', async () => {
+      await switchBackInGame();
+      vi.mocked(site.callApi).mockImplementation(async () =>
+        answer({ challengeRequired: true }, 403),
+      );
+      await settle();
+
+      expect(ticketAsks()).toHaveLength(1);
+      expect(site.enterGame).not.toHaveBeenCalled();
+      expect(JSON.stringify(logged)).toContain('click Play there');
+    });
+
+    it('stops when switched to minimal again first', async () => {
+      const own = await switchBackInGame();
+      await own.connect('slot-1', 'Sekional');
+      await settle();
+
+      expect(site.enterGame).not.toHaveBeenCalled();
+    });
+
+    it('leaves a page already entering by the player alone', async () => {
+      const own = new OwnConnections(() => [{ slotId: 'slot-1', site }], events);
+      await own.connect('slot-1', 'Sekional');
+      FakeSocket.last?.enterGame();
+      vi.mocked(site.callApi).mockClear();
+      site.isEnteringGame = () => true;
+      own.handBack('slot-1');
+      await settle();
+
+      expect(ticketAsks()).toHaveLength(0);
+      expect(site.leaveGame).not.toHaveBeenCalled();
+    });
+
+    it("doesn't take a character that our socket lost", async () => {
+      const own = new OwnConnections(() => [{ slotId: 'slot-1', site }], events);
+      await own.connect('slot-1', 'Sekional');
+      FakeSocket.last?.enterGame();
+      FakeSocket.last?.closeWith(4000);
+      own.handBack('slot-1');
+      await settle();
+
+      expect(site.enterGame).not.toHaveBeenCalled();
     });
   });
 
