@@ -1,4 +1,4 @@
-import type { CharacterStats } from '@shared/views/GameViewCharacter';
+import type { CharacterStats, ManaShield } from '@shared/views/GameViewCharacter';
 
 /** As the game shows stamina: out of 12:00, low under 3:00. */
 const STAMINA_MAX_MINUTES = 12 * 60;
@@ -14,6 +14,8 @@ export interface CharacterBar {
   hasTwitchBonus?: boolean;
   /** Its numbers in red: stamina under 3:00, as the game warns. */
   isLow?: boolean;
+  /** A magic shield over the bar, in percents of the whole bar. */
+  shieldPercent?: number;
 }
 
 const numbers = new Intl.NumberFormat();
@@ -61,8 +63,25 @@ function buildStaminaBar(stats: CharacterStats): CharacterBar | null {
   };
 }
 
+function buildManaBar(stats: CharacterStats, shield: ManaShield | null, now: number): CharacterBar {
+  const bar: CharacterBar = {
+    label: 'Mana',
+    percent: percentOf(stats.mana, stats.maxMana),
+    value: formatAmounts(stats.mana, stats.maxMana),
+    color: 'bg-mana',
+  };
+  if (!shield || shield.endsAt <= now) return bar;
+
+  return { ...bar, shieldPercent: shield.percent };
+}
+
 /** The Character screen's bars: health, mana, then experience and stamina once the game said. */
-export function buildCharacterBars(stats: CharacterStats, level: number | null): CharacterBar[] {
+export function buildCharacterBars(
+  stats: CharacterStats,
+  level: number | null,
+  shield: ManaShield | null,
+  now: number,
+): CharacterBar[] {
   const bars: (CharacterBar | null)[] = [
     {
       label: 'Health',
@@ -70,12 +89,7 @@ export function buildCharacterBars(stats: CharacterStats, level: number | null):
       value: formatAmounts(stats.health, stats.maxHealth),
       color: 'bg-health-full',
     },
-    {
-      label: 'Mana',
-      percent: percentOf(stats.mana, stats.maxMana),
-      value: formatAmounts(stats.mana, stats.maxMana),
-      color: 'bg-mana',
-    },
+    buildManaBar(stats, shield, now),
     buildExperienceBar(stats, level),
     buildStaminaBar(stats),
   ];

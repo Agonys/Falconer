@@ -10,6 +10,8 @@
   import { describeTwitchBonus } from './describeTwitchBonus';
   import TwitchPlayerRow from './TwitchPlayerRow.svelte';
 
+  const CLOCK_MS = 1000;
+
   interface Props {
     character: Character;
   }
@@ -20,7 +22,19 @@
   const inGame = $derived(slotId ? workspace.inGame[slotId] : null);
   const stats = $derived(inGame?.stats ?? null);
   const sheet = $derived(slotId ? characterSheets.get(slotId) : null);
-  const bars = $derived(stats ? buildCharacterBars(stats, character.level) : []);
+  // A magic shield runs out by itself, without a message saying so.
+  let now = $state(Date.now());
+  $effect(() => {
+    const timer = setInterval(() => (now = Date.now()), CLOCK_MS);
+
+    return () => clearInterval(timer);
+  });
+
+  const bars = $derived(
+    stats
+      ? buildCharacterBars(stats, character.level, inGame?.manaShield ?? null, now)
+      : [],
+  );
   const gold = $derived(sheet?.gold ?? null);
   const account = $derived(
     describeAccount(inGame?.isPremium ?? null, sheet?.premiumEndsAt ?? null, Date.now()),

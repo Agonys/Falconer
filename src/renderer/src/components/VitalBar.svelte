@@ -35,11 +35,9 @@
 >
   <div class={['h-full', fromRight && 'ml-auto']} style:width="{percent}%" style:background={color}></div>
   {#if shieldPercent !== null}
-    <!-- The game's colours, without its moving threads. -->
     <div
-      class={['absolute inset-y-0', fromRight ? 'right-0' : 'left-0']}
+      class={['absolute inset-y-0 bg-mana-shield', fromRight ? 'right-0' : 'left-0']}
       style:width="{shieldPercent}%"
-      style:background="repeating-linear-gradient(135deg, #7ff0ff 0 3px, rgb(8 30 48 / 72%) 3px 6px)"
     ></div>
   {/if}
 </div>

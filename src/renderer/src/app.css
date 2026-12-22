@@ -123,6 +123,11 @@
   background: repeating-linear-gradient(135deg, #10233a 0 14px, #0d1d30 14px 28px);
 }
 
+/* A magic shield over a mana bar: the game's colours, without its moving threads. */
+@utility bg-mana-shield {
+  background: repeating-linear-gradient(135deg, #7ff0ff 0 3px, rgb(8 30 48 / 72%) 3px 6px);
+}
+
 /* Where a dragged window of the Character screen would land (gridstack). */
 .grid-stack-placeholder > .placeholder-content {
   border: 1px dashed var(--color-focus);

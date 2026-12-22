@@ -23,6 +23,13 @@
         <!-- The numbers above say the same. -->
         <div class="relative h-2.5 overflow-hidden rounded-sm bg-surface-raised" aria-hidden="true">
           <div class="h-full {bar.color}" style:width="{bar.percent}%"></div>
+          {#if bar.shieldPercent !== undefined}
+            <div
+              class="absolute inset-y-0 left-0 bg-mana-shield"
+              style:width="{bar.shieldPercent}%"
+              title="Magic shield {bar.shieldPercent}%"
+            ></div>
+          {/if}
         </div>
       </div>
     {/each}

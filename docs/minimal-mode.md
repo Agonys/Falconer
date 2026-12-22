@@ -211,6 +211,9 @@ those seen on screen, else the hunt catalog's; a monster with neither shows its 
   and gold.
 - Health, mana, experience into the level and stamina (`buildCharacterBars`), the Twitch bonuses
   on (viewer, broadcast, follower) and the Twitch player with its switch.
+- While a magic shield lasts (the game's barrier: `manaShield` in `player-vitals` and
+  `player-stats`), stripes over the mana bar as wide as what it still absorbs, at most the mana
+  left, its percent on hover.
 - The rest of the game's portrait card (`CharacterAttributes.svelte`): skills, damage, armor,
   defense, bestiary damage and forge dust from `player-stats` (`core/messages/readAttributes.ts`);
   the share experience levels (`shareRange`) and the party bonus (`partyShareBonus`, from two

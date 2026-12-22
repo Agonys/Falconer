@@ -18,7 +18,7 @@ const STATS: CharacterStats = {
 
 describe('buildCharacterBars', () => {
   it('shows health, mana, experience and stamina', () => {
-    const [health, mana, experience, stamina] = buildCharacterBars(STATS, 8);
+    const [health, mana, experience, stamina] = buildCharacterBars(STATS, 8, null, 0);
 
     expect(health).toMatchObject({ label: 'Health', percent: 25, value: '50 / 200' });
     expect(mana).toMatchObject({ label: 'Mana', percent: 0 });
@@ -32,9 +32,21 @@ describe('buildCharacterBars', () => {
     });
   });
 
+  it('has a magic shield on the mana bar only while it lasts', () => {
+    const shield = { percent: 30, endsAt: 5_000 };
+    const manaAt = (now: number) => buildCharacterBars(STATS, 8, shield, now)[1];
+
+    expect(manaAt(4_999).shieldPercent).toBe(30);
+    expect(manaAt(5_000).shieldPercent).toBeUndefined();
+    expect(buildCharacterBars(STATS, 8, null, 0)[1].shieldPercent).toBeUndefined();
+  });
+
   it('leaves out what the game has not said yet', () => {
     const unsaid = { ...STATS, experience: null, staminaMinutes: null };
 
-    expect(buildCharacterBars(unsaid, null).map((bar) => bar.label)).toEqual(['Health', 'Mana']);
+    expect(buildCharacterBars(unsaid, null, null, 0).map((bar) => bar.label)).toEqual([
+      'Health',
+      'Mana',
+    ]);
   });
 });
