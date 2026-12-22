@@ -58,10 +58,32 @@
   }
 
   const BUTTON_CLASSES = 'min-h-8 rounded-md border px-3 text-xs';
+
+  /** Set by a press on the backdrop, cleared when it is released inside the window (a drag). */
+  let pressStartedOnBackdrop = false;
+
+  /** The backdrop is the overlay itself: a press or release inside the window is a child's event. */
+  function isOnBackdrop(event: Event): boolean {
+    return event.target === event.currentTarget;
+  }
 </script>
 
 <!-- Over the pane alone: the other panes may hold game views, which a window would sit under. -->
-<div class="absolute inset-0 z-20 flex items-center justify-center bg-black/60 p-2">
+<!-- The click only closes: the backdrop covers what is under it, so nothing else gets the press. -->
+<!-- biome-ignore lint/a11y/noStaticElementInteractions: A mouse shortcut for Close: Escape and the buttons inside are the keyboard's way. -->
+<div
+  role="presentation"
+  class="absolute inset-0 z-20 flex items-center justify-center bg-black/60 p-2"
+  onpointerdown={(event) => {
+    pressStartedOnBackdrop = isOnBackdrop(event);
+  }}
+  onpointerup={(event) => {
+    pressStartedOnBackdrop &&= isOnBackdrop(event);
+  }}
+  onclick={(event) => {
+    if (pressStartedOnBackdrop && isOnBackdrop(event)) dispatchLoot.close();
+  }}
+>
   <div
     bind:this={dialog}
     class="flex h-[max(75vh,300px)] max-h-full w-[32.5rem] max-w-full flex-col gap-2 overflow-auto rounded-lg border border-line-strong bg-surface p-3 outline-none"

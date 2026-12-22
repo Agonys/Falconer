@@ -14,7 +14,9 @@
   let { row, isInGuild, onMark }: Props = $props();
 
   const count = $derived(row.counts[row.destination]);
+  /** Unmarked, nothing is counted: no gold either. */
   const description = $derived.by(() => {
+    if (!row.isMarked) return `${count} not dispatched`;
     if (row.destination === 'depot') return `${count} to your depot`;
     if (row.destination === 'guild') return `${count} to the guild bank`;
 
@@ -38,7 +40,7 @@
     <span class="block truncate text-xs font-semibold">{row.item.stats.name}</span>
     <span class="block text-[11px] text-ink-muted">{description}</span>
   </button>
-  {#if row.destination === 'sell'}
+  {#if row.isMarked && row.destination === 'sell'}
     <span class="font-mono text-xs text-gold">
       {(count * (row.unitPrice ?? 0)).toLocaleString()} gp
     </span>

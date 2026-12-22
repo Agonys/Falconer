@@ -106,6 +106,8 @@ game's window, read from its code:
 - Auto dispatch is the server's (`hunt-sell-rules`, Premium, in a hunt): a switch sends one
   `set-hunt-sell-rules`. Before it sells, the state carries `previewMs`; the window then offers
   "Skip this one" (`hunt-sell-skip`). The game opens its window by itself then; we don't.
+- A click on the pane outside the window closes it, as Close does (Escape too), and sends nothing. A
+  press that starts inside the window and ends outside doesn't close it.
 
 Item tooltips say "Imbuement material" (`imbuement-materials`) or, else, "Creature product"
 (`market-items`, category 24), as the game's do. Its "Addon material" (a list in its code) isn't
