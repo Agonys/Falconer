@@ -20,7 +20,7 @@ the orchestrator's own model) and starts it with `/orchestrator`
 (`.claude/skills/orchestrator/`): when they sit down, not on a schedule, since a thread left idle
 loses its cache and loads it all again on the first reply. Never yesterday's thread: reloading a
 long context costs more than starting fresh. It reads, in this order and nothing more: the titles
-of the board's Todo, In Progress and To Review issues, `git log --oneline -10`, `git branch`.
+of the board's Todo and In Progress issues, `git log --oneline -10`, `git branch`.
 Then it proposes the day's plan and waits for the user.
 
 ## Handing over to a new thread
@@ -48,9 +48,9 @@ Team **Falconer**, issues `FAL-<n>`; the server is `linear-server`, set up for t
 only the orchestrator in the main checkout has it.
 
 - **Backlog is the user's**: tickets still being refined. Never list it (`list_issues` once per
-  status: Todo, In Progress, To Review), never open or change an issue in it, unless the user
+  status: Todo, In Progress), never open or change an issue in it, unless the user
   names the issue.
-- At the start, list those three by title only; open one issue in full only to brief its worker.
+- At the start, list those two by title only; open one issue in full only to brief its worker.
 - **A board update goes in the same step** as the call it belongs to (delegating, sending a
   correction, replying), not in a step of its own: every step reads the whole context again.
 - One comment per ticket, when its worker starts; a correction adds none, unless the thread or
@@ -61,12 +61,12 @@ only the orchestrator in the main checkout has it.
 - An issue's comment holds the worker's thread link and branch, so a later day picks it up.
 - A branch carries its issue's id: `fix/FAL-12-tooltip-width`.
 - Statuses: **Backlog** (being refined by the user) → **Todo** (picked for next) → **In Progress**
-  (being worked on, corrections and the user's testing included) → **To Review** (only when the
-  user says so) → **Done** (the user said it's ready to merge), or **Canceled**. The orchestrator
-  moves an issue to In Progress when it starts the worker and **leaves it there when the worker
-  reports**; to To Review only when the user asks; to Done, with the merge, when the user says
-  it's ready. Questions and undecided module rows are labels (`question`, `module-review`), not
-  statuses.
+  (being worked on, corrections and the user's testing included) → **To Review** (moved there by
+  the user by hand: the orchestrator doesn't list, read or ask about those issues) → **Done** (the
+  user said it's ready to merge), or **Canceled**. The orchestrator moves an issue to In Progress
+  when it starts the worker and **leaves it there when the worker reports**; to Done, with the
+  merge, when the user says it's ready. Questions and undecided module rows are labels
+  (`question`, `module-review`), not statuses.
 
 ## Models and effort
 
