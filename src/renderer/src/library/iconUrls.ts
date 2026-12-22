@@ -36,6 +36,11 @@ export function characterIconUrl(
   return `${SCHEME}character/${outfitId}?${query}`;
 }
 
+/** A player's head and shoulders, framed like the game's header portrait: still, on foot. */
+export function characterPortraitUrl(outfit: NonNullable<CharacterSheet['outfit']>): string {
+  return `${characterIconUrl({ ...outfit, mountId: null }, false, false)}&portrait=1`;
+}
+
 /** The game's own spell icon (a GIF), by the spell's id in messages (`front-sweep`). */
 export function spellIconUrl(spellId: string): string {
   return `${SCHEME}spell/${encodeURIComponent(spellId)}`;

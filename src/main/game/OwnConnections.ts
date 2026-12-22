@@ -415,6 +415,8 @@ export class OwnConnections {
       attempt: (previous?.attempt ?? 0) + 1,
     };
     this.connections.set(slotId, connection);
+    // The older one's close says nothing: its outfit must not stand for this character.
+    if (previous?.sheet) this.events.onSheet(slotId, null);
     // After the newer one is in: the older one's close says nothing. Its player closes now: the
     // newer one opens it again once in the game.
     if (previous?.isTwitchWanted) this.events.onTwitchWanted(slotId, false);

@@ -49,6 +49,10 @@ the rider, moved up and left by its `flags.shift`. The picture is cut to what's 
 square: still and walking share one box, so "Walk" keeps its size and place; mounted has its own.
 The window shows it at twice the game's pixels.
 
+`&portrait=1` (`characterPortraitUrl`, the minimal tile's) is 88×88 like the game's header canvas:
+standing, on foot, a square around the head (`core/library/framePortrait.ts`; 22 pixels for a
+character one tile tall) scaled in whole pixels.
+
 ## Using it in the window
 
 - `<img src={itemIconUrl(3161)}>`, `outfitIconUrl(130, colors)`, `spellIconUrl('front-sweep')`

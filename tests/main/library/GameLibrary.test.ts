@@ -239,6 +239,7 @@ describe('readIconUrl of a character', () => {
       mountId: 387,
       isMounted: false,
       isWalking: true,
+      isPortrait: false,
     });
   });
 });

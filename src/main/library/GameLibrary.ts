@@ -9,7 +9,12 @@ import {
   spriteIndex,
 } from '@core/library/appearances';
 import { cropToContent } from '@core/library/cropToContent';
-import { type CharacterLook, drawCharacter, type Sprite } from '@core/library/drawCharacter';
+import {
+  type CharacterLook,
+  drawCharacter,
+  drawPortrait,
+  type Sprite,
+} from '@core/library/drawCharacter';
 import { applyOutfitMask, type OutfitColors } from '@core/library/outfitColors';
 import {
   type DecodedSheet,
@@ -54,7 +59,7 @@ export type IconRequest =
       /** Outfits: head, body, legs, feet. */
       colors?: OutfitColors;
     }
-  | ({ kind: 'character'; id: number } & CharacterLook)
+  | ({ kind: 'character'; id: number; isPortrait?: boolean } & CharacterLook)
   | { kind: 'spell'; id: string }
   | { kind: 'imbuement'; id: string }
   | { kind: 'ui'; id: string };
@@ -252,9 +257,10 @@ export class GameLibrary {
     if (!rider) return null;
 
     const mount = request.mountId === null ? null : (outfit.get(request.mountId) ?? null);
-    const picture = await drawCharacter(rider, mount, request, (spriteId) =>
-      this.sprite(catalog, spriteId),
-    );
+    const loadSprite = (spriteId: number) => this.sprite(catalog, spriteId);
+    const picture = request.isPortrait
+      ? await drawPortrait(rider, request, loadSprite)
+      : await drawCharacter(rider, mount, request, loadSprite);
     if (!picture) return null;
 
     return encodeApng(picture.frames, picture.width, picture.height);
@@ -510,6 +516,8 @@ function iconKey(request: IconRequest): string {
   if (request.kind === 'character') {
     const { id, colors, addons, mountId, isMounted, isWalking } = request;
     const look = [colors?.join('.') ?? 'plain', addons, mountId ?? 0].join('-');
+
+    if (request.isPortrait) return `portrait-${id}-${look}`;
 
     return `character-${id}-${look}-${isMounted ? 'mounted' : 'foot'}-${isWalking ? 'walking' : 'still'}`;
   }

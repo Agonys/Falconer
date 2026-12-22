@@ -5,6 +5,7 @@
  */
 import { type Appearance, cycleLength, type SpriteInfo, spriteIndex } from './appearances';
 import { cropToContent } from './cropToContent';
+import { framePortrait, PORTRAIT_SIZE } from './framePortrait';
 import { applyOutfitMask, type OutfitColors } from './outfitColors';
 
 const SOUTH = 2;
@@ -132,6 +133,26 @@ function flatten(layers: Layer[], width: number, height: number): Uint8Array {
   }
 
   return canvas;
+}
+
+/**
+ * The character as the game's header shows it: standing, on foot, framed around the head
+ * (`framePortrait`), whatever pose the look asks for.
+ */
+export async function drawPortrait(
+  rider: Appearance,
+  look: CharacterLook,
+  loadSprite: LoadSprite,
+): Promise<CharacterPicture | null> {
+  const pose = { isMounted: false, isWalking: false };
+  const [layers = []] = await poseFrames(rider, null, look, pose, loadSprite);
+  if (layers.length === 0) return null;
+
+  const width = Math.max(...layers.map((layer) => layer.sprite.width));
+  const height = Math.max(...layers.map((layer) => layer.sprite.height));
+  const pixels = framePortrait(flatten(layers, width, height), width, height);
+
+  return { frames: [{ pixels, delayMs: 0 }], width: PORTRAIT_SIZE, height: PORTRAIT_SIZE };
 }
 
 /**

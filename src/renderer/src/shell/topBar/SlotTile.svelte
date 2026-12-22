@@ -3,6 +3,7 @@
   import LogIn from '@lucide/svelte/icons/log-in';
   import RotateCw from '@lucide/svelte/icons/rotate-cw';
   import { abbreviateVocation } from '@renderer/game/vocations';
+  import MinimalPortrait from '@renderer/shell/topBar/MinimalPortrait.svelte';
   import { arrangement } from '@renderer/stores/arrangement.svelte';
   import {
     describeOwnConnection,
@@ -99,7 +100,10 @@
       onclick={() => workspace.focusSlot(slot.id)}
     >
       <span class={portraitClass}>
-        {#if workspace.portraits[slot.id]}
+        {#if isMinimal}
+          <!-- Never the game page's drawing here: it may be older than the outfit we are told. -->
+          <MinimalPortrait slotId={slot.id} fallback={abbreviateVocation(character.vocation)} />
+        {:else if workspace.portraits[slot.id]}
           <!-- The game's own drawing, scaled in whole pixels like the game does. -->
           <img src={workspace.portraits[slot.id]} alt="" class="size-full [image-rendering:pixelated]" />
         {:else}

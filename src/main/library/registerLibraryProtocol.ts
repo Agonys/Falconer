@@ -5,6 +5,7 @@ import type { GameLibrary, IconRequest, SpriteKind } from './GameLibrary';
 /**
  * `falconer-icon://item/3428`, `falconer-icon://outfit/130?colors=114.82.114.114`,
  * `falconer-icon://character/129?colors=0.1.2.3&addons=3&mount=387&mounted=1&walking=1`,
+ * `falconer-icon://character/129?addons=3&portrait=1` (framed like the game's header portrait),
  * `falconer-icon://spell/front-sweep`, `falconer-icon://imbuement/vampirism-1`,
  * `falconer-icon://ui/prey-wildcard`: the library's
  * pictures for an `<img>`. Registered before the app is ready (`registerLibraryScheme`), served once it is.
@@ -58,6 +59,7 @@ export function readIconUrl(url: string): IconRequest | null {
     mountId: /^\d{1,7}$/.test(mount) ? Number(mount) : null,
     isMounted: parsed.searchParams.has('mounted'),
     isWalking: parsed.searchParams.has('walking'),
+    isPortrait: parsed.searchParams.has('portrait'),
   };
 }
 
