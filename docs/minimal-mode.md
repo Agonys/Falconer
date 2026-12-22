@@ -245,6 +245,9 @@ rest, then the player's records
 (`bests.solo`, and `bests.party` when there is one: XP/h and gp/h, a loss in red). Clicking a
 tile opens that hunt's details.
 
+Above it, while the character is in a hunt, a bar names it (`CurrentHunt`) and opens its details,
+where "Leave hunt" is.
+
 One bar (`HuntToolbar`) holds the List / Analysis switch and the search field, and stays at the
 top while the rest scrolls. The search keeps the hunts whose name, or any monster's name (the ones
 behind "+X" too), has what was typed, whatever the case (`filterHunts`), in both views, and says
@@ -330,6 +333,49 @@ page's too, `main/game/CyclopediaCatalog`), and only when it has none does the c
 hunt send one `cyclopedia-request`. Until the answer, the statistics are dashes, with a line
 saying why. The tooltip's prices are `item-values`, sent by the server by itself. A potion's
 healing, vocations and level are written in the game's code, not sent: the tooltip lacks them.
+
+#### Starting a hunt
+
+Beside the difficulties, one button (`HuntActionButton`): **Start hunt** in the city, **Leave hunt**
+in the details of the hunt the character is in, **Change
+hunt** for any other while inside one. One click, one message (`createHuntActionMessage`), by the rules of the
+game's own button (`shared/huntEntry/readHuntAction`); when it can't be clicked it is off and says
+why (a party member, a closed hunt, one already starting, already leaving).
+
+- **Alone** (a party of one too): `start-hunt { huntId, tier }`, answered by `hunt-pending`: the
+  character walks to the mystic flame. Then `hunt-pending` null and `instance-enter`.
+- **Party leader:** the same with `withTeam: true`. There is no start without the party: the game
+  has none. `hunt-team-invited` comes whole at every change; once all accepted, everyone walks,
+  and the hunt begins when the last one is at the flame (`hunt-team-invite-cancelled` then only
+  means the asking is over). One member who declines cancels it for all.
+- **From a hunt to another:** `change-hunt`, for the party too, which is asked first
+  (`changing`); then a 5 s `hunt-leave-pending` and the new hunt, without the city.
+- **Leaving:** `leave-hunt`, without asking, for anyone, as in the game; a 5 s `hunt-leave-pending`,
+  then the city. It is also the only way to another difficulty of the same hunt: the game has no
+  change to it. In a party the others follow by their own rule "A party member leaves"
+  (`hunt-exit-rules`), which was on in every recording.
+- **Cancel:** `cancel-hunt`, for the walk, the asking and a proposed change. The game has no
+  cancel for the 5 s.
+
+The screen stays where it was when the hunt begins. What isn't there yet: the game's warnings
+before a start, for blessings that are missing (its page's own, with its `huntConfirm` setting)
+and for the "Gold runs out" rule (`hunt-start-warning`: nothing starts, and we show nothing); and
+joining a leader who is in the hunt already (`hunt-leader-entered`).
+
+#### Notices
+
+What waits for an answer or is under way is a card at the top right of the character's pane, over
+whatever screen is open (`shell/notices/`), until it is over: a **party invitation** (Accept,
+Accept all, Decline: `party-respond`), the **party's hunt** (who accepted, who is at the flame;
+Accept and Decline for a member asked, `hunt-team-respond`; Cancel for the leader), the walk, the
+countdown, and why a hunt didn't start (`core/hunt/huntRefusals`), in the server's words, until
+dismissed. "Accept all" is the game's: every later proposal of the leader's is accepted unasked.
+
+A minimal character off screen has its cards in the minimal pane nearest to the window's top
+right, and on Insight pages all are shown; there a member shows only what it is asked. With only
+regular panes on screen they can't be seen: a game page covers the window.
+
+The refusals' texts are from the game's code; in the recordings only the leader's cancel was seen.
 
 #### Loot preset
 

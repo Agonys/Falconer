@@ -97,6 +97,7 @@ describe('OwnConnections', () => {
   let events: OwnConnectionEvents;
   let wanted: string[];
   let catalogs: string[];
+  let returns: string[];
 
   const last = (): OwnConnectionStatus | undefined => statuses.at(-1);
 
@@ -107,15 +108,17 @@ describe('OwnConnections', () => {
     statuses = [];
     wanted = [];
     catalogs = [];
+    returns = [];
     events = {
       onStatus: (status) => statuses.push(status),
       onCharacter: () => {},
-      onHuntReturn: () => {},
+      onHuntReturn: (slotId, line) => returns.push(`${slotId} ${line.reason}`),
       onMapTerrain: () => {},
       onMapCreatures: () => {},
       onHunts: (slotId, hunts) => catalogs.push(`${slotId} ${hunts.length}`),
       onPrey: () => {},
       onSheet: () => {},
+      onHuntEntry: () => {},
       onTwitchWanted: (slotId, isWanted) => wanted.push(`${slotId} ${isWanted}`),
     };
     connections = new OwnConnections(
@@ -248,6 +251,21 @@ describe('OwnConnections', () => {
       isAsked: false,
     });
     expect(requests()).toHaveLength(1);
+  });
+
+  it("leaves the hunt with one message, and tells of it as the player's own leave", async () => {
+    await connections.connect('slot-1', 'Sekional');
+    const socket = FakeSocket.last;
+    socket?.enterGame();
+    socket?.receive({ type: 'hunt-catalog', hunts: [{ id: 'rat-hunt', name: 'Rat Cellars' }] });
+    socket?.receive({ type: 'creature-appear', creature: { id: 7, name: 'Sekional' } });
+    socket?.receive({ type: 'instance-enter', scenarioId: 'rat-hunt' });
+    connections.actOnHunt('slot-1', 'rat-hunt', 0, 'leave');
+    socket?.receive({ type: 'hunt-leave-pending', remainingMs: 5_000 });
+    connections.actOnHunt('slot-1', 'rat-hunt', 0, 'leave');
+
+    expect(socket?.sent.filter(({ type }) => type === 'leave-hunt')).toHaveLength(1);
+    expect(returns).toEqual(['slot-1 youLeft']);
   });
 
   describe('Twitch', () => {

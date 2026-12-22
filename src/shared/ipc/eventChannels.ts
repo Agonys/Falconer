@@ -8,6 +8,7 @@ import type { Cyclopedia } from '@shared/views/Cyclopedia';
 import type { GameViewAccount } from '@shared/views/GameViewAccount';
 import type { GameViewCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
+import type { HuntEntryView } from '@shared/views/HuntEntry';
 import type { HuntSummary } from '@shared/views/HuntSummary';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
 import type { PreyView } from '@shared/views/Prey';
@@ -37,6 +38,9 @@ export interface EventChannels {
   /** The hunt catalog our own socket for this slot was told. */
   'game-views:cyclopedia': { cyclopedia: Cyclopedia };
   'game-views:hunt-list': { slotId: string; hunts: HuntSummary[] };
+
+  /** The hunt about to start for this slot's character; null once its socket closed. */
+  'game-views:hunt-entry': { slotId: string; view: HuntEntryView | null };
 
   /** The prey and gold our own socket for this slot was told; null once it closed. */
   'game-views:prey': { slotId: string; view: PreyView | null };

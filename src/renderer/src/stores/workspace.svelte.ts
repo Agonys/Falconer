@@ -170,6 +170,11 @@ export class Workspace {
     );
   }
 
+  /** The slots whose character is in minimal mode, in tile order, on screen or not. */
+  get minimalSlotIds(): string[] {
+    return this.slots.filter((slot) => slot.character?.mode === 'minimal').map(({ id }) => id);
+  }
+
   get focusedSlot(): Slot {
     return this.getSlot(this.focusedSlotId);
   }

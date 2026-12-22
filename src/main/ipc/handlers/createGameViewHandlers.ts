@@ -6,6 +6,7 @@ import { DISPATCH_DESTINATIONS } from '@shared/dispatchLoot/buildDispatchRows';
 import type { LootCodeEntry } from '@shared/lootCode/LootCodeEntry';
 import { MAX_LOOT_CODE_ENTRIES } from '@shared/lootCode/lootCodeFormat';
 import type { DispatchDestination, SellRules } from '@shared/views/DispatchLoot';
+import { isHuntActionRequest, isHuntAnswerRequest } from './isHuntEntryRequest';
 import { isItemClickRequest } from './isItemClickRequest';
 
 interface GameViewHandlers {
@@ -16,6 +17,9 @@ interface GameViewHandlers {
   'game-views:hunts': InvokeHandler<'game-views:hunts'>;
   'game-views:cyclopedia': InvokeHandler<'game-views:cyclopedia'>;
   'game-views:character-sheet-view': InvokeHandler<'game-views:character-sheet-view'>;
+  'game-views:hunt-entry-view': InvokeHandler<'game-views:hunt-entry-view'>;
+  'game-views:hunt-action': InvokeHandler<'game-views:hunt-action'>;
+  'game-views:hunt-entry-answer': InvokeHandler<'game-views:hunt-entry-answer'>;
   'game-views:prey-view': InvokeHandler<'game-views:prey-view'>;
   'game-views:prey-pick': InvokeHandler<'game-views:prey-pick'>;
   'game-views:prey-reroll': InvokeHandler<'game-views:prey-reroll'>;
@@ -205,6 +209,26 @@ export function createGameViewHandlers(
     'game-views:character-sheet-view': {
       isValidRequest: isSlotRequest,
       handle: ({ slotId }) => ownConnections.sheetOf(slotId),
+    },
+    'game-views:hunt-entry-view': {
+      isValidRequest: isSlotRequest,
+      handle: ({ slotId }) => ownConnections.huntEntryOf(slotId),
+    },
+    'game-views:hunt-action': {
+      isValidRequest: isHuntActionRequest,
+      handle: ({ slotId, huntId, tier, action }) => {
+        ownConnections.actOnHunt(slotId, huntId, tier, action);
+
+        return undefined;
+      },
+    },
+    'game-views:hunt-entry-answer': {
+      isValidRequest: isHuntAnswerRequest,
+      handle: ({ slotId, answer }) => {
+        ownConnections.answerHuntEntry(slotId, answer);
+
+        return undefined;
+      },
     },
     'game-views:prey-view': {
       isValidRequest: isSlotRequest,

@@ -213,6 +213,7 @@ describe('GameSession', () => {
           {
             name: 'Bold',
             monsterCount: 5,
+            index: 0,
             monsterIndexes: [0, 1],
             loot: [{ itemId: 3607, name: 'cheese', rarity: 'rare' }],
           },

@@ -2,6 +2,7 @@
   import X from '@lucide/svelte/icons/x';
   import { getInsightView } from '@renderer/definitions/views';
   import PlaceholderScreen from '@renderer/screens/PlaceholderScreen.svelte';
+  import NoticeStack from '@renderer/shell/notices/NoticeStack.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import OverviewScreen from './overview/OverviewScreen.svelte';
 
@@ -18,7 +19,7 @@
   An Insight view: a page of its own in place of the panes, about every character at once. The
   game pages stay loaded and hidden behind it; a tile, F1–F4, a Game item or × goes back.
 -->
-<main class="@container flex min-h-0 min-w-0 flex-col p-pane-gap [grid-area:panes]">
+<main class="@container relative flex min-h-0 min-w-0 flex-col p-pane-gap [grid-area:panes]">
   <div
     class="flex min-h-0 flex-1 flex-col gap-3 overflow-auto rounded-md border-2 border-line bg-surface p-4 @max-[520px]:gap-2 @max-[520px]:p-2.5"
   >
@@ -43,4 +44,6 @@
       <PlaceholderScreen {view} note="For every character at once, in both modes." />
     {/if}
   </div>
+  <!-- The panes are gone meanwhile, and their notices with them. -->
+  <NoticeStack slotIds={workspace.minimalSlotIds} />
 </main>

@@ -4,6 +4,7 @@
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
   import type { HuntSummary } from '@shared/views/HuntSummary';
   import DifficultyTabs from './DifficultyTabs.svelte';
+  import HuntActionButton from './HuntActionButton.svelte';
   import HuntMonsterCard from './HuntMonsterCard.svelte';
   import HuntRecordCards from './HuntRecordCards.svelte';
   import ResistanceLegend from './ResistanceLegend.svelte';
@@ -53,13 +54,16 @@
       <HuntRecordCards bests={hunt.bests} />
     </div>
 
-    {#if hunt.tiers.length > 0}
-      <DifficultyTabs
-        tiers={hunt.tiers}
-        chosenIndex={tier === hunt.tiers[chosenTier] ? chosenTier : 0}
-        onChoose={(index) => (chosenTier = index)}
-      />
-    {/if}
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      {#if hunt.tiers.length > 0}
+        <DifficultyTabs
+          tiers={hunt.tiers}
+          chosenIndex={tier === hunt.tiers[chosenTier] ? chosenTier : 0}
+          onChoose={(index) => (chosenTier = index)}
+        />
+      {/if}
+      <HuntActionButton {slotId} {hunt} tier={tier?.index ?? 0} />
+    </div>
   </header>
 
   <section class="mt-2 flex flex-col gap-2" aria-label="Monsters">

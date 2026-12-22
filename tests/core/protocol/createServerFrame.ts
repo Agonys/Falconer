@@ -19,9 +19,18 @@ export const TEST_TABLES: ProtocolTables = {
     'creature-disappear': 21,
     'hunt-catalog': 22,
     'cyclopedia-catalog': 23,
+    'instance-enter': 24,
+    'hunt-leave-pending': 25,
     pong: 40,
   },
-  outgoing: { authenticate: 2, ping: 5, walk: 9, 'twitch-watching': 227, 'cyclopedia-request': 34 },
+  outgoing: {
+    authenticate: 2,
+    ping: 5,
+    walk: 9,
+    'twitch-watching': 227,
+    'cyclopedia-request': 34,
+    'leave-hunt': 39,
+  },
 };
 
 function maskedFrame(flags: number, body: Uint8Array, seed: number): Uint8Array {

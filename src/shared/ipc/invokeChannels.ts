@@ -10,6 +10,7 @@ import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
 import type { DispatchDestination, SellRules } from '@shared/views/DispatchLoot';
 import type { GameViewPlacement } from '@shared/views/GameViewPlacement';
+import type { HuntAction, HuntEntryAnswer, HuntEntryView } from '@shared/views/HuntEntry';
 import type { HuntSummary } from '@shared/views/HuntSummary';
 import type { ItemClickRequest } from '@shared/views/ItemClick';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
@@ -88,6 +89,21 @@ export interface InvokeChannels {
     request: { slotId: string };
     response: CharacterSheet | null;
   };
+  /** The hunt about to start in the slot, for a window that loads again. */
+  'game-views:hunt-entry-view': { request: { slotId: string }; response: HuntEntryView | null };
+
+  /** One `start-hunt`, `change-hunt` or `leave-hunt`: only on the player's click. */
+  'game-views:hunt-action': {
+    request: { slotId: string; huntId: string; tier: number; action: HuntAction };
+    response: undefined;
+  };
+
+  /** At most one message: only on the player's click on a notice. */
+  'game-views:hunt-entry-answer': {
+    request: { slotId: string; answer: HuntEntryAnswer };
+    response: undefined;
+  };
+
   /** The prey our socket in the slot was told, for a Prey screen that opens. */
   'game-views:prey-view': { request: { slotId: string }; response: PreyView | null };
 

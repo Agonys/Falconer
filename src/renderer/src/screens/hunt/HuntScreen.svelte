@@ -1,11 +1,13 @@
 <script lang="ts">
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
   import { huntAnalyses } from '@renderer/stores/huntAnalyses.svelte';
+  import { huntEntries } from '@renderer/stores/huntEntries.svelte';
   import { huntLists } from '@renderer/stores/huntLists.svelte';
   import { huntPages } from '@renderer/stores/huntPages.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
   import HuntAnalysis from './analysis/HuntAnalysis.svelte';
+  import CurrentHunt from './CurrentHunt.svelte';
   import HuntDetail from './detail/HuntDetail.svelte';
   import HuntToolbar from './HuntToolbar.svelte';
   import HuntList from './list/HuntList.svelte';
@@ -21,6 +23,8 @@
   const view = $derived(huntAnalyses.get(character.id).view);
   const openId = $derived(huntPages.openHunt(character.id));
   const openHunt = $derived(hunts?.find((hunt) => hunt.id === openId));
+  const currentId = $derived(slotId ? huntEntries.get(slotId)?.place.huntId : null);
+  const currentHunt = $derived(hunts?.find((hunt) => hunt.id === currentId));
 
   // The server sends the list by itself after `authenticate`: nothing is asked of the game.
   $effect(() => {
@@ -34,7 +38,9 @@
   {/key}
 {:else}
   <!-- Only what the game said. -->
-  {#if character.place}
+  {#if slotId && currentHunt}
+    <CurrentHunt characterId={character.id} {slotId} hunt={currentHunt} />
+  {:else if character.place}
     <p class="text-ink-muted">
       {character.name} is <strong>{character.activity.toLowerCase()}</strong> at
       <strong>{character.place}</strong>.

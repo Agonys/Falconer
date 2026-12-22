@@ -39,6 +39,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `dispatch/`: `DispatchState`, `dispatchMessages` (minimal mode's "Dispatch loot").
 - `inventory/`: `ItemClick`, `createItemMessage` (what a click in an item's menu sends).
 - `prey/`: `readPrey` (`prey-state`), `rebasePrey`, `isHunting` (minimal mode's Prey screen).
+- `hunt/`: `HuntEntry` (a hunt about to start), `answerHuntEntry`, `huntRefusals`.
 - `guild/`: `readExpeditionFamilies` (which monsters each expedition counts, from the site's
   scripts).
 - `library/`: decoders for the game's pictures ([library.md](library.md)).
@@ -55,7 +56,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   `listenToGamePages` for the game pages' one message.
 - `game/`: reading the game. `PageTap` (regular mode: the page's socket through the DevTools
   protocol), `OwnConnections` (minimal mode: one socket per slot), `CharacterReporter`,
-  `followCharacter`, `toInGameCharacter`, `toCharacterSheet`, `toSheetExpeditions`, `ExpeditionFamiliesCatalog`, `createSiteAccess` (the site's API through a slot's
+  `followCharacter`, `toInGameCharacter`, `toCharacterSheet`, `toHuntEntryView`, `createHuntActionMessage`, `toSheetExpeditions`, `ExpeditionFamiliesCatalog`, `createSiteAccess` (the site's API through a slot's
   page), `askSiteWithoutPage` (the same once that page is closed), `NeedsSiteError` (the site wants its own page), `ticketAnswers` (reads a ticket refusal), `toHandoverScript` (sends a page into the game with our ticket),
   `readCharacterNames` / `readLastPlayedName` (the site's character list), `MessageRecorder`, `runPageTweaks`.
 - `views/`: the native views over the window's page, built by `createPageLayers`: `GameViews`
@@ -93,21 +94,23 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
 `GameViewCharacter`, `CharacterSheet`, `ItemClick`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`), `sounds/`,
 `twitch/`, `lootColors/` (`pickItemValue`, `getLootColorShadow`),
 `dispatchLoot/` (which items can go where, totals, the hunt's loot preset rows),
+`huntEntry/` (`readHuntAction`: what a hunt's button does now),
 `lootCode/` (the game's loot code: `encodeLootCode`, `decodeLootCode`).
 
 ## `src/renderer/`: the windows' pages (Svelte 5)
 
 `index.html` (main window), `update.html`, `overlay.html`. Under `src/`:
 
-- `shell/`: `topBar/` (tiles, update badge, layout picker), `rail/` (rail, party panel), `panes/`
+- `shell/`: `topBar/` (tiles, update badge, layout picker), `rail/` (rail, party panel), `panes/`,
+  `notices/` (minimal mode's cards at the top right)
   ([layout.md](layout.md)).
-- `screens/`: what a pane shows (`character/` with its windows and an item's menu in `itemMenu/`, Hunt in `hunt/`: `HuntScreen`, `HuntToolbar` and `HuntSwitch` with `list/`,
+- `screens/`: what a pane shows (`character/` with its windows and an item's menu in `itemMenu/`, Hunt in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,
   `analysis/`, `detail/` and `loot/`, `map/`, `prey/`, `insight/` with `overview/` (party panel, cards, their models), placeholders, the loading panel in `loading/`).
 - `overlay/`: `Overlay.svelte`, `SettingsDialog` and `settings/` pages, `ArrangeCovers`,
   `ExitDialog`.
 - `updateWindow/`: the update window.
 - `stores/`: `$state` stores (`workspace`, `arrangement`, `settings`, `gameViewAreas`,
-  `overlayLayer`, `ownConnections`, `huntLists`, `huntSearches`, `huntPages`, `huntAnalyses`, `cyclopedia`, `preyViews`, `characterSheets`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`).
+  `overlayLayer`, `ownConnections`, `huntLists`, `huntEntries`, `huntSearches`, `huntPages`, `huntAnalyses`, `cyclopedia`, `preyViews`, `characterSheets`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`).
 - `components/` (no app state), `definitions/` (`layouts`, `views`), `types/`, `game/`
   (vocations, health colours), `library/` (icon URLs, item names), `utils/` (`Logger`,
   `SwitchTiming`, `playSound`, `formatCompactNumber`), `assets/`.

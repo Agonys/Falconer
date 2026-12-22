@@ -1,0 +1,94 @@
+<script lang="ts">
+  import { huntEntries } from '@renderer/stores/huntEntries.svelte';
+  import { huntLists } from '@renderer/stores/huntLists.svelte';
+  import type { HuntChoice, HuntEntryAnswer } from '@shared/views/HuntEntry';
+  import LeavingNotice from './LeavingNotice.svelte';
+  import NoticeCard from './NoticeCard.svelte';
+  import TeamHuntNotice from './TeamHuntNotice.svelte';
+
+  interface Props {
+    slotId: string;
+    characterName: string;
+    isOffScreen: boolean;
+  }
+
+  let { slotId, characterName, isOffScreen }: Props = $props();
+
+  const view = $derived(huntEntries.get(slotId));
+  /** Off screen, a member only shows what it is asked: the leader's card tells the rest. */
+  const isQuestionsOnly = $derived(isOffScreen && view?.place.partyRole === 'member');
+
+  function answer(given: HuntEntryAnswer): void {
+    huntEntries.answer(slotId, given);
+  }
+
+  function nameHunt({ huntId, tier }: HuntChoice): string {
+    const hunt = huntLists.get(slotId)?.find(({ id }) => id === huntId);
+    if (!hunt) return huntId;
+
+    const difficulty = hunt.tiers.find(({ index }) => index === tier)?.name;
+
+    return difficulty ? `${hunt.name} · ${difficulty}` : hunt.name;
+  }
+
+  // For a window that loaded again: nothing is asked of the game.
+  $effect(() => {
+    if (!huntEntries.get(slotId)) huntEntries.load(slotId);
+    if (!huntLists.get(slotId)) huntLists.load(slotId);
+  });
+</script>
+
+{#if view?.partyInvite}
+  {@const { fromName, members } = view.partyInvite}
+  <NoticeCard
+    title="Party invitation"
+    {characterName}
+    actions={[
+      { label: 'Accept', isMain: true, onClick: () => answer('accept-party') },
+      {
+        label: 'Accept all',
+        title: `Join, and accept every proposal of ${fromName}'s from then on without being asked: hunts, changes of hunt, boss and quest rooms, shared costs`,
+        onClick: () => answer('accept-party-and-proposals'),
+      },
+      { label: 'Decline', onClick: () => answer('decline-party') },
+    ]}
+  >
+    <p><strong>{fromName}</strong> invites you to their party.</p>
+    {#if members.length > 0}
+      <p class="text-xs text-ink-muted">
+        {members.map(({ name, level }) => `${name} ${level}`).join(', ')}
+      </p>
+    {/if}
+  </NoticeCard>
+{/if}
+
+{#if view?.team && (view.team.canAnswer || !isQuestionsOnly)}
+  <TeamHuntNotice
+    team={view.team}
+    huntName={nameHunt(view.team)}
+    {characterName}
+    onAnswer={answer}
+  />
+{:else if view?.walkingTo && !isQuestionsOnly}
+  <NoticeCard
+    title="Starting the hunt"
+    {characterName}
+    actions={view.place.partyRole === 'member'
+      ? []
+      : [{ label: 'Cancel the hunt', onClick: () => answer('cancel-hunt') }]}
+  >
+    <p>Walking to the mystic flame for <strong>{nameHunt(view.walkingTo)}</strong>.</p>
+  </NoticeCard>
+{:else if view?.leavingAt && !isQuestionsOnly}
+  <LeavingNotice leavingAt={view.leavingAt} {characterName} />
+{/if}
+
+{#if view?.refusal && !isQuestionsOnly}
+  <NoticeCard
+    title="The hunt didn't start"
+    {characterName}
+    actions={[{ label: 'Dismiss', onClick: () => answer('dismiss-refusal') }]}
+  >
+    <p>{view.refusal}</p>
+  </NoticeCard>
+{/if}

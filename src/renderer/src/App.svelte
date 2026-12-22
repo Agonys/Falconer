@@ -7,6 +7,7 @@
   import { characterSheets } from '@renderer/stores/characterSheets.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
   import { gameViewAreas, syncKeyboard } from '@renderer/stores/gameViewAreas.svelte';
+  import { huntEntries } from '@renderer/stores/huntEntries.svelte';
   import { huntLists } from '@renderer/stores/huntLists.svelte';
   import { lootColors } from '@renderer/stores/lootColors.svelte';
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
@@ -32,6 +33,7 @@
   // Minimal mode's own sockets, per slot.
   $effect(() => ownConnections.follow());
   $effect(() => huntLists.follow());
+  $effect(() => huntEntries.follow());
   $effect(() => preyViews.follow());
   $effect(() => characterSheets.follow());
   $effect(() => lootColors.follow());

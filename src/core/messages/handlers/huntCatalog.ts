@@ -46,6 +46,7 @@ function toLoot(value: unknown): HuntLoot | null {
 /** `monsterIndexes` and each loot's `index` point into the message's own lists, unfiltered. */
 function toTier(
   value: unknown,
+  index: number,
   monsters: Array<HuntMonster | null>,
   loot: Array<HuntLoot | null>,
 ): HuntTier | null {
@@ -57,7 +58,9 @@ function toTier(
   const entries = Array.isArray(value.loot) ? value.loot : [];
 
   return {
+    index,
     name,
+    ...(value.disabled === true && { isClosed: true }),
     monsterCount: isFiniteNumber(monsterCount) ? monsterCount : 0,
     monsterIndexes: indexes.flatMap((index) => {
       const monster = monsters[index as number];
@@ -102,10 +105,11 @@ function toHunt(value: unknown): HuntSummary | null {
     id,
     name,
     description: isString(description) ? description : '',
+    ...(value.disabled === true && { isClosed: true }),
     monsters: monsters.filter((monster) => monster !== null),
     portraitIndex: isFiniteNumber(portrait) ? portrait : 0,
     loot: loot.filter((item) => item !== null),
-    tiers: tiers.flatMap((tier) => toTier(tier, monsters, loot) ?? []),
+    tiers: tiers.flatMap((tier, index) => toTier(tier, index, monsters, loot) ?? []),
     bests: toBests(bests),
   };
 }

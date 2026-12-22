@@ -1,0 +1,48 @@
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+
+  interface Action {
+    label: string;
+    isMain?: boolean;
+    title?: string;
+    onClick: () => void;
+  }
+
+  interface Props {
+    title: string;
+    /** Whose notice it is: one pane can show several characters'. */
+    characterName: string;
+    actions?: Action[];
+    children: Snippet;
+  }
+
+  let { title, characterName, actions = [], children }: Props = $props();
+</script>
+
+<section
+  class="pointer-events-auto flex flex-col gap-2 rounded-lg border border-line-strong bg-surface-raised p-3 text-sm shadow-lg"
+  aria-label="{title}, {characterName}"
+>
+  <header class="flex items-baseline justify-between gap-3">
+    <h4 class="font-semibold">{title}</h4>
+    <span class="min-w-0 truncate text-xs text-ink-muted">{characterName}</span>
+  </header>
+  {@render children()}
+  {#if actions.length > 0}
+    <div class="flex flex-wrap gap-1.5">
+      {#each actions as { label, isMain, title: hint, onClick } (label)}
+        <button
+          type="button"
+          class={[
+            'min-h-8 rounded-md border px-3 text-xs hover:border-focus',
+            isMain ? 'border-focus bg-focus/15' : 'border-line-strong',
+          ]}
+          title={hint}
+          onclick={onClick}
+        >
+          {label}
+        </button>
+      {/each}
+    </div>
+  {/if}
+</section>

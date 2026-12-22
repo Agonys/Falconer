@@ -10,6 +10,7 @@ import {
   createSellRulesMessage,
   type LootImportEntry,
 } from '@core/dispatch/dispatchMessages';
+import { answerHuntEntry } from '@core/hunt/answerHuntEntry';
 import { createItemMessage } from '@core/inventory/createItemMessage';
 import type { ItemAction, ItemTarget } from '@core/inventory/ItemClick';
 import { readFloorChanges } from '@core/map/readFloorChanges';
@@ -23,6 +24,7 @@ import { removeUrlParameters } from '@main/logging/removeUrlParameters';
 import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
+import type { HuntAction, HuntEntryAnswer, HuntEntryView } from '@shared/views/HuntEntry';
 import type { HuntSummary } from '@shared/views/HuntSummary';
 import type {
   OwnConnectionCloser,
@@ -33,6 +35,7 @@ import type { PreyView } from '@shared/views/Prey';
 import type { MapCreature, MapTerrain, SlotMap } from '@shared/views/SlotMap';
 import { CharacterReporter, type HuntReturnListener } from './CharacterReporter';
 import { cyclopediaCatalog } from './CyclopediaCatalog';
+import { createHuntActionMessage } from './createHuntActionMessage';
 import type { CallApi, SiteAccess, SiteResponse } from './createSiteAccess';
 import { expeditionFamiliesCatalog } from './ExpeditionFamiliesCatalog';
 import { MessageRecorder } from './MessageRecorder';
@@ -40,6 +43,7 @@ import { NeedsSiteError } from './NeedsSiteError';
 import { redactSecrets } from './redactSecrets';
 import { canPageDoBetter, isNetworkError, isSiteCheckAnswer, isTicketBusy } from './ticketAnswers';
 import { toCharacterSheet } from './toCharacterSheet';
+import { toHuntEntryView } from './toHuntEntryView';
 
 const SITE_ORIGIN = 'https://huntera.com.br';
 /** How long a connect waits for the slot's page to be opened again by the window. */
@@ -73,6 +77,8 @@ export interface OwnConnectionEvents {
   onPrey(slotId: string, view: PreyView | null): void;
   /** The outfit and inventory, for the Character screen; null once the socket closed. */
   onSheet(slotId: string, sheet: CharacterSheet | null): void;
+  /** The hunt about to start and its questions; null once the socket closed. */
+  onHuntEntry(slotId: string, view: HuntEntryView | null): void;
 }
 
 interface Connection {
@@ -95,6 +101,8 @@ interface Connection {
   session: GameSession | null;
   /** What the Character screen shows of it, while the socket is open. */
   sheet: CharacterSheet | null;
+  /** The hunt about to start and its questions, while the socket is open. */
+  huntEntry: HuntEntryView | null;
   /** Bumped by every connect and disconnect: an older attempt still running stops there. */
   attempt: number;
   /** What it tells the game of the slot's Twitch player, while the socket is open. */
@@ -326,6 +334,35 @@ export class OwnConnections {
     this.followSheet(connection, state);
   }
 
+  /** The hunt about to start in the slot, as our socket was told; null without it. */
+  huntEntryOf(slotId: string): HuntEntryView | null {
+    return this.connections.get(slotId)?.huntEntry ?? null;
+  }
+
+  /** The player's click on a hunt's button: one `start-hunt`, `change-hunt` or `leave-hunt`. */
+  actOnHunt(slotId: string, huntId: string, tier: number, action: HuntAction): void {
+    const connection = this.connections.get(slotId);
+    const hunt = connection?.hunts?.find(({ id }) => id === huntId);
+    if (!connection?.huntEntry || !hunt) return;
+
+    const message = createHuntActionMessage(connection.huntEntry, hunt, tier, action);
+    if (message) this.sendClick(slotId, message);
+    else
+      Logger.info(`${slotId}: ${action} ${huntId} not sent, the character isn't as it was clicked`);
+  }
+
+  /** The player's click on a notice about a hunt or a party: at most one message. */
+  answerHuntEntry(slotId: string, answer: HuntEntryAnswer): void {
+    const connection = this.connections.get(slotId);
+    const state = connection?.session?.snapshot;
+    const answered = state && answerHuntEntry(state.huntEntry, answer);
+    if (!connection || !answered) return;
+    if (answered.message && !this.sendClick(slotId, answered.message)) return;
+
+    state.huntEntry = answered.entry;
+    this.followHuntEntry(connection, state);
+  }
+
   /** The player's click: one `twitch-open`, which the game answers with `twitch-state`. */
   openTwitch(slotId: string): void {
     this.sendClick(slotId, { type: 'twitch-open' });
@@ -369,6 +406,15 @@ export class OwnConnections {
     connection.sheet = sheet;
     const { slotId } = connection.status;
     if (this.connections.get(slotId) === connection) this.events.onSheet(slotId, sheet);
+  }
+
+  private followHuntEntry(connection: Connection, state: SessionState): void {
+    const view = toHuntEntryView(state, connection.huntEntry);
+    if (view === connection.huntEntry) return;
+
+    connection.huntEntry = view;
+    const { slotId } = connection.status;
+    if (this.connections.get(slotId) === connection) this.events.onHuntEntry(slotId, view);
   }
 
   /** Every slot's connection, as it is now: for a window that loads again. */
@@ -424,6 +470,7 @@ export class OwnConnections {
       prey: null,
       session: null,
       sheet: null,
+      huntEntry: null,
       twitch: null,
       isTwitchPlaying: false,
       isTwitchWanted: false,
@@ -432,6 +479,7 @@ export class OwnConnections {
     this.connections.set(slotId, connection);
     // The older one's close says nothing: its outfit must not stand for this character.
     if (previous?.sheet) this.events.onSheet(slotId, null);
+    if (previous?.huntEntry) this.events.onHuntEntry(slotId, null);
     // After the newer one is in: the older one's close says nothing. Its player closes now: the
     // newer one opens it again once in the game.
     if (previous?.isTwitchWanted) this.events.onTwitchWanted(slotId, false);
@@ -578,10 +626,13 @@ export class OwnConnections {
           this.events.onPrey(slotId, null);
           connection.sheet = null;
           this.events.onSheet(slotId, null);
+          connection.huntEntry = null;
+          this.events.onHuntEntry(slotId, null);
         },
         onDecoded: (isSent, message) => {
           // Everything we send, as sent: a secret (the ticket) shows its length only.
           if (isSent) Logger.debug(`${name}: → ${message.type}`, redactSecrets(message));
+          if (isSent && message.type === 'leave-hunt') reporter.askedToLeave();
           MessageRecorder.record(name, isSent ? 'sent' : 'received', message);
         },
       });
@@ -592,6 +643,7 @@ export class OwnConnections {
         this.followPrey(connection, state);
         if (state.guild) expeditionFamiliesCatalog.load(site.fetchText);
         this.followSheet(connection, state);
+        this.followHuntEntry(connection, state);
         if (!state.hunts || state.hunts === connection.hunts) return;
 
         connection.hunts = state.hunts;
@@ -606,6 +658,7 @@ export class OwnConnections {
           Logger.info(`${name}: twitch-watching ${on} (Twitch player ${slotId})`);
       });
       socket.onMessage((message) => {
+        if (message.type === 'hunt-leave-pending') reporter.leavePending();
         const change = map.receive(message);
         if (change === 'terrain') {
           clearTimeout(creaturesTimer);

@@ -1,0 +1,60 @@
+<script lang="ts">
+  import { huntEntries } from '@renderer/stores/huntEntries.svelte';
+  import { ownConnections } from '@renderer/stores/ownConnections.svelte';
+  import { readHuntAction } from '@shared/huntEntry/readHuntAction';
+  import type { HuntAction } from '@shared/views/HuntEntry';
+  import type { HuntSummary } from '@shared/views/HuntSummary';
+
+  interface Props {
+    slotId: string;
+    hunt: HuntSummary;
+    /** The chosen difficulty's `index`. */
+    tier: number;
+  }
+
+  let { slotId, hunt, tier }: Props = $props();
+
+  /** The server answers in about 200 ms: until then a second click would ask twice. */
+  const ANSWER_WAIT_MS = 1_500;
+
+  const LABELS: Record<HuntAction, string> = {
+    start: 'Start hunt',
+    change: 'Change hunt',
+    leave: 'Leave hunt',
+  };
+
+  const view = $derived(huntEntries.get(slotId));
+  const isInGame = $derived(ownConnections.statuses[slotId]?.state === 'in-game');
+  const actionState = $derived(view && isInGame ? readHuntAction(view, hunt, tier) : null);
+  const whyNot = $derived(actionState ? actionState.whyNot : 'The character has to be in the game.');
+  let isAsked = $state(false);
+
+  function ask(): void {
+    if (isAsked || !actionState) return;
+
+    huntEntries.act(slotId, hunt.id, tier, actionState.action);
+    isAsked = true;
+  }
+
+  $effect(() => {
+    if (!isAsked) return;
+
+    const timer = setTimeout(() => (isAsked = false), ANSWER_WAIT_MS);
+
+    return () => clearTimeout(timer);
+  });
+</script>
+
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+  <button
+    type="button"
+    class="min-h-9 rounded-md border border-focus bg-focus/15 px-4 text-sm font-semibold enabled:hover:bg-focus/25 disabled:border-line disabled:bg-transparent disabled:text-ink-muted"
+    disabled={whyNot !== null || isAsked}
+    onclick={ask}
+  >
+    {LABELS[actionState?.action ?? 'start']}
+  </button>
+  {#if whyNot}
+    <span class="text-xs text-ink-muted">{whyNot}</span>
+  {/if}
+</div>

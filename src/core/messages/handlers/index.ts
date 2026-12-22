@@ -14,6 +14,16 @@ import { ammoRules, inventoryDelta, playerInventory } from './equipment';
 import { guildExpeditions, guildInfo } from './guild';
 import { huntCatalog } from './huntCatalog';
 import {
+  huntEntered,
+  huntLeavePending,
+  huntPending,
+  huntRefused,
+  huntTeamInviteCancelled,
+  huntTeamInvited,
+  partyInvited,
+  partyJoined,
+} from './huntEntry';
+import {
   creatureHit,
   creatureRestore,
   creatureSay,
@@ -63,6 +73,14 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   huntCatalog,
   cyclopediaCatalog,
   systemMessage,
+  huntTeamInvited,
+  huntTeamInviteCancelled,
+  huntPending,
+  huntLeavePending,
+  huntEntered,
+  huntRefused,
+  partyInvited,
+  partyJoined,
   guildInfo,
   guildExpeditions,
   twitchState,

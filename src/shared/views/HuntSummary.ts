@@ -3,6 +3,8 @@ export interface HuntSummary {
   id: string;
   name: string;
   description: string;
+  /** Closed for now by the game's operators; absent: open. */
+  isClosed?: true;
   monsters: HuntMonster[];
   /** The monster the game shows as the hunt's face. */
   portraitIndex: number;
@@ -34,7 +36,11 @@ export interface HuntLoot {
 }
 
 export interface HuntTier {
+  /** Its number in the game's messages. */
+  index: number;
   name: string;
+  /** Closed for now by the game's operators; absent: open. */
+  isClosed?: true;
   monsterCount: number;
   /** Which of the hunt's `monsters` it has. */
   monsterIndexes: number[];

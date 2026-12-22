@@ -1,4 +1,5 @@
 import { createDispatchState, type DispatchState } from '@core/dispatch/DispatchState';
+import { createHuntEntry, type HuntEntry } from '@core/hunt/HuntEntry';
 import type { Prey, PreyResult } from '@core/prey/Prey';
 
 /** The player's own character, as far as the messages told so far. */
@@ -292,6 +293,8 @@ export interface SessionState {
   huntNames: Record<string, string>;
   /** The hunt catalog, in the game's order; null until it came. */
   hunts: HuntSummary[] | null;
+  /** The hunt about to start, and what the player is asked about it. */
+  huntEntry: HuntEntry;
   /** null until it came. */
   cyclopedia: Cyclopedia | null;
   /** null until one came. */
@@ -343,6 +346,8 @@ export interface HuntSummary {
   id: string;
   name: string;
   description: string;
+  /** Closed for now by the game's operators; absent: open. */
+  isClosed?: true;
   monsters: HuntMonster[];
   /** The monster the game shows as the hunt's face. */
   portraitIndex: number;
@@ -370,7 +375,11 @@ export interface HuntLoot {
 }
 
 export interface HuntTier {
+  /** Its number in the game's messages. */
+  index: number;
   name: string;
+  /** Closed for now by the game's operators; absent: open. */
+  isClosed?: true;
   monsterCount: number;
   /** Which of the hunt's `monsters` it has. */
   monsterIndexes: number[];
@@ -512,6 +521,7 @@ export function createSessionState(): SessionState {
     scenarioId: null,
     huntNames: {},
     hunts: null,
+    huntEntry: createHuntEntry(),
     cyclopedia: null,
     huntReturn: null,
     bestiary: null,

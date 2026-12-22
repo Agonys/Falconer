@@ -1,6 +1,8 @@
 <script lang="ts">
   import { getGameView } from '@renderer/definitions/views';
   import ScreenView from '@renderer/screens/ScreenView.svelte';
+  import { assignNotices } from '@renderer/shell/notices/assignNotices';
+  import NoticeStack from '@renderer/shell/notices/NoticeStack.svelte';
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
   import { ownConnections } from '@renderer/stores/ownConnections.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
@@ -17,6 +19,9 @@
 
   const character = $derived(slot.character);
   const isFocused = $derived(workspace.focusedSlotId === slot.id);
+  const noticeSlotIds = $derived(
+    assignNotices(slot.id, workspace.paneSlotIds, workspace.minimalSlotIds),
+  );
 </script>
 
 <!-- Pointer focus is a mouse shortcut: F1–F4 and the tiles reach the same. -->
@@ -35,6 +40,7 @@
     <GamePagePlaceholder slotId={slot.id} {character} />
   {:else}
     <ScreenView {character} view={getGameView(character.viewId)} />
+    <NoticeStack slotIds={noticeSlotIds} ownSlotId={slot.id} />
     {#if ownConnections.statuses[slot.id]?.state === 'in-game'}
       <TwitchButton slotId={slot.id} characterName={character.name} />
     {/if}
