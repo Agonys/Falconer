@@ -3,6 +3,7 @@ import { bestiaryProgress, monsterAppear } from './bestiary';
 import { creatureAppear } from './creatureAppear';
 import { creatureOutfit } from './creatureOutfit';
 import { cyclopediaCatalog } from './cyclopediaCatalog';
+import { depotUpdate } from './depot';
 import {
   autoLootUpdate,
   huntQuickSellState,
@@ -69,6 +70,7 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   analyzerValues,
   playerInventory,
   inventoryDelta,
+  depotUpdate,
   ammoRules,
   huntCatalog,
   cyclopediaCatalog,

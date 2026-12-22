@@ -1,15 +1,17 @@
 import type { GameMessage } from '@core/protocol/messageTypes';
 import type { CarriedItem, Inventory } from '@core/session/SessionState';
+import { createDepotTransferMessage } from './createDepotTransferMessage';
 import { createMoveMessage } from './createMoveMessage';
 import { findItem } from './findItem';
 import type { ItemAction, ItemPlace, ItemTarget } from './ItemClick';
+import type { ItemContainers } from './ItemContainers';
 
 /** As the game: what has a slot is put on, what is worn comes off, with the same message. */
 function createEquipMessage(item: CarriedItem, place: ItemPlace): GameMessage | null {
   if (place.container === 'equipment') {
     return { type: 'equip-item', ref: { container: place.container, slot: place.slot } };
   }
-  if (!item.slot) return null;
+  if (place.container === 'depot' || !item.slot) return null;
 
   return { type: 'equip-item', ref: { container: place.container, index: place.index } };
 }
@@ -28,6 +30,8 @@ function createDestroyMessage(
   { place, uid }: ItemTarget,
   { isWholeKind, count }: { isWholeKind: boolean; count: number },
 ): GameMessage | null {
+  // The game offers no destroying in the depot.
+  if (place.container === 'depot') return null;
   if (isWholeKind && place.container === 'equipment') return null;
 
   const carried =
@@ -43,9 +47,10 @@ function createDestroyMessage(
  * isn't at its place any more, or the game wouldn't offer that there.
  */
 export function createItemMessage(
-  inventory: Inventory,
+  inventory: ItemContainers,
   target: ItemTarget,
   action: ItemAction,
+  lootDestination?: 'backpack' | 'satchel',
 ): GameMessage | null {
   const { place, uid } = target;
   const item = findItem(inventory, place);
@@ -56,7 +61,7 @@ export function createItemMessage(
     case 'equip':
       return createEquipMessage(item, place);
     case 'lock-sell':
-      if (place.container === 'satchel' || item.isBound) return null;
+      if (place.container === 'satchel' || place.container === 'depot' || item.isBound) return null;
 
       return { type: 'set-sell-lock', uid, locked: action.isLocked };
     case 'loot-destination':
@@ -73,6 +78,8 @@ export function createItemMessage(
       };
     case 'move':
       return createMoveMessage(inventory, item, place, action);
+    case 'depot-transfer':
+      return createDepotTransferMessage(inventory, item, place, action, lootDestination);
     case 'destroy':
       return createDestroyMessage(inventory, item, target, action);
   }

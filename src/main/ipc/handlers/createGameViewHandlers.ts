@@ -25,6 +25,9 @@ interface GameViewHandlers {
   'game-views:prey-reroll': InvokeHandler<'game-views:prey-reroll'>;
   'game-views:dispatch-mark': InvokeHandler<'game-views:dispatch-mark'>;
   'game-views:item-click': InvokeHandler<'game-views:item-click'>;
+  'game-views:depot-open': InvokeHandler<'game-views:depot-open'>;
+  'game-views:depot-close': InvokeHandler<'game-views:depot-close'>;
+  'game-views:depot-sort': InvokeHandler<'game-views:depot-sort'>;
   'game-views:loot-take': InvokeHandler<'game-views:loot-take'>;
   'game-views:loot-mark-all': InvokeHandler<'game-views:loot-mark-all'>;
   'game-views:loot-import': InvokeHandler<'game-views:loot-import'>;
@@ -49,6 +52,16 @@ function isBroadcastRequest(request: unknown): request is { slotId: string; isOn
 
 function isSlotRequest(request: unknown): request is { slotId: string } {
   return typeof (Object(request) as { slotId?: unknown }).slotId === 'string';
+}
+
+function isDepotSortRequest(request: unknown): request is { slotId: string; categories: string[] } {
+  const categories = (Object(request) as { categories?: unknown }).categories;
+
+  return (
+    isSlotRequest(request) &&
+    Array.isArray(categories) &&
+    categories.every((category) => typeof category === 'string')
+  );
 }
 
 function isConnectRequest(request: unknown): request is { slotId: string; characterName: string } {
@@ -262,6 +275,30 @@ export function createGameViewHandlers(
       isValidRequest: isItemClickRequest,
       handle: ({ slotId, target, action }) => {
         ownConnections.clickItem(slotId, target, action);
+
+        return undefined;
+      },
+    },
+    'game-views:depot-open': {
+      isValidRequest: isSlotRequest,
+      handle: ({ slotId }) => {
+        ownConnections.openDepot(slotId);
+
+        return undefined;
+      },
+    },
+    'game-views:depot-close': {
+      isValidRequest: isSlotRequest,
+      handle: ({ slotId }) => {
+        ownConnections.closeDepot(slotId);
+
+        return undefined;
+      },
+    },
+    'game-views:depot-sort': {
+      isValidRequest: isDepotSortRequest,
+      handle: ({ slotId, categories }) => {
+        ownConnections.sortDepot(slotId, categories);
 
         return undefined;
       },

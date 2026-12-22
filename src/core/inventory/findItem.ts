@@ -1,8 +1,9 @@
-import type { CarriedItem, Inventory } from '@core/session/SessionState';
+import type { CarriedItem } from '@core/session/SessionState';
 import type { ItemPlace } from './ItemClick';
+import type { ItemContainers } from './ItemContainers';
 
-export function findItem(inventory: Inventory, place: ItemPlace): CarriedItem | null {
-  if (place.container === 'equipment') return inventory.equipment[place.slot] ?? null;
+export function findItem(containers: ItemContainers, place: ItemPlace): CarriedItem | null {
+  if (place.container === 'equipment') return containers.equipment[place.slot] ?? null;
 
-  return inventory[place.container][place.index] ?? null;
+  return containers[place.container]?.[place.index] ?? null;
 }

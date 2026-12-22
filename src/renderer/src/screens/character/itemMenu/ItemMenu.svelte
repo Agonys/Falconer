@@ -1,5 +1,7 @@
 <script lang="ts">
   import DestinationButtons from '@renderer/components/DestinationButtons.svelte';
+  import type { ItemContainers } from '@renderer/screens/character/ItemContainers';
+  import { describeDrop } from '@renderer/screens/character/itemDrag/describeDrop';
   import { dispatchLoot } from '@renderer/stores/dispatchLoot.svelte';
   import type { CharacterSheet, SheetItem } from '@shared/views/CharacterSheet';
   import type { DispatchDestination } from '@shared/views/DispatchLoot';
@@ -15,16 +17,18 @@
 
   interface Props {
     slotId: string;
-    inventory: NonNullable<CharacterSheet['inventory']>;
+    inventory: ItemContainers;
     dispatch: CharacterSheet['dispatch'];
     item: SheetItem;
     target: ItemTarget;
     /** Where it was asked for, in the window. */
     point: { x: number; y: number };
+    /** "Store" or "Withdraw"; only offered with the depot open. */
+    onTransfer: (target: ItemTarget, item: SheetItem) => void;
     onClose: () => void;
   }
 
-  let { slotId, inventory, dispatch, item, target, point, onClose }: Props = $props();
+  let { slotId, inventory, dispatch, item, target, point, onTransfer, onClose }: Props = $props();
 
   const LOOT_DESTINATIONS = [
     { id: 'backpack', label: 'Backpack', hint: 'Hunts put it in the backpack' },
@@ -47,6 +51,24 @@
   function act(action: ItemAction): void {
     sendItemClick({ slotId, target: $state.snapshot(target), action });
     if (action.type === 'equip' || action.type === 'destroy') onClose();
+  }
+
+  /** With the depot open `equip-item` moves an item across, so the game puts it on by a move. */
+  function equip(): void {
+    const { slot } = item;
+    if (!inventory.depot || target.place.container === 'equipment' || !slot) {
+      act({ type: 'equip' });
+      return;
+    }
+
+    const drop = describeDrop(inventory, target, { container: 'equipment', slot });
+    if (drop) act({ type: 'move', ...drop.move });
+    onClose();
+  }
+
+  function transfer(): void {
+    onTransfer($state.snapshot(target), item);
+    onClose();
   }
 
   let menu = $state<HTMLDivElement>();
@@ -133,11 +155,20 @@
   >
     <h5 class="text-sm font-semibold wrap-break-word first-letter:uppercase">{item.stats.name}</h5>
 
+    {#if offer.transferLabel}
+      <button
+        type="button"
+        class="min-h-7 rounded border border-line-strong px-2 hover:border-focus"
+        onclick={transfer}
+      >
+        {offer.transferLabel}
+      </button>
+    {/if}
     {#if offer.equipLabel}
       <button
         type="button"
         class="min-h-7 rounded border border-line-strong px-2 hover:border-focus"
-        onclick={() => act({ type: 'equip' })}
+        onclick={equip}
       >
         {offer.equipLabel}
       </button>
@@ -188,8 +219,10 @@
       <AnalyzerValue itemName={item.stats.name} choice={item.analyzerValue} onAction={act} />
     </section>
 
-    <section class="flex flex-col gap-1 border-t border-line pt-1.5" aria-label="Destroy">
-      <DestroyItem {item} wholeKind={offer.wholeKind} onAction={act} />
-    </section>
+    {#if target.place.container !== 'depot'}
+      <section class="flex flex-col gap-1 border-t border-line pt-1.5" aria-label="Destroy">
+        <DestroyItem {item} wholeKind={offer.wholeKind} onAction={act} />
+      </section>
+    {/if}
   </div>
 </div>

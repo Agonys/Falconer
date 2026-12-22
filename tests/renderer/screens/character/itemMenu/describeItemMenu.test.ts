@@ -26,6 +26,7 @@ describe('describeItemMenu', () => {
     const offer = describeItemMenu(inventory, RING, { container: 'equipment', slot: 'ring' });
 
     expect(offer).toEqual({
+      transferLabel: null,
       equipLabel: 'De-equip',
       canLock: true,
       isCoin: false,
@@ -37,12 +38,14 @@ describe('describeItemMenu', () => {
     const inBackpack = (index: number) => ({ container: 'backpack' as const, index });
 
     expect(describeItemMenu(inventory, STACK, inBackpack(0))).toEqual({
+      transferLabel: null,
       equipLabel: null,
       canLock: true,
       isCoin: false,
       wholeKind: { count: 120, bag: 'backpack' },
     });
     expect(describeItemMenu(inventory, HELMET, inBackpack(3))).toMatchObject({
+      transferLabel: null,
       equipLabel: 'Equip',
       canLock: false,
       wholeKind: null,

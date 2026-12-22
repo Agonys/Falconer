@@ -1,7 +1,7 @@
 // The window's copy of the core's item clicks: core and shared import nothing from each other.
 
 export type ItemPlace =
-  | { container: 'backpack' | 'satchel'; index: number }
+  | { container: 'backpack' | 'satchel' | 'depot'; index: number }
   | { container: 'equipment'; slot: string };
 
 /** The item the player clicked: its place alone could hold another one by now. */
@@ -26,6 +26,8 @@ export interface ItemMove {
 export type ItemAction =
   | { type: 'equip' }
   | ({ type: 'move' } & ItemMove)
+  /** "Store" or "Withdraw", with the depot open. */
+  | { type: 'depot-transfer'; count: number; stackCount: number }
   | { type: 'lock-sell'; isLocked: boolean }
   | { type: 'loot-destination'; destination: LootDestination }
   | { type: 'analyzer-value'; mode: 'npc' | 'auction' }

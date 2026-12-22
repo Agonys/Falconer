@@ -1,6 +1,6 @@
 /** Where an item sits, as the game's messages point at it. */
 export type ItemPlace =
-  | { container: 'backpack' | 'satchel'; index: number }
+  | { container: 'backpack' | 'satchel' | 'depot'; index: number }
   | { container: 'equipment'; slot: string };
 
 /** The item the player clicked: its place alone could hold another one by now. */
@@ -26,6 +26,8 @@ export type ItemAction =
   /** Puts it on; a worn one comes off. */
   | { type: 'equip' }
   | ({ type: 'move' } & ItemMove)
+  /** "Store" or "Withdraw", with the depot open: `count` of the stack's `stackCount`. */
+  | { type: 'depot-transfer'; count: number; stackCount: number }
   | { type: 'lock-sell'; isLocked: boolean }
   | { type: 'loot-destination'; destination: LootDestination }
   | { type: 'analyzer-value'; mode: 'npc' | 'auction' }

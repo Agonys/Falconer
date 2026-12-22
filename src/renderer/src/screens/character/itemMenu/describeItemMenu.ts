@@ -1,11 +1,12 @@
+import type { ItemContainers } from '@renderer/screens/character/ItemContainers';
 import { COIN_ITEM_IDS } from '@shared/dispatchLoot/buildDispatchRows';
-import type { CharacterSheet, SheetItem } from '@shared/views/CharacterSheet';
+import type { SheetItem } from '@shared/views/CharacterSheet';
 import type { ItemPlace, ItemTarget } from '@shared/views/ItemClick';
-
-type Inventory = NonNullable<CharacterSheet['inventory']>;
 
 /** What an item's menu offers, by the game's own rules. */
 export interface ItemMenuOffer {
+  /** With the depot open: across to it or back; null anywhere else. */
+  transferLabel: 'Store' | 'Withdraw' | null;
   /** null: it has no equipment slot. */
   equipLabel: 'Equip' | 'De-equip' | null;
   /** Nothing in the satchel is ever sold, and a bound item can't be. */
@@ -17,21 +18,24 @@ export interface ItemMenuOffer {
 }
 
 /** The clicked item, while it is still where it was clicked. */
-export function findTarget(inventory: Inventory, { place, uid }: ItemTarget): SheetItem | null {
+export function findTarget(
+  inventory: ItemContainers,
+  { place, uid }: ItemTarget,
+): SheetItem | null {
   const item =
     place.container === 'equipment'
       ? inventory.equipment[place.slot]
-      : inventory[place.container][place.index];
+      : inventory[place.container]?.[place.index];
 
-  return item?.uid === uid ? item : null;
+  return item && item.uid === uid ? item : null;
 }
 
 function findWholeKind(
-  inventory: Inventory,
+  inventory: ItemContainers,
   item: SheetItem,
   place: ItemPlace,
 ): ItemMenuOffer['wholeKind'] {
-  if (place.container === 'equipment') return null;
+  if (place.container === 'equipment' || place.container === 'depot') return null;
 
   const stacks = inventory[place.container].filter((other) => other?.kindId === item.kindId);
   if (stacks.length < 2) return null;
@@ -42,15 +46,19 @@ function findWholeKind(
 }
 
 export function describeItemMenu(
-  inventory: Inventory,
+  inventory: ItemContainers,
   item: SheetItem,
   place: ItemPlace,
 ): ItemMenuOffer {
   const isWorn = place.container === 'equipment';
+  const isStored = place.container === 'depot';
+  const transferLabel = isStored ? 'Withdraw' : inventory.depot && !isWorn ? 'Store' : null;
 
   return {
-    equipLabel: isWorn ? 'De-equip' : item.slot ? 'Equip' : null,
-    canLock: place.container !== 'satchel' && !item.isBound,
+    transferLabel,
+    // The game offers no equipping from the depot's menu.
+    equipLabel: isWorn ? 'De-equip' : item.slot && !isStored ? 'Equip' : null,
+    canLock: place.container !== 'satchel' && !isStored && !item.isBound,
     isCoin: COIN_ITEM_IDS.has(item.kindId),
     wholeKind: findWholeKind(inventory, item, place),
   };

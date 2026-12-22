@@ -1,6 +1,5 @@
 import { defineHandler } from '@core/messages/defineHandler';
-import { toImbuements } from '@core/messages/toImbuements';
-import { toItemStats } from '@core/messages/toItemStats';
+import { toCarriedItem } from '@core/messages/toCarriedItem';
 import type {
   CarriedItem,
   EquippedItem,
@@ -26,59 +25,13 @@ function weightOf(item: unknown): number {
   return item.weight * (isFiniteNumber(item.count) ? item.count : 1);
 }
 
-/** `{ remainingMs, totalMs }`: the part left of a used one; null for one never used. */
-function readDurationLeft(duration: unknown): number | null {
-  if (!isRecord(duration)) return null;
-
-  const { remainingMs, totalMs } = duration;
-  if (!isFiniteNumber(remainingMs) || !isFiniteNumber(totalMs)) return null;
-  if (totalMs <= 0 || remainingMs >= totalMs) return null;
-
-  return Math.max(0, remainingMs / totalMs);
-}
-
-/** A carried item for showing; a worn one looks as it does equipped. */
-function readCarried(item: unknown, isWorn: boolean): CarriedItem | null {
-  const stats = toItemStats(item);
-  if (!stats || !isRecord(item)) return null;
-
-  const itemId =
-    isWorn && isFiniteNumber(item.equippedItemId) ? item.equippedItemId : (item.itemId as number);
-  const { uid, count, duration, tier } = item;
-  // A carried item says the time it has left, the Cyclopedia how long a new one lasts.
-  if (isRecord(duration) && isFiniteNumber(duration.remainingMs))
-    stats.durationMs = duration.remainingMs;
-
-  const carried: CarriedItem = {
-    kindId: item.itemId as number,
-    itemId,
-    count: isFiniteNumber(count) ? count : 1,
-    stats,
-  };
-  if (isFiniteNumber(uid)) carried.uid = uid;
-  const imbuements = toImbuements(item.imbuements);
-  if (imbuements.length > 0) carried.imbuements = imbuements;
-  if (isFiniteNumber(tier) && tier > 0) carried.tier = tier;
-  const durationLeft = readDurationLeft(duration);
-  if (durationLeft !== null) carried.durationLeft = durationLeft;
-  if (item.sellLocked === true) carried.isSellLocked = true;
-  if (item.bound === true) carried.isBound = true;
-  // As the game: the field being there at all, whatever is in it.
-  if (item.imbuements) carried.isImbued = true;
-  if (isString(item.slot)) carried.slot = item.slot;
-  // As the game: the one is said of goods and ammo, the other of unused rings and amulets.
-  if (item.cumulative === true || item.piles === true) carried.isStackable = true;
-
-  return carried;
-}
-
 function readInventory(slots: unknown[], satchel: unknown, equipment: object): Inventory {
   return {
     equipment: Object.fromEntries(
-      Object.entries(equipment).map(([slot, item]) => [slot, readCarried(item, true)]),
+      Object.entries(equipment).map(([slot, item]) => [slot, toCarriedItem(item, true)]),
     ),
-    backpack: slots.map((item) => readCarried(item, false)),
-    satchel: Array.isArray(satchel) ? satchel.map((item) => readCarried(item, false)) : [],
+    backpack: slots.map((item) => toCarriedItem(item, false)),
+    satchel: Array.isArray(satchel) ? satchel.map((item) => toCarriedItem(item, false)) : [],
   };
 }
 
@@ -110,13 +63,13 @@ export const playerInventory = defineHandler('player-inventory', (message, state
 function placeItem(change: Record<string, unknown>, inventory: Inventory): void {
   const { container, slot, index, item } = change;
   if (container === 'equipment' && isString(slot)) {
-    inventory.equipment[slot] = readCarried(item, true);
+    inventory.equipment[slot] = toCarriedItem(item, true);
     return;
   }
   if (container !== 'backpack' && container !== 'satchel') return;
   if (!isFiniteNumber(index) || !Number.isInteger(index) || index < 0 || index >= 1000) return;
 
-  inventory[container][index] = readCarried(item, false);
+  inventory[container][index] = toCarriedItem(item, false);
 }
 
 /** A container at its size as the game says it (unsaid: as it is), holes as empty slots. */

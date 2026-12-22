@@ -8,5 +8,7 @@ export const instanceEnter = defineHandler('instance-enter', (message, state) =>
   if (!isString(message.scenarioId)) return;
 
   state.scenarioId = message.scenarioId;
+  // The depot is the city's: leaving closes it.
+  if (isHunting(state.scenarioId)) state.depot = null;
   if (state.prey) state.prey = rebasePrey(state.prey, isHunting(state.scenarioId), Date.now());
 });

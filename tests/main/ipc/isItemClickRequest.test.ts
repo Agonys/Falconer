@@ -23,7 +23,7 @@ describe('isItemClickRequest', () => {
 
     expect(isValid(move)).toBe(true);
     expect(isValid({ ...move, to: { container: 'equipment', slot: 'ring' }, toUid: 4 })).toBe(true);
-    expect(isValid({ ...move, to: { container: 'depot', index: 0 } })).toBe(false);
+    expect(isValid({ ...move, to: { container: 'market', index: 0 } })).toBe(false);
     expect(isValid({ ...move, toUid: undefined })).toBe(false);
     expect(isValid({ ...move, count: 1.5 })).toBe(false);
     expect(isValid({ ...move, stackCount: undefined })).toBe(false);
@@ -34,7 +34,7 @@ describe('isItemClickRequest', () => {
     expect(isValid({ type: 'analyzer-value', mode: 'custom' })).toBe(false);
     expect(isValid({ type: 'analyzer-value', mode: 'custom', value: 1_000_000_000 })).toBe(false);
     expect(isValid({ type: 'destroy', isWholeKind: false })).toBe(false);
-    expect(isValid({ type: 'equip' }, { place: { container: 'depot', index: 0 }, uid: 1 })).toBe(
+    expect(isValid({ type: 'equip' }, { place: { container: 'market', index: 0 }, uid: 1 })).toBe(
       false,
     );
     expect(isValid({ type: 'equip' }, { place: target.place })).toBe(false);

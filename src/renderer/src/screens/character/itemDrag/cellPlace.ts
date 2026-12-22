@@ -9,7 +9,7 @@ export function readPlace(text: string | undefined): ItemPlace | null {
   const [container, position] = text?.split(' ') ?? [];
   if (!position) return null;
   if (container === 'equipment') return { container, slot: position };
-  if (container !== 'backpack' && container !== 'satchel') return null;
+  if (container !== 'backpack' && container !== 'satchel' && container !== 'depot') return null;
 
   return { container, index: Number(position) };
 }

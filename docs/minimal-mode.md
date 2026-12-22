@@ -94,8 +94,8 @@ entering minimal mode. Buttons at the top open and close six windows (panels on 
 component each, listed in `characterWindows.ts`): Character overview, Prey, Equipment,
 Expeditions (guild only), Imbuements and Bestiary. All are open at first; what's closed is kept per
 character in memory only (`stores/characterWindows`). Display only: it sends a game message only on a
-click: the Bestiary's `cyclopedia-request`, `twitch-open`, `twitch-broadcast`, "Dispatch loot", an item's menu
-and an item dropped (below).
+click: the Bestiary's `cyclopedia-request`, `twitch-open`, `twitch-broadcast`, "Dispatch loot", an item's menu,
+an item dropped and the depot's buttons (below).
 
 The button in Equipment's title bar puts the satchel and backpack beside the equipment instead of
 under it (`isEquipmentSideBySide` in `workspace.json`, one for all characters); beside it the bags
@@ -116,6 +116,31 @@ game's window, read from its code:
   "Skip this one" (`hunt-sell-skip`). The game opens its window by itself then; we don't.
 - A click on the pane outside the window closes it, as Close does (Escape too), and sends nothing. A
   press that starts inside the window and ends outside doesn't close it.
+
+**Depot** (`depot/DepotDialog.svelte`, the button beside "Dispatch loot"; over the pane only),
+laid out as the game's depot, read from its code and checked against recordings (2026-12-22):
+
+- The button sends one `depot-open`, in the city only (the game hides its own anywhere else). The
+  server answers `depot-update` (all the slots, the category order, the sort's wait), and again
+  after each change while it is open. ×, Escape and a click outside send one `depot-close`.
+- Main keeps whether it is open (`SessionState.depot`), so it is still there after a visit to
+  another screen; a `depot-update` for a closed one is ignored. Leaving the city or the socket
+  closes it.
+- The Storage grid, a search (by name, over the depot, satchel and backpack; empty cells are
+  hidden while it filters), and the satchel and backpack beside it (below it in a narrow pane).
+- Drags and the item's menu are the equipment's (`ItemBoard.svelte`), with the game's differences:
+  a place in the depot is sent with the `uid` of what lies there, a stack dragged within the depot
+  goes whole without asking.
+- The menu adds "Withdraw" (depot) or "Store" (bags). All of it is one `equip-item`, which moves it
+  across while the depot is open; part of a stack is one `move-item` onto the same kind, else the
+  first free slot (withdrawn to the satchel if its loot goes there). So "Equip" on a bag item is
+  a `move-item` to the slot there. A depot item has no "Equip", "Lock sell" or "Destroy".
+- A click on an item moves it across, as "Store" and "Withdraw" do (a stack asks how many;
+  with Ctrl held it goes whole).
+- "Sort" opens the category order, as the game's: dragged, or moved with up and down buttons,
+  each with the game's icon (`shared/views/depotSortCategories`). "Apply" sends one
+  `sort-depot { categories }`, then waits a minute, as the game's does.
+- **Not built:** the Account chest tab, the category filters, the game's "n/limit" of kinds.
 
 Item tooltips say "Imbuement material" (`imbuement-materials`) or, else, "Creature product"
 (`market-items`, category 24), as the game's do. Its "Addon material" (a list in its code) isn't
@@ -194,6 +219,9 @@ game's inventory: a gold square with the tier at the top right, and a thin bar a
 what's left of a duration, here only once some of it is used (`remainingMs` below `totalMs`), as
 last said by the game. Charges have no bar.
 
+**A click on a carried item** with the depot closed puts it on (one `equip-item`, only for one that
+has a slot). A worn item does nothing on a click; its menu takes it off.
+
 **An item's menu** (`itemMenu/ItemMenu.svelte`): a right click on an item of the equipment, backpack
 or satchel. What each entry sends and when it shows are read from the game's own menu; ours shows the current choices without submenus:
 
@@ -214,7 +242,8 @@ or satchel. What each entry sends and when it shows are read from the game's own
 - **Left out:** "Imbue" and "View on auction" (they open the shrine and the market, which minimal
   mode doesn't have), "Open" and "Use" (`open-item`, on a few items; what they give is shown in a window of the game's).
 
-**Dragging an item** (`itemDrag/`): within a bag, between the bags, and to and from the equipment.
+**Dragging an item** (`itemDrag/`): within a bag, between the bags, to and from the equipment and,
+in the depot window, the depot.
 One drop, or one Ok, sends at most one `move-item { from, to, count? }`, as the game's page does.
 
 - A stack (`cumulative` or `piles`, more than 1) dropped on a bag asks how many go

@@ -1,5 +1,11 @@
 import { type GameSocket, OwnSocket } from '@core/connection/OwnSocket';
 import { TwitchWatching } from '@core/connection/TwitchWatching';
+import { createDepotState } from '@core/depot/DepotState';
+import {
+  createDepotOpenMessage,
+  createDepotSortMessage,
+  DEPOT_SORT_COOLDOWN_MS,
+} from '@core/depot/depotMessages';
 import type { DispatchDestination, SellRules } from '@core/dispatch/DispatchState';
 import {
   createAutoLootMessage,
@@ -265,10 +271,57 @@ export class OwnConnections {
    * there any more. The server answers with what changed: nothing to keep here.
    */
   clickItem(slotId: string, target: ItemTarget, action: ItemAction): void {
-    const inventory = this.connections.get(slotId)?.session?.snapshot.inventory;
-    const message = inventory && createItemMessage(inventory, target, action);
+    const state = this.connections.get(slotId)?.session?.snapshot;
+    const inventory = state?.inventory;
+    const lootDestination = state?.lootDestinations[this.kindAt(state, target) ?? -1];
+    const containers = inventory && { ...inventory, depot: state.depot?.slots ?? undefined };
+    const message = containers && createItemMessage(containers, target, action, lootDestination);
     if (message) this.sendClick(slotId, message);
     else Logger.info(`${slotId}: ${action.type} not sent, the item isn't as it was clicked`);
+  }
+
+  /** The kind of the depot's item clicked: where hunts put it is where it is withdrawn to. */
+  private kindAt(state: SessionState, { place }: ItemTarget): number | undefined {
+    if (place.container !== 'depot') return undefined;
+
+    return state.depot?.slots?.[place.index]?.kindId;
+  }
+
+  /** The player's click on "Depot": one `depot-open`, in the city alone. */
+  openDepot(slotId: string): void {
+    const connection = this.connections.get(slotId);
+    const state = connection?.session?.snapshot;
+    if (!connection || !state) return;
+
+    const message = createDepotOpenMessage(state.scenarioId);
+    if (!message || !this.sendClick(slotId, message)) return;
+
+    state.depot = createDepotState();
+    this.followSheet(connection, state);
+  }
+
+  /** The player's click that closes the depot window: one `depot-close`. */
+  closeDepot(slotId: string): void {
+    const connection = this.connections.get(slotId);
+    const state = connection?.session?.snapshot;
+    if (!connection || !state?.depot) return;
+
+    this.sendClick(slotId, { type: 'depot-close' });
+    state.depot = null;
+    this.followSheet(connection, state);
+  }
+
+  /** The player's click on "Apply" under the depot's sort order: one `sort-depot`. */
+  sortDepot(slotId: string, categories: string[]): void {
+    const connection = this.connections.get(slotId);
+    const state = connection?.session?.snapshot;
+    if (!connection || !state?.depot) return;
+
+    const message = createDepotSortMessage(state.depot, categories, Date.now());
+    if (!message || !this.sendClick(slotId, message)) return;
+
+    state.depot = { ...state.depot, sortReadyAt: Date.now() + DEPOT_SORT_COOLDOWN_MS };
+    this.followSheet(connection, state);
   }
 
   /** The player's click on a "Take" box or "Take all / none": one `set-auto-loot`. */

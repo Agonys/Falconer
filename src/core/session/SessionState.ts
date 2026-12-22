@@ -1,3 +1,4 @@
+import type { DepotState } from '@core/depot/DepotState';
 import { createDispatchState, type DispatchState } from '@core/dispatch/DispatchState';
 import { createHuntEntry, type HuntEntry } from '@core/hunt/HuntEntry';
 import type { Prey, PreyResult } from '@core/prey/Prey';
@@ -278,6 +279,8 @@ export interface SessionState {
   carried: { backpack: Record<number, number>; equipment: Record<string, number> } | null;
   /** null until `player-inventory` came. */
   inventory: Inventory | null;
+  /** null while the player hasn't opened it. */
+  depot: DepotState | null;
   /** null until the player's own creature appeared. */
   outfit: Outfit | null;
   itemValues: ItemValues;
@@ -514,6 +517,7 @@ export function createSessionState(): SessionState {
     capacity: null,
     carried: null,
     inventory: null,
+    depot: null,
     outfit: null,
     itemValues: { npc: {}, auction: {} },
     analyzerValues: {},

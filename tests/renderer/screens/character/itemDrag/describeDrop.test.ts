@@ -62,6 +62,6 @@ describe('a cell’s place', () => {
     for (const place of [backpack(0), satchel(12), worn('ring')])
       expect(readPlace(writePlace(place))).toEqual(place);
     expect(readPlace(undefined)).toBeNull();
-    expect(readPlace('depot 1')).toBeNull();
+    expect(readPlace('market 1')).toBeNull();
   });
 });

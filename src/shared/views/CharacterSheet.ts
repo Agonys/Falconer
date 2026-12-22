@@ -98,6 +98,15 @@ export interface CharacterSheet {
     satchel: (SheetItem | null)[];
   } | null;
   dispatch: DispatchView;
+  /** null while the player hasn't opened it. */
+  depot: {
+    /** null until the game sent it. */
+    slots: (SheetItem | null)[] | null;
+    /** The category order last sorted by; empty: never. */
+    sortCategories: string[];
+    /** When the next sort may go (ms since 1970); null: now. */
+    sortReadyAt: number | null;
+  } | null;
   /** The items an imbuement takes (`imbuement-materials`), for items not carried too. */
   imbuementMaterialIds: number[];
   /** The market's creature products, the same way. */

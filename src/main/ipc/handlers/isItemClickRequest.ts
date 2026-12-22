@@ -15,7 +15,9 @@ function isPlace(value: unknown): boolean {
   const { container, index, slot } = toRecord(value);
   if (container === 'equipment') return typeof slot === 'string';
 
-  return (container === 'backpack' || container === 'satchel') && isWhole(index);
+  const isBag = container === 'backpack' || container === 'satchel' || container === 'depot';
+
+  return isBag && isWhole(index);
 }
 
 function isMove({ to, toUid, count, stackCount }: Record<string, unknown>): boolean {
@@ -29,6 +31,8 @@ function isAction(value: unknown): boolean {
       return true;
     case 'move':
       return isMove(action);
+    case 'depot-transfer':
+      return isWhole(action.count) && isWhole(action.stackCount);
     case 'lock-sell':
       return typeof action.isLocked === 'boolean';
     case 'loot-destination':

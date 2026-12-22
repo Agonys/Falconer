@@ -8,6 +8,7 @@
   import CharacterGrid from './CharacterGrid.svelte';
   import { CHARACTER_WINDOWS } from './characterWindows';
   import DispatchDialog from './DispatchDialog.svelte';
+  import DepotDialog from './depot/DepotDialog.svelte';
 
   interface Props {
     character: Character;
@@ -24,6 +25,8 @@
     CHARACTER_WINDOWS.filter(({ needsGuild }) => !needsGuild || hasGuild),
   );
   const isDispatching = $derived(dispatchLoot.openCharacterId === character.id);
+  /** Kept by main until the player closes it: it is there again on the way back. */
+  const isDepotOpen = $derived(Boolean(sheet?.depot));
   const openWindows = $derived(
     windows.filter(({ id }) => characterWindows.isOpen(character.id, id)),
   );
@@ -37,7 +40,7 @@
 </script>
 
 <!-- Nothing behind an open window of ours takes a click or the keyboard. -->
-<div class="contents" inert={isDispatching}>
+<div class="contents" inert={isDispatching || isDepotOpen}>
   <fieldset class="flex flex-none flex-wrap gap-1" aria-label="Windows">
     {#each windows as { id, label, icon: Icon } (id)}
       {@const isOpen = characterWindows.isOpen(character.id, id)}
@@ -63,4 +66,7 @@
 
 {#if slotId && sheet && isDispatching}
   <DispatchDialog {slotId} {sheet} />
+{/if}
+{#if slotId && sheet && isDepotOpen}
+  <DepotDialog {slotId} {sheet} />
 {/if}

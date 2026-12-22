@@ -45,6 +45,12 @@ function toSheetInventory(state: SessionState): CharacterSheet['inventory'] {
   };
 }
 
+function toSheetDepot(state: SessionState): CharacterSheet['depot'] {
+  const { depot } = state;
+
+  return depot && { ...depot, slots: depot.slots?.map((item) => toSheetItem(item, state)) ?? null };
+}
+
 function toSheetDispatch(state: SessionState): CharacterSheet['dispatch'] {
   const { dispatch, scenarioId, hunts, isPremium, guild } = state;
   const huntIds = hunts?.map(({ id }) => id) ?? [];
@@ -99,6 +105,7 @@ export function toCharacterSheet(
     premiumEndsAt: state.premiumEndsAt,
     inventory: toSheetInventory(state),
     dispatch: toSheetDispatch(state),
+    depot: toSheetDepot(state),
     imbuementMaterialIds: state.imbuementMaterialIds,
     creatureProductIds: state.creatureProductIds,
     gold,

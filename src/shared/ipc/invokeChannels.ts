@@ -123,6 +123,15 @@ export interface InvokeChannels {
   };
   /** At most one message: only on the player's click in an item's menu, or an item dropped. */
   'game-views:item-click': { request: ItemClickRequest; response: undefined };
+  /** One `depot-open`: only on the player's click on "Depot". */
+  'game-views:depot-open': { request: { slotId: string }; response: undefined };
+  /** One `depot-close`: only on the player's click that closes the depot window. */
+  'game-views:depot-close': { request: { slotId: string }; response: undefined };
+  /** One `sort-depot`: only on the player's click on "Apply". */
+  'game-views:depot-sort': {
+    request: { slotId: string; categories: string[] };
+    response: undefined;
+  };
   /** One `set-auto-loot`: only on the player's click on a "Take" box or "Take all / none". */
   'game-views:loot-take': {
     request: { slotId: string; itemIds: number[]; isTaken: boolean };
