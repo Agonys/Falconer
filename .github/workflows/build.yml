@@ -56,6 +56,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm dist -c.extraMetadata.version=${{ needs.version.outputs.version }}
+        # PowerShell, the default on Windows, splits -c.extraMetadata at the dot.
+        shell: bash
       - uses: actions/upload-artifact@v7
         with:
           name: windows
