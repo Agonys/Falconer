@@ -13,6 +13,7 @@ import type { GameMessage } from '@core/protocol/messageTypes';
 import { GameSession } from '@core/session/GameSession';
 import type { SessionState } from '@core/session/SessionState';
 import { Logger } from '@main/logging/Logger';
+import { removeUrlParameters } from '@main/logging/removeUrlParameters';
 import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
@@ -30,6 +31,7 @@ import type { CallApi, SiteAccess, SiteResponse } from './createSiteAccess';
 import { expeditionFamiliesCatalog } from './ExpeditionFamiliesCatalog';
 import { MessageRecorder } from './MessageRecorder';
 import { NeedsSiteError } from './NeedsSiteError';
+import { redactSecrets } from './redactSecrets';
 import { canPageDoBetter, isSiteCheckAnswer, isTicketBusy } from './ticketAnswers';
 import { toCharacterSheet } from './toCharacterSheet';
 
@@ -284,7 +286,11 @@ export class OwnConnections {
     if (connection?.status.state !== 'in-game' || connection.isHandedBack) return false;
 
     const isSent = connection.socket?.send(message) === true;
-    if (isSent) Logger.info(`own ${connection.status.characterName}: ${message.type}`, message);
+    if (isSent)
+      Logger.info(
+        `own ${connection.status.characterName}: ${message.type}`,
+        redactSecrets(message),
+      );
 
     return isSent;
   }
@@ -420,7 +426,7 @@ export class OwnConnections {
         throw new Error(`no ticket: ${describeAnswer(answer)}`);
       }
       const way = isWithoutPage ? 'without its page' : 'through its page';
-      Logger.info(`${name}: ticket from ${slotId} ${way}`, { url });
+      Logger.info(`${name}: ticket from ${slotId} ${way}`, { url: removeUrlParameters(url) });
 
       const tables = await protocolRead;
       markStep('protocol');
@@ -511,8 +517,8 @@ export class OwnConnections {
           this.events.onSheet(slotId, null);
         },
         onDecoded: (isSent, message) => {
-          // TEMPORARY, while minimal mode is built: everything we send, as sent, tickets too.
-          if (isSent) Logger.debug(`${name}: → ${message.type}`, message);
+          // Everything we send, as sent: a secret (the ticket) shows its length only.
+          if (isSent) Logger.debug(`${name}: → ${message.type}`, redactSecrets(message));
           MessageRecorder.record(name, isSent ? 'sent' : 'received', message);
         },
       });

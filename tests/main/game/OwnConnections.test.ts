@@ -16,12 +16,19 @@ vi.mock('@core/protocol/extractProtocolCached', () => ({
   findSiteChunk: async () => '',
 }));
 vi.mock('@core/map/readFloorChanges', () => ({ readFloorChanges: async () => new Set() }));
-vi.mock('@main/logging/Logger', () => ({
-  Logger: { info: () => {}, warn: () => {}, debug: () => {}, error: () => {} },
-}));
+const logged = vi.hoisted(() => [] as unknown[][]);
+vi.mock('@main/logging/Logger', () => {
+  const record = (...details: unknown[]): void => {
+    logged.push(details);
+  };
+  return { Logger: { info: record, warn: record, debug: record, error: record } };
+});
 vi.mock('@main/game/MessageRecorder', () => ({ MessageRecorder: { record: () => {} } }));
 
 const codec = new FrameCodec(TEST_TABLES);
+const TICKET = 'T'.repeat(43);
+/** The socket's address carries a query, as a login might: the log must not show it. */
+const WEBSOCKET_URL = `wss://w1.example/ws/1/?ticket=${TICKET}`;
 
 class FakeSocket implements GameSocket {
   static last: FakeSocket | null = null;
@@ -71,7 +78,7 @@ function createSite(characters: string[]): SiteAccess {
     callApi: vi.fn(async (method: string, path: string) =>
       method === 'GET' && path === '/api/characters'
         ? answer({ characters: characters.map((name, id) => ({ id, name })) })
-        : answer({ ticket: 'T'.repeat(43), websocketUrl: 'wss://w1.example/ws/1/' }),
+        : answer({ ticket: TICKET, websocketUrl: WEBSOCKET_URL }),
     ),
     fetchText: vi.fn(async () => ''),
     fetchBytes: vi.fn(async () => new Uint8Array()),
@@ -94,6 +101,7 @@ describe('OwnConnections', () => {
 
   beforeEach(() => {
     FakeSocket.last = null;
+    logged.length = 0;
     vi.stubGlobal('WebSocket', FakeSocket);
     statuses = [];
     wanted = [];
@@ -141,6 +149,19 @@ describe('OwnConnections', () => {
 
     FakeSocket.last?.closeWith(4000);
     expect(last()).toMatchObject({ state: 'closed', closedBy: 'elsewhere' });
+  });
+
+  it('logs no ticket: the sent authenticate shows its length, the socket address its query cut', async () => {
+    await connections.connect('slot-1', 'Sekional');
+    FakeSocket.last?.enterGame();
+
+    const lines = JSON.stringify(logged);
+    expect(FakeSocket.last?.sent).toContainEqual(expect.objectContaining({ ticket: TICKET }));
+    expect(lines).toContain('→ authenticate');
+    expect(lines).toContain('[redacted, 43 chars]');
+    expect(lines).not.toContain(TICKET);
+    expect(lines).not.toContain('?ticket');
+    expect(lines).toContain('wss://w1.example/ws/1/?…');
   });
 
   it('keeps the socket after switching back, until the game page enters again', async () => {
@@ -329,7 +350,7 @@ describe('OwnConnections', () => {
 
         return method === 'GET'
           ? answer({ characters: [{ id: 0, name: 'Sekional' }] })
-          : answer({ ticket: 'T'.repeat(43), websocketUrl: 'wss://w1.example/ws/1/' });
+          : answer({ ticket: 'T'.repeat(43), websocketUrl: WEBSOCKET_URL });
       });
 
       await connectionsWith(site).connect('slot-1', 'Sekional');
@@ -358,7 +379,7 @@ describe('OwnConnections', () => {
         order.push(method);
         return method === 'GET'
           ? answer({ characters: [{ id: 0, name: 'Sekional' }] })
-          : answer({ ticket: 'T'.repeat(43), websocketUrl: 'wss://w1.example/ws/1/' });
+          : answer({ ticket: 'T'.repeat(43), websocketUrl: WEBSOCKET_URL });
       });
 
       await connectionsWith(site).connect('slot-1', 'Sekional');
@@ -386,7 +407,7 @@ describe('OwnConnections', () => {
 
         return tickets === 1
           ? answer({ error: 'Your last session is still being saved, one moment.' }, 409)
-          : answer({ ticket: 'T'.repeat(43), websocketUrl: 'wss://w1.example/ws/1/' });
+          : answer({ ticket: 'T'.repeat(43), websocketUrl: WEBSOCKET_URL });
       });
 
       const connecting = connectionsWith(site).connect('slot-1', 'Sekional');
@@ -457,7 +478,7 @@ describe('OwnConnections', () => {
 
     it('gets the ticket without opening it', async () => {
       callWithoutPage.mockResolvedValue(
-        answer({ ticket: 'T'.repeat(43), websocketUrl: 'wss://w1.example/ws/1/' }),
+        answer({ ticket: 'T'.repeat(43), websocketUrl: WEBSOCKET_URL }),
       );
       statuses = [];
 
@@ -494,7 +515,7 @@ describe('OwnConnections', () => {
 
     it('asks through it on the next click when the socket never got into the game', async () => {
       callWithoutPage.mockResolvedValue(
-        answer({ ticket: 'T'.repeat(43), websocketUrl: 'wss://w1.example/ws/1/' }),
+        answer({ ticket: 'T'.repeat(43), websocketUrl: WEBSOCKET_URL }),
       );
       await closing.connect('slot-1', 'Sekional');
       FakeSocket.last?.closeWith(1008);
