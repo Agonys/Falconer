@@ -16,6 +16,8 @@ const EVENT_CHANNEL_NAMES: Record<EventChannel, true> = {
   'game-views:hunt-entry': true,
   'game-views:prey': true,
   'game-views:character-sheet': true,
+  'game-views:loot-setup': true,
+  'game-views:loot-hunts': true,
   'game-views:cyclopedia': true,
   'game-views:map-terrain': true,
   'game-views:map-creatures': true,

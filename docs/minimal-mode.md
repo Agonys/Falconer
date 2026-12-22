@@ -489,7 +489,8 @@ The refusals' texts are from the game's code; in the recordings only the leader'
 #### Loot preset
 
 Under the monsters, one row per item of the chosen difficulty, common first
-(`hunt/loot/LootPreset.svelte`, rows from `shared/dispatchLoot/buildLootPresetRows`), as the game's
+(`hunt/loot/LootPreset.svelte`, also used by Insight's [Loot presets](insight.md#loot-presets); rows
+from `shared/dispatchLoot/buildLootPresetRows`), as the game's
 "Possible loot", read from its code:
 
 - **Take** (the checkbox): picked up while hunting. The server keeps the items that aren't

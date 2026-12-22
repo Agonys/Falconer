@@ -1,5 +1,7 @@
 import type { SavedWindowSpots } from '@features/windowPositions/main';
 import { cyclopediaCatalog } from '@main/game/CyclopediaCatalog';
+import type { LootFeedEvents } from '@main/game/LootFeed';
+import { LootSetups, type LootSource } from '@main/game/LootSetups';
 import { OwnConnections } from '@main/game/OwnConnections';
 import { createOverlayHandlers } from '@main/ipc/handlers/createOverlayHandlers';
 import { listenToGamePages } from '@main/ipc/listenToGamePages';
@@ -42,6 +44,7 @@ export interface PageLayers {
   overlay: Overlay;
   ownConnections: OwnConnections;
   twitchPlayers: TwitchPlayers;
+  lootSetups: LootSetups;
 }
 
 /**
@@ -131,6 +134,15 @@ export function createPageLayers(
       slotId,
       character: ownCharacters.get(slotId) ?? pageCharacters.get(slotId) ?? null,
     });
+  // Each slot's loot choices, from the same two sources.
+  const lootSetups = new LootSetups({
+    onSetup: (slotId, setup) => send('game-views:loot-setup', { slotId, setup }),
+    onHunts: (slotId, hunts) => send('game-views:loot-hunts', { slotId, hunts }),
+  });
+  const lootEvents = (slotId: string, source: LootSource): LootFeedEvents => ({
+    onSetup: (setup) => lootSetups.setSetup(slotId, source, setup),
+    onHunts: (hunts) => lootSetups.setHunts(slotId, source, hunts),
+  });
   const overlayView = createOverlayView(window, isPackaged, forwardKey('overlay'));
   // Minimal mode's Twitch players, one per minimal slot in the game, off screen.
   const twitchPlayers = new TwitchPlayers({
@@ -149,6 +161,7 @@ export function createPageLayers(
           pageCharacters.set(slotId, character);
           showCharacter(slotId);
         },
+        loot: lootEvents(slotId, 'page'),
         onAccount: (account) => send('game-views:account', { slotId, account }),
         onPortrait: (portrait) => send('game-views:portrait', { slotId, portrait }),
         onHuntReturn: (line, characterName) => huntReturnNotices.add(slotId, characterName, line),
@@ -198,6 +211,7 @@ export function createPageLayers(
     onSheet: (slotId, sheet) => send('game-views:character-sheet', { slotId, sheet }),
     onHuntEntry: (slotId, view) => send('game-views:hunt-entry', { slotId, view }),
     onTwitchWanted: (slotId, isWanted) => twitchPlayers.setOpen(slotId, isWanted),
+    lootEvents: (slotId) => lootEvents(slotId, 'own'),
   });
 
   registerInvokeHandlers(
@@ -242,5 +256,5 @@ export function createPageLayers(
     gameViews.closeAll();
   });
 
-  return { gameViews, overlay, ownConnections, twitchPlayers };
+  return { gameViews, overlay, ownConnections, twitchPlayers, lootSetups };
 }

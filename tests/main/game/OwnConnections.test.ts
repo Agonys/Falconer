@@ -123,6 +123,7 @@ describe('OwnConnections', () => {
       onSheet: () => {},
       onHuntEntry: () => {},
       onTwitchWanted: (slotId, isWanted) => wanted.push(`${slotId} ${isWanted}`),
+      lootEvents: () => ({ onSetup: () => {}, onHunts: () => {} }),
     };
     connections = new OwnConnections(
       () => [

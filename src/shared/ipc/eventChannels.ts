@@ -10,6 +10,7 @@ import type { GameViewCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import type { HuntEntryView } from '@shared/views/HuntEntry';
 import type { HuntSummary } from '@shared/views/HuntSummary';
+import type { LootSetup } from '@shared/views/LootSetup';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
 import type { PreyView } from '@shared/views/Prey';
 import type { MapCreature, MapTerrain } from '@shared/views/SlotMap';
@@ -46,6 +47,10 @@ export interface EventChannels {
   /** The prey and gold our own socket for this slot was told; null once it closed. */
   'game-views:prey': { slotId: string; view: PreyView | null };
   /** The outfit and inventory our socket for this slot was told; null once it closed. */
+  /** The slot's loot choices, from whichever socket is in the game; null: none is. */
+  'game-views:loot-setup': { slotId: string; setup: LootSetup | null };
+  /** The hunt catalog of the same socket, for the Loot presets page. */
+  'game-views:loot-hunts': { slotId: string; hunts: HuntSummary[] | null };
   'game-views:character-sheet': { slotId: string; sheet: CharacterSheet | null };
 
   /** The Map screen's terrain for this slot, from our own socket: another instance, or none. */

@@ -1,9 +1,8 @@
 <script lang="ts">
-  import { characterSheets } from '@renderer/stores/characterSheets.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
   import { dispatchLoot } from '@renderer/stores/dispatchLoot.svelte';
-  import { huntLists } from '@renderer/stores/huntLists.svelte';
-  import { buildLootPresetRows } from '@shared/dispatchLoot/buildLootPresetRows';
+  import { lootSetups } from '@renderer/stores/lootSetups.svelte';
+  import { buildLootPresetRows, type LootPresetRow as Row } from '@shared/dispatchLoot/buildLootPresetRows';
   import { findBulkChoices } from '@shared/dispatchLoot/findBulkChoices';
   import { findMaterial } from '@shared/views/findMaterial';
   import type { HuntLoot, HuntSummary } from '@shared/views/HuntSummary';
@@ -17,29 +16,36 @@
     slotId: string;
     hunt: HuntSummary;
     loot: HuntLoot[];
+    /** The rows listed, and what the bulk buttons act on; absent: all. */
+    shows?: (row: Row) => boolean;
+    /** A line under an item's name, and more of it on hover. */
+    noteOf?: (itemId: number) => { text: string; title: string } | null;
+    /** The rows of items not picked up are faded. */
+    dimsUntaken?: boolean;
   }
 
-  let { slotId, hunt, loot }: Props = $props();
+  let { slotId, hunt, loot, shows, noteOf, dimsUntaken = false }: Props = $props();
 
-  const sheet = $derived(characterSheets.get(slotId));
-  const preset = $derived(sheet?.dispatch ?? null);
+  const setup = $derived(lootSetups.get(slotId));
+  const preset = $derived(setup?.preset ?? null);
   const sorted = $derived(
     loot.toSorted((a, b) => RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity)),
   );
   const rows = $derived(buildLootPresetRows(sorted, preset, cyclopedia.values.npc));
-  const bulk = $derived(findBulkChoices(rows));
+  const shown = $derived(shows ? rows.filter(shows) : rows);
+  const bulk = $derived(findBulkChoices(shown));
   const isUnknown = $derived(!preset?.disabledLootIds || !preset.markedItemIds);
 
   const markable = $derived(rows.filter((row) => !row.isCoin));
   let isImportOpen = $state(false);
 
   function huntName(huntId: string): string {
-    return huntLists.get(slotId)?.find(({ id }) => id === huntId)?.name ?? huntId;
+    return lootSetups.huntsOf(slotId)?.find(({ id }) => id === huntId)?.name ?? huntId;
   }
 
   // For a window that loaded again: nothing is asked of the game.
   $effect(() => {
-    if (!characterSheets.get(slotId)) characterSheets.load(slotId);
+    if (!lootSetups.get(slotId)) lootSetups.load(slotId);
   });
 </script>
 
@@ -60,7 +66,7 @@
       {bulk}
       onTake={(isTaken) => dispatchLoot.take(slotId, bulk.takeIds, isTaken)}
       onMark={(destination) =>
-        dispatchLoot.markAll(slotId, bulk.markIds[destination], destination, bulk.listedCount)}
+        dispatchLoot.markAll(slotId, bulk.markIds[destination], destination, markable.length)}
     />
     <LootCodeButtons
       {hunt}
@@ -80,13 +86,18 @@
     />
   {/if}
   <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-1">
-    {#each rows as row (row.itemId)}
+    {#each shown as row (row.itemId)}
       <LootPresetRow
         {row}
-        material={sheet ? findMaterial(row.itemId, sheet) : undefined}
+        material={setup ? findMaterial(row.itemId, setup) : undefined}
+        note={noteOf?.(row.itemId)}
+        isDimmed={dimsUntaken && !row.isCoin && row.isTaken === false}
         onTake={(isTaken) => dispatchLoot.take(slotId, [row.itemId], isTaken)}
         onMark={(destination) => dispatchLoot.mark(slotId, row.itemId, destination)}
       />
     {/each}
   </ul>
+  {#if shown.length === 0}
+    <p class="text-xs text-ink-muted">No item here matches the filter.</p>
+  {/if}
 {/if}

@@ -25,6 +25,7 @@ export function toItemStats(item: unknown): ItemStats | null {
 
   return {
     name: item.name,
+    ...(isString(item.slot) && { slot: item.slot }),
     attack: toNumber(item.attack),
     defense: toNumber(item.defense),
     armor: toNumber(item.armor),

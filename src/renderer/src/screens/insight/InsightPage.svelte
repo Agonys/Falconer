@@ -4,6 +4,7 @@
   import PlaceholderScreen from '@renderer/screens/PlaceholderScreen.svelte';
   import NoticeStack from '@renderer/shell/notices/NoticeStack.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
+  import LootPresetsScreen from './lootPresets/LootPresetsScreen.svelte';
   import OverviewScreen from './overview/OverviewScreen.svelte';
 
   interface Props {
@@ -20,7 +21,9 @@
   game pages stay loaded and hidden behind it; a tile, F1–F4, a Game item or × goes back.
 -->
 <main class="@container relative flex min-h-0 min-w-0 flex-col p-pane-gap [grid-area:panes]">
+  <!-- Item tooltips stay within the element marked as the screen's scroll. -->
   <div
+    data-screen-scroll
     class="flex min-h-0 flex-1 flex-col gap-3 overflow-auto rounded-md border-2 border-line bg-surface p-4 @max-[520px]:gap-2 @max-[520px]:p-2.5"
   >
     <header class="flex items-center justify-between gap-2">
@@ -40,6 +43,8 @@
 
     {#if view.id === 'session'}
       <OverviewScreen />
+    {:else if view.id === 'loot-presets'}
+      <LootPresetsScreen />
     {:else}
       <PlaceholderScreen {view} note="For every character at once, in both modes." />
     {/if}

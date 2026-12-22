@@ -36,7 +36,8 @@ battle roster, party). A feature written once works in both modes.
 Sending is the one part that isn't symmetric. In minimal mode we encode the message and send it.
 In regular mode the page owns the socket. An action is then either done through the page (our
 tweak calls the game's own method, e.g. `importLootConfig`) or isn't offered at all, because the
-game's own UI is right there.
+game's own UI is right there. The exception is Insight's loot presets, which call the game's own methods for a regular
+character ([insight.md](insight.md#loot-presets)).
 
 ## Processes
 

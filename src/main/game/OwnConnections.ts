@@ -9,16 +9,11 @@ import {
   createDepotSortMessage,
   DEPOT_SORT_COOLDOWN_MS,
 } from '@core/depot/depotMessages';
-import type { DispatchDestination, SellRules } from '@core/dispatch/DispatchState';
-import {
-  createAutoLootMessage,
-  createDispatchMessage,
-  createImportLootMessage,
-  createLootCodeMessage,
-  createMarkMessage,
-  createSellRulesMessage,
-  type LootImportEntry,
-} from '@core/dispatch/dispatchMessages';
+import { applySentLootMessage } from '@core/dispatch/applySentLootMessage';
+import { createLootClickMessage } from '@core/dispatch/createLootClickMessage';
+import type { SellRules } from '@core/dispatch/DispatchState';
+import { createDispatchMessage, createSellRulesMessage } from '@core/dispatch/dispatchMessages';
+import type { LootClick } from '@core/dispatch/LootClick';
 import { answerHuntEntry } from '@core/hunt/answerHuntEntry';
 import { createItemMessage } from '@core/inventory/createItemMessage';
 import type { ItemAction, ItemTarget } from '@core/inventory/ItemClick';
@@ -48,6 +43,7 @@ import { createHuntActionMessage } from './createHuntActionMessage';
 import { createHuntFavoritesMessage } from './createHuntFavoritesMessage';
 import type { CallApi, SiteAccess, SiteResponse } from './createSiteAccess';
 import { expeditionFamiliesCatalog } from './ExpeditionFamiliesCatalog';
+import { LootFeed, type LootFeedEvents } from './LootFeed';
 import { MessageRecorder } from './MessageRecorder';
 import { NeedsSiteError } from './NeedsSiteError';
 import { redactSecrets } from './redactSecrets';
@@ -91,6 +87,8 @@ export interface OwnConnectionEvents {
   onSheet(slotId: string, sheet: CharacterSheet | null): void;
   /** The hunt about to start and its questions; null once the socket closed. */
   onHuntEntry(slotId: string, view: HuntEntryView | null): void;
+  /** Where the slot's socket tells its loot choices and hunt catalog. */
+  lootEvents(slotId: string): LootFeedEvents;
 }
 
 interface Connection {
@@ -115,6 +113,8 @@ interface Connection {
   session: GameSession | null;
   /** What the Character screen shows of it, while the socket is open. */
   sheet: CharacterSheet | null;
+  /** What it tells of the loot choices, while the socket is open. */
+  loot: LootFeed;
   /** The hunt about to start and its questions, while the socket is open. */
   huntEntry: HuntEntryView | null;
   /** Bumped by every connect and disconnect: an older attempt still running stops there. */
@@ -274,11 +274,6 @@ export class OwnConnections {
     this.sendClick(slotId, { type: 'prey-list-reroll', slot });
   }
 
-  /** The player's click on a dispatch mark: one `quick-sell-configure`. */
-  markForDispatch(slotId: string, itemId: number, destination: DispatchDestination | null): void {
-    this.sendClick(slotId, createMarkMessage(itemId, destination));
-  }
-
   /**
    * The player's click in an item's menu, or a drop: at most one message, none when the item isn't
    * there any more. The server answers with what changed: nothing to keep here.
@@ -348,39 +343,26 @@ export class OwnConnections {
     else Logger.info(`${slotId}: ${action.type} not sent, the chest isn't as it was clicked`);
   }
 
-  /** The player's click on a "Take" box or "Take all / none": one `set-auto-loot`. */
-  setLootTaken(slotId: string, itemIds: number[], isTaken: boolean): void {
+  /** Whether a loot click for the slot goes over our socket, not through its page. */
+  isPlaying(slotId: string): boolean {
+    const connection = this.connections.get(slotId);
+
+    return connection?.status.state === 'in-game' && !connection.isHandedBack;
+  }
+
+  /** The player's click on a loot choice: at most one message. */
+  clickLoot(slotId: string, click: LootClick): boolean {
     const connection = this.connections.get(slotId);
     const state = connection?.session?.snapshot;
-    if (!connection || !state) return;
+    if (!connection || !state) return false;
 
-    const message = createAutoLootMessage(state.dispatch.disabledLootIds, itemIds, isTaken);
-    if (!message || !this.sendClick(slotId, message)) return;
+    const message = createLootClickMessage(state.dispatch, click);
+    if (!message || !this.sendClick(slotId, message)) return false;
 
-    // The server sends nothing back: the next click builds on this list.
-    state.dispatch = { ...state.dispatch, disabledLootIds: message.disabledItemIds };
-    this.followSheet(connection, state);
-  }
+    // `set-auto-loot` gets no answer: the next click builds on what was sent.
+    if (applySentLootMessage(state, message)) this.followSheet(connection, state);
 
-  /** The player's click on "Sell all", "Depot all" or "Guild all": one `import-loot-config`. */
-  markAllForDispatch(
-    slotId: string,
-    itemIds: number[],
-    destination: DispatchDestination,
-    listedCount: number,
-  ): void {
-    const dispatch = this.connections.get(slotId)?.session?.snapshot.dispatch;
-    if (!dispatch?.markedItemIds) return;
-
-    // The server answers with the new lists: nothing to keep here.
-    const { disabledLootIds } = dispatch;
-    const message = createImportLootMessage(disabledLootIds, itemIds, destination, listedCount);
-    if (message) this.sendClick(slotId, message);
-  }
-
-  /** The player's click on "Import" under a pasted loot code: one `import-loot-config`. */
-  importLootCode(slotId: string, entries: LootImportEntry[], listedCount: number): void {
-    this.sendClick(slotId, createLootCodeMessage(entries, listedCount));
+    return true;
   }
 
   /** The player's click on "Dispatch": one message, none while the game wouldn't send it. */
@@ -412,17 +394,20 @@ export class OwnConnections {
   }
 
   /** The player's click on a hunt's star: one `set-hunt-favorites`. */
-  setHuntFavorite(slotId: string, huntId: string, isFavorite: boolean): void {
+  setHuntFavorite(slotId: string, huntId: string, isFavorite: boolean): boolean {
     const connection = this.connections.get(slotId);
     const state = connection?.session?.snapshot;
-    if (!connection || !state) return;
+    if (!connection || !state) return false;
 
     const message = createHuntFavoritesMessage(state.huntFavorites, huntId, isFavorite);
-    if (!message || !this.sendClick(slotId, message)) return;
+    if (!message || !this.sendClick(slotId, message)) return false;
 
     // The game takes the choice as made and may not send it back: the next click builds on it.
     state.huntFavorites = message.huntIds;
     this.followHuntFavorites(connection, state);
+    this.followLoot(connection, state);
+
+    return true;
   }
 
   /** The hunt about to start in the slot, as our socket was told; null without it. */
@@ -490,7 +475,13 @@ export class OwnConnections {
     if (this.connections.get(slotId) === connection) this.events.onPrey(slotId, connection.prey);
   }
 
+  private followLoot(connection: Connection, state: SessionState): void {
+    if (this.connections.get(connection.status.slotId) === connection)
+      connection.loot.follow(state);
+  }
+
   private followSheet(connection: Connection, state: SessionState): void {
+    this.followLoot(connection, state);
     const sheet = toCharacterSheet(state, connection.sheet, expeditionFamiliesCatalog.get());
     if (sheet === connection.sheet) return;
 
@@ -572,6 +563,7 @@ export class OwnConnections {
       prey: null,
       session: null,
       sheet: null,
+      loot: new LootFeed(this.events.lootEvents(slotId)),
       huntEntry: null,
       twitch: null,
       isTwitchPlaying: false,
@@ -580,6 +572,7 @@ export class OwnConnections {
     };
     this.connections.set(slotId, connection);
     // The older one's close says nothing: its outfit must not stand for this character.
+    previous?.loot.end();
     if (previous?.sheet) this.events.onSheet(slotId, null);
     if (previous?.huntEntry) this.events.onHuntEntry(slotId, null);
     if (previous?.huntFavorites) this.events.onHuntFavorites(slotId, null);
@@ -733,6 +726,7 @@ export class OwnConnections {
           this.events.onHuntEntry(slotId, null);
           connection.huntFavorites = null;
           this.events.onHuntFavorites(slotId, null);
+          connection.loot.end();
         },
         onDecoded: (isSent, message) => {
           // Everything we send, as sent: a secret (the ticket) shows its length only.
@@ -750,6 +744,7 @@ export class OwnConnections {
         this.followSheet(connection, state);
         this.followHuntEntry(connection, state);
         this.followHuntFavorites(connection, state);
+        this.followLoot(connection, state);
         if (!state.hunts || state.hunts === connection.hunts) return;
 
         connection.hunts = state.hunts;

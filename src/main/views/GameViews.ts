@@ -1,3 +1,4 @@
+import type { LootClick } from '@core/dispatch/LootClick';
 import type { WindowSpots } from '@features/windowPositions/shared';
 import type { SiteAccess } from '@main/game/createSiteAccess';
 import { Logger } from '@main/logging/Logger';
@@ -38,6 +39,10 @@ export interface GameView {
   reload(): void;
   /** The site through this view's page: API calls, files (`createSiteAccess`). */
   readonly site: SiteAccess;
+  /** One message for one click on a loot choice, sent by the page. False: not sent. */
+  clickLoot(click: LootClick): Promise<boolean>;
+  /** The click on a hunt's star, sent by the page. False: not sent. */
+  setHuntFavorite(huntId: string, isFavorite: boolean): Promise<boolean>;
   /** Closes the page and takes the view off the window. */
   destroy(): void;
 }
@@ -286,6 +291,18 @@ export class GameViews {
   /** Every open view's way to the site, by slot. */
   sites(): Array<{ slotId: string; site: SiteAccess }> {
     return [...this.views].map(([slotId, { view }]) => ({ slotId, site: view.site }));
+  }
+
+  /** The player's click on a loot choice, for a character in its game page. */
+  async clickLoot(slotId: string, click: LootClick): Promise<boolean> {
+    return (await this.views.get(slotId)?.view.clickLoot(click)) ?? false;
+  }
+
+  /** The player's click on a hunt's star, for a character in its game page. */
+  async setHuntFavorite(slotId: string, huntId: string, isFavorite: boolean): Promise<boolean> {
+    const view = this.views.get(slotId)?.view;
+
+    return (await view?.setHuntFavorite(huntId, isFavorite)) ?? false;
   }
 
   closeAll(): void {

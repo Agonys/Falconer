@@ -10,11 +10,13 @@
   interface Props {
     row: LootPresetRow;
     material: SheetItem['material'];
+    note?: { text: string; title: string } | null;
+    isDimmed?: boolean;
     onTake: (isTaken: boolean) => void;
     onMark: (destination: DispatchDestination | null) => void;
   }
 
-  let { row, material, onTake, onMark }: Props = $props();
+  let { row, material, note = null, isDimmed = false, onTake, onMark }: Props = $props();
 
   /** The box shows what the game has, so a click not sent leaves it as it was. */
   function take(event: Event & { currentTarget: HTMLInputElement }): void {
@@ -25,7 +27,9 @@
   }
 </script>
 
-<li class="flex items-center gap-2 rounded-md border border-line p-1">
+<li
+  class={['flex items-center gap-2 rounded-md border border-line p-1', isDimmed && 'opacity-50']}
+>
   <LootIcon
     itemId={row.itemId}
     rarity={row.rarity}
@@ -50,6 +54,9 @@
         <span class={['block text-[10px] capitalize', MATERIALS[material].classes]}>
           {MATERIALS[material].label}
         </span>
+      {/if}
+      {#if note}
+        <span class="block truncate text-[10px] text-ink-muted" title={note.title}>{note.text}</span>
       {/if}
     </span>
   </label>

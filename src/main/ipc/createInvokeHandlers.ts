@@ -29,7 +29,7 @@ export type InvokeHandlers<Channel extends InvokeChannel> = {
 export function createInvokeHandlers(
   stores: Stores,
   updates: AppUpdateControls,
-  { gameViews, overlay, ownConnections, twitchPlayers }: PageLayers,
+  { gameViews, overlay, ownConnections, twitchPlayers, lootSetups }: PageLayers,
   library: GameLibrary,
   settings: Settings,
 ): InvokeHandlers<AppWindowChannel> {
@@ -37,7 +37,7 @@ export function createInvokeHandlers(
     'app:ping': pingHandler,
     ...createWorkspaceHandlers(stores),
     ...createAppUpdateHandlers(updates),
-    ...createGameViewHandlers(gameViews, ownConnections),
+    ...createGameViewHandlers(gameViews, ownConnections, lootSetups),
     'shell:set-overlay': createSetOverlayHandler(overlay),
     'shell:loot-colors': {
       isValidRequest: (request): request is null => request === null,

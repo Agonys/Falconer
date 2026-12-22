@@ -28,6 +28,11 @@ export interface GameState {
   selectTradeTab(tab: TradeTab): void;
   /** The Friends List menu's "Invite to party"; sends one message. */
   partyInviteByName?(name: string): void;
+  /** The loot choices' own methods, each one message (`sendLootMessage`). */
+  setAutoLootDisabledItemIds?(itemIds: Set<number>): void;
+  configureQuickSellItem?(itemId: number, enabled: boolean, destination?: string): void;
+  importLootConfig?(entries: unknown[], scope?: unknown): void;
+  setHuntFavorite?(huntId: string, isFavorite: boolean): void;
   inventory?: () => GameInventory | null;
   /** What the NPCs pay, by item id. */
   npcSellPrices?: () => ReadonlyMap<number, number>;
@@ -36,7 +41,6 @@ export interface GameState {
 
 type StatePrototype = GameState & {
   dispatch: (...args: unknown[]) => unknown;
-  configureQuickSellItem: unknown;
   [HOOKED]?: boolean;
 };
 

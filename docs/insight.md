@@ -41,3 +41,44 @@ connections of one character add nothing, the counts being absolute. In the reco
 first minutes the server sends each connection its counts only every minute or two, in one jump,
 so the four drift apart between updates and agree again after; the most recent is the highest.
 Each species' picture is the outfit `creature-appear` showed for that name.
+
+## Loot presets
+
+Sets up loot for every open character from one page, without switching characters, in both modes
+(`screens/insight/lootPresets/`).
+
+- **Source:** a character, its hunts (the current one first, then the game's favourites; a dropdown
+  in a narrow window), each with its first
+  monster and the number of items its preset lists, and the chosen hunt's loot preset, with every difficulty's items at once
+  (no difficulty tabs here; a hunt's details keep theirs): the same component and
+  messages as under a hunt's details ([minimal-mode.md](minimal-mode.md#loot-preset)).
+- **Stars:** each hunt of the list has the character's favourite star, as minimal mode's Hunt
+  screen ([minimal-mode.md](minimal-mode.md#the-hunt-screen)); a regular character's goes through
+  the game's `setHuntFavorite`. The dropdown only marks them.
+- **Filters:** the depot's categories (an item's `slot` comes from the Cyclopedia; potions, ammunition
+  and creature products as the depot has them) and imbuement materials. The bulk buttons act on the
+  items shown; Export and Import on the whole hunt (at most 173 items a hunt
+  in the recordings; one import takes 512).
+- **Looks:** coins are left out (nothing about them can be set), rows of items not picked up are
+  faded, every second hunt of the list is shaded. Search results go by rarity (common first; the
+  one in the item's first hunt) and then name, and a result's hunts are in the game's order.
+- **A setting belongs to the item:** a row says in how many other hunts it drops too.
+- **Item search** goes over every hunt's loot and lists the hunts that drop each item.
+- **Copy to** (one button per other open character; no "copy to all", one click is one message):
+  one `import-loot-config` with the hunt's items that differ, Take and destination
+  (`shared/dispatchLoot/planLootCopy`). A destination the target can't take (the shop, its guild
+  bank) stays as the target has it, Take still copied, and the button says how many. Filters don't
+  narrow a copy.
+
+The settings are the server's, per character (the game's Export is "for your other characters").
+Nothing is stored by us.
+
+**Both modes.** Each slot's loot choices and hunt catalog come from whichever socket is in the game,
+ours first (`main/game/LootFeed`, `LootSetups`). A click builds one message
+(`core/dispatch/createLootClickMessage`). In minimal mode it goes over our socket. In regular mode
+the game's page sends it through its own methods (`page/game/sendLootMessage`:
+`setAutoLootDisabledItemIds`, `configureQuickSellItem`, `importLootConfig`), so the page's state has
+the change and it doesn't write an older list back. The server answers nothing to `set-auto-loot`
+and `set-hunt-favorites`, so both are read from what the page sends
+(`core/dispatch/applySentLootMessage`), its own clicks included. If the game's state isn't found
+(the game changed), nothing is sent and the page says so under "Copy to".

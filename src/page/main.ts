@@ -21,6 +21,7 @@ import { auctionPrices } from './game/AuctionPrices';
 import { gameScene } from './game/GameSceneHook';
 import { gameState } from './game/GameStateHook';
 import { hookGameScene } from './game/hookGameScene';
+import { type PageLootMessage, sendLootMessage } from './game/sendLootMessage';
 import { Logger } from './Logger';
 import { pageSettings } from './PageSettings';
 import { pageZoom } from './PageZoom';
@@ -32,6 +33,8 @@ export interface FalconerPage {
   applyWindowSpots(spots: WindowSpots): void;
   /** The view's zoom factor, which the page can't tell from its own screen scale. */
   applyZoom(zoom: number): void;
+  /** The player's click on a loot choice outside the page: one message. False: not sent. */
+  sendLoot(message: PageLootMessage): boolean;
 }
 
 declare global {
@@ -45,6 +48,7 @@ function start(): void {
     applySettings: (settings) => pageSettings.apply(settings),
     applyWindowSpots: (spots) => pageWindowSpots.apply(spots),
     applyZoom: (zoom) => pageZoom.apply(zoom),
+    sendLoot: (message) => sendLootMessage(gameState.instance, message),
   };
   hookGameScene(gameScene);
   gameState.find();

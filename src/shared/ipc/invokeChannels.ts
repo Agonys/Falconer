@@ -14,6 +14,7 @@ import type { GameViewPlacement } from '@shared/views/GameViewPlacement';
 import type { HuntAction, HuntEntryAnswer, HuntEntryView } from '@shared/views/HuntEntry';
 import type { HuntSummary } from '@shared/views/HuntSummary';
 import type { ItemClickRequest } from '@shared/views/ItemClick';
+import type { LootSetup } from '@shared/views/LootSetup';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
 import type { PreyView } from '@shared/views/Prey';
 import type { SlotMap } from '@shared/views/SlotMap';
@@ -91,7 +92,7 @@ export interface InvokeChannels {
   /** At most one `set-hunt-favorites`: only on the player's click on a hunt's star. */
   'game-views:set-hunt-favorite': {
     request: { slotId: string; huntId: string; isFavorite: boolean };
-    response: undefined;
+    response: boolean;
   };
 
   /** What our socket in the slot was told, for a Character screen that opens. */
@@ -129,7 +130,7 @@ export interface InvokeChannels {
   /** One `quick-sell-configure`: only on the player's click; null takes the mark off. */
   'game-views:dispatch-mark': {
     request: { slotId: string; itemId: number; destination: DispatchDestination | null };
-    response: undefined;
+    response: boolean;
   };
   /** At most one message: only on the player's click in an item's menu, or an item dropped. */
   'game-views:item-click': { request: ItemClickRequest; response: undefined };
@@ -150,7 +151,7 @@ export interface InvokeChannels {
   /** One `set-auto-loot`: only on the player's click on a "Take" box or "Take all / none". */
   'game-views:loot-take': {
     request: { slotId: string; itemIds: number[]; isTaken: boolean };
-    response: undefined;
+    response: boolean;
   };
   /** One `import-loot-config`: only on the player's click on "Sell / Depot / Guild all". */
   'game-views:loot-mark-all': {
@@ -160,12 +161,17 @@ export interface InvokeChannels {
       destination: DispatchDestination;
       listedCount: number;
     };
-    response: undefined;
+    response: boolean;
   };
   /** One `import-loot-config`: only on the player's click on "Import" under a pasted code. */
   'game-views:loot-import': {
     request: { slotId: string; entries: LootCodeEntry[]; listedCount: number };
-    response: undefined;
+    response: boolean;
+  };
+  /** What main was told of the slot's loot before the window listened. */
+  'game-views:loot-view': {
+    request: { slotId: string };
+    response: { setup: LootSetup | null; hunts: HuntSummary[] | null };
   };
   /** One `hunt-quick-sell` or `shop-quick-sell`: only on the player's click on "Dispatch". */
   'game-views:dispatch-loot': { request: { slotId: string }; response: undefined };

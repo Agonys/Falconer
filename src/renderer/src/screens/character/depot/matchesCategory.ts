@@ -11,7 +11,7 @@ const AMMO_IDS: ReadonlySet<number> = new Set([
 
 /** Whether the item is of that category, as the game's depot filters it. */
 export function matchesCategory(
-  item: SheetItem,
+  item: Pick<SheetItem, 'kindId' | 'slot'>,
   category: string,
   creatureProductIds: readonly number[],
 ): boolean {

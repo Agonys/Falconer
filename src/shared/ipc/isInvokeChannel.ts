@@ -25,6 +25,7 @@ const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
   'game-views:depot-close': true,
   'game-views:depot-sort': true,
   'game-views:account-chest': true,
+  'game-views:loot-view': true,
   'game-views:loot-take': true,
   'game-views:loot-mark-all': true,
   'game-views:loot-import': true,

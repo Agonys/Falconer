@@ -11,6 +11,7 @@
   import { huntFavorites } from '@renderer/stores/huntFavorites.svelte';
   import { huntLists } from '@renderer/stores/huntLists.svelte';
   import { lootColors } from '@renderer/stores/lootColors.svelte';
+  import { lootSetups } from '@renderer/stores/lootSetups.svelte';
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
   import { ownConnections } from '@renderer/stores/ownConnections.svelte';
   import { preyViews } from '@renderer/stores/preyViews.svelte';
@@ -38,6 +39,7 @@
   $effect(() => huntEntries.follow());
   $effect(() => preyViews.follow());
   $effect(() => characterSheets.follow());
+  $effect(() => lootSetups.follow());
   $effect(() => lootColors.follow());
   $effect(() => cyclopedia.follow());
   // Minimal mode's Twitch players, off screen: whether each plays.

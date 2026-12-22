@@ -1,3 +1,5 @@
+import type { LootClick } from '@core/dispatch/LootClick';
+import type { LootSetups } from '@main/game/LootSetups';
 import type { OwnConnections } from '@main/game/OwnConnections';
 import type { InvokeHandler } from '@main/ipc/InvokeHandler';
 import type { GameViews } from '@main/views/GameViews';
@@ -36,6 +38,7 @@ interface GameViewHandlers {
   'game-views:depot-close': InvokeHandler<'game-views:depot-close'>;
   'game-views:depot-sort': InvokeHandler<'game-views:depot-sort'>;
   'game-views:account-chest': InvokeHandler<'game-views:account-chest'>;
+  'game-views:loot-view': InvokeHandler<'game-views:loot-view'>;
   'game-views:loot-take': InvokeHandler<'game-views:loot-take'>;
   'game-views:loot-mark-all': InvokeHandler<'game-views:loot-mark-all'>;
   'game-views:loot-import': InvokeHandler<'game-views:loot-import'>;
@@ -189,7 +192,14 @@ function isLootImportRequest(
 export function createGameViewHandlers(
   gameViews: GameViews,
   ownConnections: OwnConnections,
+  lootSetups: LootSetups,
 ): GameViewHandlers {
+  // Our socket when the slot's character plays on it, else its game page (regular mode).
+  const clickLoot = (slotId: string, click: LootClick): boolean | Promise<boolean> =>
+    ownConnections.isPlaying(slotId)
+      ? ownConnections.clickLoot(slotId, click)
+      : gameViews.clickLoot(slotId, click);
+
   return {
     'game-views:place': {
       isValidRequest: isGameViewPlacements,
@@ -230,9 +240,9 @@ export function createGameViewHandlers(
     'game-views:set-hunt-favorite': {
       isValidRequest: isHuntFavoriteRequest,
       handle: ({ slotId, huntId, isFavorite }) => {
-        ownConnections.setHuntFavorite(slotId, huntId, isFavorite);
-
-        return undefined;
+        return ownConnections.isPlaying(slotId)
+          ? ownConnections.setHuntFavorite(slotId, huntId, isFavorite)
+          : gameViews.setHuntFavorite(slotId, huntId, isFavorite);
       },
     },
     'game-views:cyclopedia': {
@@ -286,10 +296,12 @@ export function createGameViewHandlers(
     'game-views:dispatch-mark': {
       isValidRequest: isDispatchMarkRequest,
       handle: ({ slotId, itemId, destination }) => {
-        ownConnections.markForDispatch(slotId, itemId, destination);
-
-        return undefined;
+        return clickLoot(slotId, { type: 'mark', itemId, destination });
       },
+    },
+    'game-views:loot-view': {
+      isValidRequest: isSlotRequest,
+      handle: ({ slotId }) => lootSetups.viewOf(slotId),
     },
     'game-views:item-click': {
       isValidRequest: isItemClickRequest,
@@ -334,25 +346,19 @@ export function createGameViewHandlers(
     'game-views:loot-take': {
       isValidRequest: isLootTakeRequest,
       handle: ({ slotId, itemIds, isTaken }) => {
-        ownConnections.setLootTaken(slotId, itemIds, isTaken);
-
-        return undefined;
+        return clickLoot(slotId, { type: 'take', itemIds, isTaken });
       },
     },
     'game-views:loot-mark-all': {
       isValidRequest: isMarkAllRequest,
       handle: ({ slotId, itemIds, destination, listedCount }) => {
-        ownConnections.markAllForDispatch(slotId, itemIds, destination, listedCount);
-
-        return undefined;
+        return clickLoot(slotId, { type: 'mark-all', itemIds, destination, listedCount });
       },
     },
     'game-views:loot-import': {
       isValidRequest: isLootImportRequest,
       handle: ({ slotId, entries, listedCount }) => {
-        ownConnections.importLootCode(slotId, entries, listedCount);
-
-        return undefined;
+        return clickLoot(slotId, { type: 'import', entries, listedCount });
       },
     },
     'game-views:dispatch-loot': {

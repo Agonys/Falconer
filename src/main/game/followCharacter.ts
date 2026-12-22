@@ -1,4 +1,8 @@
+import { applySentLootMessage } from '@core/dispatch/applySentLootMessage';
+import { createLootClickMessage } from '@core/dispatch/createLootClickMessage';
+import type { LootClick } from '@core/dispatch/LootClick';
 import { extractProtocol } from '@core/protocol/extractProtocol';
+import type { GameMessage } from '@core/protocol/messageTypes';
 import { GameSession } from '@core/session/GameSession';
 import { MessageRecorder } from '@main/game/MessageRecorder';
 import { Logger } from '@main/logging/Logger';
@@ -9,6 +13,8 @@ import {
   CharacterReporter,
   type HuntReturnListener,
 } from './CharacterReporter';
+import { createHuntFavoritesMessage } from './createHuntFavoritesMessage';
+import { LootFeed, type LootFeedEvents } from './LootFeed';
 import { PageTap } from './PageTap';
 
 const SITE_URL = 'https://huntera.com.br';
@@ -18,7 +24,7 @@ const WATCHED_TYPES = /^(hunt-report|hunt-leave-pending|player-died)$/;
 
 /**
  * Tells who is in the game in this page, from the page's own socket: the character when its
- * entry says so, null when it leaves.
+ * entry says so, null when it leaves; and its loot choices, which can be changed through it.
  */
 export function followCharacter(
   page: WebContents,
@@ -26,7 +32,10 @@ export function followCharacter(
   name: string,
   onCharacter: CharacterListener,
   onHuntReturn: HuntReturnListener,
-): void {
+  lootEvents: LootFeedEvents,
+): PageLootClicks {
+  const loot = new LootFeed(lootEvents);
+  let session: GameSession | null = null;
   const reporter = new CharacterReporter(name, onCharacter, onHuntReturn);
 
   // Through the page's own partition and network stack, never the HTTP cache.
@@ -55,13 +64,57 @@ export function followCharacter(
             : {}),
         });
       });
-      return new GameSession(source, reporter.followSession());
+      const report = reporter.followSession();
+      session = new GameSession(source, (state) => {
+        report(state);
+        loot.follow(state);
+      });
     },
-    onExit: () => reporter.leave(),
+    onExit: () => {
+      session = null;
+      reporter.leave();
+      loot.end();
+    },
     onDecoded: (isSent, message) => {
       if (isSent && message.type === 'leave-hunt') reporter.askedToLeave();
+      if (isSent && session && applySentLootMessage(session.snapshot, message)) {
+        loot.follow(session.snapshot);
+      }
       MessageRecorder.record(name, isSent ? 'sent' : 'received', message);
     },
   });
   page.on('did-navigate', () => tap.leave('the page navigated'));
+  page.once('destroyed', () => loot.end());
+
+  const sendThroughPage = async (message: GameMessage): Promise<boolean> => {
+    if (page.isDestroyed()) return false;
+
+    const script = `window.falconerPage?.sendLoot(${JSON.stringify(message)}) === true`;
+    const isSent = (await page.executeJavaScript(script)) === true;
+    Logger.info(`${name}: ${message.type}${isSent ? '' : ' not sent by the page'}`);
+
+    return isSent;
+  };
+
+  return {
+    clickLoot: async (click) => {
+      const message = session && createLootClickMessage(session.snapshot.dispatch, click);
+
+      return message ? sendThroughPage(message) : false;
+    },
+    setHuntFavorite: async (huntId, isFavorite) => {
+      // Nothing before the game said the list, as on our socket.
+      const favorites = session?.snapshot.huntFavorites ?? null;
+      if (!createHuntFavoritesMessage(favorites, huntId, isFavorite)) return false;
+
+      return sendThroughPage({ type: 'hunt-favorite', huntId, isFavorite });
+    },
+  };
+}
+
+export interface PageLootClicks {
+  /** One message for one click, sent by the game's page. False: not sent. */
+  clickLoot(click: LootClick): Promise<boolean>;
+  /** The click on a hunt's star. False: not sent. */
+  setHuntFavorite(huntId: string, isFavorite: boolean): Promise<boolean>;
 }

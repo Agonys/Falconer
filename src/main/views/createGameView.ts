@@ -5,6 +5,7 @@ import { createSiteAccess } from '@main/game/createSiteAccess';
 import { followAccount } from '@main/game/followAccount';
 import { followCharacter } from '@main/game/followCharacter';
 import { keepSignInSaved } from '@main/game/keepSignInSaved';
+import type { LootFeedEvents } from '@main/game/LootFeed';
 import { type PageTweaksState, runPageTweaks } from '@main/game/runPageTweaks';
 import { collectPageFiles } from '@main/library/collectPageFiles';
 import { Logger } from '@main/logging/Logger';
@@ -67,6 +68,8 @@ export interface GameViewEvents {
   onCharacter(character: InGameCharacter | null): void;
   /** A "… heading back to the city" line from the page's socket. */
   onHuntReturn(line: HuntReturn, characterName: string, huntName: string | null): void;
+  /** The page's loot choices and hunt catalog, from its socket. */
+  loot: LootFeedEvents;
   /** The account's last character from the site's list, or null once signed out. */
   onAccount(account: SiteAccount | null): void;
   /** The character's portrait, as the game drew it in its header (a PNG data URL). */
@@ -159,7 +162,7 @@ export function createGameView(
   const site = createSiteAccess(webContents, `game view ${slotId}`, () => isInGame);
   const devTools = attachDevTools(webContents, `game view ${slotId}`);
   collectPageFiles(devTools, `game view ${slotId}`, events.libraryPathOf, events.keepLibraryFile);
-  followCharacter(
+  const lootClicks = followCharacter(
     webContents,
     devTools,
     `game view ${slotId}`,
@@ -168,6 +171,7 @@ export function createGameView(
       events.onCharacter(character);
     },
     events.onHuntReturn,
+    events.loot,
   );
   followAccount(
     {
@@ -201,6 +205,8 @@ export function createGameView(
     },
     pageId: webContents.id,
     site,
+    clickLoot: (click) => lootClicks.clickLoot(click),
+    setHuntFavorite: (huntId, isFavorite) => lootClicks.setHuntFavorite(huntId, isFavorite),
     hasLoaded: () => hasLoaded,
     whenLoaded: () => loaded,
     bringToFront: () => {

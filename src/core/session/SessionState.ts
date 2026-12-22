@@ -438,6 +438,8 @@ export interface MonsterDrop {
 /** What the Cyclopedia says of an item; 0, null or empty where it says nothing. */
 export interface ItemStats {
   name: string;
+  /** Where it is worn (`weapon`, `ring`); absent: nowhere. */
+  slot?: string;
   attack: number;
   defense: number;
   armor: number;
