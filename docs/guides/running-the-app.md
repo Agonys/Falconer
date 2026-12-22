@@ -29,11 +29,11 @@ The user runs Hyprland on Wayland and plays in this app. Two ways to check, and 
 ## The user's running app (read only)
 
 Started by the user with `FALCONER_DEBUG_PORT=9301 pnpm start` (or `pnpm dev`; never in the
-packaged app). Check that it is open: `pnpm page list` (port 9301 by default) lists its pages. Never
+packaged app). Check that it is open: `pnpm page list --port 9301` lists its pages. Never
 give your own copy that port: the copy would get none, and a script on 9301 would drive the user's
 app.
 
-- **Allowed without asking:** `pnpm page list` and `pnpm page eval '<expression>'` (`--file`,
+- **Allowed without asking:** `pnpm page list` and `pnpm page eval '<expression>'` with `--port 9301` (`--file`,
   `--match`, `--first`) that only read: the game pages, the window's state, the log. This is how
   to check what needs the real, signed-in game: the real messages, the real DOM, what a tweak
   does to it. Say what you read.

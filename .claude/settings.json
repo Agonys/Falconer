@@ -23,7 +23,20 @@
     ]
   },
   "permissions": {
+    "ask": [
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(pnpm release*)",
+      "Bash(gh release *)",
+      "Bash(gh repo edit*)"
+    ],
     "deny": [
+      "Bash(pnpm dev)",
+      "Bash(pnpm dev *)",
+      "Bash(pnpm start)",
+      "Bash(pnpm start *)",
       "mcp__linear-server__delete_attachment",
       "mcp__linear-server__delete_comment",
       "mcp__linear-server__delete_diff_comment",

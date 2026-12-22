@@ -75,12 +75,12 @@ only the orchestrator in the main checkout has it.
 The models are Haiku 5.5, Sonnet 5.6 and Opus 5.6 (`claude-haiku-5-5`, `claude-sonnet-5-6`,
 `claude-opus-5-6`), at low or medium effort and never above.
 
-Never ultracode or fast mode: they burn tokens fast. Never high or max effort or Fable without
-the user's yes. If Haiku fails a task, the next try is on Sonnet. A hook enforces the list:
-`scripts/modelChoiceHook.mts`, set in `.claude/settings.json`, blocks `delegate_task`,
-`t3_thread_configure`, `t3_thread_launch`, `create_threads` and `Agent` calls outside it, and a
-`delegate_task` that leaves out its model or effort (left out, the child inherits this thread's
-model, and its effort is the model's own default, which may be above the ceiling).
+Never ultracode, fast mode, high or max effort, or Fable. If Haiku fails a task, the next try is
+on Sonnet. A hook enforces the list: `scripts/modelChoiceHook.mts`, set in `.claude/settings.json`,
+blocks `delegate_task`, `t3_thread_configure`, `t3_thread_launch`, `create_threads` and `Agent`
+calls outside it. It also blocks a `delegate_task` that leaves out its model or effort, and an
+`Agent` call that leaves out its model (a fork excepted): left out, the child inherits this
+thread's model.
 
 ## Delegating
 
@@ -104,7 +104,8 @@ model, and its effort is the model's own default, which may be above the ceiling
 
 ## The worker's report
 
-Done and nothing to add: one or two lines ("FAL-12 done on `fix/FAL-12-…`, tests pass"). More
+Done and nothing to add: one or two lines, naming the check run, its result and the commit
+("FAL-12 done on `fix/FAL-12-…`, `pnpm check` passed at a976e2d"). More
 lines only for problems, open questions, or what it couldn't check (the game, a mode it couldn't
 run). No recap of the diff: the user reads the diff and the thread. A worker commits on its
 branch; it never pushes or merges.

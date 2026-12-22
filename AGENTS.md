@@ -36,7 +36,8 @@ document for the area you work on. Keep `docs/` up to date when a decision chang
 - Between tool calls, say something only when it changes the plan.
 - Final message: what changed, what wasn't checked, what the user must do, short enough to scan.
 - **Delegated worker** (started by the orchestrator): when nothing needs adding, say it's done and
-  stop; add more only for problems, open questions or what you couldn't check.
+  stop, naming the check run, its result and the commit; add more only for problems, open
+  questions or what you couldn't check.
   **Orchestrator** (`/orchestrator`): [guides/orchestrator.md](docs/guides/orchestrator.md).
 - Tables and headings only to compare numbers.
 - Never cut: failures, skipped steps, assumptions, choices left to the user.
@@ -70,7 +71,7 @@ to 100 characters. Spacing rules and Tailwind-only styling:
 Every script, with when to use it: [docs/guides/commands.md](docs/guides/commands.md). The ones you
 need most: `pnpm check` (typecheck, lint, test, build; once, before hand-off), `pnpm run:headless`
 (the app on a virtual display; the only way to start it), `pnpm find-message <type>`,
-`pnpm page eval '<expression>'`. `pnpm dev` and `pnpm start` open on the user's screen.
+`pnpm page eval --port 9333 '<expression>'`. `pnpm dev` and `pnpm start` open on the user's screen.
 
 ## Git workflow
 

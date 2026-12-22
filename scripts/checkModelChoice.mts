@@ -27,10 +27,18 @@ export function checkModelChoice(toolName: string, toolInput: unknown): string |
 
   const choice: ModelChoice = { models: [], efforts: [], switchesOn: [] };
   collectChoice(toolInput, choice);
-  const problem = findProblem(choice, toolName === T3_DELEGATE);
+  const problem = findProblem(choice, toolName === T3_DELEGATE) ?? findUnnamed(toolName, toolInput);
   if (!problem) return null;
 
-  return `${problem} Allowed: Haiku, Sonnet, Opus (Opus only after the user agreed), effort low or medium. Ask the user before going past the list (docs/guides/orchestrator.md).`;
+  return `${problem} Allowed: Haiku, Sonnet, Opus (Opus only after the user agreed), effort low or medium; nothing past the list runs (docs/guides/orchestrator.md).`;
+}
+
+/** A native subagent left without a model inherits this thread's; a fork always does. */
+function findUnnamed(toolName: string, toolInput: unknown): string | null {
+  if (toolName !== 'Agent' || hasKey(toolInput, 'model')) return null;
+  if ((toolInput as { subagent_type?: unknown } | null)?.subagent_type === 'fork') return null;
+
+  return 'Name the model: left out, the subagent inherits this thread’s model (Haiku for a lookup).';
 }
 
 function findProblem(choice: ModelChoice, mustNameBoth: boolean): string | null {

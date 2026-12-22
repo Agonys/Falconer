@@ -21,7 +21,7 @@ working, in order of cost: `pnpm vitest run <file>` (about 1 s), `pnpm typecheck
   fresh data folder and the DevTools port open; builds first if `out/` is stale. Runs until
   stopped. It is the only safe way to start the app ([running-the-app.md](running-the-app.md)).
 - `pnpm page list | eval '<expression>'`: reads the running app's pages over the DevTools port
-  (`--port`, `--match`, `--first`, `--file`). Read only: nothing that sends a game message.
+  (`--port` or `FALCONER_DEBUG_PORT` required; `--match`, `--first`, `--file`). Read only: nothing that sends a game message.
 - `pnpm protocol [--json]`: the live game's version, mask key and message tables.
 - `pnpm find-in-game <text> [--around 400]`: the game's script chunks that contain a text, saved
   outside the repo. Never copy what it saves into the repo (it is public).

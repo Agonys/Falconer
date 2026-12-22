@@ -38,11 +38,16 @@ describe('checkModelChoice', () => {
     expect(checkModelChoice(DELEGATE, delegate('claude-haiku-5-5', {}))).toContain('effort');
   });
 
-  it('lets a native subagent inherit, but not pick Fable or high effort', () => {
-    expect(checkModelChoice('Agent', { prompt: 'Find X' })).toBeNull();
+  it('lets a native subagent pick a listed model, not Fable or high effort', () => {
     expect(checkModelChoice('Agent', { prompt: 'Find X', model: 'haiku' })).toBeNull();
     expect(checkModelChoice('Agent', { prompt: 'Find X', model: 'fable' })).not.toBeNull();
-    expect(checkModelChoice('Agent', { prompt: 'Find X', effort: 'max' })).not.toBeNull();
+    const tooHard = { prompt: 'Find X', model: 'haiku', effort: 'max' };
+    expect(checkModelChoice('Agent', tooHard)).toContain('max');
+  });
+
+  it('makes a native subagent name its model, unless it is a fork', () => {
+    expect(checkModelChoice('Agent', { prompt: 'Find X' })).toContain('Name the model');
+    expect(checkModelChoice('Agent', { prompt: 'Find X', subagent_type: 'fork' })).toBeNull();
   });
 
   it('lets a thread configure call that only reads through', () => {

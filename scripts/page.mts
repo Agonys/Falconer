@@ -9,7 +9,8 @@
  *   pnpm page eval --match overlay.html '<expr>' pages whose URL contains this instead
  *   pnpm page eval --first '<expr>'              only the first matching page
  *
- * Options: --port (default $FALCONER_DEBUG_PORT, else 9301), --timeout in ms (default 15000).
+ * Options: --port (or $FALCONER_DEBUG_PORT; one of them is required, so reaching the user's app is
+ * always on purpose), --timeout in ms (default 15000).
  * Promises are awaited, so `(async () => { … })()` works. Read only, in the player's own
  * session: never click, type or call anything that sends a message to the game
  * (docs/guides/running-the-app.md).
@@ -34,7 +35,7 @@ const GAME_URL = 'huntera.com.br';
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
   options: {
-    port: { type: 'string', default: process.env.FALCONER_DEBUG_PORT ?? '9301' },
+    port: { type: 'string', default: process.env.FALCONER_DEBUG_PORT },
     match: { type: 'string', default: GAME_URL },
     file: { type: 'string' },
     first: { type: 'boolean', default: false },
@@ -43,6 +44,11 @@ const { values: options, positionals } = parseArgs({
 });
 
 const [command = 'list', ...rest] = positionals;
+
+if (!options.port) {
+  console.error("name the port: --port 9333 (your run:headless copy) or 9301 (the user's app)");
+  process.exit(1);
+}
 
 async function listTargets(): Promise<Target[]> {
   const response = await fetch(`http://127.0.0.1:${options.port}/json/list`).catch(() => null);

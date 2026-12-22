@@ -9,8 +9,9 @@ whose messages say why. Imports across folders use an alias, `./` only within a 
 ## Repository
 
 - `.claude/skills/orchestrator/`: `/orchestrator`, which starts the day's orchestrator.
-- `.claude/settings.json`: Claude Code hooks and permissions: the model hook and the blocked Linear
-  tools ([guides/orchestrator.md](guides/orchestrator.md)).
+- `.claude/settings.json`: Claude Code hooks and permissions: the model hook, the blocked Linear
+  tools and `pnpm dev` / `start`, and ask-first for force push and releases
+  ([guides/orchestrator.md](guides/orchestrator.md)).
 - `build/`: packaging resources (`icon.svg` / `icon.png`, `installer.nsh`); the config is
   `electron-builder.config.mjs` ([packaging.md](packaging.md)).
 - `install.sh`: Linux install for the current user (`curl` one-liner, `--uninstall`,
