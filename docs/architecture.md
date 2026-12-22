@@ -25,7 +25,9 @@ two modes:
 - **PageTapSource** (regular, `PageTap` in `src/main/game/`): attaches `webContents.debugger` to the game view and listens to
   `Network.webSocketFrameReceived` / `Network.webSocketFrameSent`. It decodes the frames with the
   same `decodeFrame`. The page is not modified for this, and it sees every frame from the first
-  one.
+  one. DevTools open on the same view don't disturb it: opened before or after the attach, docked
+  or detached, closed again, frames and `Network.getResponseBody` keep working and nothing detaches
+  (tried on Electron 45.6.2, FAL-17).
 
 Both sources emit `{ direction, message }`. From there on everything is shared: the
 `MessageRouter`, the handlers, `SessionState`, and every feature's core (XP/h, balance, drops,

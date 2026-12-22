@@ -11,6 +11,8 @@ import { getPageName } from './pageNames';
 export function logPageMessages(contents: WebContents): void {
   contents.on('console-message', ({ level, message, sourceId, lineNumber, frame }) => {
     if (frame !== contents.mainFrame) return;
+    // Chromium's DevTools window complains about itself, hundreds of lines at a time.
+    if (sourceId?.startsWith('devtools://')) return;
 
     const isProblem = level === 'warning' || level === 'error';
     const isOurs = message.startsWith(WINDOW_LOG_PREFIX);

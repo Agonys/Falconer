@@ -62,6 +62,12 @@ describe('logPageMessages', () => {
     expect(page).not.toHaveBeenCalled();
   });
 
+  it('skips what the DevTools window says about itself', () => {
+    const page = vi.spyOn(Logger, 'page');
+    createPage().print({ level: 'warning', message: 'No handler', sourceId: 'devtools://a.js' });
+    expect(page).not.toHaveBeenCalled();
+  });
+
   it('skips messages from frames inside the page', () => {
     const page = vi.spyOn(Logger, 'page');
     createPage().print({ level: 'error', message: 'ad blocked', frame: {} });
