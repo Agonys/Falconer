@@ -128,7 +128,45 @@ describe('OwnSocket', () => {
     vi.advanceTimersByTime(20_000);
 
     expect(socket.sent.map(({ type }) => type)).toEqual(['authenticate']);
-    expect(events.at(-1)).toEqual({ code: 4001, reason: 'bye', isTakenOver: true, isOurs: false });
+    expect(events.at(-1)).toEqual({
+      code: 4001,
+      reason: 'bye',
+      isTakenOver: true,
+      isOurs: false,
+      isSilent: false,
+    });
+  });
+
+  it('closes itself after 3 unanswered pings, without waiting for the close handshake', () => {
+    const own = connect();
+    socket.open();
+    const close = vi.spyOn(socket, 'close').mockImplementation(() => undefined);
+    vi.advanceTimersByTime(15_000);
+    expect(own.status).toBe('authenticating');
+
+    vi.advanceTimersByTime(30_000);
+
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(socket.sent.map(({ type }) => type)).toEqual(['authenticate', 'ping', 'ping', 'ping']);
+    expect(events.at(-1)).toEqual({
+      code: 1006,
+      reason: 'no pong',
+      isTakenOver: false,
+      isOurs: false,
+      isSilent: true,
+    });
+    expect(events.filter((event) => event === 'closed')).toHaveLength(1);
+  });
+
+  it('stays open while the server answers', () => {
+    const own = connect();
+    socket.open();
+    for (let pings = 0; pings < 10; pings += 1) {
+      vi.advanceTimersByTime(5000);
+      socket.receive('pong', { t: 0 });
+    }
+
+    expect(own.status).toBe('authenticating');
   });
 
   it('closes normally when we close it, without a logout', () => {

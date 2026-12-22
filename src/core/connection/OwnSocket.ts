@@ -5,10 +5,13 @@ import type { MessageSource } from '@core/session/GameSession';
 
 /** As the game's page: one `ping` every 5 s from the socket's opening, answered by `pong`. */
 export const PING_INTERVAL_MS = 5_000;
+/** With this many pings unanswered, the next one's turn closes the socket: the network is dead. */
+export const MAX_UNANSWERED_PINGS = 3;
 /** Another connection took the character: the page, another app, or our own next one. */
 export const TAKEN_OVER_CLOSE_CODES: readonly number[] = [4000, 4001, 4002];
 const SOCKET_OPEN = 1;
 const NORMAL_CLOSE = 1000;
+const NO_CLOSE_FRAME = 1006;
 
 /** The part of a WebSocket (the browser's or Node's) this uses. */
 export interface GameSocket {
@@ -36,6 +39,8 @@ export interface OwnSocketClose {
   isTakenOver: boolean;
   /** We closed it (`close()`), not the server. */
   isOurs: boolean;
+  /** Nothing came back to our pings (`MAX_UNANSWERED_PINGS`): the network, not the server. */
+  isSilent: boolean;
 }
 
 export interface OwnSocketOptions {
@@ -58,6 +63,7 @@ export interface OwnSocketOptions {
  * own, opened with a ticket. It sends only what the protocol needs to stay in the game, as the
  * game's page does: `authenticate` once open, then `ping` every 5 s. Nothing else is sent unless
  * the player asks for it (`send`). Pongs become latency; every other message goes to listeners.
+ * A socket that stops answering is closed; it never connects again by itself.
  */
 export class OwnSocket implements MessageSource {
   private readonly codec: FrameCodec;
@@ -68,6 +74,9 @@ export class OwnSocket implements MessageSource {
   private readonly startedAt: number;
   private pingTimer: ReturnType<typeof setInterval> | undefined;
   private isClosedByUs = false;
+  private isSilent = false;
+  /** Pings sent since the last frame from the server. */
+  private unansweredPings = 0;
   private currentStatus: OwnSocketStatus = 'connecting';
 
   private readonly options: OwnSocketOptions;
@@ -125,12 +134,31 @@ export class OwnSocket implements MessageSource {
   }
 
   private ping(): void {
-    this.send({ type: 'ping', t: this.now() - this.startedAt });
+    if (this.unansweredPings >= MAX_UNANSWERED_PINGS) {
+      this.dropSilentSocket();
+      return;
+    }
+
+    if (this.send({ type: 'ping', t: this.now() - this.startedAt })) this.unansweredPings += 1;
+  }
+
+  /**
+   * A dead network can't complete the close handshake, so `onclose` may not come for minutes:
+   * the socket is let go of and reported closed at once.
+   */
+  private dropSilentSocket(): void {
+    this.isSilent = true;
+    this.socket.onopen = null;
+    this.socket.onmessage = null;
+    this.socket.onclose = null;
+    this.socket.close(NORMAL_CLOSE);
+    this.handleClose(NO_CLOSE_FRAME, 'no pong');
   }
 
   private handleData(data: unknown): void {
     if (!(data instanceof ArrayBuffer) && !(data instanceof Uint8Array)) return;
 
+    this.unansweredPings = 0;
     for (const message of this.codec.decodeFrame(data)) {
       this.options.onDecoded?.(false, message);
       if (message.type === 'pong') {
@@ -152,6 +180,7 @@ export class OwnSocket implements MessageSource {
       reason,
       isTakenOver: TAKEN_OVER_CLOSE_CODES.includes(code),
       isOurs: this.isClosedByUs,
+      isSilent: this.isSilent,
     });
   }
 

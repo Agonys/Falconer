@@ -496,7 +496,7 @@ describe('OwnConnections', () => {
       { case: 'a site check', reply: async () => answer({ challengeRequired: true }, 403) },
       { case: 'another refusal', reply: async () => answer(null, 403) },
       {
-        case: 'no fingerprint, or no answer',
+        case: 'no fingerprint, or another error',
         reply: async () => {
           throw new Error('nothing');
         },
@@ -524,6 +524,42 @@ describe('OwnConnections', () => {
 
       expect(callWithoutPage).toHaveBeenCalledTimes(1);
       expect(site.callApi).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      Object.assign(new Error('net::ERR_INTERNET_DISCONNECTED'), { name: 'Error' }),
+      Object.assign(new Error('aborted due to timeout'), { name: 'TimeoutError' }),
+    ])('stays failed, the page closed, without a network: $message', async (error) => {
+      callWithoutPage.mockRejectedValueOnce(error);
+      statuses = [];
+
+      await closing.connect('slot-1', 'Sekional');
+
+      expect(site.callApi).not.toHaveBeenCalled();
+      expect(last()).toMatchObject({ state: 'failed', needsSite: false, needsPage: false });
+      expect(statuses.some(({ needsPage }) => needsPage)).toBe(false);
+
+      callWithoutPage.mockResolvedValue(answer({ ticket: TICKET, websocketUrl: WEBSOCKET_URL }));
+      await closing.connect('slot-1', 'Sekional');
+      FakeSocket.last?.enterGame();
+      expect(last()).toMatchObject({ state: 'in-game', needsPage: false });
+    });
+
+    it('closes a silent socket, and still asks without the page next time', async () => {
+      callWithoutPage.mockResolvedValue(answer({ ticket: TICKET, websocketUrl: WEBSOCKET_URL }));
+      vi.useFakeTimers();
+      await closing.connect('slot-1', 'Sekional');
+      const socket = FakeSocket.last;
+      if (socket) socket.readyState = 1;
+      socket?.onopen?.();
+
+      await vi.advanceTimersByTimeAsync(20_000);
+      vi.useRealTimers();
+      expect(last()).toMatchObject({ state: 'closed', closedBy: 'network', needsPage: false });
+
+      await closing.connect('slot-1', 'Sekional');
+      expect(callWithoutPage).toHaveBeenCalledTimes(2);
+      expect(site.callApi).not.toHaveBeenCalled();
     });
 
     it('does not ask twice when the site limits the rate', async () => {

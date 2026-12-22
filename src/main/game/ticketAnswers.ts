@@ -37,6 +37,16 @@ export function isSiteCheckAnswer({ status, body }: SiteResponse): boolean {
 }
 
 /**
+ * No answer from the site at all (`session.fetch`: Chromium's `net::ERR_…`, or the time limit),
+ * so the slot's page couldn't load either.
+ */
+export function isNetworkError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+
+  return error.name === 'TimeoutError' || error.message.startsWith('net::ERR_');
+}
+
+/**
  * A ticket refused to main's own request that the slot's page may still get: anything but a
  * session still being saved or a rate limit, where the page would only be told the same.
  */

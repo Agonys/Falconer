@@ -3,7 +3,7 @@
  * - finding: looking for the character in the slot's account.
  * - ticket: asking the site for a ticket.
  * - connecting, authenticating, in-game: the socket (`OwnSocket`).
- * - closed: by us, the server or a takeover; failed: before the socket opened.
+ * - closed: by us, the server, the network or a takeover; failed: before the socket opened.
  */
 export type OwnConnectionState =
   | 'finding'
@@ -16,9 +16,10 @@ export type OwnConnectionState =
 
 /**
  * Who closed it: us (the app closing, a reconnect), the slot's game page entering again after a
- * switch back to regular (expected), another login (played elsewhere) or the server.
+ * switch back to regular (expected), another login (played elsewhere), the server, or the network
+ * going silent (no pong).
  */
-export type OwnConnectionCloser = 'us' | 'game-page' | 'elsewhere' | 'server';
+export type OwnConnectionCloser = 'us' | 'game-page' | 'elsewhere' | 'server' | 'network';
 
 export interface OwnConnectionStatus {
   characterName: string;

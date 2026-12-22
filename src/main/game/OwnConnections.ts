@@ -32,7 +32,7 @@ import { expeditionFamiliesCatalog } from './ExpeditionFamiliesCatalog';
 import { MessageRecorder } from './MessageRecorder';
 import { NeedsSiteError } from './NeedsSiteError';
 import { redactSecrets } from './redactSecrets';
-import { canPageDoBetter, isSiteCheckAnswer, isTicketBusy } from './ticketAnswers';
+import { canPageDoBetter, isNetworkError, isSiteCheckAnswer, isTicketBusy } from './ticketAnswers';
 import { toCharacterSheet } from './toCharacterSheet';
 
 const SITE_ORIGIN = 'https://huntera.com.br';
@@ -102,6 +102,7 @@ const CLOSE_REASONS: Record<OwnConnectionCloser, string> = {
   'game-page': 'the game page entered again',
   elsewhere: 'taken over by another login',
   server: 'closed by the server',
+  network: 'the network stopped answering',
 };
 
 /** Not closed or failed: on its way in, or in. */
@@ -479,19 +480,21 @@ export class OwnConnections {
 
           Logger.debug(`${name}: pong in ${latencyMs} ms`);
         },
-        onClose: ({ code, reason, isTakenOver, isOurs }) => {
+        onClose: ({ code, reason, isTakenOver, isOurs, isSilent }) => {
           // Switched back to regular: the page entering again is the takeover we asked for.
           const closedBy: OwnConnectionCloser = isOurs
             ? 'us'
-            : !isTakenOver
-              ? 'server'
-              : connection.isHandedBack
-                ? 'game-page'
-                : 'elsewhere';
+            : isSilent
+              ? 'network'
+              : !isTakenOver
+                ? 'server'
+                : connection.isHandedBack
+                  ? 'game-page'
+                  : 'elsewhere';
           const detail = `${CLOSE_REASONS[closedBy]} (${code}${reason ? `: ${reason}` : ''})`;
           connection.status.detail = detail;
           connection.status.closedBy = closedBy;
-          if (isWithoutPage && !isOurs && connection.status.state !== 'in-game') {
+          if (isWithoutPage && !isOurs && !isSilent && connection.status.state !== 'in-game') {
             // The ticket may be why: the next click asks through the page.
             this.lastSites.delete(slotId);
             Logger.warn(`${name}: closed before the game, the next ticket is through the page`);
@@ -668,7 +671,8 @@ export class OwnConnections {
 
   /**
    * The ticket asked for by main, the slot's page staying closed. Null when the page has to be
-   * asked after all: the window is told to open it again.
+   * asked after all: the window is told to open it again. A network error is thrown: the page
+   * couldn't load either, and would put the character back in regular mode.
    */
   private async askWithoutPage(
     connection: Connection,
@@ -693,6 +697,7 @@ export class OwnConnections {
 
       why = describeAnswer(answer);
     } catch (error) {
+      if (isNetworkError(error)) throw error;
       why = error instanceof Error ? error.message : String(error);
     }
     if (!isCurrent()) return null;

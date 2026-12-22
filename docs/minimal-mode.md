@@ -10,7 +10,10 @@ finds the character in that slot's account, asks for a ticket through the slot's
 (`createSiteAccess`: the page's own `fetch`, with the `x-device-fp` it last sent), or without it
 when it's closed ("Reconnect without the page" below), then
 `OwnSocket` (`src/core/connection`) sends `authenticate` and a `ping` every 5 s (`t` counts from
-the socket's start, as the page's `performance.now()` counts from its loading). No
+the socket's start, as the page's `performance.now()` counts from its loading). With
+3 pings in a row unanswered, the next ping's turn (15–20 s after the network went) closes the
+socket without waiting for the close handshake, which a dead network can't finish: the tile says
+Disconnected, with Reconnect. No
 `client-ready`: after a login the page sent it only some 155 s later (when it first drew the map,
 it seems), so staying in the game doesn't need it. The socket's messages go to the recorder as
 `own <character>`.
@@ -48,11 +51,13 @@ through `SiteAccess.callApiWithoutPage`): the slot's partition with its own cook
 `x-device-fp`, user agent and character ids its page gave earlier in this run. A page that is open
 is always asked instead.
 
-The same click falls back to the page (opened again, waited for) when there is no fingerprint, no
-answer in 10 s, or a refusal, the site's check (Turnstile) included. Two refusals don't open it,
-because the page would only be told the same: a rate limit (429), and a session still being saved
-after 10 s of asking. If the game closes the socket before the character is in, the next click asks
-through the page.
+The same click falls back to the page (opened again, waited for) when there is no fingerprint or
+a refusal, the site's check (Turnstile) included. Two refusals don't open it, because the page
+would only be told the same: a rate limit (429), and a session still being saved after 10 s of
+asking. With no answer at all (a network error, or nothing in 10 s) the page stays closed and the
+connection fails with Reconnect: it couldn't load either, and would put the character back in
+regular mode. If the game closes the socket before the character is in, the next click asks
+through the page (not when the network went silent).
 
 The log says which way was used: `…'s page is closed, asking for a ticket without it`, then
 `ticket from slot-N without its page`, or `no ticket without the page (<why>), opening it again`
