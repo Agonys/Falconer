@@ -1,5 +1,7 @@
 import {
+  createAutoLootMessage,
   createDispatchMessage,
+  createImportLootMessage,
   createMarkMessage,
   createSellRulesMessage,
   findDispatchReach,
@@ -8,7 +10,9 @@ import type { GameMessage } from '@core/protocol/messageTypes';
 import { GameSession } from '@core/session/GameSession';
 import { toCharacterSheet } from '@main/game/toCharacterSheet';
 import { buildDispatchRows } from '@shared/dispatchLoot/buildDispatchRows';
+import { buildLootPresetRows } from '@shared/dispatchLoot/buildLootPresetRows';
 import { chooseNextDestination, whyCannotGo } from '@shared/dispatchLoot/chooseDestination';
+import { findBulkChoices } from '@shared/dispatchLoot/findBulkChoices';
 import { getDispatchTotals } from '@shared/dispatchLoot/getDispatchTotals';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -205,7 +209,11 @@ describe('item materials', () => {
         { itemId: 400, category: 1 },
       ],
     });
-    const backpack = toCharacterSheet(session.snapshot, null)?.inventory?.backpack;
+    const sheet = toCharacterSheet(session.snapshot, null);
+    // Also for what isn't carried: the hunt's loot.
+    expect(sheet?.imbuementMaterialIds).toEqual([200]);
+    expect(sheet?.creatureProductIds).toEqual([100, 200]);
+    const backpack = sheet?.inventory?.backpack;
     const materials = new Map(backpack?.map((slot) => [slot?.itemId, slot?.material]));
 
     expect([100, 200, 400].map((id) => materials.get(id))).toEqual([
@@ -213,5 +221,107 @@ describe('item materials', () => {
       'imbuement',
       undefined,
     ]);
+  });
+});
+
+describe('loot preset', () => {
+  it('builds the whole list for one item, and nothing before the game said it', () => {
+    const { session, send } = startSession();
+    expect(createAutoLootMessage(session.snapshot.dispatch.disabledLootIds, [7], false)).toBeNull();
+
+    send({ type: 'auto-loot-update', disabledItemIds: [1, 2] });
+    const { disabledLootIds } = session.snapshot.dispatch;
+
+    expect(createAutoLootMessage(disabledLootIds, [7], false)).toEqual({
+      type: 'set-auto-loot',
+      disabledItemIds: [1, 2, 7],
+    });
+    expect(createAutoLootMessage(disabledLootIds, [1], true)).toEqual({
+      type: 'set-auto-loot',
+      disabledItemIds: [2],
+    });
+  });
+
+  it('ignores a wrong list', () => {
+    const { session, send } = startSession();
+    send({ type: 'auto-loot-update', disabledItemIds: ['1'] });
+
+    expect(session.snapshot.dispatch.disabledLootIds).toBeNull();
+  });
+
+  it('says what each drop does, and where it can go', () => {
+    const { session, send } = startWithBackpack();
+    send({ type: 'auto-loot-update', disabledItemIds: [200] });
+    const loot = [3031, 100, 200, 100, 500].map((itemId) => ({
+      itemId,
+      name: `item ${itemId}`,
+      rarity: 'common' as const,
+    }));
+    const preset = toCharacterSheet(session.snapshot, null)?.dispatch ?? null;
+    const rows = buildLootPresetRows(loot, preset, { 100: 50, 200: 7 });
+
+    expect(rows.map((row) => [row.itemId, row.isCoin, row.isTaken, row.destination])).toEqual([
+      [3031, true, true, null],
+      [100, false, true, 'sell'],
+      [200, false, false, 'guild'],
+      [500, false, true, null],
+    ]);
+    expect(rows[1]?.blocked).toMatchObject({ sell: null, depot: null });
+    expect(rows[1]?.blocked.guild).not.toBeNull();
+    expect(rows[3]?.blocked.sell).not.toBeNull();
+  });
+
+  it('knows nothing before the game said it', () => {
+    const [row] = buildLootPresetRows([{ itemId: 1, name: 'a', rarity: 'rare' }], null, {});
+
+    expect(row).toMatchObject({ isTaken: null, destination: null });
+    expect(row?.blocked.depot).not.toBeNull();
+  });
+});
+
+describe('loot bulk buttons', () => {
+  it('changes the listed items alone in the list of those not picked up', () => {
+    expect(createAutoLootMessage([1, 2, 9], [2, 3], false)).toMatchObject({
+      disabledItemIds: [1, 9, 2, 3],
+    });
+    expect(createAutoLootMessage([1, 2, 9], [2, 3], true)).toMatchObject({
+      disabledItemIds: [1, 9],
+    });
+  });
+
+  it('imports the chosen items with what they already do about pick up', () => {
+    expect(createImportLootMessage([2], [1, 2], 'depot', 3)).toEqual({
+      type: 'import-loot-config',
+      entries: [
+        { itemId: 1, autoLoot: true, destination: 'depot' },
+        { itemId: 2, autoLoot: false, destination: 'depot' },
+      ],
+      scope: { covered: 2, total: 3 },
+    });
+    expect(createImportLootMessage(null, [1], 'depot', 1)).toBeNull();
+    expect(createImportLootMessage([], [], 'depot', 1)).toBeNull();
+  });
+
+  it('marks what may go there and does not yet, never coins', () => {
+    const loot = [3031, 100, 200].map((itemId) => ({
+      itemId,
+      name: `item ${itemId}`,
+      rarity: 'common' as const,
+    }));
+    const preset = {
+      disabledLootIds: [],
+      markedItemIds: [100],
+      routes: {},
+      guildItemIds: [200],
+    };
+    const bulk = findBulkChoices(buildLootPresetRows(loot, preset, { 100: 50 }));
+
+    expect(bulk).toMatchObject({
+      takeIds: [100, 200],
+      isTakeAll: false,
+      markIds: { sell: [], depot: [100, 200], guild: [200] },
+      listedCount: 2,
+    });
+    expect(findBulkChoices(buildLootPresetRows(loot, null, {})).isKnown).toBe(false);
   });
 });

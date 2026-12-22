@@ -5,6 +5,7 @@
   import { itemIconUrl } from '@renderer/library/iconUrls';
   import { itemNames } from '@renderer/library/itemNames.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
+  import type { SheetItem } from '@shared/views/CharacterSheet';
   import type { LootRarity } from '@shared/views/HuntSummary';
   import { RARITY_CLASSES } from './rarityClasses';
 
@@ -15,9 +16,10 @@
     name?: string;
     /** The most one drop gives. */
     max?: number | null;
+    material?: SheetItem['material'];
   }
 
-  let { itemId, rarity, name, max = null }: Props = $props();
+  let { itemId, rarity, name, max = null, material }: Props = $props();
 
   const item = $derived(cyclopedia.all?.items[itemId]);
   const shownName = $derived(name ?? item?.name ?? itemNames.get(itemId) ?? `item ${itemId}`);
@@ -30,6 +32,7 @@
   npcValue={cyclopedia.values.npc[itemId]}
   auctionValue={cyclopedia.values.auction[itemId]}
   {rarity}
+  {material}
   {max}
   class="flex cursor-default rounded-md border bg-surface-sunken p-0.5 hover:bg-surface {RARITY_CLASSES[
     rarity

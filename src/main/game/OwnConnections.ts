@@ -2,9 +2,13 @@ import { type GameSocket, OwnSocket } from '@core/connection/OwnSocket';
 import { TwitchWatching } from '@core/connection/TwitchWatching';
 import type { DispatchDestination, SellRules } from '@core/dispatch/DispatchState';
 import {
+  createAutoLootMessage,
   createDispatchMessage,
+  createImportLootMessage,
+  createLootCodeMessage,
   createMarkMessage,
   createSellRulesMessage,
+  type LootImportEntry,
 } from '@core/dispatch/dispatchMessages';
 import { readFloorChanges } from '@core/map/readFloorChanges';
 import { WorldMap } from '@core/map/WorldMap';
@@ -244,6 +248,41 @@ export class OwnConnections {
   /** The player's click on a dispatch mark: one `quick-sell-configure`. */
   markForDispatch(slotId: string, itemId: number, destination: DispatchDestination | null): void {
     this.sendClick(slotId, createMarkMessage(itemId, destination));
+  }
+
+  /** The player's click on a "Take" box or "Take all / none": one `set-auto-loot`. */
+  setLootTaken(slotId: string, itemIds: number[], isTaken: boolean): void {
+    const connection = this.connections.get(slotId);
+    const state = connection?.session?.snapshot;
+    if (!connection || !state) return;
+
+    const message = createAutoLootMessage(state.dispatch.disabledLootIds, itemIds, isTaken);
+    if (!message || !this.sendClick(slotId, message)) return;
+
+    // The server sends nothing back: the next click builds on this list.
+    state.dispatch = { ...state.dispatch, disabledLootIds: message.disabledItemIds };
+    this.followSheet(connection, state);
+  }
+
+  /** The player's click on "Sell all", "Depot all" or "Guild all": one `import-loot-config`. */
+  markAllForDispatch(
+    slotId: string,
+    itemIds: number[],
+    destination: DispatchDestination,
+    listedCount: number,
+  ): void {
+    const dispatch = this.connections.get(slotId)?.session?.snapshot.dispatch;
+    if (!dispatch?.markedItemIds) return;
+
+    // The server answers with the new lists: nothing to keep here.
+    const { disabledLootIds } = dispatch;
+    const message = createImportLootMessage(disabledLootIds, itemIds, destination, listedCount);
+    if (message) this.sendClick(slotId, message);
+  }
+
+  /** The player's click on "Import" under a pasted loot code: one `import-loot-config`. */
+  importLootCode(slotId: string, entries: LootImportEntry[], listedCount: number): void {
+    this.sendClick(slotId, createLootCodeMessage(entries, listedCount));
   }
 
   /** The player's click on "Dispatch": one message, none while the game wouldn't send it. */

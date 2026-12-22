@@ -4,6 +4,13 @@ import type { DispatchDestination, SellRules } from './DispatchState';
 /** Where a dispatch can be asked from: a shop's sale in the city, a courier from a hunt. */
 export type DispatchReach = 'city' | 'hunt';
 
+/** What `import-loot-config` says of one item. */
+export interface LootImportEntry {
+  itemId: number;
+  autoLoot: boolean;
+  destination: DispatchDestination | null;
+}
+
 const CITY_SCENARIO_ID = 'main-city';
 const BOSS_SCENARIO_PREFIX = 'boss-';
 
@@ -41,6 +48,57 @@ export function createMarkMessage(
   if (destination === null) return { type: 'quick-sell-configure', itemId, enabled: false };
 
   return { type: 'quick-sell-configure', itemId, enabled: true, destination };
+}
+
+/**
+ * Items picked up while hunting, or not. The game takes the whole list of those that aren't, so
+ * there is no message while the server hasn't said it: it would wipe the player's choices.
+ */
+export function createAutoLootMessage(
+  disabledLootIds: readonly number[] | null,
+  itemIds: readonly number[],
+  isTaken: boolean,
+): { type: 'set-auto-loot'; disabledItemIds: number[] } | null {
+  if (disabledLootIds === null) return null;
+
+  const changed = new Set(itemIds);
+  const others = disabledLootIds.filter((disabledId) => !changed.has(disabledId));
+
+  return { type: 'set-auto-loot', disabledItemIds: isTaken ? others : [...others, ...changed] };
+}
+
+/**
+ * Many items marked for one destination in one message, the game's loot-code import: it changes
+ * the items in it alone. Each entry also says whether the item is picked up, so there is none
+ * until the server said that. `listedCount` is of the list the items are from, as the game tells.
+ */
+export function createImportLootMessage(
+  disabledLootIds: readonly number[] | null,
+  itemIds: readonly number[],
+  destination: DispatchDestination,
+  listedCount: number,
+): GameMessage | null {
+  if (disabledLootIds === null || itemIds.length === 0) return null;
+
+  const entries = itemIds.map((itemId) => ({
+    itemId,
+    autoLoot: !disabledLootIds.includes(itemId),
+    destination,
+  }));
+
+  return createLootCodeMessage(entries, listedCount);
+}
+
+/** A pasted loot code's items, as the game's "Import" sends them. */
+export function createLootCodeMessage(
+  entries: readonly LootImportEntry[],
+  listedCount: number,
+): GameMessage {
+  return {
+    type: 'import-loot-config',
+    entries,
+    scope: { covered: entries.length, total: listedCount },
+  };
 }
 
 export function createSellRulesMessage({ onCapacityFull, everyHalfHour }: SellRules): GameMessage {

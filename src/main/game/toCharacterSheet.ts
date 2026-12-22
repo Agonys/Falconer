@@ -1,19 +1,13 @@
 import { findDispatchReach } from '@core/dispatch/dispatchMessages';
 import type { CarriedItem, SessionState } from '@core/session/SessionState';
 import type { CharacterSheet, SheetItem } from '@shared/views/CharacterSheet';
+import { findMaterial } from '@shared/views/findMaterial';
 import { toSheetExpeditions } from './toSheetExpeditions';
 
 type ItemState = Pick<
   SessionState,
   'itemValues' | 'analyzerValues' | 'imbuementMaterialIds' | 'creatureProductIds'
 >;
-
-/** As the game's tooltip: an imbuement's material isn't also called a creature product. */
-function findMaterial(itemId: number, state: ItemState): SheetItem['material'] {
-  if (state.imbuementMaterialIds.includes(itemId)) return 'imbuement';
-
-  return state.creatureProductIds.includes(itemId) ? 'creature' : undefined;
-}
 
 function toSheetItem(item: CarriedItem | null, state: ItemState): SheetItem | null {
   if (!item) return null;
@@ -99,6 +93,8 @@ export function toCharacterSheet(
     premiumEndsAt: state.premiumEndsAt,
     inventory: toSheetInventory(state),
     dispatch: toSheetDispatch(state),
+    imbuementMaterialIds: state.imbuementMaterialIds,
+    creatureProductIds: state.creatureProductIds,
     gold,
     twitchBonusIds: statusIds.filter((id) => id.startsWith('twitch-')).sort(),
     twitch: state.twitch,

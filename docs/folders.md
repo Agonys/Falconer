@@ -91,7 +91,8 @@ game views (`falconerGame.saveWindowSpot`, `showPortrait`); `keepTwitchPlaying.t
 ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readShellShortcut`,
 `GameViewCharacter`, `CharacterSheet`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`), `sounds/`,
 `twitch/`, `lootColors/` (`pickItemValue`, `getLootColorShadow`),
-`dispatchLoot/` (which items can go where, totals).
+`dispatchLoot/` (which items can go where, totals, the hunt's loot preset rows),
+`lootCode/` (the game's loot code: `encodeLootCode`, `decodeLootCode`).
 
 ## `src/renderer/`: the windows' pages (Svelte 5)
 

@@ -87,6 +87,10 @@ export interface CharacterSheet {
     satchel: (SheetItem | null)[];
   } | null;
   dispatch: DispatchView;
+  /** The items an imbuement takes (`imbuement-materials`), for items not carried too. */
+  imbuementMaterialIds: number[];
+  /** The market's creature products, the same way. */
+  creatureProductIds: number[];
   /** The gold carried; null until said. */
   gold: number | null;
   /** The Twitch viewer bonuses on: `twitch-stamina`, `twitch-loot`, `twitch-follow`. */

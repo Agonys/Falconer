@@ -4,7 +4,7 @@ import type { DispatchDestination, DispatchView } from '@shared/views/DispatchLo
 export const DISPATCH_DESTINATIONS: readonly DispatchDestination[] = ['sell', 'depot', 'guild'];
 
 /** Gold, platinum and crystal coins: the game never lists them. */
-const COIN_ITEM_IDS = new Set([3031, 3035, 3043]);
+export const COIN_ITEM_IDS = new Set([3031, 3035, 3043]);
 
 export interface DispatchRow {
   /** The first stack of the kind carried, for its picture and name. */

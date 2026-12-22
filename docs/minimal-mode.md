@@ -275,7 +275,7 @@ nothing is sent to the game.
 breadcrumb back to the view it was opened from; the name and description with the records as cards beside them
 (`HuntRecordCards`); the difficulties (`DifficultyTabs`: choosing one shows its loot and dims the
 monsters it lacks); every monster, under its count and a legend of the resistance colours; and the
-hunt's possible loot.
+hunt's loot preset ([below](#loot-preset)).
 
 A monster is one compact card: its picture, core stats (HP, experience, melee, speed) and
 resistances side by side, then its loot table in two columns of rarities (an odd last one takes
@@ -284,9 +284,9 @@ green "+75%" takes 25% of that damage, red "-5%" takes 105%, grey "0%" the norma
 sorts every card's list (most vulnerable first, as it starts; the game's order; most resisted
 first).
 
-The hunt's loot is a row of icons per rarity (both drawn by `LootBands`); hovering or focusing one
-shows a tooltip (`LootIcon`) kept inside its pane. A monster's item listed twice is drawn twice,
-as the game does. "All hunts" goes back to the list, with its search and scroll, or to Analysis. Display only.
+A monster's loot is a row of icons per rarity (`LootBands`); hovering or focusing one shows a
+tooltip (`LootIcon`) kept inside its pane. A monster's item listed twice is drawn twice, as the
+game does. "All hunts" goes back to the list, with its search and scroll, or to Analysis.
 
 All of it is in `hunt-catalog` except the monsters' statistics and drops and the items' stats, which are
 in `cyclopedia-catalog` (a monster's `bestiaryId` is its `id` there). Its `elements` are percent
@@ -296,6 +296,36 @@ page's too, `main/game/CyclopediaCatalog`), and only when it has none does the c
 hunt send one `cyclopedia-request`. Until the answer, the statistics are dashes, with a line
 saying why. The tooltip's prices are `item-values`, sent by the server by itself. A potion's
 healing, vocations and level are written in the game's code, not sent: the tooltip lacks them.
+
+#### Loot preset
+
+Under the monsters, one row per item of the chosen difficulty, common first
+(`hunt/loot/LootPreset.svelte`, rows from `shared/dispatchLoot/buildLootPresetRows`), as the game's
+"Possible loot", read from its code:
+
+- **Take** (the checkbox): picked up while hunting. The server keeps the items that aren't
+  (`auto-loot-update`); a click sends `set-auto-loot` with that **whole** list, so nothing is sent
+  and the boxes are off until it came. The server answers nothing: we keep what was sent.
+- **Sell, Depot, Guild** (`components/DestinationButtons`, as "Dispatch loot"): one
+  `quick-sell-configure` a click; the pressed one, clicked again, is "Don't dispatch". Sell is off
+  when `item-values` has no NPC price, Guild when the item isn't in `quick-sell-update`'s
+  `guildItemIds`. Not being in a guild doesn't turn it off, as in the game.
+- Coins are always picked up and never dispatched.
+- **Export / Import**, at the other end of that row: the game's loot code (`shared/lootCode/`),
+  so codes go both ways. Export copies the listed items but coins to the clipboard. Import takes a
+  pasted code, shows what changes and sends one `import-loot-config` with the listed items that
+  are in it.
+- A row says "Imbuement material" or "Creature product" under its rarity, and so does its
+  tooltip, as an item carried does (`shared/views/findMaterial`, the sheet's two id lists). The
+  game's rows don't mark it.
+- Above the list, one message a click, for the listed items but coins:
+  - **Take all / Take none:** `set-auto-loot`; ids of items not listed stay as they are.
+  - **Sell / Depot / Guild all:** `import-loot-config { entries, scope }`, the game's loot-code
+    import, with the items that can go there and don't yet, each keeping its pick-up. It changes
+    the items in it alone (the game's dialog says so, and no other item changed in the recorded
+    imports); the server answers with the new lists.
+- A row is one item id. The game's page draws two ids with the same name (music sheets, death
+  rings) as one row and marks them all at once; we don't, as that is one message per id.
 
 ## The Prey screen
 

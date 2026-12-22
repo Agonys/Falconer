@@ -3,6 +3,8 @@ import type { InvokeHandler } from '@main/ipc/InvokeHandler';
 import type { GameViews } from '@main/views/GameViews';
 import { isGameViewPlacements } from '@main/views/isGameViewPlacements';
 import { DISPATCH_DESTINATIONS } from '@shared/dispatchLoot/buildDispatchRows';
+import type { LootCodeEntry } from '@shared/lootCode/LootCodeEntry';
+import { MAX_LOOT_CODE_ENTRIES } from '@shared/lootCode/lootCodeFormat';
 import type { DispatchDestination, SellRules } from '@shared/views/DispatchLoot';
 
 interface GameViewHandlers {
@@ -17,6 +19,9 @@ interface GameViewHandlers {
   'game-views:prey-pick': InvokeHandler<'game-views:prey-pick'>;
   'game-views:prey-reroll': InvokeHandler<'game-views:prey-reroll'>;
   'game-views:dispatch-mark': InvokeHandler<'game-views:dispatch-mark'>;
+  'game-views:loot-take': InvokeHandler<'game-views:loot-take'>;
+  'game-views:loot-mark-all': InvokeHandler<'game-views:loot-mark-all'>;
+  'game-views:loot-import': InvokeHandler<'game-views:loot-import'>;
   'game-views:dispatch-loot': InvokeHandler<'game-views:dispatch-loot'>;
   'game-views:dispatch-skip': InvokeHandler<'game-views:dispatch-skip'>;
   'game-views:dispatch-rules': InvokeHandler<'game-views:dispatch-rules'>;
@@ -84,6 +89,38 @@ function isDispatchMarkRequest(
   );
 }
 
+function isItemIds(value: unknown): value is number[] {
+  return Array.isArray(value) && value.length > 0 && value.every(isIndex);
+}
+
+function isLootTakeRequest(
+  request: unknown,
+): request is { slotId: string; itemIds: number[]; isTaken: boolean } {
+  const { itemIds, isTaken } = Object(request) as { itemIds?: unknown; isTaken?: unknown };
+
+  return isSlotRequest(request) && isItemIds(itemIds) && typeof isTaken === 'boolean';
+}
+
+function isMarkAllRequest(request: unknown): request is {
+  slotId: string;
+  itemIds: number[];
+  destination: DispatchDestination;
+  listedCount: number;
+} {
+  const { itemIds, destination, listedCount } = Object(request) as {
+    itemIds?: unknown;
+    destination?: unknown;
+    listedCount?: unknown;
+  };
+
+  return (
+    isSlotRequest(request) &&
+    isItemIds(itemIds) &&
+    isIndex(listedCount) &&
+    DISPATCH_DESTINATIONS.includes(destination as DispatchDestination)
+  );
+}
+
 function isSellRulesRequest(request: unknown): request is { slotId: string; rules: SellRules } {
   const rules = Object((Object(request) as { rules?: unknown }).rules) as Partial<SellRules>;
 
@@ -91,6 +128,34 @@ function isSellRulesRequest(request: unknown): request is { slotId: string; rule
     isSlotRequest(request) &&
     typeof rules.onCapacityFull === 'boolean' &&
     typeof rules.everyHalfHour === 'boolean'
+  );
+}
+
+function isLootCodeEntry(value: unknown): value is LootCodeEntry {
+  const { itemId, autoLoot, destination } = Object(value) as Partial<LootCodeEntry>;
+
+  return (
+    isIndex(itemId) &&
+    typeof autoLoot === 'boolean' &&
+    (destination === null || DISPATCH_DESTINATIONS.includes(destination as DispatchDestination))
+  );
+}
+
+function isLootImportRequest(
+  request: unknown,
+): request is { slotId: string; entries: LootCodeEntry[]; listedCount: number } {
+  const { entries, listedCount } = Object(request) as {
+    entries?: unknown;
+    listedCount?: unknown;
+  };
+
+  return (
+    isSlotRequest(request) &&
+    isIndex(listedCount) &&
+    Array.isArray(entries) &&
+    entries.length > 0 &&
+    entries.length <= MAX_LOOT_CODE_ENTRIES &&
+    entries.every(isLootCodeEntry)
   );
 }
 
@@ -163,6 +228,30 @@ export function createGameViewHandlers(
       isValidRequest: isDispatchMarkRequest,
       handle: ({ slotId, itemId, destination }) => {
         ownConnections.markForDispatch(slotId, itemId, destination);
+
+        return undefined;
+      },
+    },
+    'game-views:loot-take': {
+      isValidRequest: isLootTakeRequest,
+      handle: ({ slotId, itemIds, isTaken }) => {
+        ownConnections.setLootTaken(slotId, itemIds, isTaken);
+
+        return undefined;
+      },
+    },
+    'game-views:loot-mark-all': {
+      isValidRequest: isMarkAllRequest,
+      handle: ({ slotId, itemIds, destination, listedCount }) => {
+        ownConnections.markAllForDispatch(slotId, itemIds, destination, listedCount);
+
+        return undefined;
+      },
+    },
+    'game-views:loot-import': {
+      isValidRequest: isLootImportRequest,
+      handle: ({ slotId, entries, listedCount }) => {
+        ownConnections.importLootCode(slotId, entries, listedCount);
 
         return undefined;
       },

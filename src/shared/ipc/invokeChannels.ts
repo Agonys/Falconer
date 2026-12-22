@@ -1,3 +1,4 @@
+import type { LootCodeEntry } from '@shared/lootCode/LootCodeEntry';
 import type { ExitAnswer, OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
 import type { AppSettings } from '@shared/settings/AppSettings';
 import type { LootColorSettings } from '@shared/settings/lootColors';
@@ -101,6 +102,26 @@ export interface InvokeChannels {
   /** One `quick-sell-configure`: only on the player's click; null takes the mark off. */
   'game-views:dispatch-mark': {
     request: { slotId: string; itemId: number; destination: DispatchDestination | null };
+    response: undefined;
+  };
+  /** One `set-auto-loot`: only on the player's click on a "Take" box or "Take all / none". */
+  'game-views:loot-take': {
+    request: { slotId: string; itemIds: number[]; isTaken: boolean };
+    response: undefined;
+  };
+  /** One `import-loot-config`: only on the player's click on "Sell / Depot / Guild all". */
+  'game-views:loot-mark-all': {
+    request: {
+      slotId: string;
+      itemIds: number[];
+      destination: DispatchDestination;
+      listedCount: number;
+    };
+    response: undefined;
+  };
+  /** One `import-loot-config`: only on the player's click on "Import" under a pasted code. */
+  'game-views:loot-import': {
+    request: { slotId: string; entries: LootCodeEntry[]; listedCount: number };
     response: undefined;
   };
   /** One `hunt-quick-sell` or `shop-quick-sell`: only on the player's click on "Dispatch". */

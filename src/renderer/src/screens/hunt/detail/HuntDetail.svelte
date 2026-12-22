@@ -1,6 +1,6 @@
 <script lang="ts">
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
-  import LootBands from '@renderer/screens/hunt/loot/LootBands.svelte';
+  import LootPreset from '@renderer/screens/hunt/loot/LootPreset.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
   import type { HuntSummary } from '@shared/views/HuntSummary';
   import DifficultyTabs from './DifficultyTabs.svelte';
@@ -93,6 +93,6 @@
     <h5 class="text-xs font-bold text-ink-muted uppercase">
       Possible loot{tier ? ` · ${tier.name}` : ''}
     </h5>
-    <LootBands {loot} />
+    <LootPreset {slotId} {hunt} {loot} />
   </section>
 </article>

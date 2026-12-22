@@ -8,6 +8,7 @@
   import type { LootRarity } from '@shared/views/HuntSummary';
   import type { Snippet } from 'svelte';
   import { describeItem } from './describeItem';
+  import { MATERIALS } from './materials';
   import { placeTooltip } from './placeTooltip';
 
   interface Props {
@@ -42,11 +43,6 @@
     style,
     children,
   }: Props = $props();
-
-  const MATERIALS = {
-    imbuement: { label: 'Imbuement material', classes: 'text-mana' },
-    creature: { label: 'Creature product', classes: 'text-loss' },
-  };
 
   const tooltipId = $props.id();
   const lines = $derived(stats ? describeItem(stats) : []);

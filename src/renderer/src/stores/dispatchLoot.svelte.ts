@@ -1,7 +1,8 @@
 import { Logger } from '@renderer/utils/Logger';
+import type { LootCodeEntry } from '@shared/lootCode/LootCodeEntry';
 import type { DispatchDestination, SellRules } from '@shared/views/DispatchLoot';
 
-/** The "Dispatch loot" window: which character has it open, and its clicks, one message each. */
+/** The "Dispatch loot" window and the hunt's loot preset: their clicks, one message each. */
 class DispatchLoot {
   openCharacterId = $state<string | null>(null);
 
@@ -17,6 +18,29 @@ class DispatchLoot {
     window.falconer
       .invoke('game-views:dispatch-mark', { slotId, itemId, destination })
       .catch((error: unknown) => Logger.error('dispatch mark not sent', error));
+  }
+
+  take(slotId: string, itemIds: number[], isTaken: boolean): void {
+    window.falconer
+      .invoke('game-views:loot-take', { slotId, itemIds, isTaken })
+      .catch((error: unknown) => Logger.error('loot choice not sent', error));
+  }
+
+  markAll(
+    slotId: string,
+    itemIds: number[],
+    destination: DispatchDestination,
+    listedCount: number,
+  ): void {
+    window.falconer
+      .invoke('game-views:loot-mark-all', { slotId, itemIds, destination, listedCount })
+      .catch((error: unknown) => Logger.error('loot marks not sent', error));
+  }
+
+  importCode(slotId: string, entries: LootCodeEntry[], listedCount: number): void {
+    window.falconer
+      .invoke('game-views:loot-import', { slotId, entries, listedCount })
+      .catch((error: unknown) => Logger.error('loot code not sent', error));
   }
 
   dispatch(slotId: string): void {

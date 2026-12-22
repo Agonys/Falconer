@@ -9,6 +9,8 @@ export interface SellRules {
 
 /** What the server says of dispatching loot. */
 export interface DispatchState {
+  /** The items hunts don't pick up (`auto-loot-update`); null until said. */
+  disabledLootIds: number[] | null;
   /** The marked item ids (`quick-sell-update`); null until said. */
   markedItemIds: number[] | null;
   /** Where a marked one goes when it isn't sold. */
@@ -27,6 +29,7 @@ export interface DispatchState {
 
 export function createDispatchState(): DispatchState {
   return {
+    disabledLootIds: null,
     markedItemIds: null,
     routes: {},
     guildItemIds: [],

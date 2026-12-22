@@ -58,7 +58,7 @@
     {/if}
     {#if item.durationLeft !== undefined}
       <span
-        class="absolute inset-x-0.5 bottom-px h-[3px] overflow-hidden rounded-sm bg-black/55"
+        class="absolute inset-x-0.5 bottom-px h-0.75 overflow-hidden rounded-sm bg-black/55"
         aria-hidden="true"
       >
         <span class="block h-full bg-ink" style:width="{item.durationLeft * 100}%"></span>

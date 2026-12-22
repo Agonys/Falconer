@@ -13,6 +13,8 @@ export interface DispatchView {
   /** null until the game said. */
   isPremium: boolean | null;
   isInGuild: boolean;
+  /** The items hunts don't pick up; null until the game said. */
+  disabledLootIds: number[] | null;
   /** null until the game said what is marked. */
   markedItemIds: number[] | null;
   routes: Record<number, 'depot' | 'guild'>;

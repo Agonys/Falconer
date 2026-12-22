@@ -11,6 +11,14 @@ function isRoute(value: unknown): value is [number, 'depot' | 'guild'] {
   return isFiniteNumber(value[0]) && (value[1] === 'depot' || value[1] === 'guild');
 }
 
+/** `auto-loot-update`: every item hunts don't pick up. */
+export const autoLootUpdate = defineHandler('auto-loot-update', (message, state) => {
+  const { disabledItemIds } = message;
+  if (!areNumbers(disabledItemIds)) return;
+
+  state.dispatch = { ...state.dispatch, disabledLootIds: disabledItemIds };
+});
+
 /** `quick-sell-update`: the marked items, and where those not sold go. */
 export const quickSellUpdate = defineHandler('quick-sell-update', (message, state) => {
   const { itemIds, routes = [], guildItemIds } = message;
