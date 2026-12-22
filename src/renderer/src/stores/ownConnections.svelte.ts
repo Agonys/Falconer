@@ -119,13 +119,22 @@ class OwnConnectionsStore {
       .catch((error: unknown) => Logger.error(`${slotId}: own connection not handed back`, error));
   }
 
-  /** Follows main's connections, from those already there (the window loaded again). */
+  /**
+   * Follows main's connections, from those already there: a window that loaded again puts its
+   * characters back in minimal mode, or their slots would open the game page under them.
+   */
   follow(): () => void {
     const stop = window.falconer.subscribe('game-views:own-status', (status) => this.show(status));
     window.falconer
       .invoke('game-views:own-statuses', null)
       .then((statuses) => {
-        for (const status of statuses) this.statuses[status.slotId] ??= status;
+        for (const status of statuses) {
+          this.statuses[status.slotId] ??= status;
+          // One the site wants its page for is shown in regular mode (`showSite`).
+          if (status.isMinimal && !status.needsSite) {
+            workspace.restoreMinimal(status.slotId, status.characterName);
+          }
+        }
       })
       .catch((error: unknown) => Logger.error('own connections not read', error));
 

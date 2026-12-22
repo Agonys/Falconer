@@ -43,6 +43,11 @@ export interface OwnConnectionStatus {
    * for through it. False once in the game, and for a connection that asks without the page.
    */
   needsPage: boolean;
+  /**
+   * The player has the slot in minimal mode: false from a switch back to regular. A window that
+   * loaded again takes each slot's mode from here.
+   */
+  isMinimal: boolean;
   /** The game is told this character watches Twitch (`twitch-watching`): the stamina bonus. */
   isWatchingTwitch: boolean;
   /**

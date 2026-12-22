@@ -172,6 +172,7 @@ describe('OwnConnections', () => {
 
     connections.handBack('slot-1');
     expect(socket?.readyState).toBe(1);
+    expect(connections.statuses[0]?.isMinimal).toBe(false);
 
     socket?.closeWith(4000);
     expect(last()).toMatchObject({ state: 'closed', closedBy: 'game-page' });
@@ -185,6 +186,7 @@ describe('OwnConnections', () => {
 
     await connections.connect('slot-1', 'Sekional');
     expect(FakeSocket.last).toBe(socket);
+    expect(connections.statuses[0]?.isMinimal).toBe(true);
 
     socket?.closeWith(4000);
     expect(last()).toMatchObject({ closedBy: 'elsewhere' });

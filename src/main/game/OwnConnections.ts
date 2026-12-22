@@ -391,6 +391,7 @@ export class OwnConnections {
       isOpen(previous.status.state)
     ) {
       previous.isHandedBack = false;
+      previous.status.isMinimal = true;
       previous.status.needsPage = previous.status.state !== 'in-game';
       Logger.info(`own ${previous.status.characterName}: kept, back to minimal mode`);
       this.followTwitch(previous);
@@ -410,6 +411,7 @@ export class OwnConnections {
         closedBy: null,
         needsSite: false,
         needsPage: !closedSite,
+        isMinimal: true,
         isWatchingTwitch: false,
         isTwitchClosed: this.closedTwitch.has(slotId),
         since: Date.now(),
@@ -632,6 +634,7 @@ export class OwnConnections {
     if (!connection) return;
 
     connection.status.needsPage = true;
+    connection.status.isMinimal = false;
     if (!isOpen(connection.status.state)) {
       this.events.onStatus({ ...connection.status });
       return;

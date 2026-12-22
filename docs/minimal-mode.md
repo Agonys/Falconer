@@ -45,6 +45,13 @@ the character list: Reconnect got no ticket without it, or the character switche
 (it is sent into the game, or the player clicks Play there). Decided with the user
 (2026-12-15): always, no "Keep warm" setting.
 
+## A window that loads again
+
+Main keeps the sockets when the window reloads (in development, on a file change). The window puts
+each slot main still has in minimal mode back into it (`isMinimal` in the connection's status,
+false from a switch back to regular). Without that it showed those slots in regular mode, on the
+site's character list, and the next mode switch closed the page under its own ticket request.
+
 ## Reconnect without the page
 
 With the page closed, one click on Reconnect asks for the ticket from main (`askSiteWithoutPage`,

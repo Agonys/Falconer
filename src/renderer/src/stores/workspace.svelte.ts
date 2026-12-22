@@ -490,6 +490,19 @@ export class Workspace {
     return true;
   }
 
+  /** The window loaded again while main's socket holds this slot's character in minimal mode. */
+  restoreMinimal(slotId: string, name: string): void {
+    const slot = this.getSlot(slotId);
+    if (slot.character?.mode === 'minimal') return;
+    if (slot.character) {
+      this.toggleMode(slot.character.id);
+      return;
+    }
+
+    slot.isLoggedIn = true;
+    this.startMinimal(slotId, name);
+  }
+
   toggleMode(characterId: string): void {
     const character = this.getCharacter(characterId);
     const nextMode = character.mode === 'regular' ? 'minimal' : 'regular';
