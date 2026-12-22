@@ -1,3 +1,4 @@
+import { BossLeaving } from '@core/connection/BossLeaving';
 import { type GameSocket, OwnSocket } from '@core/connection/OwnSocket';
 import { TwitchWatching } from '@core/connection/TwitchWatching';
 import type { AccountChestAction } from '@core/depot/AccountChestAction';
@@ -723,8 +724,13 @@ export class OwnConnections {
         if (connection.socket?.send({ type: 'twitch-watching', on }))
           Logger.info(`${name}: twitch-watching ${on} (Twitch player ${slotId})`);
       });
+      const bossLeaving = new BossLeaving();
       socket.onMessage((message) => {
         if (message.type === 'hunt-leave-pending') reporter.leavePending();
+        // Sent without a click, unless the slot's page is taking the character back.
+        const leave = bossLeaving.receive(message);
+        if (leave && !connection.isHandedBack && socket.send(leave))
+          Logger.info(`${name}: ${leave.type}, the boss is defeated`);
         const change = map.receive(message);
         if (change === 'terrain') {
           clearTimeout(creaturesTimer);

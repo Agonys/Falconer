@@ -88,6 +88,16 @@ export interface CharacterStats {
   freeCapacity: number | null;
 }
 
+/** The boss of the room the character is in. */
+export interface InGameBoss {
+  name: string;
+  /** null while there is no fight. */
+  healthPercent: number | null;
+  /** When the fight runs out, in ms since 1970, to the second; null while not said. */
+  endsAt: number | null;
+  isDefeated: boolean;
+}
+
 /** Who is in the game in a game page, as its own socket says. */
 export interface InGameCharacter {
   /** The game's id for the player: the party lists members by it. */
@@ -103,6 +113,8 @@ export interface InGameCharacter {
   stats: CharacterStats | null;
   /** The magic shield while it lasts; null without one. */
   manaShield: ManaShield | null;
+  /** The boss room's fight; null outside one. */
+  boss: InGameBoss | null;
   /** The hunt's name while hunting; null anywhere else. */
   huntName: string | null;
   isInCity: boolean;

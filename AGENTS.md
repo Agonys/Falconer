@@ -11,8 +11,9 @@ document for the area you work on. Keep `docs/` up to date when a decision chang
 ## Rules
 
 - **Display aid only.** One click of the player sends at most one game message. No automation.
-  The only messages sent by themselves are `authenticate`, `ping`, `client-ready`, and
-  `twitch-watching` while minimal mode's Twitch player really plays.
+  The only messages sent by themselves are `authenticate`, `ping`, `client-ready`,
+  `twitch-watching` while minimal mode's Twitch player really plays, and minimal mode's
+  `leave-hunt` once a boss is defeated (the player asked for it).
 - **Never more than 4 slots**: the game's per-person limit.
 - **Testing in the game: only the most recently active character**, the top of the character
   list, unless the user names another. Entering with any other logs the one in game off wherever

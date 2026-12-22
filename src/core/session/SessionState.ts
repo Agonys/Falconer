@@ -198,6 +198,17 @@ export interface HuntTally {
   batch: PendingBatch | null;
 }
 
+/** A boss room's fight, as the game's boss bar has it. */
+export interface BossFight {
+  /** The boss on the map, for its `creature-health`; null while there is no fight. */
+  creatureId: number | null;
+  name: string;
+  healthPercent: number | null;
+  /** When the fight runs out, in ms since 1970; null while not said. */
+  endsAt: number | null;
+  isDefeated: boolean;
+}
+
 /** The last "… heading back to the city" line the server sent. */
 export interface HuntReturn {
   /** `capacity`, `died`, `left`, `loggedOut`, `gold`, `stamina`, `routed`, `removed`; `youLeft`: the player's own "Leave hunt" (main's `CharacterReporter`). */
@@ -294,6 +305,8 @@ export interface SessionState {
   party: Party | null;
   /** Where the player is: `main-city`, or a hunt's id (`rat-hunt`). */
   scenarioId: string | null;
+  /** The boss room the character is in; null anywhere else. */
+  boss: BossFight | null;
   /** Hunt id → its name, from the game's hunt catalog. */
   huntNames: Record<string, string>;
   /** The hunt catalog, in the game's order; null until it came. */
@@ -525,6 +538,7 @@ export function createSessionState(): SessionState {
     hunt: null,
     party: null,
     scenarioId: null,
+    boss: null,
     huntNames: {},
     hunts: null,
     huntEntry: createHuntEntry(),

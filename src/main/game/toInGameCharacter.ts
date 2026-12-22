@@ -2,7 +2,12 @@ import { valueOfItems } from '@core/session/itemValue';
 import type { HuntTally, SessionState, Vitals } from '@core/session/SessionState';
 import { speciesName } from '@core/session/speciesKey';
 import { summarizeSources } from '@core/session/summarizeSources';
-import type { InGameCharacter, InGameKills, ManaShield } from '@shared/views/GameViewCharacter';
+import type {
+  InGameBoss,
+  InGameCharacter,
+  InGameKills,
+  ManaShield,
+} from '@shared/views/GameViewCharacter';
 
 const CITY_SCENARIO = 'main-city';
 
@@ -26,6 +31,20 @@ function toManaShield(vitals: Vitals | null, now: number): ManaShield | null {
   return {
     percent: toPercent(Math.min(vitals.manaShield, vitals.mana), vitals.maxMana),
     endsAt: Math.round((now + vitals.manaShieldMs) / 1000) * 1000,
+  };
+}
+
+/** `endsAt` to the second, as the mana shield's. */
+function toBoss(boss: SessionState['boss']): InGameBoss | null {
+  if (!boss) return null;
+
+  const { name, healthPercent, endsAt, isDefeated } = boss;
+
+  return {
+    name,
+    healthPercent,
+    endsAt: endsAt === null ? null : Math.round(endsAt / 1000) * 1000,
+    isDefeated,
   };
 }
 
@@ -96,6 +115,7 @@ export function toInGameCharacter(state: SessionState, now = Date.now()): InGame
     },
     manaShield: toManaShield(vitals, now),
     huntName: (scenarioId && huntNames[scenarioId]) || null,
+    boss: toBoss(state.boss),
     isInCity: scenarioId === CITY_SCENARIO,
     party:
       party?.members.map((member) => ({ ...member, isLeader: member.id === party.leaderId })) ??

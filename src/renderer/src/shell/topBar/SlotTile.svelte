@@ -3,6 +3,7 @@
   import LogIn from '@lucide/svelte/icons/log-in';
   import RotateCw from '@lucide/svelte/icons/rotate-cw';
   import { abbreviateVocation } from '@renderer/game/vocations';
+  import { describeBoss } from '@renderer/shell/topBar/describeBoss';
   import MinimalPortrait from '@renderer/shell/topBar/MinimalPortrait.svelte';
   import { arrangement } from '@renderer/stores/arrangement.svelte';
   import {
@@ -19,10 +20,25 @@
 
   let { slot }: Props = $props();
 
+  const CLOCK_MS = 1000;
+
   const character = $derived(slot.character);
   const isFocused = $derived(workspace.selectedSlotId === slot.id);
   const own = $derived(ownConnections.statuses[slot.id]);
   const ownLatencyMs = $derived(own?.state === 'in-game' ? own.latencyMs : null);
+
+  // A boss room's line stands for the activity: its clock runs while the fight's time is said.
+  const boss = $derived(workspace.inGame[slot.id]?.boss ?? null);
+  let now = $state(Date.now());
+  $effect(() => {
+    if (boss?.endsAt == null) return;
+
+    now = Date.now();
+    const timer = setInterval(() => (now = Date.now()), CLOCK_MS);
+
+    return () => clearInterval(timer);
+  });
+  const activity = $derived(boss ? describeBoss(boss, now) : character?.activity);
 
   /** The account's character the minimal button starts: the player's pick, else the top of the list. */
   let pickedName = $state<string | null>(null);
@@ -92,7 +108,7 @@
       title={[
         `Focus ${character.name}`,
         character.level !== null && `level ${character.level}`,
-        character.activity,
+        activity,
         character.place,
       ]
         .filter(Boolean)
@@ -123,7 +139,7 @@
       </span>
       <!-- Narrow tiles drop the least needed parts first: activity, then the portrait. -->
       <span class="{textColumnClass} ml-auto flex-none items-end @max-[280px]/tile:hidden">
-        <span>{character.activity}</span>
+        <span>{activity}</span>
         <span class="text-ink-muted">{character.place}</span>
       </span>
     </button>

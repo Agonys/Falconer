@@ -34,7 +34,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   shape).
 - `messages/`: `MessageRouter`, `defineHandler`, one handler per message type in `handlers/`.
 - `session/`: `GameSession` (one entry into the game, from a `MessageSource`), `SessionState`.
-- `connection/`: `OwnSocket` (minimal mode's socket), `TwitchWatching`.
+- `connection/`: `OwnSocket` (minimal mode's socket), `TwitchWatching`, `BossLeaving`.
 - `map/`: `WorldMap`, `readFloorChanges` (minimal mode's Map screen).
 - `dispatch/`: `DispatchState`, `dispatchMessages` (minimal mode's "Dispatch loot").
 - `depot/`: `DepotState`, `depotMessages` (opening and sorting minimal mode's depot),
@@ -105,7 +105,7 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
 
 `index.html` (main window), `update.html`, `overlay.html`. Under `src/`:
 
-- `shell/`: `topBar/` (tiles, update badge, layout picker), `rail/` (rail, party panel), `panes/`,
+- `shell/`: `topBar/` (tiles, a boss room's line `describeBoss`, update badge, layout picker), `rail/` (rail, party panel), `panes/`,
   `notices/` (minimal mode's cards at the top right)
   ([layout.md](layout.md)).
 - `screens/`: what a pane shows (`character/` with its windows, `ItemBoard` (the cells items are dragged and right-clicked in), an item's menu in `itemMenu/`, dragging in `itemDrag/`, the depot window in `depot/` (with `AccountChest`, its second tab), Hunt in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,

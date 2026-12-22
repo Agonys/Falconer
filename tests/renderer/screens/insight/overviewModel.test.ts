@@ -68,6 +68,7 @@ function entry(
     stats: null,
     manaShield: null,
     huntName: null,
+    boss: null,
     isInCity: true,
     party: party ? party.ids.map(member) : null,
     partyLeaderId: party?.leaderId ?? null,

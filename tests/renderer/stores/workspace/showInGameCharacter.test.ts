@@ -15,6 +15,7 @@ function inGame(overrides: Partial<InGameCharacter> = {}): InGameCharacter {
     stats: null,
     manaShield: null,
     huntName: null,
+    boss: null,
     isInCity: true,
     party: null,
     partyLeaderId: null,
@@ -62,6 +63,17 @@ const PARTY = [
 ];
 
 describe('showInGameCharacter', () => {
+  it('shows a boss room as fighting, at the boss', () => {
+    const workspace = createTestWorkspace();
+    const boss = { name: 'Jaul', healthPercent: 62, endsAt: null, isDefeated: false };
+    workspace.showInGameCharacter('slot-1', inGame({ boss, isInCity: false }));
+
+    expect(workspace.getSlot('slot-1').character).toMatchObject({
+      activity: 'Fighting',
+      place: 'Jaul',
+    });
+  });
+
   it("shows the game's character on the slot's tile, promoted by level", () => {
     const workspace = createTestWorkspace();
     workspace.showInGameCharacter('slot-1', inGame({ huntName: 'Rat Cellars', isInCity: false }));

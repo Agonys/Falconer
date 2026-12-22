@@ -1,5 +1,6 @@
 import type { MessageHandler } from '@core/messages/defineHandler';
 import { bestiaryProgress, monsterAppear } from './bestiary';
+import { bossDefeated, bossFight, bossHealth, bossRoomEntered } from './bossFight';
 import { creatureAppear } from './creatureAppear';
 import { creatureOutfit } from './creatureOutfit';
 import { cyclopediaCatalog } from './cyclopediaCatalog';
@@ -57,6 +58,10 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   preyResult,
   partyUpdate,
   instanceEnter,
+  bossRoomEntered,
+  bossFight,
+  bossHealth,
+  bossDefeated,
   huntAnalyzerSession,
   huntEnd,
   experienceGain,

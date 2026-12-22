@@ -454,8 +454,9 @@ export class Workspace {
     character.level = inGame.level ?? character.level;
     character.vocation = readGameVocation(inGame.vocation, character.level);
     character.isPartyLeader = inGame.isPartyLeader;
-    character.activity = inGame.huntName ? 'Hunting' : inGame.isInCity ? 'In town' : '';
-    character.place = inGame.huntName ?? '';
+    const inTown = inGame.isInCity ? 'In town' : '';
+    character.activity = inGame.huntName ? 'Hunting' : inGame.boss ? 'Fighting' : inTown;
+    character.place = inGame.huntName ?? inGame.boss?.name ?? '';
     slot.rememberedName = inGame.name;
     slot.isLoggedIn = true;
   }

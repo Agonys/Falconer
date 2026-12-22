@@ -227,6 +227,11 @@ game page's portrait, still, on foot and framed like it (`core/library/framePort
 square around the head); the vocation's abbreviation while there is none
 (`shell/topBar/MinimalPortrait.svelte`).
 
+**In a boss room** (not in the hunt catalog) the tile shows the boss's name and, over it, what the
+game's boss bar has: `Boss 62% · 29:12` (`daily-boss-fight`, the health also from the boss's
+`creature-health`), `Boss room` while there is no fight, `Boss defeated` after the victory. Before
+the fight the name is read from the scenario id (`boss-facelessBane`). Regular slots' tiles too.
+
 **Broadcast switch** (`TwitchBroadcast.svelte`, beside the Twitch player's): "Agree to broadcast
 gameplay", for a linked account; unlinked, a "Link Twitch account" button, disabled for now. The
 game says which only when asked (`twitch-state` answers `twitch-open`), and nothing is sent by
@@ -436,6 +441,15 @@ why (a party member, a closed hunt, one already starting, already leaving).
   then the city. It is also the only way to another difficulty of the same hunt: the game has no
   change to it. In a party the others follow by their own rule "A party member leaves"
   (`hunt-exit-rules`), which was on in every recording.
+- **After a boss (sent by itself, the player asked for it):** `daily-boss-fight { fight: null }`,
+  then about 2 s later `daily-boss-victory`. Without `continuesTo` (every recorded one) the server
+  holds the room for `closesInMs` (3 min): the game's page shows a victory window whose "Continue" sends
+  `leave-hunt`, and each character leaves for itself, to the city at once, with no
+  `hunt-leave-pending`. Minimal mode has no such window, so `core/connection/BossLeaving` sends it
+  as the victory comes, once per fight. Left alone, the server moves the character to the city when
+  `closesInMs` is over (seen live). With `continuesTo` the server moves the character, and
+  nothing is sent; nor on a death or a fight that runs out, which have no victory. No recording
+  has a victory after a login: a character that was already in a beaten boss's room waits there for the server.
 - **Cancel:** `cancel-hunt`, for the walk, the asking and a proposed change. The game has no
   cancel for the 5 s.
 
