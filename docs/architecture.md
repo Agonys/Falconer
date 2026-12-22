@@ -14,15 +14,15 @@ two modes:
   game page ──── │  (CDP frames of the                   │  SessionState  │◄── intents ──────── window clicks
   its own socket │   page's socket)                      │  feature cores │                 │
                  │                                       └───────┬───────┘                 │
-                 │                         intent → ActionRouter ┘                          │
+                 │                         intent → action (one click) ┘                         │
                  │                           minimal: encode + send on our socket           │
                  │                           regular: ask the page tweak / not offered      │
                  └──────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **OwnSocketSource** (minimal): Light's `GameConnection`. It opens the socket with the ticket
+- **OwnSocketSource** (minimal, `OwnSocket` in `src/core/connection/`): It opens the socket with the ticket
   from sign-in, then handles `authenticate`, `ping` and the close codes.
-- **PageTapSource** (regular; built in D4 as `PageTap`, `src/main/game/`): attaches `webContents.debugger` to the game view and listens to
+- **PageTapSource** (regular, `PageTap` in `src/main/game/`): attaches `webContents.debugger` to the game view and listens to
   `Network.webSocketFrameReceived` / `Network.webSocketFrameSent`. It decodes the frames with the
   same `decodeFrame`. The page is not modified for this, and it sees every frame from the first
   one.
@@ -38,28 +38,28 @@ game's own UI is right there.
 
 ## Processes
 
-| Process                  | What runs there                                                                                                | May import                                                          |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| main                     | Slots, message sources, `GameSession`s, feature cores, stores, positioning the native game views, the CDP taps | `core`, `features/*/core`, `features/*/actions`, `shared`, Electron |
-| window (renderer)        | The shell (tiles, rail, panes, party), feature views                                                           | `shared`, `features/*/ui`, Svelte                                   |
-| game page (regular only) | The page runtime and the regular-mode tweaks (`page.js`)                                                       | `page`, `features/*/page`                                           |
-| sign-in page             | The site's own login and character select. Only a small preload that reads the ticket handover.                | —                                                                   |
+| Process                  | What runs there                                                                                                | May import                                                       |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| main                     | Slots, message sources, `GameSession`s, feature cores, stores, positioning the native game views, the CDP taps | `core`, `features/*/main`, `features/*/core`, `shared`, Electron |
+| window (renderer)        | The shell (tiles, rail, panes, party), feature views                                                           | `shared`, `features/*/renderer`, Svelte                          |
+| game page (regular only) | The page runtime and the regular-mode tweaks (`page.js`)                                                       | `page`, `features/*/page`                                        |
+| sign-in page             | The site's own login and character select. Only a small preload that reads the ticket handover.                | —                                                                |
 
-`core` stays free of Electron, the DOM and Svelte, as in Light (`connections-in-main.md`).
+`core` stays free of Electron, the DOM and Svelte, as it did in Light.
 
 ## Folders
 
-Where things are now: [folders.md](folders.md). Features are meant to get one folder each
-(`features/<feature>/`: `feature.ts` manifest, `core/`, `actions.ts`, `ui/`, `page/`;
-[features.md](features.md)); for now only their page tweaks live there. Biome's
-`noRestrictedImports` enforces the "may import" column above.
+Where things are now: [folders.md](folders.md). A feature gets one folder
+(`features/<feature>/`, with only the parts it needs: `shared/`, `main/`, `core/`, `renderer/`,
+`page/`; [features.md](features.md)); features move there as tasks touch them. Biome's
+`noRestrictedImports` enforces the "may import" column above for `src/shared/` and `src/core/`;
+the rest is checked in review.
 
 ## State to the window
 
-Same as Light: the main process owns the slots and sends each slot's snapshot at most every
-`SLOT_PUSH_INTERVAL_MS`. Each feature core contributes its own part of the snapshot
-(`snapshot.features[featureId]`), so the window never computes game logic. Big, fast-changing
-data (the map, creatures) goes as changes rather than whole snapshots, once it exists.
+The main process owns the slots and pushes what the window shows, throttled (`OwnConnections` and
+its callbacks, types in `@shared/views/`), so the window never computes game logic. Big,
+fast-changing data (the map, creatures) goes as changes rather than whole snapshots.
 
 ## A constraint of regular mode: native views sit on top
 
@@ -72,5 +72,5 @@ the Svelte UI can overlap it: menus, tooltips, toasts and modals included. So:
 - Dropdowns and popovers stay out of the panes, or open toward the rail and tiles.
 - Modals (settings, confirmations), the Alt arrange covers and menus that may open over a game
   page are drawn in the overlay: one transparent `WebContentsView` (`overlay.html`) kept above
-  the game views, sized by main to what it shows (decided in C4). The games keep running under it.
+  the game views, sized by main to what it shows. The games keep running under it.
 - Side panels in regular mode (stats, drops) shrink the game view instead of floating over it.

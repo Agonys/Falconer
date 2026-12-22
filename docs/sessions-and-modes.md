@@ -138,14 +138,14 @@ The game allows one connection per character, and the newer one wins. So a switc
 
 **Regular → minimal** (one click: Switch on the tile)
 
-1. `TicketService.request` → `OwnSocketSource` connects. The server closes the page's socket.
+1. A ticket (asked through the slot's page) → `OwnSocketSource` connects. The server closes the page's socket.
 2. The `GameSession` keeps its state across the switch, since only the source changes. Session
    stats don't reset.
 3. The page now shows "taken over" (the site moves it to `/characters?…` by itself). Once our
    socket is in the game, the view is closed entirely: the window stops listing it
    (`gameViewAreas`), and it frees about 1 GB per character. It opens again on the character
    select when it's needed: our socket closed (Reconnect asks it for a ticket, and waits for it
-   to load), or switching back. Always: no "Keep warm" setting (decided 2026-12-15).
+   to load), or switching back. No "Keep warm" setting: [minimal-mode.md](minimal-mode.md).
 
 **Minimal → regular** (one click: Switch on the tile)
 
@@ -161,17 +161,11 @@ Possible later: make minimal → regular one click by asking for the ticket ours
 it to the page through the same sessionStorage handover. Only if the page accepts a handover it
 didn't write. Check before building.
 
-## Keeping the page warm
-
-Decided 2026-12-15: no setting. While our socket has the character in the game, the slot's page is
-always closed, and opens again on the character list when needed
-([minimal-mode.md](minimal-mode.md)).
-
 ## Reconnect in minimal mode
 
 One click (Reconnect on the tile): a new ticket, then connect. Tickets are single-use, so every
 connection asks for a new one. For now the ticket comes from the slot's page, reopened for it
-([minimal-mode.md](minimal-mode.md)); `TicketService` (E5) would ask without it.
+([minimal-mode.md](minimal-mode.md)). Asking for it without the page would need a ticket service of our own.
 
 ## Closing the app
 

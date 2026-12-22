@@ -1,6 +1,6 @@
 # Logging
 
-Everything that happens goes to `logs/recent.log` (step A6), so a problem can be followed from the
+Everything that happens goes to `logs/recent.log`, so a problem can be followed from the
 log alone. In development it's in the project folder and the terminal shows it too, in colour
 (`colorLogLine`; `NO_COLOR` turns it off); a packaged app keeps it in the data folder
 (`~/.config/falconer/logs/` on Linux). A session that didn't end cleanly is kept as

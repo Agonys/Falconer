@@ -19,7 +19,7 @@ since the downloaded version installs then. An old version can't outlive one ses
 Why check before the main window opens: nothing is connected yet, so restarting costs nothing.
 After start, an update means reconnecting up to 4 characters.
 
-### How it's built (B1, B2)
+### How it's built
 
 `src/main/updates/`:
 
@@ -44,7 +44,7 @@ From source, `FALCONER_UPDATE_WINDOW` shows the window anyway (the installed app
   open in that state with a sample version, to work on its design with hot reload. Its buttons
   only log. Closing it quits.
 
-### While running (B3)
+### While running
 
 - `BackgroundUpdates` owns the download, whichever check found it. On start, `UpdateOffer` waits
   on `BackgroundUpdates.download`, so after **Later** the download goes on and the main window
@@ -83,8 +83,8 @@ Testing in a virtual display (`xvfb-run`) on a Wayland desktop: unset `WAYLAND_D
 ## While running: every 15 minutes
 
 `UPDATE_CHECK_INTERVAL_MS = 15 * 60 * 1000`. A found update downloads in the background. The tile
-row's ⇩ badge offers "Restart to update", as in Multiview; Settings → About will show it too
-(C6). It never restarts by itself: the player chooses when.
+row's ⇩ badge offers "Restart to update", as in Multiview. It never restarts by itself: the
+player chooses when.
 
 ## How
 

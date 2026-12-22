@@ -40,9 +40,8 @@ the docs.
 
 How-to for agents, in [guides/](guides/): running the app, tests, logging, IPC, game messages, code style.
 
-## Rules carried over
+## Rules
 
-The rules in `AGENTS.md` apply (display aid only, at most 4 slots, test only with the most
-recently active character). One more: **don't hard-code what the game generates** (message
+The rules in `AGENTS.md` apply. One more: **don't hard-code what the game generates** (message
 codes, the mask key, chunk names, minified identifiers). Read them with `pnpm protocol`, or find
 them by shape.

@@ -1,6 +1,6 @@
 # Packaging
 
-electron-builder turns the built `out/` into an installable app (step A7). The config is
+electron-builder turns the built `out/` into an installable app. The config is
 `electron-builder.config.mjs`; icons and installer scripts are in `build/`.
 
 | Command           | Builds                                                                                   |

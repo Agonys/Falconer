@@ -59,7 +59,8 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `views/`: the native views over the window's page, built by `createPageLayers`: `GameViews`
   (one per regular character; placing, standby, covers), `createGameView`, `Overlay` /
   `createOverlayView`, `createPaneCovers`, `shellKeys` (F1–F4, Ctrl+1–4, Ctrl+`/ Ctrl+0, Alt to
-  the window),`TwitchPlayers`(minimal mode's players),`askBeforeClosing`, `restartCrashedPage`.
+  the window), `TwitchPlayers`(minimal mode's players),`askBeforeClosing`,
+  `restartCrashedPage`.
 - `library/`: `GameLibrary`, built on the player's machine ([library.md](library.md)).
 - `notifications/`: hunt return notices and custom sounds
   ([hunt-return-notifications.md](hunt-return-notifications.md)).

@@ -1,6 +1,6 @@
 # Messages between the window and main
 
-The window reaches the main process only through `window.falconer` (step A5):
+The window reaches the main process only through `window.falconer`:
 
 - `invoke(channel, request)` → a promise of the answer. `subscribe(channel, listener)` → a
   function that stops listening.

@@ -1,9 +1,14 @@
 # Checking in the real app
 
-The user runs Hyprland on Wayland and plays in this app. Always run it under Xvfb, unless the
-check is about the game's networking (the socket, its messages, the protocol).
+The user runs Hyprland on Wayland and plays in this app. Two ways to check, and they don't mix:
 
-## Under Xvfb (the default)
+- **Your own copy, always headless under Xvfb.** Every change you make is tried in a copy you
+  start yourself (below). Never start the app on the user's display.
+- **The user's running app, to read.** When it has its DevTools port open, read it freely for what
+  only the real game shows (live messages, the page's real state), instead of faking it. Read
+  only; anything that would change it needs the user's yes first (the last section).
+
+## Your own copy under Xvfb
 
 - `pnpm run:headless`: builds if `out/` is older than `src/`, makes a fresh data folder, and starts
   the app on a virtual display (`xvfb-run`, X11, never on the user's screen) with the DevTools
@@ -21,24 +26,21 @@ check is about the game's networking (the socket, its messages, the protocol).
 - Without the script, never start Electron by hand without `xvfb-run` and `--ozone-platform=x11`
   and without `WAYLAND_DISPLAY` unset: it follows that variable and opens on the user's desktop.
 
-## In the game (the user's display)
+## The user's running app (read only)
 
-Checks of the game's networking or the page tweaks need the user's signed-in slots:
+Started by the user with `FALCONER_DEBUG_PORT=9301 pnpm start` (or `pnpm dev`; never in the
+packaged app). Check that it is open: `pnpm page list` (port 9301 by default) lists its pages. Never
+give your own copy that port: the copy would get none, and a script on 9301 would drive the user's
+app.
 
-1. Ask the user to close their running Falconer, if any, and wait for them to confirm.
-2. Build and start it yourself, in the background, with their own data folder (no
-   `--user-data-dir`): `./node_modules/.bin/electron . --remote-debugging-port=9333`. Its log is
-   the project's `logs/recent.log`.
-3. Enter the game only with the most recently active character (AGENTS.md, "Rules"), change no
-   game settings, claim nothing, and put back anything a test changed.
-4. When you're done, close it and say so.
-
-## The user's own running app
-
-Started with `FALCONER_DEBUG_PORT=9301 pnpm start` (or `pnpm dev`; never in the packaged app):
-`pnpm page list` and `pnpm page eval '<expression>'` (`--file`, `--match`, `--first`) read their
-live game pages without restarting anything. Read only: no clicks, keys or calls that send a game
-message, nothing that changes a setting. Say what you read.
-
-Anything else inside the game (party, hunts, how the tile looks) the user checks. Ask them to
-restart the app (main-process changes need it) and to look at the log.
+- **Allowed without asking:** `pnpm page list` and `pnpm page eval '<expression>'` (`--file`,
+  `--match`, `--first`) that only read: the game pages, the window's state, the log. This is how
+  to check what needs the real, signed-in game: the real messages, the real DOM, what a tweak
+  does to it. Say what you read.
+- **Ask first, then wait for the answer:** anything that changes the running app: a click, a key,
+  a setting, a call that sends a game message, a reload, a restart. Say what it would change and
+  why a copy of your own can't show it.
+- **Entering the game** (any character): only the most recently active one, and only when the
+  user asks ([AGENTS.md](../../AGENTS.md), "Rules").
+- Main-process changes need a restart of the user's app: ask them to restart it and to look at
+  the log.

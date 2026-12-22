@@ -31,7 +31,7 @@ with `overlay:save-settings` on every change. Main applies them to every game vi
 saves. The window is laid out as in Multiview: a side menu of pages, headed sections, and cards
 of rows (`SettingRow`) with the setting on the left and its control on the right, a switch
 (`ToggleSetting`) or buttons side by side (`ChoiceSetting`). Its pages are written by hand
-(`overlay/settings/`) until C5/C6 build them from feature manifests.
+(`overlay/settings/`).
 
 ## Finding game code
 

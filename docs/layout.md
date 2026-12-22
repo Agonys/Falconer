@@ -1,6 +1,6 @@
 # Layout
 
-The behaviour below is what the prototype (`src/renderer/src/`, step C0) shows.
+The behaviour below is what the prototype (`src/renderer/src/`) shows.
 
 ## The model
 
@@ -144,7 +144,7 @@ purpose; open question 12).
 
 The game pages are native views that take the mouse, and the window's own page can't draw over
 them. So everything that has to go over a game page is drawn in the **overlay**: a transparent
-view of its own (`overlay.html`) kept above the game views (step C4, as in Multiview). While
+view of its own (`overlay.html`) kept above the game views (as in Multiview). While
 Alt is held (2 or 4 panes) it covers the panes' area with a clear cover per pane, showing only
 the name, as in Multiview: the hovered pane gets a coloured border, the dragged one dims and the
 drop target lights up. The games keep running and stay fully visible while the covers take the
@@ -179,17 +179,15 @@ changes size or moves the party when focus moves between a minimal and a regular
 - The rail shows labels. « at its bottom shrinks it to icons (hover shows the label), » brings the
   labels back. Only the player does this: changing the layout never collapses it.
 - The layout, the rail's state and the tile order are remembered between starts
-  (`workspace.json` in the data folder, step A8).
+  (`workspace.json` in the data folder).
 
 ## Settings
 
-⚙ at the right end of the tile row opens the Settings window. Escape or × closes it. It is empty
-for now: settings are ported from the current app later, with the features they belong to.
+⚙ at the right end of the tile row opens the Settings window. Escape or × closes it.
 
-- In step C6 each feature declares its settings in its manifest (`features.md`), and the window
-  is built from them: pages on the left, and on each page a list of switches and choices. Values
-  are saved in the data folder. (The prototype's switch and choice controls were dropped in C1,
-  unused; they are in the git history.)
+- Pages on the left, and on each page a list of switches and choices, written by hand
+  (`overlay/settings/`, [adding-a-setting.md](guides/adding-a-setting.md)). Values are saved in the
+  data folder.
 - The window is a modal drawn in the overlay (see Arranging): it covers the whole window and
   dims it, the game pages keep running underneath, and it has the keyboard while open. Closing it
   gives the keyboard back to the focused pane.
@@ -223,7 +221,7 @@ for now: settings are ported from the current app later, with the features they 
 - **Zoom.** A game page is zoomed to 1 in one pane and to 0.5 in two or four (as in Multiview),
   so it lays out as on a screen twice the pane's size and the whole game fits. A navigation
   resets a page's zoom, so it is set again whenever the page loads.
-- **Menus over native views** go in the overlay view (step C4), never in the window's page.
+- **Menus over native views** go in the overlay view, never in the window's page.
 
 ## Alternatives considered
 

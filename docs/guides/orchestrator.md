@@ -22,7 +22,6 @@ loses its cache and loads it all again on the first reply. Never yesterday's thr
 long context costs more than starting fresh. It reads, in this order and nothing more: the titles
 of the board's Todo, In Progress and To Review issues, `git log --oneline -10`, `git branch`.
 Then it proposes the day's plan and waits for the user.
-Start a fresh one too after a long break.
 
 ## Handing over to a new thread
 
@@ -73,12 +72,15 @@ only the orchestrator in the main checkout has it.
   `delegate_task`, only after the user agrees.
 - **Correction**: the same thread and model, a reply in the worker's thread.
 
+The models are Haiku 5.5, Sonnet 5.6 and Opus 5.6 (`claude-haiku-5-5`, `claude-sonnet-5-6`,
+`claude-opus-5-6`), at low or medium effort and never above.
+
 Never ultracode or fast mode: they burn tokens fast. Never high or max effort or Fable without
 the user's yes. If Haiku fails a task, the next try is on Sonnet. A hook enforces the list:
 `scripts/modelChoiceHook.mts`, set in `.claude/settings.json`, blocks `delegate_task`,
 `t3_thread_configure`, `t3_thread_launch`, `create_threads` and `Agent` calls outside it, and a
 `delegate_task` that leaves out its model or effort (left out, the child inherits this thread's
-model; Sonnet's effort defaults to high).
+model, and its effort is the model's own default, which may be above the ceiling).
 
 ## Delegating
 
@@ -104,8 +106,8 @@ model; Sonnet's effort defaults to high).
 
 Done and nothing to add: one or two lines ("FAL-12 done on `fix/FAL-12-…`, tests pass"). More
 lines only for problems, open questions, or what it couldn't check (the game, a mode it couldn't
-run). No recap of the diff, no REQUIRED MANUAL VERIFICATION block: the user reads the diff and the
-thread. A worker commits on its branch; it never pushes or merges.
+run). No recap of the diff: the user reads the diff and the thread. A worker commits on its
+branch; it never pushes or merges.
 
 ## Corrections
 

@@ -1,6 +1,6 @@
 # Insight
 
-Insight's pages show every character at once, in both modes (step H).
+Insight's pages show every character at once, in both modes.
 
 ## Overview
 

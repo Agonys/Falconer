@@ -5,8 +5,8 @@
  */
 const ALLOWED_MODELS = [
   'claude-haiku-5-5',
-  'claude-sonnet-5-5',
-  'claude-opus-5-5',
+  'claude-sonnet-5-6',
+  'claude-opus-5-6',
   'haiku',
   'sonnet',
   'opus',
@@ -45,7 +45,7 @@ function findProblem(choice: ModelChoice, mustNameBoth: boolean): string | null 
     return 'Name the model in target.model: left out, the child inherits this thread’s model.';
   }
   if (mustNameBoth && !choice.efforts.length) {
-    return 'Name the effort in target.options: left out, Sonnet runs at high.';
+    return 'Name the effort in target.options: left out, the child runs at its model’s own default.';
   }
 
   return null;

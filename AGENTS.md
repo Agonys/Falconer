@@ -33,12 +33,11 @@ document for the area you work on. Keep `docs/` up to date when a decision chang
 ## Replies
 
 - Lead with the result, in plain words. No recap of the request or the diff.
-- Between tool calls, at most one short line, and only when something changes the plan.
-- Final message: what changed, what wasn't checked, what the user must do. A few lines.
-- **Delegated worker** (started by the orchestrator): done and nothing to add, one or two lines;
-  more only for problems, open questions or what you couldn't check. No REQUIRED MANUAL
-  VERIFICATION block. **Orchestrator** (`/orchestrator`):
-  [guides/orchestrator.md](docs/guides/orchestrator.md).
+- Between tool calls, say something only when it changes the plan.
+- Final message: what changed, what wasn't checked, what the user must do, short enough to scan.
+- **Delegated worker** (started by the orchestrator): when nothing needs adding, say it's done and
+  stop; add more only for problems, open questions or what you couldn't check.
+  **Orchestrator** (`/orchestrator`): [guides/orchestrator.md](docs/guides/orchestrator.md).
 - Tables and headings only to compare numbers.
 - Never cut: failures, skipped steps, assumptions, choices left to the user.
 
@@ -62,7 +61,9 @@ to 100 characters. Spacing rules and Tailwind-only styling:
   `git diff --stat`. No `python3` heredoc or `perl -pi` edits: a miss changes nothing and says
   nothing.
 - Check while working: `pnpm vitest run <file>`, `pnpm typecheck`; `pnpm check` once, before
-  hand-off. Run the app only headless ([guides/running-the-app.md](docs/guides/running-the-app.md)).
+  hand-off. Run your own copy only headless. The user's running app, when its debug port is open,
+  you read freely for what needs the real game, and change nothing in it without asking
+  ([guides/running-the-app.md](docs/guides/running-the-app.md)).
 
 ## Commands
 
@@ -81,8 +82,8 @@ need most: `pnpm check` (typecheck, lint, test, build; once, before hand-off), `
   so the user can switch to the branch. For a later fix: `git switch <branch>` again; if the user
   has it checked out, ask them to switch away first, or work in their checkout.
 - **When a task is done and working** (`pnpm check` passes, and the app was run where the change
-  shows), end your message with **REQUIRED MANUAL VERIFICATION** (not a delegated worker): what
-  to check, and how. Then wait: don't merge before the user confirms it works.
+  shows), tell the user what to check and how (not a delegated worker: its report stays as above).
+  Then wait: don't merge before the user confirms it works.
 - **Once the user confirms**: squash-merge the branch into its parent as one commit, delete the
   branch, and push when the parent is `main`. Gate the merge on the check in one command
   (`set -e`), never chained with `;`.

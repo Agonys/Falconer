@@ -9,7 +9,7 @@ function delegate(model: string | undefined, options: unknown) {
 
 describe('checkModelChoice', () => {
   it('lets a listed model through at low or medium effort', () => {
-    const call = delegate('claude-sonnet-5-5', { effort: 'medium' });
+    const call = delegate('claude-sonnet-5-6', { effort: 'medium' });
     expect(checkModelChoice(DELEGATE, call)).toBeNull();
   });
 
@@ -24,12 +24,12 @@ describe('checkModelChoice', () => {
   });
 
   it('blocks effort above medium', () => {
-    const call = delegate('claude-opus-5-5', [{ id: 'effort', value: 'high' }]);
+    const call = delegate('claude-opus-5-6', [{ id: 'effort', value: 'high' }]);
     expect(checkModelChoice(DELEGATE, call)).toContain('high');
   });
 
   it('blocks ultracode and fast mode', () => {
-    const call = delegate('claude-opus-5-5', { effort: 'low', fastMode: true });
+    const call = delegate('claude-opus-5-6', { effort: 'low', fastMode: true });
     expect(checkModelChoice(DELEGATE, call)).toContain('fastMode');
   });
 
