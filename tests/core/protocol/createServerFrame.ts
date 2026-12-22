@@ -21,6 +21,7 @@ export const TEST_TABLES: ProtocolTables = {
     'cyclopedia-catalog': 23,
     'instance-enter': 24,
     'hunt-leave-pending': 25,
+    'hunt-favorites': 26,
     pong: 40,
   },
   outgoing: {
@@ -30,6 +31,7 @@ export const TEST_TABLES: ProtocolTables = {
     'twitch-watching': 227,
     'cyclopedia-request': 34,
     'leave-hunt': 39,
+    'set-hunt-favorites': 173,
   },
 };
 

@@ -45,6 +45,7 @@ import type { MapCreature, MapTerrain, SlotMap } from '@shared/views/SlotMap';
 import { CharacterReporter, type HuntReturnListener } from './CharacterReporter';
 import { cyclopediaCatalog } from './CyclopediaCatalog';
 import { createHuntActionMessage } from './createHuntActionMessage';
+import { createHuntFavoritesMessage } from './createHuntFavoritesMessage';
 import type { CallApi, SiteAccess, SiteResponse } from './createSiteAccess';
 import { expeditionFamiliesCatalog } from './ExpeditionFamiliesCatalog';
 import { MessageRecorder } from './MessageRecorder';
@@ -82,6 +83,8 @@ export interface OwnConnectionEvents {
   onMapCreatures(slotId: string, creatures: MapCreature[]): void;
   /** Our socket was told the hunt catalog, for the Hunt screen. */
   onHunts(slotId: string, hunts: HuntSummary[]): void;
+  /** The character's favourite hunts; null once the socket closed. */
+  onHuntFavorites(slotId: string, huntIds: string[] | null): void;
   /** What our socket was told of the prey, for the Prey screen; null once it closed. */
   onPrey(slotId: string, view: PreyView | null): void;
   /** The outfit and inventory, for the Character screen; null once the socket closed. */
@@ -104,6 +107,8 @@ interface Connection {
   map: WorldMap | null;
   /** The hunt catalog our socket was told; kept after it closes. */
   hunts: HuntSummary[] | null;
+  /** The character's favourite hunts our socket was told, while it is open. */
+  huntFavorites: string[] | null;
   /** The prey and gold our socket was told, while it's open. */
   prey: PreyView | null;
   /** What the socket was told so far. */
@@ -224,6 +229,11 @@ export class OwnConnections {
   /** The hunt catalog our socket in the slot was told; null before it came. */
   huntsOf(slotId: string): HuntSummary[] | null {
     return this.connections.get(slotId)?.hunts ?? null;
+  }
+
+  /** The favourite hunts our socket in the slot was told; null before they came. */
+  huntFavoritesOf(slotId: string): string[] | null {
+    return this.connections.get(slotId)?.huntFavorites ?? null;
   }
 
   /**
@@ -401,6 +411,20 @@ export class OwnConnections {
     this.followSheet(connection, state);
   }
 
+  /** The player's click on a hunt's star: one `set-hunt-favorites`. */
+  setHuntFavorite(slotId: string, huntId: string, isFavorite: boolean): void {
+    const connection = this.connections.get(slotId);
+    const state = connection?.session?.snapshot;
+    if (!connection || !state) return;
+
+    const message = createHuntFavoritesMessage(state.huntFavorites, huntId, isFavorite);
+    if (!message || !this.sendClick(slotId, message)) return;
+
+    // The game takes the choice as made and may not send it back: the next click builds on it.
+    state.huntFavorites = message.huntIds;
+    this.followHuntFavorites(connection, state);
+  }
+
   /** The hunt about to start in the slot, as our socket was told; null without it. */
   huntEntryOf(slotId: string): HuntEntryView | null {
     return this.connections.get(slotId)?.huntEntry ?? null;
@@ -475,6 +499,16 @@ export class OwnConnections {
     if (this.connections.get(slotId) === connection) this.events.onSheet(slotId, sheet);
   }
 
+  private followHuntFavorites(connection: Connection, state: SessionState): void {
+    const { huntFavorites } = state;
+    if (huntFavorites === connection.huntFavorites) return;
+
+    connection.huntFavorites = huntFavorites;
+    const { slotId } = connection.status;
+    if (this.connections.get(slotId) === connection)
+      this.events.onHuntFavorites(slotId, huntFavorites);
+  }
+
   private followHuntEntry(connection: Connection, state: SessionState): void {
     const view = toHuntEntryView(state, connection.huntEntry);
     if (view === connection.huntEntry) return;
@@ -534,6 +568,7 @@ export class OwnConnections {
       socket: null,
       map: null,
       hunts: null,
+      huntFavorites: null,
       prey: null,
       session: null,
       sheet: null,
@@ -547,6 +582,7 @@ export class OwnConnections {
     // The older one's close says nothing: its outfit must not stand for this character.
     if (previous?.sheet) this.events.onSheet(slotId, null);
     if (previous?.huntEntry) this.events.onHuntEntry(slotId, null);
+    if (previous?.huntFavorites) this.events.onHuntFavorites(slotId, null);
     // After the newer one is in: the older one's close says nothing. Its player closes now: the
     // newer one opens it again once in the game.
     if (previous?.isTwitchWanted) this.events.onTwitchWanted(slotId, false);
@@ -695,6 +731,8 @@ export class OwnConnections {
           this.events.onSheet(slotId, null);
           connection.huntEntry = null;
           this.events.onHuntEntry(slotId, null);
+          connection.huntFavorites = null;
+          this.events.onHuntFavorites(slotId, null);
         },
         onDecoded: (isSent, message) => {
           // Everything we send, as sent: a secret (the ticket) shows its length only.
@@ -711,6 +749,7 @@ export class OwnConnections {
         if (state.guild) expeditionFamiliesCatalog.load(site.fetchText);
         this.followSheet(connection, state);
         this.followHuntEntry(connection, state);
+        this.followHuntFavorites(connection, state);
         if (!state.hunts || state.hunts === connection.hunts) return;
 
         connection.hunts = state.hunts;

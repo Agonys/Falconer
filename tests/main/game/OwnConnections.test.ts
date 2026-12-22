@@ -97,6 +97,7 @@ describe('OwnConnections', () => {
   let events: OwnConnectionEvents;
   let wanted: string[];
   let catalogs: string[];
+  let favorites: string[];
   let returns: string[];
 
   const last = (): OwnConnectionStatus | undefined => statuses.at(-1);
@@ -108,6 +109,7 @@ describe('OwnConnections', () => {
     statuses = [];
     wanted = [];
     catalogs = [];
+    favorites = [];
     returns = [];
     events = {
       onStatus: (status) => statuses.push(status),
@@ -116,6 +118,7 @@ describe('OwnConnections', () => {
       onMapTerrain: () => {},
       onMapCreatures: () => {},
       onHunts: (slotId, hunts) => catalogs.push(`${slotId} ${hunts.length}`),
+      onHuntFavorites: (slotId, huntIds) => favorites.push(`${slotId} ${huntIds?.join()}`),
       onPrey: () => {},
       onSheet: () => {},
       onHuntEntry: () => {},
@@ -214,6 +217,26 @@ describe('OwnConnections', () => {
     expect(first?.readyState).toBe(3);
     expect(statuses.some((status) => status.state === 'closed')).toBe(false);
     expect(connections.statuses).toHaveLength(1);
+  });
+
+  it('marks a favourite hunt with one message, only once the game said the list', async () => {
+    await connections.connect('slot-1', 'Sekional');
+    FakeSocket.last?.enterGame();
+    const marks = () => FakeSocket.last?.sent.filter(({ type }) => type === 'set-hunt-favorites');
+
+    connections.setHuntFavorite('slot-1', 'rat-hunt', true);
+    expect(marks()).toEqual([]);
+
+    FakeSocket.last?.receive({ type: 'hunt-favorites', huntIds: ['demon-hunt'] });
+    connections.setHuntFavorite('slot-1', 'rat-hunt', true);
+    connections.setHuntFavorite('slot-1', 'rat-hunt', true);
+    expect(marks()).toEqual([{ type: 'set-hunt-favorites', huntIds: ['demon-hunt', 'rat-hunt'] }]);
+    expect(connections.huntFavoritesOf('slot-1')).toEqual(['demon-hunt', 'rat-hunt']);
+    expect(favorites).toEqual(['slot-1 demon-hunt', 'slot-1 demon-hunt,rat-hunt']);
+
+    FakeSocket.last?.closeWith(4000);
+    expect(connections.huntFavoritesOf('slot-1')).toBeNull();
+    expect(favorites.at(-1)).toBe('slot-1 undefined');
   });
 
   it('passes the hunt catalog on, and keeps it for a screen opened later', async () => {

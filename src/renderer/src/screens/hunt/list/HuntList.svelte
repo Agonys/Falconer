@@ -1,10 +1,13 @@
 <script lang="ts">
+  import { huntFavorites } from '@renderer/stores/huntFavorites.svelte';
   import { huntPages } from '@renderer/stores/huntPages.svelte';
   import { huntSearches } from '@renderer/stores/huntSearches.svelte';
+  import { ownConnections } from '@renderer/stores/ownConnections.svelte';
   import type { Character } from '@renderer/types/character';
   import type { HuntSummary } from '@shared/views/HuntSummary';
   import { filterHunts } from './filterHunts';
   import HuntTile from './HuntTile.svelte';
+  import { pickFavouriteHunts } from './pickFavouriteHunts';
 
   interface Props {
     character: Character;
@@ -15,6 +18,9 @@
   let { character, slotId, hunts }: Props = $props();
 
   const matches = $derived(filterHunts(hunts, huntSearches.get(character.id)));
+  const favoriteIds = $derived(huntFavorites.get(slotId));
+  const favourites = $derived(pickFavouriteHunts(matches, favoriteIds ?? []));
+  const isInGame = $derived(ownConnections.statuses[slotId]?.state === 'in-game');
 
   let scroller: Element | null = null;
 
@@ -32,16 +38,37 @@
   }
 </script>
 
-{#if matches.length > 0}
-  <ul
-    class="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3"
-    aria-label="Hunts"
-    use:restoreScroll
-  >
-    {#each matches as hunt (hunt.id)}
-      <HuntTile {hunt} onOpen={() => openHunt(hunt.id)} />
+{#snippet grid(label: string, listed: HuntSummary[])}
+  <ul class="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3" aria-label={label}>
+    {#each listed as hunt (hunt.id)}
+      {@const isFavorite = favoriteIds?.includes(hunt.id) ?? false}
+      <HuntTile
+        {hunt}
+        {isFavorite}
+        onOpen={() => openHunt(hunt.id)}
+        onToggleFavorite={favoriteIds && isInGame
+          ? () => huntFavorites.set(slotId, hunt.id, !isFavorite)
+          : null}
+      />
     {/each}
   </ul>
+{/snippet}
+
+{#if matches.length > 0}
+  <div class="flex flex-col gap-4" use:restoreScroll>
+    {#if favourites.length > 0}
+      <section class="flex flex-col gap-2">
+        <h4 class="text-xs font-bold text-ink-muted uppercase">Favourites</h4>
+        {@render grid('Favourite hunts', favourites)}
+      </section>
+      <section class="flex flex-col gap-2">
+        <h4 class="text-xs font-bold text-ink-muted uppercase">All hunts</h4>
+        {@render grid('Hunts', matches)}
+      </section>
+    {:else}
+      {@render grid('Hunts', matches)}
+    {/if}
+  </div>
 {:else}
   <p class="text-ink-muted" role="status">No hunts match.</p>
 {/if}

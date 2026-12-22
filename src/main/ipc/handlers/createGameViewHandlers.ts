@@ -7,7 +7,11 @@ import type { LootCodeEntry } from '@shared/lootCode/LootCodeEntry';
 import { MAX_LOOT_CODE_ENTRIES } from '@shared/lootCode/lootCodeFormat';
 import type { DispatchDestination, SellRules } from '@shared/views/DispatchLoot';
 import { isAccountChestRequest } from './isAccountChestRequest';
-import { isHuntActionRequest, isHuntAnswerRequest } from './isHuntEntryRequest';
+import {
+  isHuntActionRequest,
+  isHuntAnswerRequest,
+  isHuntFavoriteRequest,
+} from './isHuntEntryRequest';
 import { isItemClickRequest } from './isItemClickRequest';
 
 interface GameViewHandlers {
@@ -16,6 +20,8 @@ interface GameViewHandlers {
   'game-views:reload': InvokeHandler<'game-views:reload'>;
   'game-views:map': InvokeHandler<'game-views:map'>;
   'game-views:hunts': InvokeHandler<'game-views:hunts'>;
+  'game-views:hunt-favorites-view': InvokeHandler<'game-views:hunt-favorites-view'>;
+  'game-views:set-hunt-favorite': InvokeHandler<'game-views:set-hunt-favorite'>;
   'game-views:cyclopedia': InvokeHandler<'game-views:cyclopedia'>;
   'game-views:character-sheet-view': InvokeHandler<'game-views:character-sheet-view'>;
   'game-views:hunt-entry-view': InvokeHandler<'game-views:hunt-entry-view'>;
@@ -216,6 +222,18 @@ export function createGameViewHandlers(
     'game-views:hunts': {
       isValidRequest: isSlotRequest,
       handle: ({ slotId }) => ownConnections.huntsOf(slotId),
+    },
+    'game-views:hunt-favorites-view': {
+      isValidRequest: isSlotRequest,
+      handle: ({ slotId }) => ownConnections.huntFavoritesOf(slotId),
+    },
+    'game-views:set-hunt-favorite': {
+      isValidRequest: isHuntFavoriteRequest,
+      handle: ({ slotId, huntId, isFavorite }) => {
+        ownConnections.setHuntFavorite(slotId, huntId, isFavorite);
+
+        return undefined;
+      },
     },
     'game-views:cyclopedia': {
       isValidRequest: isSlotRequest,

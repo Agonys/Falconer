@@ -335,6 +335,15 @@ rest, then the player's records
 (`bests.solo`, and `bests.party` when there is one: XP/h and gp/h, a loss in red). Clicking a
 tile opens that hunt's details.
 
+Each tile has a star that marks the hunt as a favourite of the character, or unmarks it. The
+favourites are the game's own (`hunt-favorites`, sent by the server, kept per character), so they
+match regular mode. One click sends one `set-hunt-favorites` with the whole new list; the game may
+not answer it, so main takes the choice as made (`createHuntFavoritesMessage`). The star can't be
+clicked until the game said the list (a list built without it would replace the favourites), nor
+outside the game. With favourites, the list starts with a **Favourites** section and goes on with
+**All hunts**, where each favourite stays in its place, its star filled. The search applies to
+both; with no favourite matching, the section is gone (`pickFavouriteHunts`). Analysis has no stars.
+
 Above it, while the character is in a hunt, a bar names it (`CurrentHunt`) and opens its details,
 where "Leave hunt" is.
 

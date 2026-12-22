@@ -311,6 +311,8 @@ export interface SessionState {
   huntNames: Record<string, string>;
   /** The hunt catalog, in the game's order; null until it came. */
   hunts: HuntSummary[] | null;
+  /** The character's favourite hunts (`hunt-favorites`), by id; null until they came. */
+  huntFavorites: string[] | null;
   /** The hunt about to start, and what the player is asked about it. */
   huntEntry: HuntEntry;
   /** null until it came. */
@@ -541,6 +543,7 @@ export function createSessionState(): SessionState {
     boss: null,
     huntNames: {},
     hunts: null,
+    huntFavorites: null,
     huntEntry: createHuntEntry(),
     cyclopedia: null,
     huntReturn: null,

@@ -193,6 +193,7 @@ export function createPageLayers(
     onMapTerrain: (slotId, terrain) => send('game-views:map-terrain', { slotId, terrain }),
     onMapCreatures: (slotId, creatures) => send('game-views:map-creatures', { slotId, creatures }),
     onHunts: (slotId, hunts) => send('game-views:hunt-list', { slotId, hunts }),
+    onHuntFavorites: (slotId, huntIds) => send('game-views:hunt-favorites', { slotId, huntIds }),
     onPrey: (slotId, view) => send('game-views:prey', { slotId, view }),
     onSheet: (slotId, sheet) => send('game-views:character-sheet', { slotId, sheet }),
     onHuntEntry: (slotId, view) => send('game-views:hunt-entry', { slotId, view }),

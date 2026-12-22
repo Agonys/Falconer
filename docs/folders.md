@@ -60,7 +60,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   `listenToGamePages` for the game pages' one message.
 - `game/`: reading the game. `PageTap` (regular mode: the page's socket through the DevTools
   protocol), `OwnConnections` (minimal mode: one socket per slot), `CharacterReporter`,
-  `followCharacter`, `toInGameCharacter`, `toCharacterSheet`, `toHuntEntryView`, `createHuntActionMessage`, `toSheetExpeditions`, `ExpeditionFamiliesCatalog`, `createSiteAccess` (the site's API through a slot's
+  `followCharacter`, `toInGameCharacter`, `toCharacterSheet`, `toHuntEntryView`, `createHuntActionMessage`, `createHuntFavoritesMessage`, `toSheetExpeditions`, `ExpeditionFamiliesCatalog`, `createSiteAccess` (the site's API through a slot's
   page), `askSiteWithoutPage` (the same once that page is closed), `NeedsSiteError` (the site wants its own page), `ticketAnswers` (reads a ticket refusal), `toHandoverScript` (sends a page into the game with our ticket),
   `readCharacterNames` / `readLastPlayedName` (the site's character list), `MessageRecorder`, `runPageTweaks`.
 - `views/`: the native views over the window's page, built by `createPageLayers`: `GameViews`
@@ -114,7 +114,7 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
   `ExitDialog`.
 - `updateWindow/`: the update window.
 - `stores/`: `$state` stores (`workspace`, `arrangement`, `settings`, `gameViewAreas`,
-  `overlayLayer`, `ownConnections`, `huntLists`, `huntEntries`, `huntSearches`, `huntPages`, `huntAnalyses`, `cyclopedia`, `preyViews`, `characterSheets`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`).
+  `overlayLayer`, `ownConnections`, `huntLists`, `huntFavorites`, `huntEntries`, `huntSearches`, `huntPages`, `huntAnalyses`, `cyclopedia`, `preyViews`, `characterSheets`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`).
 - `components/` (no app state), `definitions/` (`layouts`, `views`), `types/`, `game/`
   (vocations, health colours), `library/` (icon URLs, item names), `utils/` (`Logger`,
   `SwitchTiming`, `playSound`, `formatCompactNumber`), `assets/`.

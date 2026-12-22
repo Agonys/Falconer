@@ -38,3 +38,13 @@ export function isHuntAnswerRequest(
 
   return typeof slotId === 'string' && typeof answer === 'string' && Object.hasOwn(ANSWERS, answer);
 }
+
+export function isHuntFavoriteRequest(
+  request: unknown,
+): request is { slotId: string; huntId: string; isFavorite: boolean } {
+  const { slotId, huntId, isFavorite } = toRecord(request);
+
+  return (
+    typeof slotId === 'string' && typeof huntId === 'string' && typeof isFavorite === 'boolean'
+  );
+}

@@ -85,6 +85,15 @@ export interface InvokeChannels {
   'game-views:cyclopedia': { request: { slotId: string }; response: CyclopediaAnswer };
   'game-views:hunts': { request: { slotId: string }; response: HuntSummary[] | null };
 
+  /** The slot's favourite hunts, for a Hunt screen that opens; null before they came. */
+  'game-views:hunt-favorites-view': { request: { slotId: string }; response: string[] | null };
+
+  /** At most one `set-hunt-favorites`: only on the player's click on a hunt's star. */
+  'game-views:set-hunt-favorite': {
+    request: { slotId: string; huntId: string; isFavorite: boolean };
+    response: undefined;
+  };
+
   /** What our socket in the slot was told, for a Character screen that opens. */
   'game-views:character-sheet-view': {
     request: { slotId: string };

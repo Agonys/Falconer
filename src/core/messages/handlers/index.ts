@@ -25,6 +25,7 @@ import {
   partyInvited,
   partyJoined,
 } from './huntEntry';
+import { huntFavorites } from './huntFavorites';
 import {
   creatureHit,
   creatureRestore,
@@ -79,6 +80,7 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   accountChestUpdate,
   ammoRules,
   huntCatalog,
+  huntFavorites,
   cyclopediaCatalog,
   systemMessage,
   huntTeamInvited,

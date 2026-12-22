@@ -38,6 +38,7 @@ export interface EventChannels {
   /** The hunt catalog our own socket for this slot was told. */
   'game-views:cyclopedia': { cyclopedia: Cyclopedia };
   'game-views:hunt-list': { slotId: string; hunts: HuntSummary[] };
+  'game-views:hunt-favorites': { slotId: string; huntIds: string[] | null };
 
   /** The hunt about to start for this slot's character; null once its socket closed. */
   'game-views:hunt-entry': { slotId: string; view: HuntEntryView | null };

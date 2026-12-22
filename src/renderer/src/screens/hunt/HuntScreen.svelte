@@ -2,6 +2,7 @@
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
   import { huntAnalyses } from '@renderer/stores/huntAnalyses.svelte';
   import { huntEntries } from '@renderer/stores/huntEntries.svelte';
+  import { huntFavorites } from '@renderer/stores/huntFavorites.svelte';
   import { huntLists } from '@renderer/stores/huntLists.svelte';
   import { huntPages } from '@renderer/stores/huntPages.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
@@ -29,6 +30,7 @@
   // The server sends the list by itself after `authenticate`: nothing is asked of the game.
   $effect(() => {
     if (slotId && !huntLists.get(slotId)) huntLists.load(slotId);
+    if (slotId && !huntFavorites.get(slotId)) huntFavorites.load(slotId);
   });
 </script>
 
