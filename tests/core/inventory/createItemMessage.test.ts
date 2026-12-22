@@ -73,6 +73,25 @@ describe('createItemMessage', () => {
     expect(click(backpack(1), 3, { type: 'equip' })).toBeNull();
   });
 
+  it('moves a part only of what the game says lies in stacks', () => {
+    const part = { type: 'move', to: satchel(1), toUid: null, count: 5 } as const;
+    const started = startSession();
+    const put = (item: object) =>
+      started.send({
+        type: 'inventory-delta',
+        slotCount: 5,
+        satchelCount: 2,
+        changes: [{ container: 'backpack', index: 0, item }],
+      });
+
+    put({ uid: 7, count: 20, ...PRODUCT });
+    expect(click(backpack(0), 7, { ...part, stackCount: 20 }, started)).toBeNull();
+    put({ uid: 7, count: 20, ...PRODUCT, cumulative: true });
+    expect(click(backpack(0), 7, { ...part, stackCount: 20 }, started)).toMatchObject({ count: 5 });
+    put({ uid: 8, count: 28, itemId: 3048, name: 'might ring', slot: 'ring', piles: true });
+    expect(click(backpack(0), 8, { ...part, stackCount: 28 }, started)).toMatchObject({ count: 5 });
+  });
+
   it('locks one item, but nothing bound or in the satchel', () => {
     const lock: ItemAction = { type: 'lock-sell', isLocked: true };
 

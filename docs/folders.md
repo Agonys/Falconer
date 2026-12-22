@@ -37,7 +37,8 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `connection/`: `OwnSocket` (minimal mode's socket), `TwitchWatching`.
 - `map/`: `WorldMap`, `readFloorChanges` (minimal mode's Map screen).
 - `dispatch/`: `DispatchState`, `dispatchMessages` (minimal mode's "Dispatch loot").
-- `inventory/`: `ItemClick`, `createItemMessage` (what a click in an item's menu sends).
+- `inventory/`: `ItemClick`, `createItemMessage` (what a click in an item's menu sends),
+  `createMoveMessage` (what a drop sends), `findItem`.
 - `prey/`: `readPrey` (`prey-state`), `rebasePrey`, `isHunting` (minimal mode's Prey screen).
 - `hunt/`: `HuntEntry` (a hunt about to start), `answerHuntEntry`, `huntRefusals`.
 - `guild/`: `readExpeditionFamilies` (which monsters each expedition counts, from the site's
@@ -104,7 +105,7 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
 - `shell/`: `topBar/` (tiles, update badge, layout picker), `rail/` (rail, party panel), `panes/`,
   `notices/` (minimal mode's cards at the top right)
   ([layout.md](layout.md)).
-- `screens/`: what a pane shows (`character/` with its windows and an item's menu in `itemMenu/`, Hunt in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,
+- `screens/`: what a pane shows (`character/` with its windows, an item's menu in `itemMenu/` and dragging in `itemDrag/`, Hunt in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,
   `analysis/`, `detail/` and `loot/`, `map/`, `prey/`, `insight/` with `overview/` (party panel, cards, their models), placeholders, the loading panel in `loading/`).
 - `overlay/`: `Overlay.svelte`, `SettingsDialog` and `settings/` pages, `ArrangeCovers`,
   `ExitDialog`.

@@ -11,10 +11,21 @@ export interface ItemTarget {
 
 export type LootDestination = 'backpack' | 'satchel';
 
-/** One click in an item's menu. */
+/** An item dropped on another place. What it says of both places is as the player saw them. */
+export interface ItemMove {
+  to: ItemPlace;
+  /** What lies there; null: nothing. */
+  toUid: number | null;
+  /** How many go, of `stackCount`. */
+  count: number;
+  stackCount: number;
+}
+
+/** One click in an item's menu, or one drop. */
 export type ItemAction =
   /** Puts it on; a worn one comes off. */
   | { type: 'equip' }
+  | ({ type: 'move' } & ItemMove)
   | { type: 'lock-sell'; isLocked: boolean }
   | { type: 'loot-destination'; destination: LootDestination }
   | { type: 'analyzer-value'; mode: 'npc' | 'auction' }

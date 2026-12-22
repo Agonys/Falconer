@@ -58,8 +58,10 @@ export interface CarriedItem {
   isSellLocked?: true;
   isBound?: true;
   isImbued?: true;
-  /** It has an equipment slot. */
-  isEquippable?: true;
+  /** Where it is worn (`armor`); absent: it can't be. */
+  slot?: string;
+  /** Several lie in one place: some of them can be moved, the rest stay. */
+  isStackable?: true;
 }
 
 /** What the player carries, item by item (`player-inventory`, `inventory-delta`). */

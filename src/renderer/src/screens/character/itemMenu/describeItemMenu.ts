@@ -49,7 +49,7 @@ export function describeItemMenu(
   const isWorn = place.container === 'equipment';
 
   return {
-    equipLabel: isWorn ? 'De-equip' : item.isEquippable ? 'Equip' : null,
+    equipLabel: isWorn ? 'De-equip' : item.slot ? 'Equip' : null,
     canLock: place.container !== 'satchel' && !item.isBound,
     isCoin: COIN_ITEM_IDS.has(item.kindId),
     wholeKind: findWholeKind(inventory, item, place),

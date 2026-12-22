@@ -18,11 +18,17 @@ function isPlace(value: unknown): boolean {
   return (container === 'backpack' || container === 'satchel') && isWhole(index);
 }
 
+function isMove({ to, toUid, count, stackCount }: Record<string, unknown>): boolean {
+  return isPlace(to) && (toUid === null || isWhole(toUid)) && isWhole(count) && isWhole(stackCount);
+}
+
 function isAction(value: unknown): boolean {
   const action = toRecord(value);
   switch (action.type) {
     case 'equip':
       return true;
+    case 'move':
+      return isMove(action);
     case 'lock-sell':
       return typeof action.isLocked === 'boolean';
     case 'loot-destination':

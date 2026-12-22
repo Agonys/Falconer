@@ -35,8 +35,10 @@ export interface SheetItem {
   isSellLocked?: true;
   isBound?: true;
   isImbued?: true;
-  /** It has an equipment slot. */
-  isEquippable?: true;
+  /** Where it is worn (`armor`); absent: it can't be. */
+  slot?: string;
+  /** Several lie in one place: some of them can be moved, the rest stay. */
+  isStackable?: true;
   /** What the game's tooltip calls it; absent: neither. */
   material?: 'imbuement' | 'creature';
   /** The NPCs' and the market's price of one; absent: not said. */

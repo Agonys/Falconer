@@ -10,10 +10,10 @@ import { describe, expect, it } from 'vitest';
 const item = (uid: number, kindId: number, extra: Partial<SheetItem> = {}) =>
   ({ uid, kindId, itemId: kindId, count: 1, ...extra }) as SheetItem;
 
-const RING = item(1, 3098, { itemId: 3100, isEquippable: true });
+const RING = item(1, 3098, { itemId: 3100, slot: 'ring' });
 const STACK = item(2, 5877, { count: 100 });
 const REST = item(3, 5877, { count: 20 });
-const HELMET = item(4, 9000, { isEquippable: true, isBound: true });
+const HELMET = item(4, 9000, { slot: 'helmet', isBound: true });
 const COINS = item(5, 3031, { count: 50 });
 const inventory = {
   equipment: { ring: RING, armor: null },

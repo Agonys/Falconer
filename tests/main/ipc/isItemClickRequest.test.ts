@@ -18,6 +18,17 @@ describe('isItemClickRequest', () => {
     expect(isValid({ type: 'destroy', isWholeKind: false, count: 1 })).toBe(true);
   });
 
+  it('takes a drop with both places and how many', () => {
+    const move = { type: 'move', to: target.place, toUid: null, count: 1, stackCount: 2 };
+
+    expect(isValid(move)).toBe(true);
+    expect(isValid({ ...move, to: { container: 'equipment', slot: 'ring' }, toUid: 4 })).toBe(true);
+    expect(isValid({ ...move, to: { container: 'depot', index: 0 } })).toBe(false);
+    expect(isValid({ ...move, toUid: undefined })).toBe(false);
+    expect(isValid({ ...move, count: 1.5 })).toBe(false);
+    expect(isValid({ ...move, stackCount: undefined })).toBe(false);
+  });
+
   it('refuses anything else', () => {
     expect(isValid({ type: 'open' })).toBe(false);
     expect(isValid({ type: 'analyzer-value', mode: 'custom' })).toBe(false);

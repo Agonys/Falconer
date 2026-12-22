@@ -1,19 +1,15 @@
 import type { GameMessage } from '@core/protocol/messageTypes';
 import type { CarriedItem, Inventory } from '@core/session/SessionState';
+import { createMoveMessage } from './createMoveMessage';
+import { findItem } from './findItem';
 import type { ItemAction, ItemPlace, ItemTarget } from './ItemClick';
-
-function findItem(inventory: Inventory, place: ItemPlace): CarriedItem | null {
-  if (place.container === 'equipment') return inventory.equipment[place.slot] ?? null;
-
-  return inventory[place.container][place.index] ?? null;
-}
 
 /** As the game: what has a slot is put on, what is worn comes off, with the same message. */
 function createEquipMessage(item: CarriedItem, place: ItemPlace): GameMessage | null {
   if (place.container === 'equipment') {
     return { type: 'equip-item', ref: { container: place.container, slot: place.slot } };
   }
-  if (!item.isEquippable) return null;
+  if (!item.slot) return null;
 
   return { type: 'equip-item', ref: { container: place.container, index: place.index } };
 }
@@ -43,7 +39,7 @@ function createDestroyMessage(
 }
 
 /**
- * The message a click in an item's menu sends, as the game's own menu does; null when the item
+ * The message a click in an item's menu or a drop sends, as the game's own menu does; null when the item
  * isn't at its place any more, or the game wouldn't offer that there.
  */
 export function createItemMessage(
@@ -75,6 +71,8 @@ export function createItemMessage(
         mode: action.mode,
         value: action.value,
       };
+    case 'move':
+      return createMoveMessage(inventory, item, place, action);
     case 'destroy':
       return createDestroyMessage(inventory, item, target, action);
   }

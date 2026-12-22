@@ -94,7 +94,8 @@ entering minimal mode. Buttons at the top open and close six windows (panels on 
 component each, listed in `characterWindows.ts`): Character overview, Prey, Equipment,
 Expeditions (guild only), Imbuements and Bestiary. All are open at first; what's closed is kept per
 character in memory only (`stores/characterWindows`). Display only: it sends a game message only on a
-click: the Bestiary's `cyclopedia-request`, `twitch-open`, `twitch-broadcast`, "Dispatch loot" and an item's menu (below).
+click: the Bestiary's `cyclopedia-request`, `twitch-open`, `twitch-broadcast`, "Dispatch loot", an item's menu
+and an item dropped (below).
 
 The button in Equipment's title bar puts the satchel and backpack beside the equipment instead of
 under it (`isEquipmentSideBySide` in `workspace.json`, one for all characters); beside it the bags
@@ -212,6 +213,30 @@ or satchel. What each entry sends and when it shows are read from the game's own
   `kindId`.
 - **Left out:** "Imbue" and "View on auction" (they open the shrine and the market, which minimal
   mode doesn't have), "Open" and "Use" (`open-item`, on a few items; what they give is shown in a window of the game's).
+
+**Dragging an item** (`itemDrag/`): within a bag, between the bags, and to and from the equipment.
+One drop, or one Ok, sends at most one `move-item { from, to, count? }`, as the game's page does.
+
+- A stack (`cumulative` or `piles`, more than 1) dropped on a bag asks how many go
+  (`MoveAmount.svelte`, instead of the game's "Move all / Move x…"): nothing is sent until Ok (or
+  Enter). It starts at all of it. Ctrl held on letting go moves the whole stack without asking.
+- All of it goes without a `count`, a part with one, as the game's page sends them.
+- Equipping never asks, as in the game: the server takes what fits on (one ring of a pile).
+- What the server does (tried in the game, 2026-12-22): the same kind joins; a whole item on
+  another one changes places with it within a bag, and is put in before it, the rest moving on,
+  from another bag; a part of a stack is put in before it (tried within a bag). A bag grows as it
+  fills, so none was ever full. A worn item changes places with one that fits its slot.
+- The server answers nothing to an item on a slot that isn't its own (`slot`), a worn one on an
+  item that doesn't fit in its stead, or one on its own place. We send nothing then, and the cell
+  under the pointer isn't outlined.
+- Main looks again before sending (`core/inventory/createMoveMessage`): same item, same count, and
+  the same item (or none) where it goes.
+- While the window asks, it follows the stack: the amount chosen stays (less only when there is
+  less, `countChosen.ts`), all of it stays all of it. It closes when the item isn't at its place
+  any more. Something that came to the place it goes to meanwhile is joined, exchanged or moved on as
+  above.
+- By pointer events, not the browser's drag and drop: during that one the system holds the
+  keyboard, and Ctrl may not be told on Wayland. Escape or a right click lets go of the item.
 
 **Imbuements** (`ImbuementsWindow.svelte`): one row per worn item with imbuement slots (its cell,
 with the item's tooltip) and, beside it, its slots: an applied imbuement as a badge with the game's

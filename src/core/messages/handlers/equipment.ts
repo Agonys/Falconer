@@ -65,7 +65,9 @@ function readCarried(item: unknown, isWorn: boolean): CarriedItem | null {
   if (item.bound === true) carried.isBound = true;
   // As the game: the field being there at all, whatever is in it.
   if (item.imbuements) carried.isImbued = true;
-  if (isString(item.slot)) carried.isEquippable = true;
+  if (isString(item.slot)) carried.slot = item.slot;
+  // As the game: the one is said of goods and ammo, the other of unused rings and amulets.
+  if (item.cumulative === true || item.piles === true) carried.isStackable = true;
 
   return carried;
 }

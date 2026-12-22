@@ -261,8 +261,8 @@ export class OwnConnections {
   }
 
   /**
-   * The player's click in an item's menu: at most one message, none when the item isn't there any
-   * more. The server answers with what changed: nothing to keep here.
+   * The player's click in an item's menu, or a drop: at most one message, none when the item isn't
+   * there any more. The server answers with what changed: nothing to keep here.
    */
   clickItem(slotId: string, target: ItemTarget, action: ItemAction): void {
     const inventory = this.connections.get(slotId)?.session?.snapshot.inventory;
