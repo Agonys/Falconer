@@ -57,7 +57,7 @@ class GameViewAreas {
    * list), then the game it goes on to. A character in minimal mode has none from when our socket
    * has it in the game: the page is closed, freeing its memory. It opens again on the character
    * list as soon as it's needed: Reconnect got no ticket without it, or the character switched
-   * back to regular (it is sent into the game, `OwnConnections.handBack`). Only those with an area
+   * back to regular (the player clicks Play there). Only those with an area
    * on screen show it. Settings and the Alt covers are drawn over them by the overlay view. Run
    * from an effect: it reads everything that moves an area.
    */

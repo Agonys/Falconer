@@ -63,7 +63,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   protocol), `OwnConnections` (minimal mode: one socket per slot), `CharacterReporter`,
   `followCharacter`, `LootFeed`, `LootSetups`, `toLootSetup` (the loot choices, both sources),
   `toInGameCharacter`, `toCharacterSheet`, `toHuntEntryView`, `createHuntActionMessage`, `createHuntFavoritesMessage`, `toSheetExpeditions`, `ExpeditionFamiliesCatalog`, `createSiteAccess` (the site's API through a slot's
-  page), `askSiteWithoutPage` (the same once that page is closed), `NeedsSiteError` (the site wants its own page), `ticketAnswers` (reads a ticket refusal), `toHandoverScript` (sends a page into the game with our ticket),
+  page), `askSiteWithoutPage` (the same once that page is closed), `NeedsSiteError` (the site wants its own page), `ticketAnswers` (reads a ticket refusal),
   `readCharacterNames` / `readLastPlayedName` (the site's character list), `MessageRecorder`, `runPageTweaks`.
 - `drops/`: `DropHistoryKeeper` (every character's loot), `DropFiles` (`drop-history.json` and
   `item-catalog.json`), `DropData`, `convertLegacyDropHistory`, `parseDropCounts`,

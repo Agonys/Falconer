@@ -5,15 +5,12 @@ import type { WebContents } from 'electron';
 import { askSiteWithoutPage } from './askSiteWithoutPage';
 import { NeedsSiteError } from './NeedsSiteError';
 import type { ListedCharacter } from './readCharacterNames';
-import { toHandoverScript } from './toHandoverScript';
 
 const SITE_URL = 'https://huntera.com.br';
 const FINGERPRINT_HEADER = 'x-device-fp';
 /** A page opened again (minimal mode closes it) loads and calls the API within a few seconds. */
 const READY_TIMEOUT_MS = 20_000;
 const READY_CHECK_MS = 250;
-/** How long the page has to open its game socket after being sent to `/game`. */
-const ENTER_TIMEOUT_MS = 20_000;
 
 function isGameUrl(url: string): boolean {
   try {
@@ -74,11 +71,6 @@ export interface SiteAccess {
    * in the world.
    */
   leaveGame(): Promise<void>;
-  /**
-   * Sends the page into the game with a ticket asked for here (`toHandoverScript`), so it enters
-   * without a click in it. Waits up to 20 s for its game socket; false when none opened.
-   */
-  enterGame(admission: unknown): Promise<boolean>;
 }
 
 /**
@@ -177,19 +169,6 @@ export function createSiteAccess(
       Logger.info(`${name}: the page was entering the game, loading the character list instead`);
       // Aborted by the site's own redirect, or unloaded early: either way the game page is gone.
       await page.loadURL(`${SITE_URL}/characters`).catch(() => undefined);
-    },
-    enterGame: async (admission) => {
-      if (page.isDestroyed()) throw new Error('the page was closed');
-
-      const isSent = await page.executeJavaScript(toHandoverScript(admission));
-      if (!isSent) return false;
-
-      const deadline = Date.now() + ENTER_TIMEOUT_MS;
-      while (!isPageInGame() && !page.isDestroyed() && Date.now() < deadline) {
-        await new Promise((resolve) => setTimeout(resolve, READY_CHECK_MS));
-      }
-
-      return isPageInGame();
     },
   };
 }

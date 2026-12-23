@@ -33,16 +33,15 @@ check (Turnstile) or a missing fingerprint shows the site's page instead of fail
 
 ## Switching back, and the page
 
-Switching back to regular sends the page into the game with a ticket of its own, in the same click
-([sessions-and-modes.md](sessions-and-modes.md), "Switching a character that is in the game").
-Our socket stays until the page is in: that takeover (4000–4002) is expected and logged as such,
-and switching to minimal again before it keeps the same socket.
+Switching back to regular keeps our socket until the player enters again in the page: that
+takeover (4000–4002) is expected and logged as such, and switching to minimal again before it
+keeps the same socket.
 
 Once our socket has the character in the game, the slot's page is closed entirely (the window
 stops listing it, `gameViewAreas`), freeing all its memory, and it stays closed after the socket
 closes. Main says when it's needed (`needsPage` in the connection's status), and it opens again on
 the character list: Reconnect got no ticket without it, or the character switched back to regular
-(it is sent into the game, or the player clicks Play there). Decided with the user
+(the player clicks Play there). Decided with the user
 (2026-12-15): always, no "Keep warm" setting.
 
 ## A window that loads again

@@ -101,8 +101,6 @@ interface Connection {
    * then is what we asked for.
    */
   isHandedBack: boolean;
-  /** Bumped by every switch back: an older one still entering the page stops there. */
-  handBacks: number;
   socket: OwnSocket | null;
   /** While the socket is open: where everything is, for the Map screen. */
   map: WorldMap | null;
@@ -203,9 +201,8 @@ function createNodeSocket(url: string, userAgent: string): GameSocket {
  * Minimal mode's sockets, one per slot. Switching a character to minimal asks the site for a
  * ticket from that slot's page (as Play does), then keeps `OwnSocket` in the game:
  * `authenticate`, pings. The slot's game page is taken over, as by any newer login; the
- * character keeps playing. Switching back hands the character to the page, sent into the game
- * with a ticket of its own: our socket stays until the page enters, and that takeover is
- * expected.
+ * character keeps playing. Switching back hands the character to the page: our socket stays
+ * until the page enters again (the player's click there), and that takeover is expected.
  * See docs/sessions-and-modes.md.
  */
 export class OwnConnections {
@@ -558,7 +555,6 @@ export class OwnConnections {
         since: Date.now(),
       },
       isHandedBack: false,
-      handBacks: 0,
       socket: null,
       map: null,
       hunts: null,
@@ -667,7 +663,7 @@ export class OwnConnections {
         createSocket: (socketUrl) => createNodeSocket(socketUrl, userAgent),
         onStatus: (state) => {
           if (state === 'closed') return;
-          // Back in regular mode meanwhile: the page is needed, to enter again.
+          // Back in regular mode meanwhile: the player enters again in the page.
           if (state === 'in-game') connection.status.needsPage = connection.isHandedBack;
           this.setState(connection, state);
           Logger.info(`${name}: ${state}`);
@@ -788,9 +784,9 @@ export class OwnConnections {
   }
 
   /**
-   * Back to regular mode: with our socket in the game, the slot's page is sent in with a ticket
-   * of its own (`enterInPage`); else, or if that fails, the player enters there. Until the page
-   * is in, our socket stays, so the character is never left without one.
+   * Back to regular mode: the slot's page takes the character back when the player enters
+   * there. Until then our socket stays, so the character is never left without one; a
+   * connection still on its way is cancelled.
    */
   handBack(slotId: string): void {
     const connection = this.connections.get(slotId);
@@ -810,53 +806,9 @@ export class OwnConnections {
       Logger.info(
         `own ${connection.status.characterName}: back to regular mode, kept until the game page enters again`,
       );
-      // Only a character we hold: one played elsewhere isn't taken from there by a mode switch.
-      connection.handBacks += 1;
-      if (connection.status.state === 'in-game') void this.enterInPage(connection);
       return;
     }
     this.disconnect(slotId, 'cancelled');
-  }
-
-  /**
-   * The rest of the switch's one click: the page, open again, asks for a ticket and is sent into
-   * the game with it, and sends its own `authenticate`. Asked once, never again: on any failure
-   * the page stays where it is, for the player to click Play.
-   */
-  private async enterInPage(connection: Connection): Promise<void> {
-    const { slotId, characterName } = connection.status;
-    const { handBacks } = connection;
-    const name = `own ${characterName}`;
-    // Not after a switch to minimal again, a newer switch back, or losing the character.
-    const isWanted = (): boolean =>
-      this.connections.get(slotId) === connection &&
-      connection.isHandedBack &&
-      connection.handBacks === handBacks &&
-      connection.status.state === 'in-game';
-    const giveUp = (why: string): void =>
-      Logger.warn(`${name}: the page was not sent into the game (${why}), click Play there`);
-
-    try {
-      const site = await this.waitForSite(slotId);
-      if (!isWanted()) return;
-      if (!site) return giveUp(`${slotId} has no page open`);
-      if (site.isEnteringGame()) return giveUp('it is already entering');
-
-      this.lastSites.set(slotId, site);
-      const characterId = await this.findCharacterId(site, site.callApi, characterName);
-      if (!isWanted()) return;
-      const answer = await site.callApi('POST', '/api/game-tickets', { characterId });
-      if (!isWanted()) return;
-      if (!hasTicket(answer)) return giveUp(`no ticket: ${describeAnswer(answer)}`);
-
-      Logger.info(`${name}: ticket from ${slotId}, sending its page into the game`);
-      const isIn = await site.enterGame(answer.body);
-      if (isIn) Logger.info(`${name}: the page of ${slotId} is in the game`);
-      else if (connection.isHandedBack && connection.handBacks === handBacks)
-        giveUp('it is not in the game after 20 s');
-    } catch (error) {
-      giveUp(error instanceof Error ? error.message : String(error));
-    }
   }
 
   /** Closes our socket. Not a logout: the character stays in the world. */

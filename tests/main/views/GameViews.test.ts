@@ -58,7 +58,6 @@ function createGameViews({ isLoading = false } = {}) {
           knownCharacters: () => [],
           rememberCharacters: vi.fn(),
           leaveGame: vi.fn(),
-          enterGame: vi.fn(async () => true),
         },
         applySettings: vi.fn(),
         applyWindowSpots: vi.fn(),
