@@ -1,3 +1,4 @@
+import { createBossDefaultMessage } from '@core/bosstiary/createBossDefaultMessage';
 import { BossLeaving } from '@core/connection/BossLeaving';
 import { type GameSocket, OwnSocket } from '@core/connection/OwnSocket';
 import { TwitchWatching } from '@core/connection/TwitchWatching';
@@ -317,6 +318,18 @@ export class OwnConnections {
   /** The outfit and inventory our socket in the slot was told; null without it. */
   sheetOf(slotId: string): CharacterSheet | null {
     return this.connections.get(slotId)?.sheet ?? null;
+  }
+
+  /** The player's click on "Bosstiary": one `bosstiary-request`. */
+  openBosstiary(slotId: string): void {
+    this.sendClick(slotId, { type: 'bosstiary-request' });
+  }
+
+  /** The player's choice in a boss's "Default": one `bosstiary-pattern`; the server answers it. */
+  setBossDefault(slotId: string, bossId: string, stars: number): void {
+    const bosstiary = this.connections.get(slotId)?.session?.snapshot.bosstiary ?? null;
+    const message = createBossDefaultMessage(bosstiary, bossId, stars);
+    if (message) this.sendClick(slotId, message);
   }
 
   /** The player's click on "Select": one `prey-pick`, from the slot's character in the game. */

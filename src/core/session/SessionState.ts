@@ -1,3 +1,4 @@
+import type { Bosstiary } from '@core/bosstiary/Bosstiary';
 import type { DepotState } from '@core/depot/DepotState';
 import { createDispatchState, type DispatchState } from '@core/dispatch/DispatchState';
 import type { GuildChatLine, GuildDetails, GuildLogEntry, GuildNotice } from '@core/guild/Guild';
@@ -393,6 +394,10 @@ export interface SessionState {
   /** Stages unlocked past each species' first, and the kills that complete a first stage. */
   bestiaryStages: Record<string, number>;
   bestiaryKillsRequired: number | null;
+  /** null until `bestiary-progress` came. */
+  bestiaryProgress: BestiaryProgress | null;
+  /** null until the player opened it. */
+  bosstiary: Bosstiary | null;
   /** How each monster species seen looks, by its bestiary species (`cobraScout`). */
   monsterLooks: Record<string, MonsterLook>;
   /** The character's guild (`guild-info`); null without one, or until said. */
@@ -493,6 +498,17 @@ export interface HuntRecord {
   balancePerHour: number;
 }
 
+/** How much of the bestiary is complete, and what it gives (`bestiary-progress`). */
+export interface BestiaryProgress {
+  /** Species with their first stage done, of `total`. */
+  completed: number;
+  total: number;
+  /** Whole percents over the usual. */
+  experiencePercent: number;
+  damagePercent: number;
+  bossLootPercent: number;
+}
+
 /** A monster's statistics, as the game's Cyclopedia has them (`cyclopedia-catalog`). */
 export interface MonsterStats {
   name: string;
@@ -502,6 +518,8 @@ export interface MonsterStats {
   experience: number;
   speed: number;
   attack: { min: number; max: number; intervalMs: number };
+  /** Percent of each damage it resists; negative: a weakness. */
+  elements: Record<string, number>;
   drops: MonsterDrop[];
   /** `Undead`. */
   bestiaryClass: string;
@@ -639,6 +657,8 @@ export function createSessionState(): SessionState {
     bestiary: null,
     bestiaryStages: {},
     bestiaryKillsRequired: null,
+    bestiaryProgress: null,
+    bosstiary: null,
     monsterLooks: {},
     guild: null,
     isGuildKnown: false,

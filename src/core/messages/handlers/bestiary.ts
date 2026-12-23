@@ -20,6 +20,17 @@ export const bestiaryProgress = defineHandler('bestiary-progress', (message, sta
     state.bestiaryStages = { ...state.bestiaryStages, ...Object.fromEntries(unlocked) };
   }
 
+  const { completed, total, bonusPercent, damagePercent, bossLootPercent } = message;
+  if (isFiniteNumber(completed) && isFiniteNumber(total)) {
+    state.bestiaryProgress = {
+      completed,
+      total,
+      experiencePercent: isFiniteNumber(bonusPercent) ? bonusPercent : 0,
+      damagePercent: isFiniteNumber(damagePercent) ? damagePercent : 0,
+      bossLootPercent: isFiniteNumber(bossLootPercent) ? bossLootPercent : 0,
+    };
+  }
+
   // The first lists every species killed so far: nothing to count yet.
   const previous = state.bestiary;
   state.bestiary = { ...previous };

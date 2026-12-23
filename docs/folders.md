@@ -44,6 +44,8 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   `createMoveMessage` (what a drop sends), `createDepotTransferMessage` ("Store" and "Withdraw"),
   `findItem`, `toMessagePlace`, `ItemContainers`.
 - `prey/`: `readPrey` (`prey-state`), `rebasePrey`, `isHunting` (minimal mode's Prey screen).
+- `bosstiary/`: `Bosstiary` (its bosses), `createBossDefaultMessage` (a boss's "Default" on the
+  Bestiary screen).
 - `social/`: `Social` (friends and ignored names), `SocialAction`, `createSocialMessage` (what a
   click on the Social screen sends), `isSocialRefusal`, `readReferralSummary` (the site's
   `/api/referrals` answer) (minimal mode's Social screen).
@@ -122,12 +124,12 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
   `notices/` (minimal mode's cards at the top right)
   ([layout.md](layout.md)).
 - `screens/`: what a pane shows (`character/` with its windows, `ItemBoard` (the cells items are dragged and right-clicked in), an item's menu in `itemMenu/`, dragging in `itemDrag/`, the depot window in `depot/` (with `AccountChest`, its second tab), the static layout in `StaticWindows` with the overview's `Static*` parts, Hunt in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,
-  `analysis/`, `detail/` and `loot/`, `map/`, `prey/`, `social/`, `guild/` with `members/`, `offerings/` and `manage/`, `insight/` with `overview/` (party panel, cards, their models), `drops/` and `lootPresets/`, placeholders, the loading panel in `loading/`).
+  `analysis/`, `detail/` and `loot/`, `map/`, `prey/`, `bestiary/` (with the Bosstiary), `social/`, `guild/` with `members/`, `offerings/` and `manage/`, `insight/` with `overview/` (party panel, cards, their models), `drops/` and `lootPresets/`, placeholders, the loading panel in `loading/`).
 - `overlay/`: `Overlay.svelte`, `SettingsDialog` and `settings/` pages, `ArrangeCovers`,
   `ExitDialog`.
 - `updateWindow/`: the update window.
 - `stores/`: `$state` stores (`workspace`, `arrangement`, `settings`, `gameViewAreas`,
-  `overlayLayer`, `ownConnections`, `huntLists`, `huntFavorites`, `huntEntries`, `huntSearches`, `huntPages`, `huntAnalyses`, `mapCameras`, `cyclopedia`, `preyViews`, `socialViews`, `guildViews`, `characterSheets`, `lootSetups`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`).
+  `overlayLayer`, `ownConnections`, `huntLists`, `huntFavorites`, `huntEntries`, `huntSearches`, `huntPages`, `huntAnalyses`, `mapCameras`, `cyclopedia`, `preyViews`, `bestiaryPages`, `socialViews`, `guildViews`, `characterSheets`, `lootSetups`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`).
 - `components/` (no app state; `LoadingSpinner`, the one spinner for anything loading; `ContextMenu`, a menu at the pointer), `definitions/` (`layouts`, `views`), `types/`, `game/`
   (vocations, health colours), `library/` (icon URLs, item names and descriptions), `utils/` (`Logger`,
   `SwitchTiming`, `playSound`, `formatCompactNumber`), `assets/`.

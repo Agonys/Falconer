@@ -241,6 +241,26 @@ describe('OwnConnections', () => {
     expect(favorites.at(-1)).toBe('slot-1 undefined');
   });
 
+  it('sends one message per Bosstiary click, and no default the boss can’t have', async () => {
+    await connections.connect('slot-1', 'Sekional');
+    FakeSocket.last?.enterGame();
+    const clicks = () => FakeSocket.last?.sent.filter(({ type }) => type.startsWith('bosstiary-'));
+
+    connections.setBossDefault('slot-1', 'jaul', 1);
+    expect(clicks()).toEqual([]);
+
+    connections.openBosstiary('slot-1');
+    const jaul = { id: 'jaul', name: 'Jaul', outfitId: 1, kills: 10, stars: 1, nextStarAt: 20 };
+    FakeSocket.last?.receive({ type: 'bosstiary', points: 1, killsTotal: 10, bosses: [jaul] });
+    connections.setBossDefault('slot-1', 'jaul', 2);
+    connections.setBossDefault('slot-1', 'jaul', 1);
+
+    expect(clicks()).toEqual([
+      { type: 'bosstiary-request' },
+      { type: 'bosstiary-pattern', bossId: 'jaul', stars: 1 },
+    ]);
+  });
+
   it('passes the hunt catalog on, and keeps it for a screen opened later', async () => {
     await connections.connect('slot-1', 'Sekional');
     expect(connections.huntsOf('slot-1')).toBeNull();

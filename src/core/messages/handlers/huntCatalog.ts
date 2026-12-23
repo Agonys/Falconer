@@ -1,4 +1,5 @@
 import { defineHandler } from '@core/messages/defineHandler';
+import { toElements } from '@core/messages/toElements';
 import { toLootRarity } from '@core/messages/toLootRarity';
 import { toOutfitColors } from '@core/messages/toOutfitColors';
 import type {
@@ -9,14 +10,6 @@ import type {
   HuntTier,
 } from '@core/session/SessionState';
 import { isFiniteNumber, isRecord, isString } from '@core/utils/validators';
-
-function toElements(value: unknown): Record<string, number> {
-  if (!isRecord(value)) return {};
-
-  return Object.fromEntries(
-    Object.entries(value).filter((entry): entry is [string, number] => isFiniteNumber(entry[1])),
-  );
-}
 
 function toMonster(value: unknown): HuntMonster | null {
   if (!isRecord(value)) return null;

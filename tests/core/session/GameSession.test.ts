@@ -233,6 +233,7 @@ describe('GameSession', () => {
       experience: 5,
       speed: 134,
       attack: { min: 0, max: 8, intervalMs: 2000 },
+      elements: { fire: -10, holy: 20 },
       bestiaryClass: 'Mammal',
       killsRequired: 250,
     };

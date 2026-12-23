@@ -1,4 +1,5 @@
 import { defineHandler } from '@core/messages/defineHandler';
+import { toElements } from '@core/messages/toElements';
 import { toItemStats } from '@core/messages/toItemStats';
 import { toLootRarity } from '@core/messages/toLootRarity';
 import { toOutfitColors } from '@core/messages/toOutfitColors';
@@ -36,6 +37,7 @@ function toStats(monster: Record<string, unknown>): MonsterStats | null {
     experience,
     speed,
     attack: { min, max, intervalMs },
+    elements: toElements(monster.elements),
     drops: toDrops(loot),
     bestiaryClass: isString(bestiaryClass) ? bestiaryClass : '',
     killsRequired,

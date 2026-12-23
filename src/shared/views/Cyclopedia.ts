@@ -10,6 +10,8 @@ export interface MonsterStats {
   experience: number;
   speed: number;
   attack: { min: number; max: number; intervalMs: number };
+  /** Percent of each damage it resists; negative: a weakness. */
+  elements: Record<string, number>;
   drops: MonsterDrop[];
   /** `Undead`. */
   bestiaryClass: string;

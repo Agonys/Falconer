@@ -2,6 +2,7 @@
 // each other.
 
 import type { AnalyzerChoice } from '@shared/lootColors/pickItemValue';
+import type { Bosstiary } from './Bosstiary';
 import type { ItemRequirement, ItemStats } from './Cyclopedia';
 import type { DispatchView } from './DispatchLoot';
 import type { GuildExpeditionsView } from './Expeditions';
@@ -104,6 +105,17 @@ export interface SheetAttributes {
   forgeDustCap: number;
 }
 
+/** How much of the bestiary is complete, and what it gives (`bestiary-progress`). */
+export interface BestiaryProgress {
+  /** Species with their first stage done, of `total`. */
+  completed: number;
+  total: number;
+  /** Whole percents over the usual. */
+  experiencePercent: number;
+  damagePercent: number;
+  bossLootPercent: number;
+}
+
 /** What the Character screen is told of a slot's character, beyond its tile's numbers. */
 export interface CharacterSheet {
   /** null until the player's own creature appeared. */
@@ -150,7 +162,11 @@ export interface CharacterSheet {
     kills: Record<string, number>;
     stages: Record<string, number>;
     killsRequired: number | null;
+    /** null until said. */
+    progress: BestiaryProgress | null;
   } | null;
+  /** null until the player opened the Bosstiary. */
+  bosstiary: Bosstiary | null;
   /** The monsters of the hunt the character is on; null anywhere else. */
   hunt: {
     name: string;

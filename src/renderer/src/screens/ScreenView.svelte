@@ -3,6 +3,7 @@
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
   import type { ViewDefinition } from '@renderer/types/view';
+  import BestiaryScreen from './bestiary/BestiaryScreen.svelte';
   import CharacterScreen from './character/CharacterScreen.svelte';
   import GuildScreen from './guild/GuildScreen.svelte';
   import HuntScreen from './hunt/HuntScreen.svelte';
@@ -23,7 +24,7 @@
   let { character, view }: Props = $props();
 
   /** The screens that show what our socket said of the character; the others don't wait. */
-  const DATA_VIEW_IDS = ['character', 'hunt', 'map', 'prey', 'guild', 'social'];
+  const DATA_VIEW_IDS = ['character', 'hunt', 'map', 'prey', 'guild', 'bestiary', 'social'];
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
   const isWaiting = $derived(
@@ -76,6 +77,8 @@
       {#key character.id}
         <GuildScreen {character} />
       {/key}
+    {:else if view.id === 'bestiary' && slotId}
+      <BestiaryScreen {character} {slotId} />
     {:else if view.id === 'social'}
       <!-- One per character: a search or a refusal doesn't carry over. -->
       {#key character.id}

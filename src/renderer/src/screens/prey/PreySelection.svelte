@@ -30,7 +30,9 @@
     slot.candidates.findIndex((monster) => monster.name === selectedName),
   );
   const selected = $derived(slot.candidates[selectedIndex] ?? null);
-  const huntNames = $derived(selected && hunts ? findMonsterHunts(hunts, selected.name) : []);
+  const huntNames = $derived(
+    selected && hunts ? findMonsterHunts(hunts, selected.name).map(({ name }) => name) : [],
+  );
   const boost = $derived(
     slot.bonus ? describePreyBonus(slot.bonus, selected?.name ?? null) : null,
   );

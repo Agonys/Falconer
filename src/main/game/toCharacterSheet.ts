@@ -109,10 +109,15 @@ function toSheetDispatch(state: SessionState): CharacterSheet['dispatch'] {
 }
 
 function toSheetBestiary(state: SessionState): CharacterSheet['bestiary'] {
-  const { bestiary, bestiaryStages, bestiaryKillsRequired } = state;
+  const { bestiary, bestiaryStages, bestiaryKillsRequired, bestiaryProgress } = state;
 
   return (
-    bestiary && { kills: bestiary, stages: bestiaryStages, killsRequired: bestiaryKillsRequired }
+    bestiary && {
+      kills: bestiary,
+      stages: bestiaryStages,
+      killsRequired: bestiaryKillsRequired,
+      progress: bestiaryProgress,
+    }
   );
 }
 
@@ -157,6 +162,7 @@ export function toCharacterSheet(
     twitchBonusIds: statusIds.filter((id) => id.startsWith('twitch-')).sort(),
     twitch: state.twitch,
     bestiary: toSheetBestiary(state),
+    bosstiary: state.bosstiary,
     hunt: toSheetHunt(state),
     expeditions: toSheetExpeditions(state, families),
   };

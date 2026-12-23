@@ -26,7 +26,7 @@ describe('prey hunts', () => {
   it('finds the hunts a monster is in', () => {
     const hunts = [hunt('Cave', 'Rat', 'Bat'), hunt('Sewer', 'Bat'), hunt('Peak', 'Manticore')];
 
-    expect(findMonsterHunts(hunts, 'Bat')).toEqual(['Cave', 'Sewer']);
+    expect(findMonsterHunts(hunts, 'Bat')).toEqual([hunts[0], hunts[1]]);
     expect(findMonsterHunts(hunts, 'Dragon')).toEqual([]);
   });
 

@@ -7,6 +7,7 @@
     INSIGHT_VIEWS,
     isViewAvailable,
   } from '@renderer/definitions/views';
+  import { bestiaryPages } from '@renderer/stores/bestiaryPages.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { ViewDefinition } from '@renderer/types/view';
   import PartyPanel from './PartyPanel.svelte';
@@ -23,6 +24,14 @@
     return focused.mode === 'regular'
       ? `${view.label}: switch ${focused.name} to minimal mode to use it here`
       : `${view.label}: only for characters on the game page`;
+  }
+
+  // The Bestiary's click also asks the game for its monsters, only while the app has none.
+  function openGameView(view: ViewDefinition): void {
+    if (!focused) return;
+
+    workspace.openView(focused.id, view.id);
+    if (view.id === 'bestiary') bestiaryPages.loadMonsters(workspace.focusedSlotId);
   }
 </script>
 
@@ -44,7 +53,7 @@
     {expanded}
     isActive={(view) => workspace.insightViewId === null && focused?.viewId === view.id}
     unavailableReason={gameViewUnavailableReason}
-    onOpen={(view) => focused && workspace.openView(focused.id, view.id)}
+    onOpen={openGameView}
   />
 
   <div class="flex-1"></div>

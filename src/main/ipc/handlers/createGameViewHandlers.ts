@@ -34,6 +34,8 @@ interface GameViewHandlers {
   'game-views:prey-view': InvokeHandler<'game-views:prey-view'>;
   'game-views:prey-pick': InvokeHandler<'game-views:prey-pick'>;
   'game-views:prey-reroll': InvokeHandler<'game-views:prey-reroll'>;
+  'game-views:bosstiary-open': InvokeHandler<'game-views:bosstiary-open'>;
+  'game-views:boss-default': InvokeHandler<'game-views:boss-default'>;
   'game-views:social-view': InvokeHandler<'game-views:social-view'>;
   'game-views:social-action': InvokeHandler<'game-views:social-action'>;
   'game-views:guild-view': InvokeHandler<'game-views:guild-view'>;
@@ -70,6 +72,14 @@ function isBroadcastRequest(request: unknown): request is { slotId: string; isOn
 
 function isSlotRequest(request: unknown): request is { slotId: string } {
   return typeof (Object(request) as { slotId?: unknown }).slotId === 'string';
+}
+
+function isBossDefaultRequest(
+  request: unknown,
+): request is { slotId: string; bossId: string; stars: number } {
+  const { bossId, stars } = Object(request) as { bossId?: unknown; stars?: unknown };
+
+  return isSlotRequest(request) && typeof bossId === 'string' && Number.isInteger(stars);
 }
 
 function isDepotSortRequest(request: unknown): request is { slotId: string; categories: string[] } {
@@ -296,6 +306,22 @@ export function createGameViewHandlers(
       isValidRequest: isPreySlotRequest,
       handle: ({ slotId, slot }) => {
         ownConnections.rerollPreyList(slotId, slot);
+
+        return undefined;
+      },
+    },
+    'game-views:bosstiary-open': {
+      isValidRequest: isSlotRequest,
+      handle: ({ slotId }) => {
+        ownConnections.openBosstiary(slotId);
+
+        return undefined;
+      },
+    },
+    'game-views:boss-default': {
+      isValidRequest: isBossDefaultRequest,
+      handle: ({ slotId, bossId, stars }) => {
+        ownConnections.setBossDefault(slotId, bossId, stars);
 
         return undefined;
       },

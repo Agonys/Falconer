@@ -133,6 +133,13 @@ export interface InvokeChannels {
 
   /** One `prey-list-reroll`: only on the player's click. */
   'game-views:prey-reroll': { request: { slotId: string; slot: number }; response: undefined };
+  /** One `bosstiary-request`: only on the player's click. It comes in the character sheet. */
+  'game-views:bosstiary-open': { request: { slotId: string }; response: undefined };
+  /** One `bosstiary-pattern`: only on the player's choice in a boss's "Default". */
+  'game-views:boss-default': {
+    request: { slotId: string; bossId: string; stars: number };
+    response: undefined;
+  };
   /** The friends and ignored names of the slot's socket, for a Social screen that opens. */
   'game-views:social-view': { request: { slotId: string }; response: SocialView | null };
   /** The account's invites, asked of the site when the referral window opens. */

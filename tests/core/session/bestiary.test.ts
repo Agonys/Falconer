@@ -102,6 +102,28 @@ describe('kills from the bestiary', () => {
   });
 });
 
+describe('the bestiary’s progress', () => {
+  it('keeps what is complete and what it gives, a missing bonus as none', () => {
+    const { session, send } = startSession();
+    send({
+      type: 'bestiary-progress',
+      kills: {},
+      completed: 39,
+      total: 270,
+      bonusPercent: 44,
+      damagePercent: 1,
+    });
+
+    expect(session.snapshot.bestiaryProgress).toEqual({
+      completed: 39,
+      total: 270,
+      experiencePercent: 44,
+      damagePercent: 1,
+      bossLootPercent: 0,
+    });
+  });
+});
+
 describe('species keys', () => {
   it('keys a name as the bestiary does, and names a key back', () => {
     expect(speciesKey('Cobra Scout')).toBe('cobraScout');

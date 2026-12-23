@@ -19,6 +19,8 @@ const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
   'game-views:prey-view': true,
   'game-views:prey-pick': true,
   'game-views:prey-reroll': true,
+  'game-views:bosstiary-open': true,
+  'game-views:boss-default': true,
   'game-views:social-view': true,
   'game-views:social-action': true,
   'game-views:guild-view': true,
