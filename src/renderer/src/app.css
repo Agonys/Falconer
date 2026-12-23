@@ -59,6 +59,37 @@
   --spacing-pane-gap: 6px;
   --spacing-tool-button-w: 36px;
   --spacing-tool-button-h: 30px;
+
+  /*
+   * The loading spinner (components/LoadingSpinner.svelte): the ring turns while it's redrawn.
+   * It starts half drawn (-1s), to be seen on a short load.
+   */
+  --animate-loader-turn: loader-turn 1s linear infinite;
+  --animate-loader-sweep: loader-sweep 2s linear -1s infinite;
+
+  @keyframes loader-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes loader-sweep {
+    0% {
+      clip-path: polygon(50% 50%, 0 0, 0 0, 0 0, 0 0, 0 0);
+    }
+    25% {
+      clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 0, 100% 0, 100% 0);
+    }
+    50% {
+      clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 100% 100%, 100% 100%);
+    }
+    75% {
+      clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 100%);
+    }
+    100% {
+      clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 0);
+    }
+  }
 }
 
 @layer base {

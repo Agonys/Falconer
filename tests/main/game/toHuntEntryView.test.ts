@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 function partyOf(leaderId: number, ids: number[]): SessionState['party'] {
   const members = ids.map((id) => ({ id })) as NonNullable<SessionState['party']>['members'];
 
-  return { leaderId, members };
+  return { leaderId, members, sharedCosts: null, kickVote: null };
 }
 
 describe('toHuntEntryView', () => {

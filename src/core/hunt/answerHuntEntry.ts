@@ -10,7 +10,7 @@ interface Answered {
 
 /** The player's click on a notice; null when what it answers is gone. */
 export function answerHuntEntry(entry: HuntEntry, answer: HuntEntryAnswer): Answered | null {
-  const { partyInvite, team, walkingTo } = entry;
+  const { partyInvite, team, walkingTo, costsOffer, kickVote } = entry;
 
   switch (answer) {
     case 'accept-party':
@@ -43,6 +43,22 @@ export function answerHuntEntry(entry: HuntEntry, answer: HuntEntryAnswer): Answ
     case 'cancel-hunt':
       // The server says when it is cancelled.
       return team || walkingTo ? { message: { type: 'cancel-hunt' }, entry } : null;
+    case 'accept-costs':
+    case 'decline-costs':
+      if (!costsOffer) return null;
+
+      return {
+        message: { type: 'party-costs-respond', accept: answer === 'accept-costs' },
+        entry: { ...entry, costsOffer: null },
+      };
+    case 'accept-kick':
+    case 'decline-kick':
+      if (!kickVote) return null;
+
+      return {
+        message: { type: 'party-kick-respond', accept: answer === 'accept-kick' },
+        entry: { ...entry, kickVote: null },
+      };
     case 'dismiss-refusal':
       return { message: null, entry: { ...entry, refusal: null } };
   }

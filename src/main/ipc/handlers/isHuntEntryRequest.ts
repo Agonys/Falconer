@@ -6,6 +6,10 @@ const ANSWERS: Record<HuntEntryAnswer, true> = {
   'decline-party': true,
   'accept-hunt': true,
   'decline-hunt': true,
+  'accept-costs': true,
+  'decline-costs': true,
+  'accept-kick': true,
+  'decline-kick': true,
   'cancel-hunt': true,
   'dismiss-refusal': true,
 };

@@ -14,6 +14,7 @@ import type { LootSetup } from '@shared/views/LootSetup';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
 import type { PreyView } from '@shared/views/Prey';
 import type { MapCreature, MapTerrain } from '@shared/views/SlotMap';
+import type { SocialView } from '@shared/views/Social';
 import type { TwitchPlayerState } from '@shared/views/TwitchPlayerState';
 
 /** Messages the main process pushes to a window, by channel name, with their payload. */
@@ -46,6 +47,8 @@ export interface EventChannels {
 
   /** The prey and gold our own socket for this slot was told; null once it closed. */
   'game-views:prey': { slotId: string; view: PreyView | null };
+  /** The friends and ignored names our own socket was told; null once it closed. */
+  'game-views:social': { slotId: string; view: SocialView | null };
   /** The outfit and inventory our socket for this slot was told; null once it closed. */
   /** The slot's loot choices, from whichever socket is in the game; null: none is. */
   'game-views:loot-setup': { slotId: string; setup: LootSetup | null };

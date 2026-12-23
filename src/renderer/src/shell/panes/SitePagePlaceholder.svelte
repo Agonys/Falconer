@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LoadingSpinner from '@renderer/components/LoadingSpinner.svelte';
   import { gameViewAreas } from '@renderer/stores/gameViewAreas.svelte';
 
   interface Props {
@@ -14,5 +15,5 @@
   class="flex h-full flex-col items-center justify-center gap-1.5 rounded bg-stripes-site p-3 text-center text-ink-muted"
 >
   <strong class="text-ink">The site's page</strong>
-  <span class="text-xs">Loading…</span>
+  <LoadingSpinner size="lg" />
 </div>

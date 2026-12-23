@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LoadingSpinner from '@renderer/components/LoadingSpinner.svelte';
   import { gameViewAreas } from '@renderer/stores/gameViewAreas.svelte';
   import type { Character } from '@renderer/types/character';
 
@@ -16,5 +17,5 @@
   {@attach gameViewAreas.track(slotId)}
 >
   <strong>{character.name}'s game page</strong>
-  <span class="text-xs text-ink-muted">Loading…</span>
+  <LoadingSpinner size="lg" class="text-ink-muted" />
 </div>

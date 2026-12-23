@@ -121,9 +121,12 @@ describe('toInGameCharacter', () => {
       damagePerSecond: 0,
       healingPerSecond: 0,
       staminaMinutes: null,
+      followsLeader: false,
       spentGold: null,
     };
     state.party = {
+      sharedCosts: null,
+      kickVote: null,
       leaderId: 2,
       members: [
         { ...member, id: 1, name: 'Griceus' },

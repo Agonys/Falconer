@@ -211,6 +211,7 @@ export function createPageLayers(
     onHunts: (slotId, hunts) => send('game-views:hunt-list', { slotId, hunts }),
     onHuntFavorites: (slotId, huntIds) => send('game-views:hunt-favorites', { slotId, huntIds }),
     onPrey: (slotId, view) => send('game-views:prey', { slotId, view }),
+    onSocial: (slotId, view) => send('game-views:social', { slotId, view }),
     onSheet: (slotId, sheet) => send('game-views:character-sheet', { slotId, sheet }),
     onHuntEntry: (slotId, view) => send('game-views:hunt-entry', { slotId, view }),
     onTwitchWanted: (slotId, isWanted) => twitchPlayers.setOpen(slotId, isWanted),

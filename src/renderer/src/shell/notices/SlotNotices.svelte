@@ -4,6 +4,7 @@
   import type { HuntChoice, HuntEntryAnswer } from '@shared/views/HuntEntry';
   import LeavingNotice from './LeavingNotice.svelte';
   import NoticeCard from './NoticeCard.svelte';
+  import PartyQuestionNotice from './PartyQuestionNotice.svelte';
   import TeamHuntNotice from './TeamHuntNotice.svelte';
 
   interface Props {
@@ -60,6 +61,32 @@
       </p>
     {/if}
   </NoticeCard>
+{/if}
+
+{#if view?.costsOffer}
+  {@const { kind, fromName, expiresAt } = view.costsOffer}
+  <PartyQuestionNotice
+    title={kind === 'off' ? 'Stop sharing costs?' : 'Hunt cost sharing'}
+    question={kind === 'off'
+      ? `${fromName} proposes to stop sharing hunt costs. The bill so far settles now and the hunt goes on.`
+      : `${fromName} invites you to share hunt costs.`}
+    {characterName}
+    {expiresAt}
+    onAccept={() => answer('accept-costs')}
+    onDecline={() => answer('decline-costs')}
+  />
+{/if}
+
+{#if view?.kickVote}
+  {@const { targetName, fromName, expiresAt } = view.kickVote}
+  <PartyQuestionNotice
+    title="Vote to remove"
+    question={`${fromName} called a vote to remove ${targetName} from the party.`}
+    {characterName}
+    {expiresAt}
+    onAccept={() => answer('accept-kick')}
+    onDecline={() => answer('decline-kick')}
+  />
 {/if}
 
 {#if view?.team && (view.team.canAnswer || !isQuestionsOnly)}

@@ -39,10 +39,12 @@ import {
 import { instanceEnter } from './instanceEnter';
 import { imbuementMaterials, marketItems } from './itemMaterials';
 import { analyzerValues, itemValues } from './itemValues';
+import { costsCancelled, costsOffered, kickVoteCalled, kickVoteEnded } from './partyProposals';
 import { partyUpdate } from './partyUpdate';
 import { playerStats } from './playerStats';
 import { playerVitals } from './playerVitals';
 import { preyResult, preyState } from './preyState';
+import { ignoreList, socialRefused, vipList, vipStatus } from './social';
 import { systemMessage } from './systemMessage';
 import { twitchState } from './twitch';
 import { welcome } from './welcome';
@@ -91,6 +93,10 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   huntRefused,
   partyInvited,
   partyJoined,
+  costsOffered,
+  costsCancelled,
+  kickVoteCalled,
+  kickVoteEnded,
   guildInfo,
   guildExpeditions,
   twitchState,
@@ -101,4 +107,8 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   imbuementMaterials,
   marketItems,
   lootDestinations,
+  vipList,
+  vipStatus,
+  ignoreList,
+  socialRefused,
 ];

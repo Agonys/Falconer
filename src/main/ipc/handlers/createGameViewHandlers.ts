@@ -15,6 +15,7 @@ import {
   isHuntFavoriteRequest,
 } from './isHuntEntryRequest';
 import { isItemClickRequest } from './isItemClickRequest';
+import { isSocialActionRequest } from './isSocialActionRequest';
 
 interface GameViewHandlers {
   'game-views:place': InvokeHandler<'game-views:place'>;
@@ -32,6 +33,9 @@ interface GameViewHandlers {
   'game-views:prey-view': InvokeHandler<'game-views:prey-view'>;
   'game-views:prey-pick': InvokeHandler<'game-views:prey-pick'>;
   'game-views:prey-reroll': InvokeHandler<'game-views:prey-reroll'>;
+  'game-views:social-view': InvokeHandler<'game-views:social-view'>;
+  'game-views:social-action': InvokeHandler<'game-views:social-action'>;
+  'game-views:referrals': InvokeHandler<'game-views:referrals'>;
   'game-views:dispatch-mark': InvokeHandler<'game-views:dispatch-mark'>;
   'game-views:item-click': InvokeHandler<'game-views:item-click'>;
   'game-views:depot-open': InvokeHandler<'game-views:depot-open'>;
@@ -289,6 +293,22 @@ export function createGameViewHandlers(
       isValidRequest: isPreySlotRequest,
       handle: ({ slotId, slot }) => {
         ownConnections.rerollPreyList(slotId, slot);
+
+        return undefined;
+      },
+    },
+    'game-views:social-view': {
+      isValidRequest: isSlotRequest,
+      handle: ({ slotId }) => ownConnections.socialOf(slotId),
+    },
+    'game-views:referrals': {
+      isValidRequest: isSlotRequest,
+      handle: ({ slotId }) => ownConnections.referralsOf(slotId),
+    },
+    'game-views:social-action': {
+      isValidRequest: isSocialActionRequest,
+      handle: ({ slotId, action }) => {
+        ownConnections.actOnSocial(slotId, action);
 
         return undefined;
       },

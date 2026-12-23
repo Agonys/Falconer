@@ -2,6 +2,7 @@ import type { DepotState } from '@core/depot/DepotState';
 import { createDispatchState, type DispatchState } from '@core/dispatch/DispatchState';
 import { createHuntEntry, type HuntEntry } from '@core/hunt/HuntEntry';
 import type { Prey, PreyResult } from '@core/prey/Prey';
+import { createSocial, type Social } from '@core/social/Social';
 
 /** The player's own character, as far as the messages told so far. */
 export interface Player {
@@ -111,6 +112,8 @@ export interface PartyMember {
   healingPerSecond: number;
   /** null when the game didn't say. */
   staminaMinutes: number | null;
+  /** Accepts every proposal of the leader's without being asked. */
+  followsLeader: boolean;
   /** Gold spent on supplies, while the party shares its costs; null when it doesn't. */
   spentGold: number | null;
 }
@@ -119,6 +122,25 @@ export interface PartyMember {
 export interface Party {
   leaderId: number | null;
   members: PartyMember[];
+  /** null until the game says anything about them. */
+  sharedCosts: SharedCosts | null;
+  /** The vote to remove a member that is running. */
+  kickVote: KickVoteTally | null;
+}
+
+/** `party-update`'s `sharedCosts`, but for what each spent (`PartyMember.spentGold`). */
+export interface SharedCosts {
+  isActive: boolean;
+  /** A proposal to share, or to stop, waits for the others. */
+  isOfferPending: boolean;
+  offerKind: 'on' | 'off';
+  isInHunt: boolean;
+}
+
+export interface KickVoteTally {
+  targetId: number;
+  yes: number;
+  needed: number;
 }
 
 /**
@@ -282,6 +304,8 @@ export interface SessionState {
   prey: Prey | null;
   /** The game's answer to the last prey action (`prey-result`). */
   preyResult: PreyResult | null;
+  /** Friends and ignored names (`vip-list`, `ignore-list`). */
+  social: Social;
   /** The gold carried (`player-inventory`, `inventory-delta`); null until said. */
   gold: number | null;
   /**
@@ -544,6 +568,7 @@ export function createSessionState(): SessionState {
     attributes: null,
     prey: null,
     preyResult: null,
+    social: createSocial(),
     gold: null,
     statusIds: [],
     weapon: null,

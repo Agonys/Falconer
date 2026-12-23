@@ -23,6 +23,8 @@ import { extractProtocolCached } from '@core/protocol/extractProtocolCached';
 import type { GameMessage } from '@core/protocol/messageTypes';
 import { GameSession } from '@core/session/GameSession';
 import type { SessionState } from '@core/session/SessionState';
+import { createSocialMessage } from '@core/social/createSocialMessage';
+import type { SocialAction } from '@core/social/SocialAction';
 import type { DropSink } from '@main/drops/DropSink';
 import { Logger } from '@main/logging/Logger';
 import { removeUrlParameters } from '@main/logging/removeUrlParameters';
@@ -37,7 +39,10 @@ import type {
   OwnConnectionStatus,
 } from '@shared/views/OwnConnectionStatus';
 import type { PreyView } from '@shared/views/Prey';
+import type { ReferralsView } from '@shared/views/Referrals';
 import type { MapCreature, MapTerrain, SlotMap } from '@shared/views/SlotMap';
+import type { SocialView } from '@shared/views/Social';
+import { askReferrals } from './askReferrals';
 import { CharacterReporter, type HuntReturnListener } from './CharacterReporter';
 import { cyclopediaCatalog } from './CyclopediaCatalog';
 import { createHuntActionMessage } from './createHuntActionMessage';
@@ -51,6 +56,7 @@ import { redactSecrets } from './redactSecrets';
 import { canPageDoBetter, isNetworkError, isSiteCheckAnswer, isTicketBusy } from './ticketAnswers';
 import { toCharacterSheet } from './toCharacterSheet';
 import { toHuntEntryView } from './toHuntEntryView';
+import { toPartyCard } from './toPartyCard';
 
 const SITE_ORIGIN = 'https://huntera.com.br';
 /** How long a connect waits for the slot's page to be opened again by the window. */
@@ -84,6 +90,8 @@ export interface OwnConnectionEvents {
   onHuntFavorites(slotId: string, huntIds: string[] | null): void;
   /** What our socket was told of the prey, for the Prey screen; null once it closed. */
   onPrey(slotId: string, view: PreyView | null): void;
+  /** Friends, ignored names and the party, for the Social screen; null once the socket closed. */
+  onSocial(slotId: string, view: SocialView | null): void;
   /** The outfit and inventory, for the Character screen; null once the socket closed. */
   onSheet(slotId: string, sheet: CharacterSheet | null): void;
   /** The hunt about to start and its questions; null once the socket closed. */
@@ -110,6 +118,8 @@ interface Connection {
   huntFavorites: string[] | null;
   /** The prey and gold our socket was told, while it's open. */
   prey: PreyView | null;
+  /** Friends and ignored names our socket was told, while it's open. */
+  social: SocialView | null;
   /** What the socket was told so far. */
   session: GameSession | null;
   /** What the Character screen shows of it, while the socket is open. */
@@ -257,6 +267,27 @@ export class OwnConnections {
   /** The prey and gold our socket in the slot was told; null without it. */
   preyOf(slotId: string): PreyView | null {
     return this.connections.get(slotId)?.prey ?? null;
+  }
+
+  /** The friends and ignored names our socket in the slot was told; null without it. */
+  socialOf(slotId: string): SocialView | null {
+    return this.connections.get(slotId)?.social ?? null;
+  }
+
+  /** The player's click on the Social screen: at most one message. The server answers it. */
+  actOnSocial(slotId: string, action: SocialAction): void {
+    const message = createSocialMessage(action);
+    if (message) this.sendClick(slotId, message);
+  }
+
+  /** The invites of the slot's account, asked of the site: by its page, or without it once closed. */
+  async referralsOf(slotId: string): Promise<ReferralsView | null> {
+    const connection = this.connections.get(slotId);
+    const callApi =
+      this.openSite(slotId)?.callApi ?? this.lastSites.get(slotId)?.callApiWithoutPage;
+    if (!connection || !callApi) return null;
+
+    return askReferrals(callApi, connection.status.characterName);
   }
 
   /** The outfit and inventory our socket in the slot was told; null without it. */
@@ -475,6 +506,24 @@ export class OwnConnections {
     if (this.connections.get(slotId) === connection) this.events.onPrey(slotId, connection.prey);
   }
 
+  private followSocial(connection: Connection, state: SessionState): void {
+    const { friends, ignored, refusal } = state.social;
+    const sent = connection.social;
+    const party = toPartyCard(state, sent?.party ?? null);
+    const isUnchanged = sent
+      ? sent.friends === friends &&
+        sent.ignored === ignored &&
+        sent.refusal === refusal &&
+        sent.party === party
+      : !friends && !ignored && !party;
+    if (isUnchanged) return;
+
+    connection.social = { friends, ignored, refusal, party };
+    const { slotId } = connection.status;
+    if (this.connections.get(slotId) === connection)
+      this.events.onSocial(slotId, connection.social);
+  }
+
   private followLoot(connection: Connection, state: SessionState): void {
     if (this.connections.get(connection.status.slotId) === connection)
       connection.loot.follow(state);
@@ -560,6 +609,7 @@ export class OwnConnections {
       hunts: null,
       huntFavorites: null,
       prey: null,
+      social: null,
       session: null,
       sheet: null,
       loot: new LootFeed(this.events.lootEvents(slotId)),
@@ -572,6 +622,7 @@ export class OwnConnections {
     this.connections.set(slotId, connection);
     // The older one's close says nothing: its outfit must not stand for this character.
     previous?.loot.end();
+    if (previous?.social) this.events.onSocial(slotId, null);
     if (previous?.sheet) this.events.onSheet(slotId, null);
     if (previous?.huntEntry) this.events.onHuntEntry(slotId, null);
     if (previous?.huntFavorites) this.events.onHuntFavorites(slotId, null);
@@ -720,6 +771,8 @@ export class OwnConnections {
           this.events.onMapCreatures(slotId, []);
           connection.prey = null;
           this.events.onPrey(slotId, null);
+          connection.social = null;
+          this.events.onSocial(slotId, null);
           connection.sheet = null;
           this.events.onSheet(slotId, null);
           connection.huntEntry = null;
@@ -740,6 +793,7 @@ export class OwnConnections {
       connection.session = new GameSession(socket, (state) => {
         report(state);
         this.followPrey(connection, state);
+        this.followSocial(connection, state);
         if (state.guild) expeditionFamiliesCatalog.load(site.fetchText);
         this.followSheet(connection, state);
         this.followHuntEntry(connection, state);

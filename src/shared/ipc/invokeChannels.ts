@@ -18,7 +18,9 @@ import type { ItemClickRequest } from '@shared/views/ItemClick';
 import type { LootSetup } from '@shared/views/LootSetup';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
 import type { PreyView } from '@shared/views/Prey';
+import type { ReferralsView } from '@shared/views/Referrals';
 import type { SlotMap } from '@shared/views/SlotMap';
+import type { SocialAction, SocialView } from '@shared/views/Social';
 import type { TwitchPlayerState } from '@shared/views/TwitchPlayerState';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
 
@@ -127,6 +129,15 @@ export interface InvokeChannels {
 
   /** One `prey-list-reroll`: only on the player's click. */
   'game-views:prey-reroll': { request: { slotId: string; slot: number }; response: undefined };
+  /** The friends and ignored names of the slot's socket, for a Social screen that opens. */
+  'game-views:social-view': { request: { slotId: string }; response: SocialView | null };
+  /** The account's invites, asked of the site when the referral window opens. */
+  'game-views:referrals': { request: { slotId: string }; response: ReferralsView | null };
+  /** One `vip-add`, `party-invite-name`…: only on the player's click. */
+  'game-views:social-action': {
+    request: { slotId: string; action: SocialAction };
+    response: undefined;
+  };
 
   /** One `quick-sell-configure`: only on the player's click; null takes the mark off. */
   'game-views:dispatch-mark': {

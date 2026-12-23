@@ -1,5 +1,5 @@
 <script lang="ts">
-  import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+  import LoadingSpinner from '@renderer/components/LoadingSpinner.svelte';
   import { ownConnections } from '@renderer/stores/ownConnections.svelte';
   import { describeLoading } from './describeLoading';
 
@@ -20,7 +20,10 @@
 <!-- The one panel every minimal screen shows while it has nothing to show. -->
 <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 p-4 text-center">
   {#if step.isWaiting}
-    <LoaderCircle class="animate-spin text-ink-muted" size={24} aria-hidden="true" />
+    <!-- Hidden from screen readers: the line under it already says what is loading. -->
+    <div aria-hidden="true">
+      <LoadingSpinner size="lg" class="text-ink-muted" />
+    </div>
   {/if}
   <p class="text-ink-muted" role="status">{step.text}</p>
   {#if step.detail}

@@ -16,6 +16,7 @@
   import { ownConnections } from '@renderer/stores/ownConnections.svelte';
   import { preyViews } from '@renderer/stores/preyViews.svelte';
   import { settingsStore } from '@renderer/stores/settings.svelte';
+  import { socialViews } from '@renderer/stores/socialViews.svelte';
   import { twitchPlayers } from '@renderer/stores/twitchPlayers.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import { Logger } from '@renderer/utils/Logger';
@@ -38,6 +39,7 @@
   $effect(() => huntFavorites.follow());
   $effect(() => huntEntries.follow());
   $effect(() => preyViews.follow());
+  $effect(() => socialViews.follow());
   $effect(() => characterSheets.follow());
   $effect(() => lootSetups.follow());
   $effect(() => lootColors.follow());

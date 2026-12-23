@@ -10,12 +10,30 @@ export interface HuntEntry {
   leavingAt: number | null;
   /** Why the last hunt didn't start, in the server's words; null once dismissed or out of date. */
   refusal: string | null;
+  /** A proposal about the party's costs waits for this character's answer. */
+  costsOffer: CostsOffer | null;
+  /** A vote to remove a member waits for this character's answer. */
+  kickVote: KickVoteCall | null;
 }
 
 export interface HuntChoice {
   huntId: string;
   /** Which of the hunt's difficulties, from 0. */
   tier: number;
+}
+
+export interface CostsOffer {
+  /** Sharing the hunt's costs, or no longer. */
+  kind: 'on' | 'off';
+  fromName: string;
+  /** When the server stops waiting (ms since 1970, this machine's clock). */
+  expiresAt: number;
+}
+
+export interface KickVoteCall {
+  targetName: string;
+  fromName: string;
+  expiresAt: number;
 }
 
 export interface PartyInvite {
@@ -53,8 +71,20 @@ export type HuntEntryAnswer =
   | 'accept-hunt'
   | 'decline-hunt'
   | 'cancel-hunt'
-  | 'dismiss-refusal';
+  | 'dismiss-refusal'
+  | 'accept-costs'
+  | 'decline-costs'
+  | 'accept-kick'
+  | 'decline-kick';
 
 export function createHuntEntry(): HuntEntry {
-  return { partyInvite: null, team: null, walkingTo: null, leavingAt: null, refusal: null };
+  return {
+    partyInvite: null,
+    team: null,
+    walkingTo: null,
+    leavingAt: null,
+    refusal: null,
+    costsOffer: null,
+    kickVote: null,
+  };
 }

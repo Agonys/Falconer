@@ -6,6 +6,20 @@ export interface HuntChoice {
   tier: number;
 }
 
+export interface CostsOffer {
+  /** Sharing the hunt's costs, or no longer. */
+  kind: 'on' | 'off';
+  fromName: string;
+  /** When the server stops waiting (ms since 1970, this machine's clock). */
+  expiresAt: number;
+}
+
+export interface KickVoteCall {
+  targetName: string;
+  fromName: string;
+  expiresAt: number;
+}
+
 export interface PartyInvite {
   fromId: number;
   fromName: string;
@@ -43,7 +57,11 @@ export type HuntEntryAnswer =
   | 'accept-hunt'
   | 'decline-hunt'
   | 'cancel-hunt'
-  | 'dismiss-refusal';
+  | 'dismiss-refusal'
+  | 'accept-costs'
+  | 'decline-costs'
+  | 'accept-kick'
+  | 'decline-kick';
 
 /** Where the character is, as far as starting a hunt goes. */
 export interface HuntPlace {
@@ -65,4 +83,6 @@ export interface HuntEntryView {
   leavingAt: number | null;
   /** Why the last hunt didn't start, in the server's words. */
   refusal: string | null;
+  costsOffer: CostsOffer | null;
+  kickVote: KickVoteCall | null;
 }

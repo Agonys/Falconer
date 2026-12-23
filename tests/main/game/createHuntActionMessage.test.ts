@@ -26,6 +26,8 @@ function viewAt(place: Partial<HuntPlace>, fields: Partial<HuntEntryView> = {}):
     walkingTo: null,
     leavingAt: null,
     refusal: null,
+    costsOffer: null,
+    kickVote: null,
     ...fields,
   };
 }

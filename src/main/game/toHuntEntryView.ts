@@ -18,7 +18,15 @@ function isSamePlace(one: HuntPlace, other: HuntPlace): boolean {
 }
 
 /** The parts the session replaces whole when they change. */
-const ENTRY_KEYS = ['partyInvite', 'team', 'walkingTo', 'leavingAt', 'refusal'] as const;
+const ENTRY_KEYS = [
+  'partyInvite',
+  'team',
+  'walkingTo',
+  'leavingAt',
+  'refusal',
+  'costsOffer',
+  'kickVote',
+] as const;
 
 /** What the window shows of the hunt about to start; `previous` itself while nothing changed. */
 export function toHuntEntryView(

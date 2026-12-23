@@ -10,6 +10,9 @@
   import MapScreen from './map/MapScreen.svelte';
   import PlaceholderScreen from './PlaceholderScreen.svelte';
   import PreyScreen from './prey/PreyScreen.svelte';
+  import DiscordLink from './social/DiscordLink.svelte';
+  import ReferralsButton from './social/ReferralsButton.svelte';
+  import SocialScreen from './social/SocialScreen.svelte';
 
   interface Props {
     character: Character;
@@ -19,7 +22,7 @@
   let { character, view }: Props = $props();
 
   /** The screens that show what our socket said of the character; the others don't wait. */
-  const DATA_VIEW_IDS = ['character', 'hunt', 'map', 'prey'];
+  const DATA_VIEW_IDS = ['character', 'hunt', 'map', 'prey', 'social'];
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
   const isWaiting = $derived(
@@ -37,9 +40,22 @@
     data-screen-scroll
     class="flex h-full flex-col gap-3 overflow-auto rounded bg-surface p-4 @max-[520px]:gap-2 @max-[520px]:p-2.5"
   >
-    <h3 class="flex items-center gap-2 text-lg font-bold @max-[520px]:text-[15px]">
-      <view.icon class="text-ink-muted" size={18} aria-hidden="true" />{view.label}
-    </h3>
+    <div class="flex items-center gap-2">
+      <h3 class="flex items-center gap-2 text-lg font-bold @max-[520px]:text-[15px]">
+        <view.icon class="text-ink-muted" size={18} aria-hidden="true" />{view.label}
+      </h3>
+      {#if view.id === 'social'}
+        <div class="ml-auto flex items-center gap-2">
+          {#if slotId && !isWaiting}
+            <!-- One per character: an open window doesn't carry over. -->
+            {#key character.id}
+              <ReferralsButton {slotId} />
+            {/key}
+          {/if}
+          <DiscordLink />
+        </div>
+      {/if}
+    </div>
 
     {#if isWaiting}
       <LoadingPanel {slotId} awaited={character.name} />
@@ -54,6 +70,11 @@
       {/key}
     {:else if view.id === 'prey'}
       <PreyScreen {character} />
+    {:else if view.id === 'social'}
+      <!-- One per character: a search or a refusal doesn't carry over. -->
+      {#key character.id}
+        <SocialScreen {character} />
+      {/key}
     {:else}
       <PlaceholderScreen
         {view}
