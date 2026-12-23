@@ -65,8 +65,10 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   `toInGameCharacter`, `toCharacterSheet`, `toHuntEntryView`, `createHuntActionMessage`, `createHuntFavoritesMessage`, `toSheetExpeditions`, `ExpeditionFamiliesCatalog`, `createSiteAccess` (the site's API through a slot's
   page), `askSiteWithoutPage` (the same once that page is closed), `NeedsSiteError` (the site wants its own page), `ticketAnswers` (reads a ticket refusal), `toHandoverScript` (sends a page into the game with our ticket),
   `readCharacterNames` / `readLastPlayedName` (the site's character list), `MessageRecorder`, `runPageTweaks`.
-- `drops/`: `DropHistoryKeeper` (every character's loot, kept in `drop-history.json`;
-  [insight.md](insight.md#drops)), `sanitizeDropHistory`, `emptyDropHistory`, `DropSink`.
+- `drops/`: `DropHistoryKeeper` (every character's loot), `DropFiles` (`drop-history.json` and
+  `item-catalog.json`), `DropData`, `convertLegacyDropHistory`, `parseDropCounts`,
+  `parseItemCatalog`, `toCatalogItem`, `DropSink`;
+  [insight.md](insight.md#drops).
 - `views/`: the native views over the window's page, built by `createPageLayers`: `GameViews`
   (one per regular character; placing, standby, covers), `createGameView`, `Overlay` /
   `createOverlayView`, `createPaneCovers`, `shellKeys` (F1–F4, Ctrl+1–4, Ctrl+`/ Ctrl+0, Alt to
@@ -76,8 +78,9 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `notifications/`: hunt return notices and custom sounds
   ([hunt-return-notifications.md](hunt-return-notifications.md)).
 - `logging/`: `LogFile`, `Logger`, failure and console hooks, `startLogging`.
-- `stores/`: `JsonFileStore` (atomic write, sanitised read), `createStores`: `workspace.json`,
-  `settings.json`, `drop-history.json`, `window-spots.json` (its code: `src/features/windowPositions/`).
+- `stores/`: `JsonFileStore` (atomic write, sanitised read), `BackedUpJsonFile` (with a copy, for
+  what can't be had again), `createStores`: `workspace.json`,
+  `settings.json`, `drop-history.json`, `item-catalog.json`, `window-spots.json` (its code: `src/features/windowPositions/`).
 - `settings/`: `Settings` (applied, then saved), `sanitizeAppSettings`, `isAppSettings`.
 - `updates/`: start-up update window and background updates ([updates.md](updates.md)).
 

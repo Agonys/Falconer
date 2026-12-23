@@ -5,15 +5,19 @@
   import DropItemIcon from './DropItemIcon.svelte';
   import { categoryOf } from './dropCategory';
   import type { DropRow } from './dropModel';
+  import SortHeader from './SortHeader.svelte';
+  import type { DropSort, DropSortColumn } from './sortDrops';
 
   interface Props {
     history: DropHistory;
-    /** Most valuable first. */
+    /** In the order to show. */
     rows: DropRow[];
     names: readonly string[];
+    sort: DropSort;
+    onSort: (column: DropSortColumn) => void;
   }
 
-  let { history, rows, names }: Props = $props();
+  let { history, rows, names, sort, onSort }: Props = $props();
 
   const number = (value: number | null): string =>
     value === null ? '—' : value.toLocaleString('en-US');
@@ -25,11 +29,32 @@
   <table class="w-full border-separate border-spacing-0 text-xs">
     <thead class="text-[11px] tracking-[0.06em] text-ink-muted uppercase">
       <tr>
-        <th scope="col" class="{HEAD} text-left">Item</th>
+        <SortHeader label="Item" column="name" class={HEAD} {sort} {onSort} />
         <th scope="col" class="{HEAD} {NARROW} w-[18%] text-left">Category</th>
-        <th scope="col" class="{HEAD} w-[10%] text-right @max-[700px]:w-[15%]">Qty</th>
-        <th scope="col" class="{HEAD} {NARROW} w-[11%] text-right">Each</th>
-        <th scope="col" class="{HEAD} w-[13%] text-right @max-[700px]:w-[20%]">Total</th>
+        <SortHeader
+          label="Qty"
+          column="count"
+          class="{HEAD} w-[10%] @max-[700px]:w-[15%]"
+          isNumber
+          {sort}
+          {onSort}
+        />
+        <SortHeader
+          label="Each"
+          column="price"
+          class="{HEAD} {NARROW} w-[11%]"
+          isNumber
+          {sort}
+          {onSort}
+        />
+        <SortHeader
+          label="Total"
+          column="value"
+          class="{HEAD} w-[13%] @max-[700px]:w-[20%]"
+          isNumber
+          {sort}
+          {onSort}
+        />
         <th scope="col" class="{HEAD} w-[12%] text-left @max-[700px]:w-[18%]">Who</th>
       </tr>
     </thead>

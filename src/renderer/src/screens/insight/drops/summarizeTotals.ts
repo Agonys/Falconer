@@ -42,7 +42,7 @@ function sumCharacter(history: DropHistory, entry: CharacterDrops, scope: DropSc
       continue;
     }
     sum.itemCount += count;
-    sum.itemValue += (history.items[itemId]?.npcValue ?? 0) * count;
+    sum.itemValue += (history.items[itemId]?.price ?? 0) * count;
     if (rarity) sum.byRarity.set(rarity, (sum.byRarity.get(rarity) ?? 0) + count);
   }
 

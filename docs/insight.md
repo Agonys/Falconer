@@ -89,7 +89,8 @@ What the characters got, and whether any of it was good, for one or all of them,
 (`screens/insight/drops/`). It reads what main kept and sends the game nothing.
 
 - **Top row:** "Current session" (each character's current or last hunt, with its time) or "All
-  history"; All or one character; item search. A session lists only the characters open now.
+  history"; All or one character; item search. Both list only the characters open now; closed ones'
+  counts stay kept.
 - **Tiles** (character and period only, not the filters below): session gold (items at NPC price
   and coins), item value, coins picked up, notable drops (items of a rarity or higher, by rarity;
   the threshold is chosen in the tile, starts at rare, and is remembered in `workspace.json`).
@@ -98,7 +99,10 @@ What the characters got, and whether any of it was good, for one or all of them,
   none over all history, whose time isn't known. The time shown is the longest of them: it is what
   we heard, so a hunt joined late or with the app closed for a while shows less than the game's.
 - **Filters:** rarity badges with their counts, and an icon per category (a second click clears).
-- **Table:** item, category, quantity, price each, total, who; by total value.
+- **Table:** item, category, quantity, price each, total, who; by total value, highest first. A
+  click on Item, Qty, Each or Total
+  sorts by it (names A–Z, numbers highest first), a second reverses; an arrow marks it. Unknown
+  prices stay last.
 - **Latest drops** (a quarter of the width; a tab under 900 px): a row per item of the last 5
   minutes, latest on top, with who and how long ago. The character, filters and search apply;
   session or all history doesn't. Coins aren't listed here or in the table: they have their tile.
@@ -112,17 +116,34 @@ come as `loot-drop` items (gold 3031, platinum 3035 = 100, crystal 3043 = 10,000
 
 - The message has no time or monster: the time is its arrival, and no monster is shown.
 - **Rarity** is the one in the list of the hunt the character was in (the same item differs
-  between hunts), saved with the drop; its difficulties' own rarities aren't looked at. An item not
-  in the list has none: it is in the table but never notable.
+  between hunts); its difficulties' own rarities aren't looked at. A session and "Latest
+  drops" keep it per drop. An item not in the list has none: it is in the table but never notable.
 - **Once:** the same `uid`, item and count from the same character within 10 minutes is the same
   drop (two connections of a character). The game reuses a `uid` only long after.
 - A drop while Falconer isn't connected to the character is never heard.
 
-**`drop-history.json`** (data folder), written 15 s after a change and when the window closes, so a
-crash loses at most that. Unreadable or missing, it starts empty. Bounded:
+**What is kept** (data folder), written 15 s after a change and when the window closes, so a crash
+loses at most that:
 
-- totals: one number per character, item and rarity (all time, and the current hunt);
-- single drops: only those of the last 5 minutes, at most 5,000;
-- the hunt's heard time: added in 10 s steps; a silence over a minute isn't counted;
-- at most 50 characters (the one that looted longest ago goes);
-- per item: its name, stats and NPC price, as last said.
+- `drop-history.json`: only the totals, character name → item ID → count.
+- `item-catalog.json`, shared by all characters, only items that have dropped: name, rarity, NPC
+  price and slot, plus `isCreatureProduct` / `isImbuementMaterial` (when true) for the category
+  filters. Written only when something in it is new or changed.
+
+So All history counts every copy of an item under one rarity, the latest a hunt's list said (a
+list that says none doesn't erase it), and values it at the current price. An ID with no name shows
+as "Item #<id>". Item stats aren't kept: tooltips show the game's Cyclopedia stats when the app has
+them, otherwise name and price.
+
+Current sessions and "Latest drops" are memory only: a restart starts them again.
+
+**Never lost** (`main/stores/BackedUpJsonFile`): each file has a `.bak` copy. One that can't be
+read whole is renamed to `….unreadable-<time>` and the copy is used; with neither, it starts empty.
+A missing file is also taken from its copy, so starting over means deleting both.
+
+**The first shape** of `drop-history.json` (one file with a `characters` list) is converted at
+start: rarities are summed per item, and the old file is copied to
+`drop-history.before-conversion.json`.
+
+In memory: single drops of the last 5 minutes only, at most 5,000; a hunt's heard time is added in
+10 s steps, and a silence over a minute isn't counted.

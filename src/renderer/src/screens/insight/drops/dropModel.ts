@@ -63,14 +63,19 @@ export function totalsOf(entry: CharacterDrops, { period }: DropScope): DropTota
   return period === 'session' ? entry.hunt : entry.allTime;
 }
 
+/** The name shown; an item never named goes by its id. */
+export function nameOf(history: DropHistory, itemId: number): string {
+  return history.items[itemId]?.name ?? `Item #${itemId}`;
+}
+
 /** Whether the category and the name fit; the rarity is looked at apart. */
 function matchesItem(history: DropHistory, filters: DropFilters, itemId: number): boolean {
   const facts = history.items[itemId];
   const needle = filters.query.trim().toLowerCase();
-  if (needle && !(facts?.stats.name ?? '').toLowerCase().includes(needle)) return false;
+  if (needle && !nameOf(history, itemId).toLowerCase().includes(needle)) return false;
 
   return matchesLootFilter(itemId, filters.category, {
-    slot: facts?.stats.slot,
+    slot: facts?.slot ?? undefined,
     creatureProductIds: history.creatureProductIds,
     imbuementMaterialIds: history.imbuementMaterialIds,
   });
@@ -89,11 +94,10 @@ function toRows(history: DropHistory, stacks: Stack[], filters: DropFilters): La
     if (filters.rarity && filters.rarity !== rarity) continue;
     if (!matchesItem(history, filters, itemId)) continue;
 
-    const facts = history.items[itemId];
-    const price = facts?.npcValue ?? null;
+    const price = history.items[itemId]?.price ?? null;
     const row = rows.get(itemId) ?? {
       itemId,
-      name: facts?.stats.name ?? `item ${itemId}`,
+      name: nameOf(history, itemId),
       rarity,
       count: 0,
       price,

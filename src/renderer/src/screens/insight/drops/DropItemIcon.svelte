@@ -5,7 +5,7 @@
   import { itemIconUrl } from '@renderer/library/iconUrls';
   import { RARITY_CLASSES } from '@renderer/screens/hunt/loot/rarityClasses';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
-  import type { DroppedItemFacts } from '@shared/views/DropHistory';
+  import type { DropCatalogItem } from '@shared/views/DropHistory';
   import { findMaterial } from '@shared/views/findMaterial';
   import type { LootRarity } from '@shared/views/HuntSummary';
 
@@ -13,7 +13,7 @@
     itemId: number;
     name: string;
     rarity: LootRarity | null;
-    facts: DroppedItemFacts | undefined;
+    facts: DropCatalogItem | undefined;
     materials: { imbuementMaterialIds: number[]; creatureProductIds: number[] };
   }
 
@@ -23,8 +23,8 @@
 <ItemTooltip
   {itemId}
   {name}
-  stats={cyclopedia.all?.items[itemId] ?? facts?.stats ?? null}
-  npcValue={facts?.npcValue ?? undefined}
+  stats={cyclopedia.all?.items[itemId] ?? null}
+  npcValue={facts?.price ?? undefined}
   auctionValue={cyclopedia.values.auction[itemId]}
   rarity={rarity ?? undefined}
   material={findMaterial(itemId, materials)}

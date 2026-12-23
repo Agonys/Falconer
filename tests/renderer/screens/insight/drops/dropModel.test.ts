@@ -1,4 +1,3 @@
-import { toItemStats } from '@core/messages/toItemStats';
 import {
   countByRarity,
   type DropFilters,
@@ -8,14 +7,11 @@ import {
 } from '@renderer/screens/insight/drops/dropModel';
 import { formatAgo, formatSessionTime } from '@renderer/screens/insight/drops/formatDropTimes';
 import { summarizeTotals } from '@renderer/screens/insight/drops/summarizeTotals';
-import { type DropHistory, RECENT_DROPS_MS } from '@shared/views/DropHistory';
+import { type DropCatalogItem, type DropHistory, RECENT_DROPS_MS } from '@shared/views/DropHistory';
 import { describe, expect, it } from 'vitest';
 
-function facts(itemId: number, name: string, npcValue: number | null, slot?: string) {
-  const stats = toItemStats({ itemId, name, slot });
-  if (!stats) throw new Error(name);
-
-  return { stats, npcValue };
+function facts(name: string, price: number | null, slot: string | null = null): DropCatalogItem {
+  return { name, rarity: null, price, slot };
 }
 
 const NOW = 10_000_000;
@@ -25,7 +21,6 @@ const history: DropHistory = {
   characters: [
     {
       character: 'Ana',
-      lastDropAt: NOW,
       huntStartedAt: 20,
       huntCountedMs: HALF_HOUR_MS,
       huntHeardAt: null,
@@ -42,7 +37,6 @@ const history: DropHistory = {
     },
     {
       character: 'Bo',
-      lastDropAt: 1,
       huntStartedAt: 30,
       huntCountedMs: HALF_HOUR_MS * 2,
       huntHeardAt: null,
@@ -57,7 +51,7 @@ const history: DropHistory = {
     { itemId: 8, rarity: 'uncommon', count: 3, character: 'Bo', at: NOW - 6000 },
     { itemId: 3031, rarity: null, count: 40, character: 'Bo', at: NOW - 1000 },
   ],
-  items: { 7: facts(7, 'gem', 100, 'ring'), 8: facts(8, 'bone', 5) },
+  items: { 7: facts('gem', 100, 'ring'), 8: facts('bone', 5) },
   creatureProductIds: [8],
   imbuementMaterialIds: [],
 };
@@ -92,6 +86,12 @@ describe('listDrops', () => {
     expect(names(all, { category: 'ring' })).toEqual(['gem']);
     expect(names(all, { rarity: 'uncommon' })).toEqual(['bone']);
     expect(names(all, { query: 'GE' })).toEqual(['gem']);
+  });
+
+  it('names an item the catalog does not know by its id', () => {
+    const rows = listDrops({ ...history, items: {} }, all, { ...none, query: '#7' });
+
+    expect(rows.map(({ name, price }) => [name, price])).toEqual([['Item #7', null]]);
   });
 
   it('counts each rarity whichever one is chosen', () => {

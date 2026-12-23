@@ -5,7 +5,7 @@ import { DEPOT_SORT_CATEGORIES } from '@shared/views/depotSortCategories';
 
 /** The category column's words: the first of the depot's categories the item is in. */
 export function categoryOf(itemId: number, history: DropHistory): string {
-  const item = { kindId: itemId, slot: history.items[itemId]?.stats.slot };
+  const item = { kindId: itemId, slot: history.items[itemId]?.slot ?? undefined };
   const category = DEPOT_SORT_CATEGORIES.find(({ key }) =>
     matchesCategory(item, key, history.creatureProductIds),
   );

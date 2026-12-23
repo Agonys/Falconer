@@ -21,6 +21,7 @@
   } from './dropModel';
   import { formatSessionTime } from './formatDropTimes';
   import LatestDrops from './LatestDrops.svelte';
+  import { DEFAULT_DROP_SORT, nextDropSort, sortDrops } from './sortDrops';
   import { summarizeTotals } from './summarizeTotals';
 
   const TICK_MS = 1000;
@@ -37,30 +38,24 @@
   let category = $state<string | null>(null);
   let rarity = $state<LootRarity | null>(null);
   let query = $state('');
+  let sort = $state.raw(DEFAULT_DROP_SORT);
   let tab = $state<(typeof TABS)[number]['id']>('table');
 
   const open = $derived(
     workspace.slots.flatMap(({ character }) => (character ? [character.name] : [])),
   );
-  // Everyone open now, then everyone with loot kept: their order gives the badges their colours.
-  const known = $derived([
-    ...new Set([...open, ...(history?.characters.map((entry) => entry.character) ?? [])]),
-  ]);
-  // A session is now's: one who isn't open has none, only history.
-  const names = $derived(period === 'session' ? open : known);
-  const character = $derived(chosen !== null && names.includes(chosen) ? chosen : null);
-  const scope = $derived({ characters: character ? [character] : names, period });
+  // Only the characters open now, over either period; the others' counts stay kept.
+  const character = $derived(chosen !== null && open.includes(chosen) ? chosen : null);
+  const scope = $derived({ characters: character ? [character] : open, period });
   const filters = $derived({ category, rarity, query });
 
   const totals = $derived(
     history && summarizeTotals(history, scope, workspace.notableRarity, now),
   );
-  const rows = $derived(history ? listDrops(history, scope, filters) : []);
+  const rows = $derived(history ? sortDrops(listDrops(history, scope, filters), sort) : []);
   const counts = $derived(history && countByRarity(history, scope, filters));
   const latest = $derived(
-    history
-      ? listLatestDrops(history, character ? [character] : known, filters, now)
-      : [],
+    history ? listLatestDrops(history, scope.characters, filters, now) : [],
   );
   const hasLoot = $derived(
     history !== null && entriesOf(history, scope).some((entry) => totalsOf(entry, scope).length),
@@ -140,8 +135,8 @@
     >
       All
     </button>
-    {#each names as name (name)}
-      {@const badge = badgeOf(name, known)}
+    {#each open as name (name)}
+      {@const badge = badgeOf(name, open)}
       <button
         type="button"
         class={chip(character === name)}
@@ -215,7 +210,13 @@
       aria-label="Drops"
     >
       {#if rows.length > 0}
-        <DropsTable {history} {rows} names={known} />
+        <DropsTable
+          {history}
+          {rows}
+          names={open}
+          {sort}
+          onSort={(column) => (sort = nextDropSort(sort, column))}
+        />
       {:else if hasLoot && isFiltered}
         <div class="flex flex-col items-start gap-2 text-sm text-ink-muted" role="status">
           <p>No drops match these filters.</p>
@@ -223,10 +224,10 @@
         </div>
       {:else}
         <p class="text-sm text-ink-muted" role="status">
-          {#if period === 'all'}
+          {#if open.length === 0}
+            No character is open. Open one to see its drops.
+          {:else if period === 'all'}
             Nothing recorded yet. Drops are kept from the moment a character hunts in Falconer.
-          {:else if open.length === 0}
-            No character is open. All history has what was looted before.
           {:else}
             No items yet this session.
           {/if}
@@ -240,7 +241,7 @@
       ]}
       aria-label="Latest drops"
     >
-      <LatestDrops {history} rows={latest} names={known} {now} />
+      <LatestDrops {history} rows={latest} names={open} {now} />
     </section>
   </div>
 {/if}

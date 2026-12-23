@@ -1,17 +1,16 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { GameMessage } from '@core/protocol/messageTypes';
 import { GameSession } from '@core/session/GameSession';
+import { DropFiles } from '@main/drops/DropFiles';
 import {
   DropHistoryKeeper,
   MAX_GAP_MS,
   NOTIFY_DELAY_MS,
   SAVE_DELAY_MS,
 } from '@main/drops/DropHistoryKeeper';
-import { sanitizeDropHistory } from '@main/drops/sanitizeDropHistory';
 import { CharacterReporter } from '@main/game/CharacterReporter';
-import { JsonFileStore } from '@main/stores/JsonFileStore';
 import { HEARD_STEP_MS, RECENT_DROPS_MS } from '@shared/views/DropHistory';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -21,8 +20,8 @@ const HUNT: GameMessage = {
 };
 
 let folder: string;
-const file = () => join(folder, 'drop-history.json');
-const openKeeper = () => new DropHistoryKeeper(new JsonFileStore(file(), sanitizeDropHistory));
+const openKeeper = () => new DropHistoryKeeper(new DropFiles(folder));
+const readJson = (name: string) => JSON.parse(readFileSync(join(folder, name), 'utf8'));
 
 /** One connection of a character, told what every one is told on entering. */
 function connect(keeper: DropHistoryKeeper, name: string, startedAt = 1000) {
@@ -82,7 +81,7 @@ describe('DropHistoryKeeper', () => {
     expect(ana?.hunt).toEqual([{ itemId: 7, rarity: 'rare', count: 4 }]);
     expect(keeper.view().recent).toHaveLength(2);
     expect(keeper.view().recent[0]).toMatchObject({ character: 'Ana', at: 100_000 });
-    expect(keeper.view().items[7]?.npcValue).toBe(50);
+    expect(keeper.view().items[7]?.price).toBe(50);
   });
 
   it('starts "this hunt" again with a newer hunt, keeping all time', () => {
@@ -94,7 +93,7 @@ describe('DropHistoryKeeper', () => {
     expect(keeper.view().characters[0]?.allTime[0]?.count).toBe(1);
   });
 
-  it('writes after a while, or when flushed, and reads it back after a restart', () => {
+  it('writes counts and catalog after a while, and reads all history back after a restart', () => {
     const keeper = openKeeper();
     const heard = vi.fn();
     keeper.onChange(heard);
@@ -103,22 +102,52 @@ describe('DropHistoryKeeper', () => {
     vi.advanceTimersByTime(NOTIFY_DELAY_MS);
     expect(heard).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(SAVE_DELAY_MS);
-    expect(openKeeper().view()).toEqual(keeper.view());
+    expect(readJson('drop-history.json')).toEqual({ Ana: { 7: 1 } });
+    expect(readJson('item-catalog.json')).toEqual({
+      7: { name: 'gem', rarity: 'rare', price: 50, slot: null },
+    });
 
     send(drop(2));
     keeper.flush();
-    expect(openKeeper().view().characters[0]?.allTime[0]?.count).toBe(2);
+    const restarted = openKeeper().view();
+    expect(restarted.characters).toEqual([
+      {
+        character: 'Ana',
+        huntStartedAt: null,
+        huntCountedMs: 0,
+        huntHeardAt: null,
+        hunt: [],
+        allTime: [{ itemId: 7, rarity: 'rare', count: 2 }],
+      },
+    ]);
+    expect(restarted.recent).toEqual([]);
   });
 
-  it('starts empty from a corrupt file, and leaves out what cannot be read', () => {
-    writeFileSync(file(), '{"characters": [');
-    expect(openKeeper().view().characters).toEqual([]);
+  it('writes the catalog only when something in it changed', () => {
+    const keeper = openKeeper();
+    const send = connect(keeper, 'Ana');
+    send(drop(1));
+    keeper.flush();
+    rmSync(join(folder, 'item-catalog.json'));
 
-    writeFileSync(file(), JSON.stringify({ characters: [null, { character: 'Ana' }], recent: 3 }));
-    expect(openKeeper().view()).toMatchObject({
-      characters: [{ character: 'Ana', allTime: [], hunt: [] }],
-      recent: [],
-    });
+    send(drop(2));
+    keeper.flush();
+    expect(existsSync(join(folder, 'item-catalog.json'))).toBe(false);
+
+    send(drop(3, 1, 8));
+    keeper.flush();
+    expect(existsSync(join(folder, 'item-catalog.json'))).toBe(true);
+  });
+
+  it('keeps a known rarity when a later drop does not say one', () => {
+    const keeper = openKeeper();
+    const send = connect(keeper, 'Ana');
+    send(drop(1));
+    send({ type: 'instance-enter', scenarioId: 'elsewhere' });
+    send(drop(2));
+
+    expect(keeper.view().items[7]?.rarity).toBe('rare');
+    expect(keeper.view().characters[0]?.allTime).toEqual([{ itemId: 7, rarity: 'rare', count: 2 }]);
   });
 
   it('keeps single drops for a few minutes only', () => {
