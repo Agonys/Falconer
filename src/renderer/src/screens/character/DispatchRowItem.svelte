@@ -38,7 +38,7 @@
     onclick={() => onMark(chooseNextDestination(row, isInGuild))}
   >
     <span class="block truncate text-xs font-semibold">{row.item.stats.name}</span>
-    <span class="block text-[11px] text-ink-muted">{description}</span>
+    <span class="block truncate text-[11px] text-ink-muted">{description}</span>
   </button>
   {#if row.isMarked && row.destination === 'sell'}
     <span class="font-mono text-xs text-gold">

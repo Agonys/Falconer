@@ -113,6 +113,9 @@ game's window, read from its code:
 - Auto dispatch is the server's (`hunt-sell-rules`, Premium, in a hunt): a switch sends one
   `set-hunt-sell-rules`. Before it sells, the state carries `previewMs`; the window then offers
   "Skip this one" (`hunt-sell-skip`). The game opens its window by itself then; we don't.
+- The window is as tall as its items, up to half the pane; past that the list scrolls. The list
+  is never under five rows, so on a short pane the window takes more than half. A pane too short
+  even for that: the window fills it and scrolls whole, title and buttons with it.
 - A click on the pane outside the window closes it, as Close does (Escape too), and sends nothing. A
   press that starts inside the window and ends outside doesn't close it.
 
