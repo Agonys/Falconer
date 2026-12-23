@@ -9,6 +9,7 @@ describe('sanitizeWorkspacePreferences', () => {
       isRailCollapsed: true,
       characterLayouts: {},
       isEquipmentSideBySide: false,
+      notableRarity: 'rare',
       trackedMonsters: {},
       tileOrder: ['slot-3', 'slot-1', 'slot-4', 'slot-2'],
     };
@@ -22,6 +23,7 @@ describe('sanitizeWorkspacePreferences', () => {
       isRailCollapsed: true,
       characterLayouts: {},
       isEquipmentSideBySide: false,
+      notableRarity: 'rare',
       trackedMonsters: {},
       tileOrder: ['slot-1', 'slot-2', 'slot-3', 'slot-4'],
     });

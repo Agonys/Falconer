@@ -24,6 +24,7 @@ const EVENT_CHANNEL_NAMES: Record<EventChannel, true> = {
   'overlay:state-changed': true,
   'shell:loot-colors-changed': true,
   'shell:settings-closed': true,
+  'drops:changed': true,
   'shell:panes-swapped': true,
   'shell:play-sound': true,
 };

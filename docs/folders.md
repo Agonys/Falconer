@@ -65,6 +65,8 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   `toInGameCharacter`, `toCharacterSheet`, `toHuntEntryView`, `createHuntActionMessage`, `createHuntFavoritesMessage`, `toSheetExpeditions`, `ExpeditionFamiliesCatalog`, `createSiteAccess` (the site's API through a slot's
   page), `askSiteWithoutPage` (the same once that page is closed), `NeedsSiteError` (the site wants its own page), `ticketAnswers` (reads a ticket refusal), `toHandoverScript` (sends a page into the game with our ticket),
   `readCharacterNames` / `readLastPlayedName` (the site's character list), `MessageRecorder`, `runPageTweaks`.
+- `drops/`: `DropHistoryKeeper` (every character's loot, kept in `drop-history.json`;
+  [insight.md](insight.md#drops)), `sanitizeDropHistory`, `emptyDropHistory`, `DropSink`.
 - `views/`: the native views over the window's page, built by `createPageLayers`: `GameViews`
   (one per regular character; placing, standby, covers), `createGameView`, `Overlay` /
   `createOverlayView`, `createPaneCovers`, `shellKeys` (F1–F4, Ctrl+1–4, Ctrl+`/ Ctrl+0, Alt to
@@ -75,7 +77,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   ([hunt-return-notifications.md](hunt-return-notifications.md)).
 - `logging/`: `LogFile`, `Logger`, failure and console hooks, `startLogging`.
 - `stores/`: `JsonFileStore` (atomic write, sanitised read), `createStores`: `workspace.json`,
-  `settings.json`, `window-spots.json` (its code: `src/features/windowPositions/`).
+  `settings.json`, `drop-history.json`, `window-spots.json` (its code: `src/features/windowPositions/`).
 - `settings/`: `Settings` (applied, then saved), `sanitizeAppSettings`, `isAppSettings`.
 - `updates/`: start-up update window and background updates ([updates.md](updates.md)).
 
@@ -111,7 +113,7 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
   `notices/` (minimal mode's cards at the top right)
   ([layout.md](layout.md)).
 - `screens/`: what a pane shows (`character/` with its windows, `ItemBoard` (the cells items are dragged and right-clicked in), an item's menu in `itemMenu/`, dragging in `itemDrag/`, the depot window in `depot/` (with `AccountChest`, its second tab), Hunt in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,
-  `analysis/`, `detail/` and `loot/`, `map/`, `prey/`, `insight/` with `overview/` (party panel, cards, their models) and `lootPresets/`, placeholders, the loading panel in `loading/`).
+  `analysis/`, `detail/` and `loot/`, `map/`, `prey/`, `insight/` with `overview/` (party panel, cards, their models), `drops/` and `lootPresets/`, placeholders, the loading panel in `loading/`).
 - `overlay/`: `Overlay.svelte`, `SettingsDialog` and `settings/` pages, `ArrangeCovers`,
   `ExitDialog`.
 - `updateWindow/`: the update window.

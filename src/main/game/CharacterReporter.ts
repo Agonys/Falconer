@@ -1,4 +1,5 @@
 import type { HuntReturn, SessionState } from '@core/session/SessionState';
+import type { DropSink } from '@main/drops/DropSink';
 import { Logger } from '@main/logging/Logger';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import { cyclopediaCatalog } from './CyclopediaCatalog';
@@ -41,7 +42,7 @@ function logChanges(
 
 /**
  * What one message source's sessions tell the window: the character on the tile, a few times a
- * second at most (leaving at once), and each hunt return. The page's socket (`followCharacter`)
+ * second at most (leaving at once), each hunt return and its loot. The page's socket (`followCharacter`)
  * and our own (`OwnConnections`) each have one.
  */
 export class CharacterReporter {
@@ -56,6 +57,7 @@ export class CharacterReporter {
     private readonly name: string,
     private readonly onCharacter: CharacterListener,
     private readonly onHuntReturn: HuntReturnListener,
+    private readonly drops?: DropSink,
   ) {}
 
   /** For a new entry's `GameSession`: its every change. */
@@ -66,7 +68,10 @@ export class CharacterReporter {
     let lastNpc: SessionState['itemValues']['npc'] | null = null;
     let lastAuction: SessionState['itemValues']['auction'] | null = null;
 
+    const followDrops = this.followDrops();
+
     return (state) => {
+      followDrops(state);
       if (state.cyclopedia && state.cyclopedia !== lastCyclopedia) {
         lastCyclopedia = state.cyclopedia;
         cyclopediaCatalog.keep(lastCyclopedia);
@@ -91,6 +96,30 @@ export class CharacterReporter {
           huntName,
         });
         this.onHuntReturn(lastReturn, state.player.name, huntName);
+      }
+    };
+  }
+
+  /** Each new hunt and each new stack of one entry, once. */
+  private followDrops(): (state: SessionState) => void {
+    let lastHunt: number | null = null;
+    let lastDrop: SessionState['lastDrop'] = null;
+
+    return (state) => {
+      const { name } = state.player;
+      if (!name || !this.drops) return;
+
+      const huntStartedAt = state.hunt?.serverStartedAt ?? null;
+      if (huntStartedAt !== null && huntStartedAt !== lastHunt) {
+        lastHunt = huntStartedAt;
+        this.drops.startHunt(name, huntStartedAt);
+      }
+      if (huntStartedAt !== null) {
+        this.drops.heard(name, huntStartedAt, state.hunt?.endedAt === null);
+      }
+      if (state.lastDrop && state.lastDrop !== lastDrop) {
+        lastDrop = state.lastDrop;
+        this.drops.add(name, lastDrop, state);
       }
     };
   }

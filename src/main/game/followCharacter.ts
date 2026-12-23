@@ -4,6 +4,7 @@ import type { LootClick } from '@core/dispatch/LootClick';
 import { extractProtocol } from '@core/protocol/extractProtocol';
 import type { GameMessage } from '@core/protocol/messageTypes';
 import { GameSession } from '@core/session/GameSession';
+import type { DropSink } from '@main/drops/DropSink';
 import { MessageRecorder } from '@main/game/MessageRecorder';
 import { Logger } from '@main/logging/Logger';
 import type { WebContents } from 'electron';
@@ -33,10 +34,11 @@ export function followCharacter(
   onCharacter: CharacterListener,
   onHuntReturn: HuntReturnListener,
   lootEvents: LootFeedEvents,
+  drops: DropSink,
 ): PageLootClicks {
   const loot = new LootFeed(lootEvents);
   let session: GameSession | null = null;
-  const reporter = new CharacterReporter(name, onCharacter, onHuntReturn);
+  const reporter = new CharacterReporter(name, onCharacter, onHuntReturn, drops);
 
   // Through the page's own partition and network stack, never the HTTP cache.
   const fetchText = async (path: string): Promise<string> => {

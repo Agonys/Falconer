@@ -74,6 +74,9 @@ export interface EventChannels {
   /** To the window: Settings was closed in the overlay. */
   'shell:settings-closed': null;
 
+  /** The drop history changed: the Drops page asks for it again (`drops:view`). */
+  'drops:changed': null;
+
   /** To the window: a notification's sound, at its volume. */
   'shell:play-sound': PlaySoundRequest;
 

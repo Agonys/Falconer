@@ -10,6 +10,8 @@ export class JsonFileStore<Value> {
   constructor(
     private readonly file: string,
     private readonly sanitize: (stored: unknown) => Value,
+    /** For a big file saved often: what the log says of it, with its saves at debug level. */
+    private readonly summarize?: (value: Value) => unknown,
   ) {}
 
   /** The stored value; the defaults on a first start or when the file can't be read. */
@@ -18,7 +20,7 @@ export class JsonFileStore<Value> {
 
     try {
       const value = this.sanitize(JSON.parse(readFileSync(this.file, 'utf8')));
-      Logger.info(`${name} loaded`, value);
+      Logger.info(`${name} loaded`, this.summarize ? this.summarize(value) : value);
 
       return value;
     } catch (error) {
@@ -40,6 +42,8 @@ export class JsonFileStore<Value> {
     mkdirSync(dirname(this.file), { recursive: true });
     writeFileSync(temporaryFile, JSON.stringify(value, null, 2));
     renameSync(temporaryFile, this.file);
-    Logger.info(`${basename(this.file)} saved`, value);
+    const saved = `${basename(this.file)} saved`;
+    if (this.summarize) Logger.debug(saved, this.summarize(value));
+    else Logger.info(saved, value);
   }
 }

@@ -1,3 +1,4 @@
+import type { LootRarity } from '@shared/views/HuntSummary';
 import type { CharacterLayouts } from './CharacterLayouts';
 import type { LayoutId } from './layoutIds';
 import type { TrackedMonsters } from './TrackedMonsters';
@@ -15,6 +16,8 @@ export interface WorkspacePreferences {
   isEquipmentSideBySide: boolean;
   /** The Character screen's Bestiary window: the monsters each character tracks. */
   trackedMonsters: TrackedMonsters;
+  /** The Drops page's Notable panel: the lowest rarity it lists. */
+  notableRarity: LootRarity;
 }
 
 /** A first start, or a file that can't be read. */
@@ -25,4 +28,5 @@ export const DEFAULT_WORKSPACE_PREFERENCES: WorkspacePreferences = {
   characterLayouts: {},
   isEquipmentSideBySide: false,
   trackedMonsters: {},
+  notableRarity: 'rare',
 };

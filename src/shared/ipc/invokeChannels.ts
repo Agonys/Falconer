@@ -10,6 +10,7 @@ import type { AccountChestAction } from '@shared/views/AccountChestAction';
 import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
 import type { DispatchDestination, SellRules } from '@shared/views/DispatchLoot';
+import type { DropHistory } from '@shared/views/DropHistory';
 import type { GameViewPlacement } from '@shared/views/GameViewPlacement';
 import type { HuntAction, HuntEntryAnswer, HuntEntryView } from '@shared/views/HuntEntry';
 import type { HuntSummary } from '@shared/views/HuntSummary';
@@ -191,6 +192,9 @@ export interface InvokeChannels {
     request: { slotId: string; isOn: boolean };
     response: undefined;
   };
+
+  /** Every character's loot, for the Drops page; changes are said as `drops:changed`. */
+  'drops:view': { request: null; response: DropHistory };
 
   /** What the overlay shows above the game views: Settings, the Alt covers or nothing. */
   /** Settings → Loot, for the Character screen's item cells: as the window loads. */

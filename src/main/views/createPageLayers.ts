@@ -1,4 +1,5 @@
 import type { SavedWindowSpots } from '@features/windowPositions/main';
+import type { DropHistoryKeeper } from '@main/drops/DropHistoryKeeper';
 import { cyclopediaCatalog } from '@main/game/CyclopediaCatalog';
 import type { LootFeedEvents } from '@main/game/LootFeed';
 import { LootSetups, type LootSource } from '@main/game/LootSetups';
@@ -59,6 +60,7 @@ export function createPageLayers(
   customSounds: CustomSounds,
   library: GameLibrary,
   restartSettings: RestartSettings,
+  drops: DropHistoryKeeper,
 ): PageLayers {
   const send: Electron.WebContents['send'] = (channel, ...payload) => {
     if (!window.isDestroyed()) window.webContents.send(channel, ...payload);
@@ -162,6 +164,7 @@ export function createPageLayers(
           showCharacter(slotId);
         },
         loot: lootEvents(slotId, 'page'),
+        drops,
         onAccount: (account) => send('game-views:account', { slotId, account }),
         onPortrait: (portrait) => send('game-views:portrait', { slotId, portrait }),
         onHuntReturn: (line, characterName) => huntReturnNotices.add(slotId, characterName, line),
@@ -212,7 +215,9 @@ export function createPageLayers(
     onHuntEntry: (slotId, view) => send('game-views:hunt-entry', { slotId, view }),
     onTwitchWanted: (slotId, isWanted) => twitchPlayers.setOpen(slotId, isWanted),
     lootEvents: (slotId) => lootEvents(slotId, 'own'),
+    drops,
   });
+  drops.onChange(() => send('drops:changed', null));
 
   registerInvokeHandlers(
     overlayView.page,

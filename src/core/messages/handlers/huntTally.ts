@@ -1,4 +1,5 @@
 import { defineHandler } from '@core/messages/defineHandler';
+import { toItemStats } from '@core/messages/toItemStats';
 import type { HuntTally, PendingBatch, SessionState } from '@core/session/SessionState';
 import { isFiniteNumber, isRecord, isString } from '@core/utils/validators';
 
@@ -174,13 +175,33 @@ export const projectileMove = defineHandler('projectile-move', (message, state) 
   if (batch) batch.projectile = kind;
 });
 
+/** The item's rarity in the hunt the player is in: the same item differs between hunts. */
+function rarityHere({ hunts, scenarioId }: SessionState, itemId: number) {
+  const hunt = hunts?.find(({ id }) => id === scenarioId);
+
+  return hunt?.loot.find((item) => item.itemId === itemId)?.rarity ?? null;
+}
+
 /** An item the player got from a kill, a stack at a time (`count`). */
 export const lootDrop = defineHandler('loot-drop', (message, state) => {
-  const { hunt } = state;
-  if (!hunt || hunt.endedAt !== null || !isRecord(message.item)) return;
+  if (!isRecord(message.item)) return;
 
-  const { itemId, count } = message.item;
+  const { uid, itemId, count } = message.item;
   if (!isFiniteNumber(itemId) || !isFiniteNumber(count) || count <= 0) return;
 
-  hunt.lootByItem[itemId] = (hunt.lootByItem[itemId] ?? 0) + count;
+  const hunt = state.hunt?.endedAt === null ? state.hunt : null;
+  if (hunt) hunt.lootByItem[itemId] = (hunt.lootByItem[itemId] ?? 0) + count;
+
+  const stats = toItemStats(message.item);
+  if (!stats) return;
+
+  state.lastDrop = {
+    uid: isFiniteNumber(uid) ? uid : null,
+    itemId,
+    count,
+    rarity: rarityHere(state, itemId),
+    stats,
+    at: Date.now(),
+    huntStartedAt: hunt?.serverStartedAt ?? null,
+  };
 });

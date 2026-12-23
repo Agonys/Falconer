@@ -27,7 +27,7 @@ Decisions and how things work:
 - [sessions-and-modes.md](sessions-and-modes.md): sign-in, the slot lifecycle, switching modes.
 - [minimal-mode.md](minimal-mode.md): minimal mode as built: our socket, the page, the Map.
 - [layout.md](layout.md): the window: panes, focus, tiles, rail, switching without flicker.
-- [insight.md](insight.md): Insight's pages: the Overview, kills per party.
+- [insight.md](insight.md): Insight's pages: the Overview, kills per party, loot presets, drops.
 - [features.md](features.md): the feature module contract.
 - [page-tweaks.md](page-tweaks.md): how tweaks get into the game page; one file per tweak.
 - [hunt-return-notifications.md](hunt-return-notifications.md): notices when a hunt ends.

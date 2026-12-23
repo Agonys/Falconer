@@ -1,3 +1,4 @@
+import type { DropHistoryKeeper } from '@main/drops/DropHistoryKeeper';
 import type { GameLibrary } from '@main/library/GameLibrary';
 import type { Settings } from '@main/settings/Settings';
 import type { Stores } from '@main/stores/createStores';
@@ -32,12 +33,17 @@ export function createInvokeHandlers(
   { gameViews, overlay, ownConnections, twitchPlayers, lootSetups }: PageLayers,
   library: GameLibrary,
   settings: Settings,
+  drops: DropHistoryKeeper,
 ): InvokeHandlers<AppWindowChannel> {
   return {
     'app:ping': pingHandler,
     ...createWorkspaceHandlers(stores),
     ...createAppUpdateHandlers(updates),
     ...createGameViewHandlers(gameViews, ownConnections, lootSetups),
+    'drops:view': {
+      isValidRequest: (request): request is null => request === null,
+      handle: () => drops.view(),
+    },
     'shell:set-overlay': createSetOverlayHandler(overlay),
     'shell:loot-colors': {
       isValidRequest: (request): request is null => request === null,

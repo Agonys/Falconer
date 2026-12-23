@@ -23,6 +23,7 @@ import { extractProtocolCached } from '@core/protocol/extractProtocolCached';
 import type { GameMessage } from '@core/protocol/messageTypes';
 import { GameSession } from '@core/session/GameSession';
 import type { SessionState } from '@core/session/SessionState';
+import type { DropSink } from '@main/drops/DropSink';
 import { Logger } from '@main/logging/Logger';
 import { removeUrlParameters } from '@main/logging/removeUrlParameters';
 import type { CharacterSheet } from '@shared/views/CharacterSheet';
@@ -89,6 +90,8 @@ export interface OwnConnectionEvents {
   onHuntEntry(slotId: string, view: HuntEntryView | null): void;
   /** Where the slot's socket tells its loot choices and hunt catalog. */
   lootEvents(slotId: string): LootFeedEvents;
+  /** Where our sockets tell their characters' loot. */
+  drops?: DropSink;
 }
 
 interface Connection {
@@ -654,6 +657,7 @@ export class OwnConnections {
         name,
         (character) => this.events.onCharacter(slotId, character),
         (...line) => this.events.onHuntReturn(slotId, ...line),
+        this.events.drops,
       );
 
       const socket = new OwnSocket({

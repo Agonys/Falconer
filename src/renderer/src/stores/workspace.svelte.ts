@@ -9,6 +9,7 @@ import { switchTiming } from '@renderer/utils/SwitchTiming';
 import type { SheetMonster } from '@shared/views/CharacterSheet';
 import type { SiteAccount } from '@shared/views/GameViewAccount';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
+import type { LootRarity } from '@shared/views/HuntSummary';
 import type { CharacterLayouts, WindowPlace } from '@shared/workspace/CharacterLayouts';
 import type { LayoutId } from '@shared/workspace/layoutIds';
 import { MAX_TRACKED_MONSTERS, type TrackedMonsters } from '@shared/workspace/TrackedMonsters';
@@ -80,7 +81,7 @@ export class Workspace {
   characterLayouts = $state.raw<CharacterLayouts>({});
   isEquipmentSideBySide = $state(false);
   trackedMonsters = $state.raw<TrackedMonsters>({});
-
+  notableRarity = $state<LootRarity>('rare');
   /**
    * The Insight page shown in place of the panes (the rail's Insight group), or null for the
    * panes. The game pages stay loaded and hidden behind it.
@@ -111,6 +112,7 @@ export class Workspace {
       characterLayouts: this.characterLayouts,
       isEquipmentSideBySide: this.isEquipmentSideBySide,
       trackedMonsters: this.trackedMonsters,
+      notableRarity: this.notableRarity,
     };
   }
 
@@ -129,6 +131,7 @@ export class Workspace {
     this.characterLayouts = preferences.characterLayouts;
     this.isEquipmentSideBySide = preferences.isEquipmentSideBySide;
     this.trackedMonsters = preferences.trackedMonsters;
+    this.notableRarity = preferences.notableRarity;
     Logger.info('workspace restored', preferences);
   }
 

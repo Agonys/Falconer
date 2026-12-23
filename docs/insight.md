@@ -82,3 +82,47 @@ the change and it doesn't write an older list back. The server answers nothing t
 and `set-hunt-favorites`, so both are read from what the page sends
 (`core/dispatch/applySentLootMessage`), its own clicks included. If the game's state isn't found
 (the game changed), nothing is sent and the page says so under "Copy to".
+
+## Drops
+
+What the characters got, and whether any of it was good, for one or all of them, in both modes
+(`screens/insight/drops/`). It reads what main kept and sends the game nothing.
+
+- **Top row:** "Current session" (each character's current or last hunt, with its time) or "All
+  history"; All or one character; item search. A session lists only the characters open now.
+- **Tiles** (character and period only, not the filters below): session gold (items at NPC price
+  and coins), item value, coins picked up, notable drops (items of a rarity or higher, by rarity;
+  the threshold is chosen in the tile, starts at rare, and is remembered in `workspace.json`).
+- **Rates** (item value and coins, per hour): in a session only, each character's amount over the
+  time its own hunt was heard, added up (as the Overview's party rates); none until a minute, and
+  none over all history, whose time isn't known. The time shown is the longest of them: it is what
+  we heard, so a hunt joined late or with the app closed for a while shows less than the game's.
+- **Filters:** rarity badges with their counts, and an icon per category (a second click clears).
+- **Table:** item, category, quantity, price each, total, who; by total value.
+- **Latest drops** (a quarter of the width; a tab under 900 px): a row per item of the last 5
+  minutes, latest on top, with who and how long ago. The character, filters and search apply;
+  session or all history doesn't. Coins aren't listed here or in the table: they have their tile.
+
+**What is recorded** (`main/drops/DropHistoryKeeper`, fed by `CharacterReporter` for both
+sockets): each `loot-drop`, a stack the player picked up. In the recordings, 9 of 6,711 were of
+items set not to be picked up (not explained; perhaps in flight as the box was unticked), and 744
+of 775 non-coin ones showed in the next inventory change. Gold has no message of its own: coins
+come as `loot-drop` items (gold 3031, platinum 3035 = 100, crystal 3043 = 10,000), and
+`inventory-delta.gold` rises by their value.
+
+- The message has no time or monster: the time is its arrival, and no monster is shown.
+- **Rarity** is the one in the list of the hunt the character was in (the same item differs
+  between hunts), saved with the drop; its difficulties' own rarities aren't looked at. An item not
+  in the list has none: it is in the table but never notable.
+- **Once:** the same `uid`, item and count from the same character within 10 minutes is the same
+  drop (two connections of a character). The game reuses a `uid` only long after.
+- A drop while Falconer isn't connected to the character is never heard.
+
+**`drop-history.json`** (data folder), written 15 s after a change and when the window closes, so a
+crash loses at most that. Unreadable or missing, it starts empty. Bounded:
+
+- totals: one number per character, item and rarity (all time, and the current hunt);
+- single drops: only those of the last 5 minutes, at most 5,000;
+- the hunt's heard time: added in 10 s steps; a silence over a minute isn't counted;
+- at most 50 characters (the one that looted longest ago goes);
+- per item: its name, stats and NPC price, as last said.

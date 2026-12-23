@@ -198,6 +198,21 @@ export interface HuntTally {
   batch: PendingBatch | null;
 }
 
+/** One stack the player got (`loot-drop`), for the drop history. */
+export interface LootedDrop {
+  /** The server's id of this stack: the same drop heard twice has the same one; null unsaid. */
+  uid: number | null;
+  itemId: number;
+  count: number;
+  /** In the hunt it dropped in; null: the hunt's list didn't say. */
+  rarity: LootRarity | null;
+  stats: ItemStats;
+  /** When it came, on this machine's clock: the message has no time. */
+  at: number;
+  /** The hunt it came in (the game's start of it); null outside one. */
+  huntStartedAt: number | null;
+}
+
 /** A boss room's fight, as the game's boss bar has it. */
 export interface BossFight {
   /** The boss on the map, for its `creature-health`; null while there is no fight. */
@@ -301,6 +316,8 @@ export interface SessionState {
   lootDestinations: Record<number, 'backpack' | 'satchel'>;
   /** The current or last hunt; null until the game started one. */
   hunt: HuntTally | null;
+  /** The last stack looted; a new object each time. null until one came. */
+  lastDrop: LootedDrop | null;
   /** null: not in a party. */
   party: Party | null;
   /** Where the player is: `main-city`, or a hunt's id (`rat-hunt`). */
@@ -540,6 +557,7 @@ export function createSessionState(): SessionState {
     analyzerValues: {},
     lootDestinations: {},
     hunt: null,
+    lastDrop: null,
     party: null,
     scenarioId: null,
     boss: null,

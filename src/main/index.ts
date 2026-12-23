@@ -3,6 +3,7 @@ import { SavedWindowSpots } from '@features/windowPositions/main';
 import { MessageRecorder } from '@main/game/MessageRecorder';
 import { app, BrowserWindow, net, shell } from 'electron';
 import { configureApp } from './configureApp';
+import { DropHistoryKeeper } from './drops/DropHistoryKeeper';
 import { createInvokeHandlers } from './ipc/createInvokeHandlers';
 import { registerInvokeHandlers } from './ipc/registerInvokeHandlers';
 import { GameLibrary } from './library/GameLibrary';
@@ -72,6 +73,8 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
     net.fetch(url),
   );
   serveLibrary(library);
+  const drops = new DropHistoryKeeper(stores.drops);
+  window.on('closed', () => drops.flush());
   const pageLayers = createPageLayers(
     window,
     app.isPackaged,
@@ -80,6 +83,7 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
     customSounds,
     library,
     restartSettings,
+    drops,
   );
   registerInvokeHandlers(
     window.webContents,
@@ -96,6 +100,7 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
       pageLayers,
       library,
       settings,
+      drops,
     ),
   );
   window.once('ready-to-show', () => window.show());

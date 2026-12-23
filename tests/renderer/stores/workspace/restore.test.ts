@@ -11,6 +11,7 @@ describe('restore', () => {
       isRailCollapsed: false,
       characterLayouts: {},
       isEquipmentSideBySide: false,
+      notableRarity: 'rare',
       trackedMonsters: {},
       tileOrder: TILE_ORDER,
     });
@@ -23,6 +24,7 @@ describe('restore', () => {
       isRailCollapsed: true,
       characterLayouts: {},
       isEquipmentSideBySide: false,
+      notableRarity: 'rare',
       trackedMonsters: {},
       tileOrder: ['slot-3', 'slot-1', 'slot-4', 'slot-2'],
     } as const;
@@ -38,6 +40,7 @@ describe('restore', () => {
       isRailCollapsed: false,
       characterLayouts: {},
       isEquipmentSideBySide: false,
+      notableRarity: 'rare',
       trackedMonsters: {},
       tileOrder: ['slot-4', 'slot-2', 'slot-1', 'slot-3'],
     });
@@ -57,6 +60,7 @@ describe('restore', () => {
       isRailCollapsed: false,
       characterLayouts: {},
       isEquipmentSideBySide: false,
+      notableRarity: 'rare',
       trackedMonsters: {},
       tileOrder: ['slot-3', 'slot-1', 'slot-4', 'slot-2'],
     });

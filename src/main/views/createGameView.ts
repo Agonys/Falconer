@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import type { HuntReturn } from '@core/session/SessionState';
+import type { DropSink } from '@main/drops/DropSink';
 import { attachDevTools } from '@main/game/attachDevTools';
 import { createSiteAccess } from '@main/game/createSiteAccess';
 import { followAccount } from '@main/game/followAccount';
@@ -70,6 +71,8 @@ export interface GameViewEvents {
   onHuntReturn(line: HuntReturn, characterName: string, huntName: string | null): void;
   /** The page's loot choices and hunt catalog, from its socket. */
   loot: LootFeedEvents;
+  /** Where the page's socket tells its character's loot. */
+  drops: DropSink;
   /** The account's last character from the site's list, or null once signed out. */
   onAccount(account: SiteAccount | null): void;
   /** The character's portrait, as the game drew it in its header (a PNG data URL). */
@@ -172,6 +175,7 @@ export function createGameView(
     },
     events.onHuntReturn,
     events.loot,
+    events.drops,
   );
   followAccount(
     {

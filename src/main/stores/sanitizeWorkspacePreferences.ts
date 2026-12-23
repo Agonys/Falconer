@@ -1,3 +1,4 @@
+import { toLootRarity } from '@core/messages/toLootRarity';
 import { isCharacterLayouts } from '@shared/workspace/CharacterLayouts';
 import { isLayoutId } from '@shared/workspace/layoutIds';
 import { isTrackedMonsters } from '@shared/workspace/TrackedMonsters';
@@ -11,7 +12,7 @@ import {
 export function sanitizeWorkspacePreferences(stored: unknown): WorkspacePreferences {
   const fields = Object(stored) as Record<string, unknown>;
   const { layoutId, isRailCollapsed, tileOrder, characterLayouts } = fields;
-  const { isEquipmentSideBySide, trackedMonsters } = fields;
+  const { isEquipmentSideBySide, trackedMonsters, notableRarity } = fields;
 
   return {
     layoutId: isLayoutId(layoutId) ? layoutId : DEFAULT_WORKSPACE_PREFERENCES.layoutId,
@@ -25,5 +26,6 @@ export function sanitizeWorkspacePreferences(stored: unknown): WorkspacePreferen
     characterLayouts: isCharacterLayouts(characterLayouts) ? characterLayouts : {},
     isEquipmentSideBySide: isEquipmentSideBySide === true,
     trackedMonsters: isTrackedMonsters(trackedMonsters) ? trackedMonsters : {},
+    notableRarity: toLootRarity(notableRarity) ?? DEFAULT_WORKSPACE_PREFERENCES.notableRarity,
   };
 }

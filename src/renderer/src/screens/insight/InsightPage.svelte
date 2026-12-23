@@ -4,6 +4,7 @@
   import PlaceholderScreen from '@renderer/screens/PlaceholderScreen.svelte';
   import NoticeStack from '@renderer/shell/notices/NoticeStack.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
+  import DropsScreen from './drops/DropsScreen.svelte';
   import LootPresetsScreen from './lootPresets/LootPresetsScreen.svelte';
   import OverviewScreen from './overview/OverviewScreen.svelte';
 
@@ -43,6 +44,8 @@
 
     {#if view.id === 'session'}
       <OverviewScreen />
+    {:else if view.id === 'drops'}
+      <DropsScreen />
     {:else if view.id === 'loot-presets'}
       <LootPresetsScreen />
     {:else}
