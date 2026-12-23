@@ -14,6 +14,8 @@ export interface WorkspacePreferences {
   characterLayouts: CharacterLayouts;
   /** The Character screen's Equipment window: the bags beside the equipment, not under it. */
   isEquipmentSideBySide: boolean;
+  /** The characters whose Character screen uses the static layout, by id. */
+  staticLayoutCharacterIds: string[];
   /** The Character screen's Bestiary window: the monsters each character tracks. */
   trackedMonsters: TrackedMonsters;
   /** The Drops page's Notable panel: the lowest rarity it lists. */
@@ -27,6 +29,7 @@ export const DEFAULT_WORKSPACE_PREFERENCES: WorkspacePreferences = {
   tileOrder: [...SLOT_IDS],
   characterLayouts: {},
   isEquipmentSideBySide: false,
+  staticLayoutCharacterIds: [],
   trackedMonsters: {},
   notableRarity: 'rare',
 };

@@ -30,6 +30,7 @@
   );
   const sheet = $derived(slotId ? characterSheets.get(slotId) : null);
   const hunt = $derived(sheet?.hunt ?? null);
+  const isStatic = $derived(workspace.staticLayoutCharacterIds.includes(character.id));
   const tracked = $derived(workspace.trackedMonsters[character.id] ?? []);
   // Favourites first; each group as added.
   const sortedTracked = $derived(
@@ -76,13 +77,17 @@
   }
 </script>
 
-{#if hunt}
-  <section class="flex flex-col gap-2" aria-label="This hunt">
+{#if hunt || isStatic}
+  <!-- Static: of one height, so the tracked list below stays where it is. -->
+  <section
+    class={['flex flex-col gap-2', isStatic && 'h-48 flex-none overflow-y-auto']}
+    aria-label="This hunt"
+  >
     <h5 class="text-[11px] font-semibold tracking-[0.06em] text-ink-muted uppercase">
-      {hunt.name}
+      {hunt?.name ?? 'Not hunting'}
     </h5>
     <ul class="flex flex-col gap-2">
-      {#each hunt.monsters as monster (monster.id)}
+      {#each hunt?.monsters ?? [] as monster (monster.id)}
         <BestiaryRow {monster} stage={stageOf(monster.id)} fillsIn={fillsInOf(monster.id)} />
       {/each}
     </ul>

@@ -13,6 +13,7 @@ describe('restore', () => {
       isEquipmentSideBySide: false,
       notableRarity: 'rare',
       trackedMonsters: {},
+      staticLayoutCharacterIds: [] as string[],
       tileOrder: TILE_ORDER,
     });
     expect(workspace.paneSlotIds).toEqual(['slot-1', 'slot-2', 'slot-3', 'slot-4']);
@@ -26,6 +27,7 @@ describe('restore', () => {
       isEquipmentSideBySide: false,
       notableRarity: 'rare',
       trackedMonsters: {},
+      staticLayoutCharacterIds: [] as string[],
       tileOrder: ['slot-3', 'slot-1', 'slot-4', 'slot-2'],
     } as const;
     const workspace = createTestWorkspace('single');
@@ -42,6 +44,7 @@ describe('restore', () => {
       isEquipmentSideBySide: false,
       notableRarity: 'rare',
       trackedMonsters: {},
+      staticLayoutCharacterIds: [] as string[],
       tileOrder: ['slot-4', 'slot-2', 'slot-1', 'slot-3'],
     });
     expect(workspace.slots.map((slot) => slot.id)).toEqual([
@@ -62,6 +65,7 @@ describe('restore', () => {
       isEquipmentSideBySide: false,
       notableRarity: 'rare',
       trackedMonsters: {},
+      staticLayoutCharacterIds: [] as string[],
       tileOrder: ['slot-3', 'slot-1', 'slot-4', 'slot-2'],
     });
     expect(workspace.focusedSlotId).toBe('slot-3');

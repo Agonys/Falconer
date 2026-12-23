@@ -103,7 +103,7 @@ game views (`falconerGame.saveWindowSpot`, `showPortrait`); `keepTwitchPlaying.t
 
 ## `src/shared/`: used by both sides
 
-`ipc/` (channel contract, `FalconerApi`, allowlists), `logging/`, `workspace/` (tracked monsters, layout and slot
+`ipc/` (channel contract, `FalconerApi`, allowlists), `logging/`, `workspace/` (tracked monsters, string lists, layout and slot
 ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readShellShortcut`,
 `GameViewCharacter`, `CharacterSheet`, `ItemClick`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`), `sounds/`,
 `twitch/`, `lootColors/` (`pickItemValue`, `getLootColorShadow`),
@@ -118,7 +118,7 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
 - `shell/`: `topBar/` (tiles, a boss room's line `describeBoss`, update badge, layout picker), `rail/` (rail, party panel), `panes/`,
   `notices/` (minimal mode's cards at the top right)
   ([layout.md](layout.md)).
-- `screens/`: what a pane shows (`character/` with its windows, `ItemBoard` (the cells items are dragged and right-clicked in), an item's menu in `itemMenu/`, dragging in `itemDrag/`, the depot window in `depot/` (with `AccountChest`, its second tab), Hunt in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,
+- `screens/`: what a pane shows (`character/` with its windows, `ItemBoard` (the cells items are dragged and right-clicked in), an item's menu in `itemMenu/`, dragging in `itemDrag/`, the depot window in `depot/` (with `AccountChest`, its second tab), the static layout in `StaticWindows` with the overview's `Static*` parts, Hunt in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,
   `analysis/`, `detail/` and `loot/`, `map/`, `prey/`, `social/`, `insight/` with `overview/` (party panel, cards, their models), `drops/` and `lootPresets/`, placeholders, the loading panel in `loading/`).
 - `overlay/`: `Overlay.svelte`, `SettingsDialog` and `settings/` pages, `ArrangeCovers`,
   `ExitDialog`.

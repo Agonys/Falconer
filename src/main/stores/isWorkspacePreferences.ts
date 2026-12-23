@@ -1,5 +1,6 @@
 import { toLootRarity } from '@core/messages/toLootRarity';
 import { isCharacterLayouts } from '@shared/workspace/CharacterLayouts';
+import { isStringList } from '@shared/workspace/isStringList';
 import { isLayoutId } from '@shared/workspace/layoutIds';
 import { isTrackedMonsters } from '@shared/workspace/TrackedMonsters';
 import { isTileOrder } from '@shared/workspace/tileOrder';
@@ -10,6 +11,7 @@ export function isWorkspacePreferences(value: unknown): value is WorkspacePrefer
   const fields = Object(value) as Record<string, unknown>;
   const { layoutId, isRailCollapsed, tileOrder, characterLayouts } = fields;
   const { isEquipmentSideBySide, trackedMonsters, notableRarity } = fields;
+  const { staticLayoutCharacterIds } = fields;
 
   return (
     typeof value === 'object' &&
@@ -19,6 +21,7 @@ export function isWorkspacePreferences(value: unknown): value is WorkspacePrefer
     isTileOrder(tileOrder) &&
     isCharacterLayouts(characterLayouts) &&
     typeof isEquipmentSideBySide === 'boolean' &&
+    isStringList(staticLayoutCharacterIds) &&
     isTrackedMonsters(trackedMonsters) &&
     toLootRarity(notableRarity) !== null
   );

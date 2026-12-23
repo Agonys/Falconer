@@ -14,6 +14,8 @@
   let { character }: Props = $props();
 
   const TICK_MS = 1000;
+  /** The static layout holds this many places, whatever is unlocked. */
+  const STATIC_SLOT_COUNT = 3;
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
   const prey = $derived(slotId ? (preyViews.get(slotId)?.prey ?? null) : null);
@@ -25,6 +27,11 @@
     ),
   );
 
+  const isStatic = $derived(workspace.staticLayoutCharacterIds.includes(character.id));
+  const emptyPlaceCount = $derived(
+    isStatic ? Math.max(0, STATIC_SLOT_COUNT - (prey ? unlockedSlots.length : 1)) : 0,
+  );
+  const emptyPlaces = $derived([...Array(emptyPlaceCount).keys()]);
   let now = $state(Date.now());
 
   $effect(() => {
@@ -54,7 +61,7 @@
 {/snippet}
 
 {#if !prey}
-  {@render preyButton('Waiting for the prey slots…', 'border-line text-left')}
+  {@render preyButton('Waiting for the prey slots…', isStatic ? 'min-h-14 border-line text-left' : 'border-line text-left')}
 {:else}
   {#each unlockedSlots as { slot, index, monster } (index)}
     {#if !monster}
@@ -68,7 +75,7 @@
       {@const stars = slot.bonus ? `${slot.bonus.stars} of 10 stars` : null}
       <button
         type="button"
-        class="flex min-h-14 items-center gap-2 rounded-md border border-line p-1.5 text-left text-xs hover:border-focus"
+        class="flex min-h-14 flex-none items-center gap-2 rounded-md border border-line p-1.5 text-left text-xs hover:border-focus"
         title={[boost?.description || 'Open the Prey screen', stars].filter(Boolean).join(' · ')}
         onclick={openPreyScreen}
       >
@@ -99,3 +106,13 @@
     {/if}
   {/each}
 {/if}
+
+<!-- Locked, or not said yet: their room is kept. -->
+{#each emptyPlaces as place (place)}
+  <p
+    class="flex h-14 flex-none items-center justify-center rounded-md border border-line text-xs
+      text-ink-muted"
+  >
+    —
+  </p>
+{/each}

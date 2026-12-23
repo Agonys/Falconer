@@ -204,6 +204,22 @@ says which monsters a family counts: main reads that list from the site's script
 (`core/guild/readExpeditionFamilies.ts`), only for a character in a guild. Their pictures are
 those seen on screen, else the hunt catalog's; a monster with neither shows its name.
 
+**Static layout** (`StaticLayoutToggle.svelte`, beside the window buttons; per character,
+`staticLayoutCharacterIds` in `workspace.json`): every window and value keeps its place.
+
+- `StaticWindows.svelte` draws a fixed template instead of the grid: Overview and Prey, then
+  Equipment, then Expeditions, Imbuements and Bestiary. Three columns from 61rem of pane, two from
+  45rem (the first beside the other two), else one. No dragging or resizing; the saved grid layout
+  is left alone and comes back when it is off.
+- Every window but the Overview has a fixed height (`staticHeightPx`) and scrolls past it. A
+  closed window, or Expeditions without a guild, leaves its place empty.
+- The Overview becomes a value table: all four bars (experience's amounts on their own line), the
+  skills by name in two columns, damage, armor and defense as three figures, the other values as
+  rows, three Twitch bonus chips (dim when off) and two Twitch rows. An unknown value is "—";
+  every line is one line.
+- Prey holds three places, Equipment its capacity line and two rows of satchel, Bestiary an area
+  for the hunt's monsters ("Not hunting" without one).
+
 **Character overview** (`OverviewWindow.svelte`):
 
 - Picture, name, class, level, account (Free, or Premium with its days left from `prey-state`)

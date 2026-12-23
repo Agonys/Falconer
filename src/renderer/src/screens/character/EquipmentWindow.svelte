@@ -30,6 +30,7 @@
   });
 
   const isSideBySide = $derived(workspace.isEquipmentSideBySide);
+  const isStatic = $derived(workspace.staticLayoutCharacterIds.includes(character.id));
 
   /** The equipment as the game lays it out: three columns, the middle one higher. */
   const GEAR_COLUMNS = [
@@ -72,15 +73,18 @@
             </div>
           {/each}
         </fieldset>
-        {#if freeCapacity !== null}
+        {#if freeCapacity !== null || isStatic}
           <p class="text-xs text-ink-muted">
-            Capacity <span class="font-mono">{(freeCapacity / 100).toFixed(2)} oz</span>
+            Capacity
+            <span class="font-mono">
+              {freeCapacity === null ? '—' : `${(freeCapacity / 100).toFixed(2)} oz`}
+            </span>
           </p>
         {/if}
-        {#if usedPercent !== null}
+        {#if usedPercent !== null || isStatic}
           <!-- The number above says what's left. -->
           <div class="h-1.5 w-32 overflow-hidden rounded-sm bg-surface-raised" aria-hidden="true">
-            <div class="h-full bg-capacity" style:width="{usedPercent}%"></div>
+            <div class="h-full bg-capacity" style:width="{usedPercent ?? 0}%"></div>
           </div>
         {/if}
       </div>
@@ -98,7 +102,13 @@
         {#each bags as { title, container, items } (title)}
           <fieldset class="flex min-w-0 flex-col gap-1" aria-label={title}>
             <h5 class="text-xs font-semibold">{title}</h5>
-            <div class="grid grid-cols-[repeat(auto-fill,2.5rem)] gap-1">
+            <!-- Static: two rows of satchel, so the backpack stays where it is as it fills. -->
+            <div
+              class={[
+                'grid grid-cols-[repeat(auto-fill,2.5rem)] content-start gap-1',
+                isStatic && container === 'satchel' && 'h-21 overflow-y-auto',
+              ]}
+            >
               <!-- A slot is its place: the cells are keyed by it. -->
               {#each items as item, index (index)}
                 <div {...markCell({ container, index })}>

@@ -9,6 +9,8 @@
   import { CHARACTER_WINDOWS } from './characterWindows';
   import DispatchDialog from './DispatchDialog.svelte';
   import DepotDialog from './depot/DepotDialog.svelte';
+  import StaticLayoutToggle from './StaticLayoutToggle.svelte';
+  import StaticWindows from './StaticWindows.svelte';
 
   interface Props {
     character: Character;
@@ -24,6 +26,7 @@
   const windows = $derived(
     CHARACTER_WINDOWS.filter(({ needsGuild }) => !needsGuild || hasGuild),
   );
+  const isStatic = $derived(workspace.staticLayoutCharacterIds.includes(character.id));
   const isDispatching = $derived(dispatchLoot.openCharacterId === character.id);
   /** Kept by main until the player closes it: it is there again on the way back. */
   const isDepotOpen = $derived(Boolean(sheet?.depot));
@@ -56,10 +59,15 @@
         <Icon size={14} aria-hidden="true" />{label}
       </button>
     {/each}
+    <StaticLayoutToggle characterId={character.id} />
   </fieldset>
 
-  <CharacterGrid {character} windows={openWindows} />
-  {#if openWindows.length === 0}
+  {#if isStatic}
+    <StaticWindows {character} {hasGuild} />
+  {:else}
+    <CharacterGrid {character} windows={openWindows} />
+  {/if}
+  {#if openWindows.length === 0 && !isStatic}
     <p class="text-ink-muted">Every window is closed: the buttons above open them.</p>
   {/if}
 </div>

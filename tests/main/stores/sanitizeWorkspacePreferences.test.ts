@@ -11,6 +11,7 @@ describe('sanitizeWorkspacePreferences', () => {
       isEquipmentSideBySide: false,
       notableRarity: 'rare',
       trackedMonsters: {},
+      staticLayoutCharacterIds: [],
       tileOrder: ['slot-3', 'slot-1', 'slot-4', 'slot-2'],
     };
     expect(sanitizeWorkspacePreferences(stored)).toEqual(stored);
@@ -25,6 +26,7 @@ describe('sanitizeWorkspacePreferences', () => {
       isEquipmentSideBySide: false,
       notableRarity: 'rare',
       trackedMonsters: {},
+      staticLayoutCharacterIds: [],
       tileOrder: ['slot-1', 'slot-2', 'slot-3', 'slot-4'],
     });
   });

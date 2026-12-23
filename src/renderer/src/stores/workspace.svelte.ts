@@ -80,6 +80,7 @@ export class Workspace {
   // Replaced whole, and plain: it is copied to main as it is.
   characterLayouts = $state.raw<CharacterLayouts>({});
   isEquipmentSideBySide = $state(false);
+  staticLayoutCharacterIds = $state.raw<string[]>([]);
   trackedMonsters = $state.raw<TrackedMonsters>({});
   notableRarity = $state<LootRarity>('rare');
   /**
@@ -111,6 +112,7 @@ export class Workspace {
       tileOrder: this.slots.map((slot) => slot.id),
       characterLayouts: this.characterLayouts,
       isEquipmentSideBySide: this.isEquipmentSideBySide,
+      staticLayoutCharacterIds: this.staticLayoutCharacterIds,
       trackedMonsters: this.trackedMonsters,
       notableRarity: this.notableRarity,
     };
@@ -130,6 +132,7 @@ export class Workspace {
     this.isRailCollapsed = preferences.isRailCollapsed;
     this.characterLayouts = preferences.characterLayouts;
     this.isEquipmentSideBySide = preferences.isEquipmentSideBySide;
+    this.staticLayoutCharacterIds = preferences.staticLayoutCharacterIds;
     this.trackedMonsters = preferences.trackedMonsters;
     this.notableRarity = preferences.notableRarity;
     Logger.info('workspace restored', preferences);
@@ -583,6 +586,12 @@ export class Workspace {
 
   toggleEquipmentSideBySide(): void {
     this.isEquipmentSideBySide = !this.isEquipmentSideBySide;
+  }
+
+  toggleStaticLayout(characterId: string): void {
+    const others = this.staticLayoutCharacterIds.filter((id) => id !== characterId);
+    const isOn = others.length < this.staticLayoutCharacterIds.length;
+    this.staticLayoutCharacterIds = isOn ? others : [...others, characterId];
   }
 
   resetCharacterLayout(columns: number): void {

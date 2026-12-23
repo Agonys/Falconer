@@ -16,6 +16,8 @@ export interface CharacterBar {
   isLow?: boolean;
   /** A magic shield over the bar, in percents of the whole bar. */
   shieldPercent?: number;
+  /** The experience bar's two halves of `value`, shown apart in the static layout. */
+  parts?: { amounts: string; percent: string };
 }
 
 const numbers = new Intl.NumberFormat();
@@ -43,6 +45,10 @@ function buildExperienceBar(stats: CharacterStats, level: number | null): Charac
     label: level === null ? 'Next level' : `Level ${level} → ${level + 1}`,
     percent,
     value: `${formatAmounts(experience, experienceNeeded)} (${shownPercent}%)`,
+    parts: {
+      amounts: formatAmounts(experience, experienceNeeded),
+      percent: `${shownPercent}%`,
+    },
     color: 'bg-experience',
   };
 }

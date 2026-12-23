@@ -19,6 +19,8 @@ export interface CharacterWindowDefinition {
   column: number;
   /** Narrower, and its text wraps or its cells overflow. */
   minWidthPx: number;
+  /** Its height in the static layout; absent: its content, which never changes height there. */
+  staticHeightPx?: number;
   id: string;
   label: string;
   icon: Component<{ size?: number; 'aria-hidden'?: 'true' }>;
@@ -39,10 +41,19 @@ export const CHARACTER_WINDOWS: CharacterWindowDefinition[] = [
     icon: UserRound,
     body: OverviewWindow,
   },
-  { column: 0, id: 'prey', minWidthPx: 220, label: 'Prey', icon: Crosshair, body: PreyWindow },
+  {
+    column: 0,
+    id: 'prey',
+    minWidthPx: 220,
+    staticHeightPx: 252,
+    label: 'Prey',
+    icon: Crosshair,
+    body: PreyWindow,
+  },
   {
     column: 1,
     id: 'equipment',
+    staticHeightPx: 560,
     minWidthPx: 340,
     label: 'Equipment',
     icon: Backpack,
@@ -52,6 +63,7 @@ export const CHARACTER_WINDOWS: CharacterWindowDefinition[] = [
   {
     column: 2,
     id: 'expeditions',
+    staticHeightPx: 320,
     minWidthPx: 220,
     label: 'Expeditions',
     icon: Flag,
@@ -61,6 +73,7 @@ export const CHARACTER_WINDOWS: CharacterWindowDefinition[] = [
   {
     column: 2,
     id: 'imbuements',
+    staticHeightPx: 320,
     minWidthPx: 220,
     label: 'Imbuements',
     icon: Gem,
@@ -69,6 +82,7 @@ export const CHARACTER_WINDOWS: CharacterWindowDefinition[] = [
   {
     column: 2,
     id: 'bestiary',
+    staticHeightPx: 560,
     minWidthPx: 220,
     label: 'Bestiary',
     icon: Skull,

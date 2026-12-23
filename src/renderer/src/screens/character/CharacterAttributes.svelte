@@ -1,14 +1,8 @@
 <script lang="ts">
-  import Axe from '@lucide/svelte/icons/axe';
-  import BowArrow from '@lucide/svelte/icons/bow-arrow';
-  import Hammer from '@lucide/svelte/icons/hammer';
-  import HandFist from '@lucide/svelte/icons/hand-fist';
-  import Shield from '@lucide/svelte/icons/shield';
-  import Sword from '@lucide/svelte/icons/sword';
-  import WandSparkles from '@lucide/svelte/icons/wand-sparkles';
   import type { SheetAttributes } from '@shared/views/CharacterSheet';
   import { partyShareBonus } from './partyShareBonus';
   import { shareRange } from './shareRange';
+  import { SKILL_LOOKS } from './skillLooks';
 
   interface Props {
     attributes: SheetAttributes;
@@ -17,16 +11,6 @@
   }
 
   let { attributes, level, party }: Props = $props();
-
-  const SKILLS = {
-    fist: { label: 'Fist Fighting', icon: HandFist },
-    club: { label: 'Club Fighting', icon: Hammer },
-    sword: { label: 'Sword Fighting', icon: Sword },
-    axe: { label: 'Axe Fighting', icon: Axe },
-    distance: { label: 'Distance Fighting', icon: BowArrow },
-    shielding: { label: 'Shielding', icon: Shield },
-    magic: { label: 'Magic Level', icon: WandSparkles },
-  };
 
   const range = $derived(level === null ? null : shareRange(level));
   const bonus = $derived(partyShareBonus(party));
@@ -51,7 +35,7 @@
   aria-label="Skills"
 >
   {#each attributes.skills as skill (skill.id)}
-    {@const { label, icon: Icon } = SKILLS[skill.id as keyof typeof SKILLS]}
+    {@const { label, icon: Icon } = SKILL_LOOKS[skill.id as keyof typeof SKILL_LOOKS]}
     <li class="flex items-center gap-1" title={label}>
       <span class="text-ink-muted"><Icon size={14} aria-hidden="true" /></span>
       <span class="sr-only">{label}</span>
