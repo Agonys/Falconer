@@ -2,6 +2,7 @@
   import Clock from '@lucide/svelte/icons/clock';
   import LoaderCircle from '@lucide/svelte/icons/loader-circle';
   import Lock from '@lucide/svelte/icons/lock';
+  import type { HuntSummary } from '@shared/views/HuntSummary';
   import type { Prey } from '@shared/views/Prey';
   import { countPreyTimeLeft } from './countPreyTimeLeft';
   import { formatPreyTime } from './formatPreyTime';
@@ -12,6 +13,7 @@
   interface Props {
     prey: Prey;
     index: number;
+    hunts: HuntSummary[] | null;
     gold: number | null;
     /** The clock the countdown and "Free in" go by. */
     now: number;
@@ -23,7 +25,8 @@
     onReroll(): void;
   }
 
-  let { prey, index, gold, now, isPending, isBusy, isRefused, onPick, onReroll }: Props = $props();
+  let { prey, index, hunts, gold, now, isPending, isBusy, isRefused, onPick, onReroll }: Props =
+    $props();
 
   const slot = $derived(prey.slots[index]);
   const remainingMs = $derived(countPreyTimeLeft(prey, slot, now));
@@ -65,7 +68,7 @@
       {onReroll}
     />
   {:else if slot.state === 'selection'}
-    <PreySelection {prey} {slot} {gold} {now} {isPending} {onPick} {onReroll} />
+    <PreySelection {prey} {slot} {hunts} {gold} {now} {isPending} {onPick} {onReroll} />
   {:else}
     <p class="text-ink-muted">
       "Pick any creature" is open for this slot: finish it in regular mode.

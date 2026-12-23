@@ -555,7 +555,9 @@ time runs), the gold `player-inventory` and `inventory-delta`; `OwnConnections` 
 `game-views:prey` (`stores/preyViews`).
 
 - **Selection:** the nine monsters; clicking one is only ours and shows the boost it would get
-  (the slot's `bonus`, which comes before the pick). "Select" sends one `prey-pick`, "New list"
+  (the slot's `bonus`, which comes before the pick). Beside it, badges name the hunts the monster is
+  in (from the `hunt-catalog` already told, matched by name; four at most, the last being "+x" with
+  the rest on hover; none for a monster in no hunt). "Select" sends one `prey-pick`, "New list"
   one `prey-list-reroll` (free from `freeRerollAt`, else `rerollPrice` gold). While a click is
   unanswered its slot is covered by a spinner and can't be used, and the others' actions are off
   (until the next `prey-state` or a refusal, 5 s at most).

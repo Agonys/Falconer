@@ -3,6 +3,7 @@
   import GameIcon from '@renderer/components/GameIcon.svelte';
   import { itemIconUrl } from '@renderer/library/iconUrls';
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
+  import { huntLists } from '@renderer/stores/huntLists.svelte';
   import { preyViews } from '@renderer/stores/preyViews.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
@@ -23,6 +24,7 @@
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
   const view = $derived(slotId ? preyViews.get(slotId) : null);
+  const hunts = $derived(slotId ? huntLists.get(slotId) : null);
 
   let now = $state(Date.now());
   /** The click still unanswered: its slot, and what the game had said by then. */
@@ -47,6 +49,7 @@
 
   $effect(() => {
     if (slotId && !preyViews.get(slotId)) preyViews.load(slotId);
+    if (slotId && !huntLists.get(slotId)) huntLists.load(slotId);
   });
 
   $effect(() => {
@@ -95,6 +98,7 @@
       <PreySlotCard
         {prey}
         {index}
+        {hunts}
         gold={view.gold}
         {now}
         {isPending}

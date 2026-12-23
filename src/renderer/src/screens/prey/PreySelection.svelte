@@ -1,7 +1,10 @@
 <script lang="ts">
+  import type { HuntSummary } from '@shared/views/HuntSummary';
   import type { Prey, PreySlot } from '@shared/views/Prey';
   import { describePreyBonus } from './describePreyBonus';
+  import { findMonsterHunts } from './findMonsterHunts';
   import PreyCardIcon from './PreyCardIcon.svelte';
+  import PreyHuntBadges from './PreyHuntBadges.svelte';
   import PreyMonsterPicture from './PreyMonsterPicture.svelte';
   import PreyRerollButton from './PreyRerollButton.svelte';
   import PreyStars from './PreyStars.svelte';
@@ -9,6 +12,8 @@
   interface Props {
     prey: Prey;
     slot: PreySlot;
+    /** The hunt catalog; null until the game said it. */
+    hunts: HuntSummary[] | null;
     gold: number | null;
     now: number;
     isPending: boolean;
@@ -16,7 +21,7 @@
     onReroll(): void;
   }
 
-  let { prey, slot, gold, now, isPending, onPick, onReroll }: Props = $props();
+  let { prey, slot, hunts, gold, now, isPending, onPick, onReroll }: Props = $props();
 
   // Picking one here is only ours: the game hears of it on "Select".
   let selectedName = $state<string | null>(null);
@@ -25,6 +30,7 @@
     slot.candidates.findIndex((monster) => monster.name === selectedName),
   );
   const selected = $derived(slot.candidates[selectedIndex] ?? null);
+  const huntNames = $derived(selected && hunts ? findMonsterHunts(hunts, selected.name) : []);
   const boost = $derived(
     slot.bonus ? describePreyBonus(slot.bonus, selected?.name ?? null) : null,
   );
@@ -54,17 +60,22 @@
   {#if selected}
     <div class="flex gap-3">
       <PreyMonsterPicture monster={selected} />
-      <div class="flex min-w-0 flex-col gap-1">
+      <div class="flex min-w-34.5 flex-col gap-1">
         <strong class="truncate">{selected.name}</strong>
         {#if slot.bonus && boost}
           <span class="text-sm">{boost.label} <strong>{boost.value}</strong></span>
           <PreyStars stars={slot.bonus.stars} />
-          <span class="text-xs text-ink-muted">{boost.description}</span>
         {:else}
           <span class="text-xs text-ink-muted">No boost rolled yet.</span>
         {/if}
       </div>
+      {#if huntNames.length > 0}
+        <PreyHuntBadges names={huntNames} />
+      {/if}
     </div>
+    {#if boost?.description}
+      <p class="text-xs text-ink-muted">{boost.description}</p>
+    {/if}
     <button
       type="button"
       class="min-h-8 py-1 rounded-md border border-focus hover:bg-surface-sunken disabled:opacity-50"
