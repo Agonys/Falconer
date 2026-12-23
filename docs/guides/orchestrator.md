@@ -72,9 +72,10 @@ only the orchestrator in the main checkout has it.
 
 ## Models and effort
 
-- **Lookup** (where X is, a log, a game message): Haiku, low, native subagent.
-- **Small fix** (1–2 files, clear cause, text, style, docs): Haiku, medium, `delegate_task`.
-- **Normal feature or bug** across files: Sonnet, medium, `delegate_task`.
+- **Research** (where X is, a log, a game message): Haiku, low, native subagent. Haiku is for
+  research only, never for a fix or a change.
+- **Any fix or change**, however small (text, style, docs included), and a normal feature or bug:
+  at least Sonnet, medium, `delegate_task`.
 - **Hard** (unclear bug, protocol, cross-area refactor, performance): Opus, medium,
   `delegate_task`, only after the user agrees.
 - **Correction**: the same thread and model, a reply in the worker's thread.
@@ -82,8 +83,8 @@ only the orchestrator in the main checkout has it.
 The models are Haiku 5.5, Sonnet 5.6 and Opus 5.6 (`claude-haiku-5-5`, `claude-sonnet-5-6`,
 `claude-opus-5-6`), at low or medium effort and never above.
 
-Never ultracode, fast mode, high or max effort, or Fable. If Haiku fails a task, the next try is
-on Sonnet. A hook enforces the list: `scripts/modelChoiceHook.mts`, set in `.claude/settings.json`,
+Never ultracode, fast mode, high or max effort, or Fable. If Haiku fails a lookup, the next try is
+on Sonnet. A hook enforces the list (not what each model is used for): `scripts/modelChoiceHook.mts`, set in `.claude/settings.json`,
 blocks `delegate_task`, `t3_thread_configure`, `t3_thread_launch`, `create_threads` and `Agent`
 calls outside it. It also blocks a `delegate_task` that leaves out its model or effort, and an
 `Agent` call that leaves out its model (a fork excepted): left out, the child inherits this
