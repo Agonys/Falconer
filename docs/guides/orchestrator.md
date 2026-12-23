@@ -49,10 +49,7 @@ settle this thread.
 Team **Falconer**, issues `FAL-<n>`; the server is `linear-server`, set up for this folder only, so
 only the orchestrator in the main checkout has it.
 
-- **Backlog is the user's**: tickets still being refined. Never list it (`ListIssues` filtered to the
-  Todo and In Progress statuses), never open or change an issue in it, unless the user
-  names the issue.
-- At the start, list those two by title only; open one issue in full only to brief its worker.
+- At the start, list the Todo and In Progress issues by title only; open one issue in full only to brief its worker.
 - **A board update goes in the same step** as the call it belongs to (delegating, sending a
   correction, replying), not in a step of its own: every step reads the whole context again.
 - One comment per ticket, when its worker starts; a correction adds none, unless the thread or
