@@ -397,6 +397,12 @@ arrive, `WorldMap.setFloorChangeIds`; checked against every floor change in
 the recordings). Creatures glide on the window's own clock (`CreatureMotions`), since their
 batches come late.
 
+The boss of a fight (`daily-boss-fight`'s `creatureId`, until the fight ends, `daily-boss-victory` or
+another instance) has a skull on its red square (`drawSkull`, our own shapes) and a health bar above
+it, drawn over every creature and also at 100%; both keep a minimum size when zoomed out. The server
+sends `daily-boss-fight` only at the fight's start and end, so a socket that joins mid-fight may not
+be told which creature it is.
+
 The camera (`MapCamera`) follows the player until the map is dragged by hand; then the view stays
 where it was dragged (still showing the player's floor). The **Follow** button at the bottom is lit
 while following; clicking it, or pressing Space, follows again (clicking it while lit changes

@@ -102,6 +102,36 @@ describe('WorldMap', () => {
     ]);
   });
 
+  it('marks the boss of the fight until it ends or is defeated', () => {
+    const map = enter();
+    const fight = { type: 'daily-boss-fight', fight: { creatureId: 4 } };
+    const bosses = () => map.creatureList.filter(({ isBoss }) => isBoss).map(({ id }) => id);
+    map.receive(creature(4, 'monster', 3, 0));
+    map.receive(creature(5, 'monster', 2, 0));
+
+    expect(map.receive(fight)).toBe('creatures');
+    expect(bosses()).toEqual([4]);
+    expect(map.receive(fight)).toBeNull();
+
+    expect(map.receive({ type: 'daily-boss-fight', fight: null })).toBe('creatures');
+    expect(bosses()).toEqual([]);
+
+    map.receive(fight);
+    expect(map.receive({ type: 'daily-boss-victory', bossName: 'c4' })).toBe('creatures');
+    expect(bosses()).toEqual([]);
+  });
+
+  it('marks a boss that appears after its fight was told, until another instance', () => {
+    const map = enter();
+    map.receive({ type: 'daily-boss-fight', fight: { creatureId: 4 } });
+    map.receive(creature(4, 'monster', 3, 0));
+    expect(map.creatureList[0].isBoss).toBe(true);
+
+    map.receive({ type: 'instance-enter', terrainId: 'city' });
+    map.receive(creature(4, 'monster', 3, 0));
+    expect(map.creatureList[0].isBoss).toBe(false);
+  });
+
   it('follows moves, health and leaving, and forgets everyone on a new instance', () => {
     const map = enter();
     map.receive(creature(4, 'monster', 3, 0));

@@ -6,6 +6,7 @@ import {
   type MapCreatureRole,
   type MapFloor,
 } from '@shared/views/SlotMap';
+import { drawSkull } from './drawSkull';
 
 /** The palette of the user's Chase Pathing Lab mock-up, dark theme. */
 const COLORS = {
@@ -47,6 +48,10 @@ const MIN_LABEL_CELL = 12;
 const LOW_HEALTH_PERCENT = 30;
 /** A wall's lit top edge, as a share of the tile. */
 const WALL_TOP_SHARE = 0.24;
+/** The boss's square and bar keep these sizes when zoomed far out, to stay readable. */
+const MIN_BOSS_SIZE_PX = 10;
+const MIN_BOSS_BAR_WIDTH_PX = 18;
+const MIN_BOSS_BAR_HEIGHT_PX = 3;
 
 export interface MapView {
   /** The tile in the middle of the canvas (fractions while the player is mid-step). */
@@ -70,6 +75,24 @@ function roundRect(
 ): void {
   context.beginPath();
   context.roundRect(x, y, size, size, radius);
+}
+
+/** The boss's health above its square, shown even while unhurt. */
+function drawBossHealthBar(
+  context: CanvasRenderingContext2D,
+  middleX: number,
+  middleY: number,
+  cellSize: number,
+  healthPercent: number,
+): void {
+  const width = Math.max(MIN_BOSS_BAR_WIDTH_PX, cellSize * 1.2);
+  const height = Math.max(MIN_BOSS_BAR_HEIGHT_PX, cellSize * 0.16);
+  const x = middleX - width / 2;
+  const y = middleY - Math.max(MIN_BOSS_SIZE_PX, cellSize * 0.68) / 2 - height - 2;
+  context.fillStyle = COLORS.healthBack;
+  context.fillRect(x - 1, y - 1, width + 2, height + 2);
+  context.fillStyle = healthPercent > LOW_HEALTH_PERCENT ? COLORS.healthHigh : COLORS.healthLow;
+  context.fillRect(x, y, (width * healthPercent) / 100, height);
 }
 
 /** One frame: the floor and its walls, then the creatures on it. Sizes are in CSS pixels. */
@@ -182,7 +205,13 @@ export function drawMap(
     const middleX = left(x) + cellSize / 2;
     const middleY = top(y) + cellSize / 2;
 
-    if (creature.role === 'monster' || creature.role === 'other') {
+    if (creature.isBoss) {
+      const size = Math.max(MIN_BOSS_SIZE_PX, cellSize * 0.68);
+      context.fillStyle = COLORS.monster;
+      roundRect(context, middleX - size / 2, middleY - size / 2, size, size * 0.2);
+      context.fill();
+      drawSkull(context, middleX, middleY, size * 0.85);
+    } else if (creature.role === 'monster' || creature.role === 'other') {
       const size = cellSize * 0.68;
       context.fillStyle = creature.role === 'monster' ? COLORS.monster : COLORS.player;
       roundRect(context, middleX - size / 2, middleY - size / 2, size, cellSize * 0.14);
@@ -206,7 +235,7 @@ export function drawMap(
     }
 
     // A hurt creature's health along its bottom edge, once there is room for it.
-    if (creature.healthPercent < 100 && cellSize >= MIN_GRID_CELL) {
+    if (!creature.isBoss && creature.healthPercent < 100 && cellSize >= MIN_GRID_CELL) {
       const barWidth = cellSize * 0.7;
       const barX = middleX - barWidth / 2;
       const barY = middleY + cellSize * 0.4;
@@ -216,5 +245,13 @@ export function drawMap(
         creature.healthPercent > LOW_HEALTH_PERCENT ? COLORS.healthHigh : COLORS.healthLow;
       context.fillRect(barX, barY, (barWidth * creature.healthPercent) / 100, 2);
     }
+  }
+
+  // Over every creature, so that nobody standing by covers it.
+  for (const creature of onFloor.filter(({ isBoss }) => isBoss)) {
+    const { x, y } = positionOf(creature);
+    const middleX = left(x) + cellSize / 2;
+    const middleY = top(y) + cellSize / 2;
+    drawBossHealthBar(context, middleX, middleY, cellSize, creature.healthPercent);
   }
 }

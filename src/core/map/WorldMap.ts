@@ -36,6 +36,8 @@ export interface MapCreature {
   y: number;
   z: number;
   healthPercent: number;
+  /** The boss of the fight going on. */
+  isBoss: boolean;
   /** How long its last step to the next tile takes, in ms: the window glides it over that. */
   moveMs: number;
 }
@@ -127,6 +129,8 @@ export class WorldMap {
   private terrainId: string | null = null;
   private readonly creatures = new Map<number, MapCreature>();
   private playerId: number | null = null;
+  /** The creature of the boss fight going on; it may be told before the creature appears. */
+  private bossId: number | null = null;
   private partyIds = new Set<number>();
 
   /** Stairs, ladders and holes, when the game's appearances could be read. */
@@ -178,6 +182,7 @@ export class WorldMap {
         if (!isString(message.terrainId)) return null;
 
         this.terrainId = message.terrainId;
+        this.bossId = null;
         this.creatures.clear();
         return 'terrain';
       }
@@ -202,9 +207,31 @@ export class WorldMap {
       }
       case 'creature-disappear':
         return isFiniteNumber(message.id) && this.creatures.delete(message.id) ? 'creatures' : null;
+      case 'daily-boss-fight': {
+        if (message.fight === null) return this.setBoss(null);
+        if (!isRecord(message.fight) || !isFiniteNumber(message.fight.creatureId)) return null;
+
+        return this.setBoss(message.fight.creatureId);
+      }
+      case 'daily-boss-victory':
+        return this.setBoss(null);
       default:
         return null;
     }
+  }
+
+  private setBoss(bossId: number | null): WorldMapChange {
+    this.bossId = bossId;
+
+    let changed: WorldMapChange = null;
+    for (const creature of this.creatures.values()) {
+      const isBoss = creature.id === bossId;
+      if (isBoss === creature.isBoss) continue;
+
+      creature.isBoss = isBoss;
+      changed = 'creatures';
+    }
+    return changed;
   }
 
   private readTerrain(message: GameMessage): WorldMapChange {
@@ -229,6 +256,7 @@ export class WorldMap {
       vocation: isString(value.vocation) ? value.vocation : null,
       ...position,
       healthPercent: isFiniteNumber(value.healthPercent) ? value.healthPercent : 100,
+      isBoss: value.id === this.bossId,
       moveMs: 0,
     });
     return 'creatures';

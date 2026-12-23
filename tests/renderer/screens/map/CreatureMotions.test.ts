@@ -12,6 +12,7 @@ function creature(x: number, y: number, z = 7, moveMs = 200): MapCreature {
     y,
     z,
     healthPercent: 100,
+    isBoss: false,
     moveMs,
   };
 }

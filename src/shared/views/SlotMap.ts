@@ -37,6 +37,8 @@ export interface MapCreature {
   y: number;
   z: number;
   healthPercent: number;
+  /** The boss of the fight going on. */
+  isBoss: boolean;
   /** How long its last step to the next tile takes, in ms: the window glides it over that. */
   moveMs: number;
 }
