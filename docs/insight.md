@@ -8,6 +8,10 @@ Per character: XP, profit, waste and balance per hour and in total, capacity, da
 by spell, rune, weapon or ammo (with the game's pictures from the [library](library.md)), and the
 party's kills (`screens/insight/overview/`).
 
+- **Auto attacks** count under the weapon held when they hit, so each weapon swapped to gets its
+  own row, and swapping back adds to the first. A rod's or wand's row is the projectile it did the
+  most with; its other shots show by projectile. A bow's or crossbow's shots are a row per ammo.
+
 - **Party panel** (parties only; a character alone is just its card): tiles for hunt time (with
   its start time), balance, XP, profit and waste, each total with its rate per hour. Money is
   our characters' only; each counts since its own moment, so the party's rate is the sum of their

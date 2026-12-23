@@ -46,6 +46,7 @@ function hunt(overrides: Partial<InGameHunt> = {}): InGameHunt {
     damage: 0,
     damageBySource: {},
     healingBySource: {},
+    weaponNames: {},
     lootValue: 0,
     waste: 0,
     kills: {},
@@ -76,7 +77,6 @@ function entry(
     hunt: null,
     huntSessionEndsAt: null,
     isPremium: null,
-    weapon: null,
     ammoItemIds: [],
   };
 

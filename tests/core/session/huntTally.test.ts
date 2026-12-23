@@ -166,6 +166,54 @@ describe('damage and healing by source', () => {
   });
 });
 
+describe('damage by weapon', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('keeps each hit under the weapon held then, through a swap and a swap back', () => {
+    vi.setSystemTime(0);
+    const { session, send } = startSession();
+    const rod = { itemId: 16118, name: 'glacial rod' };
+    const wand = { itemId: 8092, name: 'wand of starstorm' };
+    const bow = { itemId: 27455, name: 'bow of destruction', ammoType: 'arrow' };
+    const hold = (item: object): GameMessage => ({
+      type: 'inventory-delta',
+      changes: [{ container: 'equipment', slot: 'weapon', item }],
+    });
+    const shot = (kind: string, value: number): GameMessage[] => [
+      { type: 'projectile-move', attackerId: 5, kind },
+      { type: 'creature-hit', attackerId: 5, targetId: 9, value, effect: 'blood' },
+    ];
+    const batches = [
+      [hold(rod), ...shot('smallice', 100)],
+      [hold(wand), ...shot('energy', 30)],
+      [{ type: 'creature-hit', attackerId: 5, targetId: 9, value: 4, effect: 'blood' }],
+      [hold(rod), ...shot('smallice', 50)],
+      [hold(bow), ...shot('diamondarrow', 7)],
+    ];
+    send({ type: 'welcome', playerId: 5 });
+    send({ type: 'hunt-analyzer-session', startedAt: 1, durationMs: 0 });
+    batches.forEach((batch, index) => {
+      vi.setSystemTime((index + 1) * 100);
+      for (const message of batch) send(message);
+    });
+    send({ type: 'instance-enter', scenarioId: 'main-city' });
+    const tally = session.snapshot.hunt as HuntTally;
+
+    expect(summarizeSources(tally).damage).toEqual({
+      'attack:smallice@16118': 150,
+      'attack:energy@8092': 30,
+      'melee@8092': 4,
+      'attack:diamondarrow': 7,
+    });
+    expect(tally.weaponNames).toEqual({
+      16118: 'glacial rod',
+      8092: 'wand of starstorm',
+      27455: 'bow of destruction',
+    });
+  });
+});
+
 describe('party counters', () => {
   it("reads each member's damage, healing and, while costs are shared, gold spent", () => {
     const { session, send } = startSession();

@@ -253,7 +253,7 @@
     <SourcesPanel
       damageBySource={hunt.damageBySource}
       healingBySource={hunt.healingBySource}
-      weapon={inGame.weapon}
+      weaponNames={hunt.weaponNames}
       ammoItemIds={inGame.ammoItemIds}
       partyShare={member && partyTotals
         ? {

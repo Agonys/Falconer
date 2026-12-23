@@ -3,22 +3,21 @@
   import Sword from '@lucide/svelte/icons/sword';
   import GameIcon from '@renderer/components/GameIcon.svelte';
   import { formatCompactNumber } from '@renderer/utils/formatCompactNumber';
-  import type { InGameCharacter } from '@shared/views/GameViewCharacter';
   import ShareRow from './ShareRow.svelte';
-  import { describeSource, findMainAttack } from './sourceLabels';
+  import { describeSource, foldStrayShots } from './sourceLabels';
 
   interface Props {
     damageBySource: Record<string, number>;
     healingBySource: Record<string, number>;
     /** The character's part of the party's totals, when in a party (the game's counters). */
     partyShare: { damage: number; healing: number } | null;
-    /** The weapon in hand: a rod's or wand's shots show under it. */
-    weapon: InGameCharacter['weapon'];
+    /** The weapons that hit: auto attacks show under the one held then. */
+    weaponNames: Record<number, string>;
     /** A bow's or crossbow's shots show as their ammo. */
     ammoItemIds: number[];
   }
 
-  let { damageBySource, healingBySource, partyShare, weapon, ammoItemIds }: Props = $props();
+  let { damageBySource, healingBySource, partyShare, weaponNames, ammoItemIds }: Props = $props();
 
   type Tab = 'damage' | 'healing';
   let tab = $state<Tab>('damage');
@@ -29,17 +28,13 @@
   ] as const;
 
   const current = $derived(TABS.find((candidate) => candidate.id === tab) ?? TABS[0]);
-  const totals = $derived(tab === 'damage' ? damageBySource : healingBySource);
+  const totals = $derived(tab === 'damage' ? foldStrayShots(damageBySource) : healingBySource);
   const rows = $derived(
     Object.entries(totals)
       .map(([source, value]) => ({ source, value }))
       .sort((first, second) => second.value - first.value),
   );
-  const attacks = $derived({
-    weapon,
-    ammoItemIds,
-    mainAttack: findMainAttack(damageBySource),
-  })
+  const attacks = $derived({ weaponNames, ammoItemIds });
   const total = $derived(rows.reduce((sum, row) => sum + row.value, 0));
   const share = $derived(partyShare ? partyShare[tab] : null);
 </script>

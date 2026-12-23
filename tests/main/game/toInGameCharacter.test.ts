@@ -77,6 +77,7 @@ describe('toInGameCharacter', () => {
       damage: 0,
       damageBySource: {},
       healingBySource: {},
+      weaponNames: {},
       casts: {},
       lootByItem: {},
       suppliesByItem: {},

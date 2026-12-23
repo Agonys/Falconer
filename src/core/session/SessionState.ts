@@ -158,6 +158,8 @@ export interface PendingBatch {
   projectile: string | null;
   /** The player's hits in it. */
   hits: number[];
+  /** The weapon in hand when they landed. */
+  weapon: EquippedItem | null;
   /** Health given back, to whom. */
   restores: { id: number; value: number }[];
   /** Who else cast something in it: their own heals aren't the player's. */
@@ -171,7 +173,7 @@ export interface CastTally {
   withHits: number;
   /** Batches with health given back in them. */
   withHealing: number;
-  /** The hits in its batches, by the auto-attack they'd be without it (`attack:…`, `melee`). */
+  /** The hits in its batches, by the auto-attack they'd be without it (`attack:…`, `melee…`). */
   hits: Record<string, number>;
   /** Health back to the player in its batches, and to others who didn't cast themselves. */
   healingSelf: number;
@@ -197,10 +199,14 @@ export interface HuntTally {
   damage: number;
   /**
    * Hits and heals with no cast of the player's in their batch: `attack:<projectile>` or
-   * `melee`, and `other` for health back (regeneration, leech), and potions' heals.
+   * `melee`, each with `@<weaponItemId>`, the weapon held then (none for a bow's or crossbow's
+   * shots, which are their ammo's), and `other` for health back (regeneration, leech), and
+   * potions' heals.
    */
   damageBySource: Record<string, number>;
   healingBySource: Record<string, number>;
+  /** The names of the weapons that hit, by item id. */
+  weaponNames: Record<number, string>;
   /**
    * Each cast's batches (`spell:<spellId>`, `rune:<itemId>`): what came with them, to tell an
    * attack (hits with most casts) from a heal (health back with most) from neither, and give

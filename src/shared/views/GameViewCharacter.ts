@@ -32,10 +32,13 @@ export interface InGameHunt {
   damage: number;
   /**
    * By source: `spell:<spellId>`, `rune:<itemId>`, `potion:<itemId>`, `attack:<projectile>`,
-   * `melee`, and for healing, `other` (regeneration, leech). Health only.
+   * `melee`, and for healing, `other` (regeneration, leech). Health only. `melee` and a rod's or
+   * wand's `attack` end in `@<weaponItemId>`, the weapon held then.
    */
   damageBySource: Record<string, number>;
   healingBySource: Record<string, number>;
+  /** The names of the weapons that hit, by item id. */
+  weaponNames: Record<number, string>;
   /**
    * In gold since `countingSince`, as the game's analyzer prices items (NPC price, or the
    * player's choice): what the player looted, and the potions and runes they used.
@@ -128,8 +131,6 @@ export interface InGameCharacter {
   huntSessionEndsAt: number | null;
   /** The account's status; null until the game said. */
   isPremium: boolean | null;
-  /** The weapon in hand: its picture stands for auto attacks. null with none. */
-  weapon: { itemId: number; name: string; usesAmmo: boolean } | null;
   /** The ammo a bow's or crossbow's shots may be, as item ids: each shot is one of them. */
   ammoItemIds: number[];
 }

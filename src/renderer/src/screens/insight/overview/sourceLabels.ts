@@ -6,7 +6,6 @@ import Sparkles from '@lucide/svelte/icons/sparkles';
 import Sword from '@lucide/svelte/icons/sword';
 import { itemIconUrl, spellIconUrl } from '@renderer/library/iconUrls';
 import { itemNames } from '@renderer/library/itemNames.svelte';
-import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { Component } from 'svelte';
 
 /** How a source shows in a card's list. */
@@ -30,14 +29,13 @@ function titleCase(name: string): string {
 
 /** What the card knows of the character's attacks. */
 export interface AttackContext {
-  weapon: InGameCharacter['weapon'];
+  /** The weapons that hit in the hunt, by item id. */
+  weaponNames: Record<number, string>;
   /** The ammo the shots may be (`ammo-rules`). */
   ammoItemIds: number[];
-  /** For a rod or wand: the shots that are its own (`findMainAttack`). */
-  mainAttack: string | null;
 }
 
-const NO_ATTACKS: AttackContext = { weapon: null, ammoItemIds: [], mainAttack: null };
+const NO_ATTACKS: AttackContext = { weaponNames: {}, ammoItemIds: [] };
 
 /** `diamond arrow` → `diamondarrow`: an item's name as the game names its projectile. */
 function asProjectile(name: string): string {
@@ -54,30 +52,36 @@ function findAmmo(projectile: string, ammoItemIds: number[]): { id: number; name
   return null;
 }
 
-/** The weapon in hand: the one held now, so a weapon swapped mid-hunt takes earlier hits too. */
+/** An auto attack under its weapon's name and picture; with none, under its kind. */
 function underWeapon(
   kind: string,
-  weapon: InGameCharacter['weapon'],
+  weaponId: number | null,
+  { weaponNames }: AttackContext,
   fallback: Component,
 ): SourceLabel {
-  if (!weapon) return { label: kind, detail: null, imageUrl: null, icon: fallback };
+  const name = weaponId === null ? undefined : weaponNames[weaponId];
+  if (weaponId === null || !name)
+    return { label: kind, detail: null, imageUrl: null, icon: fallback };
 
   return {
-    label: titleCase(weapon.name),
+    label: titleCase(name),
     detail: kind.toLowerCase(),
-    imageUrl: itemIconUrl(weapon.itemId),
+    imageUrl: itemIconUrl(weaponId),
     icon: fallback,
   };
 }
 
 /**
  * A shot of the player's. A bow's or crossbow's are its ammo's: a row per ammo, never the
- * weapon. A rod's or wand's are the weapon's, the shots that did the most. Any other is a
+ * weapon. A rod's or wand's main shots are the weapon's (`foldStrayShots`). Any other is a
  * spell's whose words came in another batch, mostly: by its projectile's name.
  */
-function describeShot(projectile: string, source: string, context: AttackContext): SourceLabel {
-  const { weapon, ammoItemIds, mainAttack } = context;
-  const ammo = findAmmo(projectile, ammoItemIds);
+function describeShot(
+  projectile: string,
+  weaponId: number | null,
+  context: AttackContext,
+): SourceLabel {
+  const ammo = findAmmo(projectile, context.ammoItemIds);
   if (ammo) {
     return {
       label: titleCase(ammo.name),
@@ -87,34 +91,46 @@ function describeShot(projectile: string, source: string, context: AttackContext
     };
   }
 
-  if (!weapon?.usesAmmo && source === mainAttack) {
-    return underWeapon('Auto attack', weapon, Crosshair);
-  }
+  if (weaponId !== null) return underWeapon('Auto attack', weaponId, context, Crosshair);
 
   return { label: titleCase(projectile), detail: 'projectile', imageUrl: null, icon: Crosshair };
 }
 
 /**
- * The weapon's shots: of the `attack:<projectile>` sources, the one that did the most. A rod
- * or wand shoots one kind; the others came without their spell's words.
+ * A rod or wand shoots one kind: of each weapon's `attack:<projectile>@<itemId>` sources, the one
+ * that did the most stays the weapon's. The others came without their spell's words: they lose
+ * the weapon, so each projectile is one row whatever was held.
  */
-export function findMainAttack(damageBySource: Record<string, number>): string | null {
-  let main: string | null = null;
+export function foldStrayShots(damageBySource: Record<string, number>): Record<string, number> {
+  const mainShots: Record<string, string> = {};
   for (const [source, value] of Object.entries(damageBySource)) {
-    if (source.startsWith('attack:') && (main === null || value > damageBySource[main]))
-      main = source;
+    const [attack, weaponId] = source.split('@');
+    if (!attack.startsWith('attack:') || !weaponId) continue;
+
+    const main = mainShots[weaponId];
+    if (!main || value > damageBySource[main]) mainShots[weaponId] = source;
   }
 
-  return main;
+  const folded: Record<string, number> = {};
+  for (const [source, value] of Object.entries(damageBySource)) {
+    const [attack, weaponId] = source.split('@');
+    const isStray = attack.startsWith('attack:') && weaponId && mainShots[weaponId] !== source;
+    const key = isStray ? attack : source;
+    folded[key] = (folded[key] ?? 0) + value;
+  }
+
+  return folded;
 }
 
 /**
- * A source of the hunt tally (`spell:…`, `rune:…`, `potion:…`, `attack:…`, `melee`, `other`);
- * `attacks`, what the card knows of the character's weapon and ammo, for auto attacks.
+ * A source of the hunt tally (`spell:…`, `rune:…`, `potion:…`, `attack:…`, `melee…`, `other`);
+ * `attacks`, what the card knows of the character's weapons and ammo, for auto attacks.
  */
 export function describeSource(source: string, attacks: AttackContext = NO_ATTACKS): SourceLabel {
-  const [kind, ...rest] = source.split(':');
+  const [base, weapon] = source.split('@');
+  const [kind, ...rest] = base.split(':');
   const name = rest.join(':');
+  const weaponId = weapon ? Number(weapon) : null;
 
   switch (kind) {
     case 'spell':
@@ -132,9 +148,9 @@ export function describeSource(source: string, attacks: AttackContext = NO_ATTAC
       };
     }
     case 'attack':
-      return describeShot(name, source, attacks);
+      return describeShot(name, weaponId, attacks);
     case 'melee':
-      return underWeapon('Melee', attacks.weapon, Sword);
+      return underWeapon('Melee', weaponId, attacks, Sword);
     default:
       return { label: 'Regeneration and leech', detail: null, imageUrl: null, icon: Droplets };
   }

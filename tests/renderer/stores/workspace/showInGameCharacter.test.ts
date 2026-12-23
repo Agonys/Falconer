@@ -23,7 +23,6 @@ function inGame(overrides: Partial<InGameCharacter> = {}): InGameCharacter {
     huntSessionEndsAt: null,
     isPremium: null,
     hunt: null,
-    weapon: null,
     ammoItemIds: [],
     ...overrides,
   };

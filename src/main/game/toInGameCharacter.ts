@@ -131,11 +131,11 @@ export function toInGameCharacter(state: SessionState, now = Date.now()): InGame
       experienceByPlayer: { ...hunt.experienceByPlayer },
       damage: hunt.damage,
       ...toSources(hunt),
+      weaponNames: { ...hunt.weaponNames },
       lootValue: valueOfItems(hunt.lootByItem, state),
       waste: valueOfItems(hunt.suppliesByItem, state),
       kills: toKills(hunt, state),
     },
-    weapon: state.weapon && { ...state.weapon },
     ammoItemIds: [...state.ammoItemIds],
   };
 }

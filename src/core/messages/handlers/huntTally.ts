@@ -14,8 +14,19 @@ function add(totals: Record<string, number>, source: string, value: number): voi
 }
 
 /**
+ * The auto-attack a batch's hits are: a projectile's, else melee, under the weapon held when
+ * they landed. A bow's or crossbow's shots are their ammo's, whichever weapon shot them.
+ */
+function attackSource({ projectile, weapon }: PendingBatch): string {
+  const attack = projectile ? `attack:${projectile}` : 'melee';
+  if (!weapon || (projectile && weapon.usesAmmo)) return attack;
+
+  return `${attack}@${weapon.itemId}`;
+}
+
+/**
  * A batch is over. Without a cast of the player's (or with a potion), its hits are the
- * auto-attack's: a projectile's, else melee; its health back to the player is a potion's or
+ * auto-attack's (`attackSource`); its health back to the player is a potion's or
  * `other`. With a spell or rune, all of it goes to that cast's tally, sorted out later.
  */
 function settle(hunt: HuntTally): void {
@@ -23,8 +34,8 @@ function settle(hunt: HuntTally): void {
   if (!batch) return;
 
   hunt.batch = null;
-  const { cast, projectile, hits, restores, casterIds, selfId } = batch;
-  const attack = projectile ? `attack:${projectile}` : 'melee';
+  const { cast, hits, restores, casterIds, selfId } = batch;
+  const attack = attackSource(batch);
   const hitTotal = hits.reduce((sum, value) => sum + value, 0);
   const healingSelf = restores
     .filter(({ id }) => id === selfId)
@@ -69,6 +80,7 @@ function batchFor(state: SessionState): PendingBatch | null {
     cast: null,
     projectile: null,
     hits: [],
+    weapon: null,
     restores: [],
     casterIds: [],
   };
@@ -100,6 +112,7 @@ export const huntAnalyzerSession = defineHandler('hunt-analyzer-session', (messa
     damage: 0,
     damageBySource: {},
     healingBySource: {},
+    weaponNames: {},
     casts: {},
     lootByItem: {},
     suppliesByItem: {},
@@ -136,6 +149,8 @@ export const creatureHit = defineHandler('creature-hit', (message, state) => {
 
   state.hunt.damage += value;
   batch.hits.push(value);
+  batch.weapon = state.weapon;
+  if (state.weapon) state.hunt.weaponNames[state.weapon.itemId] = state.weapon.name;
 });
 
 /** Health given back to anyone: the player's heals on the party count too. */
