@@ -403,6 +403,10 @@ it, drawn over every creature and also at 100%; both keep a minimum size when zo
 sends `daily-boss-fight` only at the fight's start and end, so a socket that joins mid-fight may not
 be told which creature it is.
 
+The game's boss bar floats at the top centre of the map (`screens/map/BossPanel`): the name, the time
+left and a health bar, only while the boss is fought. A socket that joins mid-fight and hears no
+`daily-boss-fight` has no panel.
+
 The camera (`MapCamera`) follows the player until the map is dragged by hand; then the view stays
 where it was dragged (still showing the player's floor). The **Follow** button at the bottom is lit
 while following; clicking it, or pressing Space, follows again (clicking it while lit changes

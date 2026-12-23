@@ -10,6 +10,7 @@
   import { Logger } from '@renderer/utils/Logger';
   import type { MapCreature, MapTerrain } from '@shared/views/SlotMap';
   import { untrack } from 'svelte';
+  import BossPanel from './BossPanel.svelte';
   import { CreatureMotions, type Point } from './CreatureMotions';
   import {
     drawMap,
@@ -283,6 +284,10 @@
       >
         {terrainName} · floor {floor.z}
       </div>
+    {/if}
+
+    {#if slotId}
+      <BossPanel {slotId} />
     {/if}
 
     {#if !terrain}
