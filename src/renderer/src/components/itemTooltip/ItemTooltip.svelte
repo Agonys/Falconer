@@ -13,10 +13,11 @@
     style?: string;
     /** A right click (or the menu key), where it was. */
     onMenu?: (point: { x: number; y: number }) => void;
+    onClick?: () => void;
     children: Snippet;
   }
 
-  let { item, class: buttonClass, style, onMenu, children }: Props = $props();
+  let { item, class: buttonClass, style, onMenu, onClick, children }: Props = $props();
 
   /** How often a shown duration counts down. */
   const CLOCK_MS = 1000;
@@ -98,6 +99,12 @@
   onpointerleave={hide}
   onfocus={show}
   onblur={hide}
+  onclick={() => {
+    if (!onClick) return;
+
+    hide();
+    onClick();
+  }}
   oncontextmenu={openMenu}
 >
   {@render children()}

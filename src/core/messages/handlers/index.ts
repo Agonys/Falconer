@@ -13,7 +13,15 @@ import {
   quickSellUpdate,
 } from './dispatchLoot';
 import { ammoRules, inventoryDelta, playerInventory } from './equipment';
-import { guildExpeditions, guildInfo } from './guild';
+import {
+  guildChatHistory,
+  guildChatMessage,
+  guildExpeditions,
+  guildInfo,
+  guildLog,
+  guildMemberStatus,
+  guildNotice,
+} from './guild';
 import { huntCatalog } from './huntCatalog';
 import {
   huntEntered,
@@ -100,6 +108,11 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   kickVoteEnded,
   guildInfo,
   guildExpeditions,
+  guildMemberStatus,
+  guildLog,
+  guildChatHistory,
+  guildChatMessage,
+  guildNotice,
   twitchState,
   autoLootUpdate,
   quickSellUpdate,

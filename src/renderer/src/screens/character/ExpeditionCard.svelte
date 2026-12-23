@@ -3,6 +3,7 @@
   import GameIcon from '@renderer/components/GameIcon.svelte';
   import { outfitIconUrl } from '@renderer/library/iconUrls';
   import type { Expedition } from '@shared/views/Expeditions';
+  import { isExpeditionDone, THRESHOLDS } from './expeditionThresholds';
 
   interface Props {
     expedition: Expedition;
@@ -10,18 +11,12 @@
 
   let { expedition }: Props = $props();
 
-  /** Where on the bar the game pays guild points, and how many. */
-  const THRESHOLDS = [
-    { fraction: 0.25, points: 1 },
-    { fraction: 0.5, points: 1 },
-    { fraction: 1, points: 3 },
-  ];
   const MONSTER_PX = 32;
 
   const percent = $derived(
     expedition.quota > 0 ? Math.min(100, (expedition.progress / expedition.quota) * 100) : 0,
   );
-  const isDone = $derived(expedition.milestonesPaid >= THRESHOLDS.length);
+  const isDone = $derived(isExpeditionDone(expedition));
 </script>
 
 <li class="flex flex-col gap-1.5">

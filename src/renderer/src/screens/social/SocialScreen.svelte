@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ContextMenu from '@renderer/components/ContextMenu.svelte';
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
   import { socialViews } from '@renderer/stores/socialViews.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
@@ -7,7 +8,6 @@
   import FriendRow from './FriendRow.svelte';
   import { matchesSearch } from './matchesSearch';
   import PartyCard from './PartyCard.svelte';
-  import RemoveMenu from './RemoveMenu.svelte';
   import SocialCard from './SocialCard.svelte';
   import { sortFriends } from './sortFriends';
 
@@ -171,10 +171,10 @@
   </div>
 
   {#if menu}
-    <RemoveMenu
-      name={menu.name}
+    <ContextMenu
+      label={menu.name}
+      entries={[{ label: 'Remove', onChoose: remove }]}
       point={menu.point}
-      onRemove={remove}
       onClose={() => (menu = null)}
     />
   {/if}

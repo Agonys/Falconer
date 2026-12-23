@@ -4,6 +4,7 @@
   import type { Character } from '@renderer/types/character';
   import type { ViewDefinition } from '@renderer/types/view';
   import CharacterScreen from './character/CharacterScreen.svelte';
+  import GuildScreen from './guild/GuildScreen.svelte';
   import HuntScreen from './hunt/HuntScreen.svelte';
   import { isCharacterLoaded } from './loading/isCharacterLoaded';
   import LoadingPanel from './loading/LoadingPanel.svelte';
@@ -22,7 +23,7 @@
   let { character, view }: Props = $props();
 
   /** The screens that show what our socket said of the character; the others don't wait. */
-  const DATA_VIEW_IDS = ['character', 'hunt', 'map', 'prey', 'social'];
+  const DATA_VIEW_IDS = ['character', 'hunt', 'map', 'prey', 'guild', 'social'];
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
   const isWaiting = $derived(
@@ -70,6 +71,11 @@
       {/key}
     {:else if view.id === 'prey'}
       <PreyScreen {character} />
+    {:else if view.id === 'guild'}
+      <!-- One per character: a tab, a half-typed text or an answer doesn't carry over. -->
+      {#key character.id}
+        <GuildScreen {character} />
+      {/key}
     {:else if view.id === 'social'}
       <!-- One per character: a search or a refusal doesn't carry over. -->
       {#key character.id}

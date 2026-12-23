@@ -14,6 +14,7 @@ import { createLootClickMessage } from '@core/dispatch/createLootClickMessage';
 import type { SellRules } from '@core/dispatch/DispatchState';
 import { createDispatchMessage, createSellRulesMessage } from '@core/dispatch/dispatchMessages';
 import type { LootClick } from '@core/dispatch/LootClick';
+import type { GuildAction } from '@core/guild/GuildAction';
 import { answerHuntEntry } from '@core/hunt/answerHuntEntry';
 import { createItemMessage } from '@core/inventory/createItemMessage';
 import type { ItemAction, ItemTarget } from '@core/inventory/ItemClick';
@@ -31,6 +32,7 @@ import { removeUrlParameters } from '@main/logging/removeUrlParameters';
 import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
+import type { GuildView } from '@shared/views/Guild';
 import type { HuntAction, HuntEntryAnswer, HuntEntryView } from '@shared/views/HuntEntry';
 import type { HuntSummary } from '@shared/views/HuntSummary';
 import type {
@@ -49,6 +51,7 @@ import { createHuntActionMessage } from './createHuntActionMessage';
 import { createHuntFavoritesMessage } from './createHuntFavoritesMessage';
 import type { CallApi, SiteAccess, SiteResponse } from './createSiteAccess';
 import { expeditionFamiliesCatalog } from './ExpeditionFamiliesCatalog';
+import { GuildFeed } from './GuildFeed';
 import { LootFeed, type LootFeedEvents } from './LootFeed';
 import { MessageRecorder } from './MessageRecorder';
 import { NeedsSiteError } from './NeedsSiteError';
@@ -92,6 +95,8 @@ export interface OwnConnectionEvents {
   onPrey(slotId: string, view: PreyView | null): void;
   /** Friends, ignored names and the party, for the Social screen; null once the socket closed. */
   onSocial(slotId: string, view: SocialView | null): void;
+  /** The guild, for the Guild screen; null once the socket closed. */
+  onGuild(slotId: string, view: GuildView | null): void;
   /** The outfit and inventory, for the Character screen; null once the socket closed. */
   onSheet(slotId: string, sheet: CharacterSheet | null): void;
   /** The hunt about to start and its questions; null once the socket closed. */
@@ -120,6 +125,8 @@ interface Connection {
   prey: PreyView | null;
   /** Friends and ignored names our socket was told, while it's open. */
   social: SocialView | null;
+  /** What it tells of the guild, while the socket is open. */
+  guild: GuildFeed;
   /** What the socket was told so far. */
   session: GameSession | null;
   /** What the Character screen shows of it, while the socket is open. */
@@ -278,6 +285,23 @@ export class OwnConnections {
   actOnSocial(slotId: string, action: SocialAction): void {
     const message = createSocialMessage(action);
     if (message) this.sendClick(slotId, message);
+  }
+
+  /** The guild our socket in the slot was told; null without it. */
+  guildOf(slotId: string): GuildView | null {
+    return this.connections.get(slotId)?.guild.view ?? null;
+  }
+
+  /** The player's click on the Guild screen: at most one message. The server answers it. */
+  actOnGuild(slotId: string, action: GuildAction): boolean {
+    const connection = this.connections.get(slotId);
+    const state = connection?.session?.snapshot;
+    const message = state && connection.guild.createMessage(state, action);
+    if (message) return this.sendClick(slotId, message);
+
+    Logger.info(`${slotId}: ${action.type} not sent, the guild isn't as it was clicked`);
+
+    return false;
   }
 
   /** The invites of the slot's account, asked of the site: by its page, or without it once closed. */
@@ -610,6 +634,7 @@ export class OwnConnections {
       huntFavorites: null,
       prey: null,
       social: null,
+      guild: new GuildFeed(wanted, (view) => this.events.onGuild(slotId, view)),
       session: null,
       sheet: null,
       loot: new LootFeed(this.events.lootEvents(slotId)),
@@ -623,6 +648,7 @@ export class OwnConnections {
     // The older one's close says nothing: its outfit must not stand for this character.
     previous?.loot.end();
     if (previous?.social) this.events.onSocial(slotId, null);
+    previous?.guild.end();
     if (previous?.sheet) this.events.onSheet(slotId, null);
     if (previous?.huntEntry) this.events.onHuntEntry(slotId, null);
     if (previous?.huntFavorites) this.events.onHuntFavorites(slotId, null);
@@ -773,6 +799,7 @@ export class OwnConnections {
           this.events.onPrey(slotId, null);
           connection.social = null;
           this.events.onSocial(slotId, null);
+          connection.guild.end();
           connection.sheet = null;
           this.events.onSheet(slotId, null);
           connection.huntEntry = null;
@@ -794,6 +821,7 @@ export class OwnConnections {
         report(state);
         this.followPrey(connection, state);
         this.followSocial(connection, state);
+        if (this.connections.get(slotId) === connection) connection.guild.follow(state);
         if (state.guild) expeditionFamiliesCatalog.load(site.fetchText);
         this.followSheet(connection, state);
         this.followHuntEntry(connection, state);

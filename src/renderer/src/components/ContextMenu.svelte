@@ -2,14 +2,15 @@
   import { placeMenu } from '@renderer/screens/character/itemMenu/placeMenu';
 
   interface Props {
-    name: string;
+    /** What it is about, for screen readers. */
+    label: string;
+    entries: { label: string; isDanger?: boolean; onChoose: () => void }[];
     /** Where it was asked for, in the window. */
     point: { x: number; y: number };
-    onRemove: () => void;
     onClose: () => void;
   }
 
-  let { name, point, onRemove, onClose }: Props = $props();
+  let { label, entries, point, onClose }: Props = $props();
 
   let width = $state(0);
   let height = $state(0);
@@ -53,18 +54,23 @@
     bind:offsetWidth={width}
     bind:offsetHeight={height}
     role="menu"
-    aria-label={name}
+    aria-label={label}
     class="absolute flex min-w-32 flex-col rounded-lg border border-line-strong bg-surface-raised p-1 shadow-lg"
     style:top="{place.top}px"
     style:left="{place.left}px"
   >
-    <button
-      type="button"
-      role="menuitem"
-      class="rounded px-2.5 py-1.5 text-left hover:bg-surface-sunken"
-      onclick={onRemove}
-    >
-      Remove
-    </button>
+    {#each entries as entry (entry.label)}
+      <button
+        type="button"
+        role="menuitem"
+        class={[
+          'rounded px-2.5 py-1.5 text-left hover:bg-surface-sunken',
+          entry.isDanger && 'text-loss',
+        ]}
+        onclick={entry.onChoose}
+      >
+        {entry.label}
+      </button>
+    {/each}
   </div>
 </div>

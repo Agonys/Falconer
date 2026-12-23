@@ -48,8 +48,11 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   click on the Social screen sends), `isSocialRefusal`, `readReferralSummary` (the site's
   `/api/referrals` answer) (minimal mode's Social screen).
 - `hunt/`: `HuntEntry` (a hunt about to start), `answerHuntEntry`, `huntRefusals`.
-- `guild/`: `readExpeditionFamilies` (which monsters each expedition counts, from the site's
-  scripts).
+- `guild/`: `Guild`, `GuildAction`, `guildPermissions` (which rank does what, the only place),
+  `createGuildMessage` (what a click on the Guild screen sends), `readGuildDetails` and
+  `readGuildOfferings` (`guild-info`), `readGuildNotice`, `guildGrowth`, `altarRules`,
+  `describePerk`, `describeLogEntry` (minimal mode's Guild screen); `readExpeditionFamilies`
+  (which monsters each expedition counts, from the site's scripts).
 - `library/`: decoders for the game's pictures ([library.md](library.md)).
 - `utils/`: validators.
 
@@ -65,7 +68,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `game/`: reading the game. `PageTap` (regular mode: the page's socket through the DevTools
   protocol), `OwnConnections` (minimal mode: one socket per slot), `CharacterReporter`,
   `followCharacter`, `LootFeed`, `LootSetups`, `toLootSetup` (the loot choices, both sources),
-  `toInGameCharacter`, `toCharacterSheet`, `toHuntEntryView`, `toPartyCard`, `askReferrals` (the referral window's call), `createHuntActionMessage`, `createHuntFavoritesMessage`, `toSheetExpeditions`, `ExpeditionFamiliesCatalog`, `createSiteAccess` (the site's API through a slot's
+  `toInGameCharacter`, `toCharacterSheet`, `toHuntEntryView`, `toPartyCard`, `GuildFeed` and `toGuildSummary` (the Guild screen's view), `askReferrals` (the referral window's call), `createHuntActionMessage`, `createHuntFavoritesMessage`, `toSheetExpeditions`, `ExpeditionFamiliesCatalog`, `createSiteAccess` (the site's API through a slot's
   page), `askSiteWithoutPage` (the same once that page is closed), `NeedsSiteError` (the site wants its own page), `ticketAnswers` (reads a ticket refusal),
   `readCharacterNames` / `readLastPlayedName` (the site's character list), `MessageRecorder`, `runPageTweaks`.
 - `drops/`: `DropHistoryKeeper` (every character's loot), `DropFiles` (`drop-history.json` and
@@ -119,13 +122,13 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
   `notices/` (minimal mode's cards at the top right)
   ([layout.md](layout.md)).
 - `screens/`: what a pane shows (`character/` with its windows, `ItemBoard` (the cells items are dragged and right-clicked in), an item's menu in `itemMenu/`, dragging in `itemDrag/`, the depot window in `depot/` (with `AccountChest`, its second tab), the static layout in `StaticWindows` with the overview's `Static*` parts, Hunt in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,
-  `analysis/`, `detail/` and `loot/`, `map/`, `prey/`, `social/`, `insight/` with `overview/` (party panel, cards, their models), `drops/` and `lootPresets/`, placeholders, the loading panel in `loading/`).
+  `analysis/`, `detail/` and `loot/`, `map/`, `prey/`, `social/`, `guild/` with `members/`, `offerings/` and `manage/`, `insight/` with `overview/` (party panel, cards, their models), `drops/` and `lootPresets/`, placeholders, the loading panel in `loading/`).
 - `overlay/`: `Overlay.svelte`, `SettingsDialog` and `settings/` pages, `ArrangeCovers`,
   `ExitDialog`.
 - `updateWindow/`: the update window.
 - `stores/`: `$state` stores (`workspace`, `arrangement`, `settings`, `gameViewAreas`,
-  `overlayLayer`, `ownConnections`, `huntLists`, `huntFavorites`, `huntEntries`, `huntSearches`, `huntPages`, `huntAnalyses`, `mapCameras`, `cyclopedia`, `preyViews`, `socialViews`, `characterSheets`, `lootSetups`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`).
-- `components/` (no app state; `LoadingSpinner`, the one spinner for anything loading), `definitions/` (`layouts`, `views`), `types/`, `game/`
+  `overlayLayer`, `ownConnections`, `huntLists`, `huntFavorites`, `huntEntries`, `huntSearches`, `huntPages`, `huntAnalyses`, `mapCameras`, `cyclopedia`, `preyViews`, `socialViews`, `guildViews`, `characterSheets`, `lootSetups`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`).
+- `components/` (no app state; `LoadingSpinner`, the one spinner for anything loading; `ContextMenu`, a menu at the pointer), `definitions/` (`layouts`, `views`), `types/`, `game/`
   (vocations, health colours), `library/` (icon URLs, item names and descriptions), `utils/` (`Logger`,
   `SwitchTiming`, `playSound`, `formatCompactNumber`), `assets/`.
 

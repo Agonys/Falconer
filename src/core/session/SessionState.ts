@@ -1,5 +1,6 @@
 import type { DepotState } from '@core/depot/DepotState';
 import { createDispatchState, type DispatchState } from '@core/dispatch/DispatchState';
+import type { GuildChatLine, GuildDetails, GuildLogEntry, GuildNotice } from '@core/guild/Guild';
 import { createHuntEntry, type HuntEntry } from '@core/hunt/HuntEntry';
 import type { Prey, PreyResult } from '@core/prey/Prey';
 import { createSocial, type Social } from '@core/social/Social';
@@ -395,7 +396,21 @@ export interface SessionState {
   /** How each monster species seen looks, by its bestiary species (`cobraScout`). */
   monsterLooks: Record<string, MonsterLook>;
   /** The character's guild (`guild-info`); null without one, or until said. */
-  guild: { expeditions: GuildExpeditions | null } | null;
+  guild: {
+    expeditions: GuildExpeditions | null;
+    /** null when a field of it wasn't as expected. */
+    details: GuildDetails | null;
+  } | null;
+  /** `guild-info` came: a null `guild` then means there is none. */
+  isGuildKnown: boolean;
+  /** The guild's history (`guild-log`), newest first; null until asked for. */
+  guildLog: GuildLogEntry[] | null;
+  /** The guild's chat (`guild-chat-history`, then `chat-message`); null until asked for. */
+  guildChat: GuildChatLine[] | null;
+  /** The game's last answer to a guild click. */
+  guildNotice: GuildNotice | null;
+  /** Experience the guild adds, in percent (`player-stats`); null until said. */
+  guildBonusPercent: number | null;
   /** The account's Twitch link (`twitch-state`); null until said, or with no Twitch at all. */
   twitch: { isLinked: boolean; isBroadcasting: boolean } | null;
   dispatch: DispatchState;
@@ -626,6 +641,11 @@ export function createSessionState(): SessionState {
     bestiaryKillsRequired: null,
     monsterLooks: {},
     guild: null,
+    isGuildKnown: false,
+    guildLog: null,
+    guildChat: null,
+    guildNotice: null,
+    guildBonusPercent: null,
     twitch: null,
     dispatch: createDispatchState(),
     imbuementMaterialIds: [],

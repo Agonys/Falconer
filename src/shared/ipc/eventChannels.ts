@@ -8,6 +8,7 @@ import type { Cyclopedia } from '@shared/views/Cyclopedia';
 import type { GameViewAccount } from '@shared/views/GameViewAccount';
 import type { GameViewCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
+import type { GuildView } from '@shared/views/Guild';
 import type { HuntEntryView } from '@shared/views/HuntEntry';
 import type { HuntSummary } from '@shared/views/HuntSummary';
 import type { LootSetup } from '@shared/views/LootSetup';
@@ -49,6 +50,8 @@ export interface EventChannels {
   'game-views:prey': { slotId: string; view: PreyView | null };
   /** The friends and ignored names our own socket was told; null once it closed. */
   'game-views:social': { slotId: string; view: SocialView | null };
+  /** The guild our own socket was told; null until told, and once it closed. */
+  'game-views:guild': { slotId: string; view: GuildView | null };
   /** The outfit and inventory our socket for this slot was told; null once it closed. */
   /** The slot's loot choices, from whichever socket is in the game; null: none is. */
   'game-views:loot-setup': { slotId: string; setup: LootSetup | null };

@@ -24,6 +24,8 @@ export const playerStats = defineHandler('player-stats', (message, state) => {
   if (isString(vocation)) state.player.vocation = vocation;
   readVitals(message, state);
   if (isFiniteNumber(message.capacity)) state.capacity = message.capacity;
+  if (isFiniteNumber(message.guildBonusPercent))
+    state.guildBonusPercent = message.guildBonusPercent;
 
   readHuntSession(message.huntSessionRemainingMs, state);
   state.attributes = readAttributes(message) ?? state.attributes;

@@ -21,6 +21,8 @@ const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
   'game-views:prey-reroll': true,
   'game-views:social-view': true,
   'game-views:social-action': true,
+  'game-views:guild-view': true,
+  'game-views:guild-action': true,
   'game-views:referrals': true,
   'game-views:dispatch-mark': true,
   'game-views:item-click': true,

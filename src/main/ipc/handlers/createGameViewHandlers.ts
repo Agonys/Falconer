@@ -9,6 +9,7 @@ import type { LootCodeEntry } from '@shared/lootCode/LootCodeEntry';
 import { MAX_LOOT_CODE_ENTRIES } from '@shared/lootCode/lootCodeFormat';
 import type { DispatchDestination, SellRules } from '@shared/views/DispatchLoot';
 import { isAccountChestRequest } from './isAccountChestRequest';
+import { isGuildActionRequest } from './isGuildActionRequest';
 import {
   isHuntActionRequest,
   isHuntAnswerRequest,
@@ -35,6 +36,8 @@ interface GameViewHandlers {
   'game-views:prey-reroll': InvokeHandler<'game-views:prey-reroll'>;
   'game-views:social-view': InvokeHandler<'game-views:social-view'>;
   'game-views:social-action': InvokeHandler<'game-views:social-action'>;
+  'game-views:guild-view': InvokeHandler<'game-views:guild-view'>;
+  'game-views:guild-action': InvokeHandler<'game-views:guild-action'>;
   'game-views:referrals': InvokeHandler<'game-views:referrals'>;
   'game-views:dispatch-mark': InvokeHandler<'game-views:dispatch-mark'>;
   'game-views:item-click': InvokeHandler<'game-views:item-click'>;
@@ -312,6 +315,14 @@ export function createGameViewHandlers(
 
         return undefined;
       },
+    },
+    'game-views:guild-view': {
+      isValidRequest: isSlotRequest,
+      handle: ({ slotId }) => ownConnections.guildOf(slotId),
+    },
+    'game-views:guild-action': {
+      isValidRequest: isGuildActionRequest,
+      handle: ({ slotId, action }) => ownConnections.actOnGuild(slotId, action),
     },
     'game-views:dispatch-mark': {
       isValidRequest: isDispatchMarkRequest,

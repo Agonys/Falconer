@@ -12,6 +12,7 @@ import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
 import type { DispatchDestination, SellRules } from '@shared/views/DispatchLoot';
 import type { DropHistory } from '@shared/views/DropHistory';
 import type { GameViewPlacement } from '@shared/views/GameViewPlacement';
+import type { GuildAction, GuildView } from '@shared/views/Guild';
 import type { HuntAction, HuntEntryAnswer, HuntEntryView } from '@shared/views/HuntEntry';
 import type { HuntSummary } from '@shared/views/HuntSummary';
 import type { ItemClickRequest } from '@shared/views/ItemClick';
@@ -140,6 +141,16 @@ export interface InvokeChannels {
   'game-views:social-action': {
     request: { slotId: string; action: SocialAction };
     response: undefined;
+  };
+  /** The guild the slot's socket was told, for a Guild screen that opens. */
+  'game-views:guild-view': { request: { slotId: string }; response: GuildView | null };
+  /**
+   * At most one `guild-…` message: only on the player's click. false: not sent, the rank or the
+   * guild doesn't allow it any more.
+   */
+  'game-views:guild-action': {
+    request: { slotId: string; action: GuildAction };
+    response: boolean;
   };
 
   /** One `quick-sell-configure`: only on the player's click; null takes the mark off. */

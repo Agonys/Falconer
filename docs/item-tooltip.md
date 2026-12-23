@@ -1,8 +1,8 @@
 # The item tooltip
 
 The design the user approved (FAL-91), as `src/renderer/src/components/itemTooltip/` draws it. One
-card serves every item: carried, stored, a hunt's loot and the drop history. What can be known of
-an item: [item-tooltip-fields.md](item-tooltip-fields.md).
+card serves every item: carried, stored, a hunt's loot, the drop history and the guild's altars. What
+can be known of an item: [item-tooltip-fields.md](item-tooltip-fields.md).
 
 ## Look
 
