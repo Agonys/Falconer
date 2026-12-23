@@ -21,6 +21,7 @@ function appearance(base: number, patternHeight: number, patternDepth: number): 
   return {
     id: base,
     name: null,
+    description: null,
     frameGroups: [group(0, 1), group(1, 2)],
     shift: { x: 0, y: 0 },
   };

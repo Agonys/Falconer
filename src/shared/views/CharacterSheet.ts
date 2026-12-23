@@ -2,7 +2,7 @@
 // each other.
 
 import type { AnalyzerChoice } from '@shared/lootColors/pickItemValue';
-import type { ItemStats } from './Cyclopedia';
+import type { ItemRequirement, ItemStats } from './Cyclopedia';
 import type { DispatchView } from './DispatchLoot';
 import type { GuildExpeditionsView } from './Expeditions';
 import type { LootDestination } from './ItemClick';
@@ -32,6 +32,13 @@ export interface SheetItem {
   tier?: number;
   /** What's left of its duration, 0 to 1; absent: all of it, or it has none. */
   durationLeft?: number;
+  /** The charges it has when full, on charged jewellery. */
+  chargesTotal?: number;
+  /** The time it has left as of `saidAtMs` (ms since 1970), of `totalMs`. */
+  duration?: { remainingMs: number; totalMs: number; saidAtMs: number };
+  /** Worn on a hunt: its time is running out. */
+  isRunningDown?: true;
+  requirement?: ItemRequirement;
   isSellLocked?: true;
   isBound?: true;
   isImbued?: true;

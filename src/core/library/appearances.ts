@@ -33,6 +33,8 @@ export interface FrameGroup {
 export interface Appearance {
   id: number;
   name: string | null;
+  /** The game's flavour text for an item; most have none. */
+  description: string | null;
   frameGroups: FrameGroup[];
   /** How far up and left the game draws it (`flags.shift`), in pixels. */
   shift: { x: number; y: number };
@@ -125,7 +127,13 @@ function readShift(reader: ProtoReader, shift: { x: number; y: number }): void {
 }
 
 function readAppearance(reader: ProtoReader): Appearance {
-  const appearance: Appearance = { id: 0, name: null, frameGroups: [], shift: { x: 0, y: 0 } };
+  const appearance: Appearance = {
+    id: 0,
+    name: null,
+    description: null,
+    frameGroups: [],
+    shift: { x: 0, y: 0 },
+  };
   while (!reader.done) {
     const { field, wireType } = reader.tag();
     if (field === 1 && wireType === 0) appearance.id = reader.varint();
@@ -134,6 +142,7 @@ function readAppearance(reader: ProtoReader): Appearance {
       if (group) appearance.frameGroups.push(group);
     } else if (field === 3 && wireType === 2) readShift(reader.sub(), appearance.shift);
     else if (field === 4 && wireType === 2) appearance.name = reader.string() || null;
+    else if (field === 5 && wireType === 2) appearance.description = reader.string() || null;
     else reader.skip(wireType);
   }
 

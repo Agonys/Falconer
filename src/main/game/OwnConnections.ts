@@ -252,8 +252,8 @@ export class OwnConnections {
    */
   requestCyclopedia(slotId: string): CyclopediaAnswer {
     const cyclopedia = cyclopediaCatalog.get();
-    const { values } = cyclopediaCatalog;
-    if (cyclopedia) return { cyclopedia, values, isAsked: false };
+    const { values, requirements } = cyclopediaCatalog;
+    if (cyclopedia) return { cyclopedia, values, requirements, isAsked: false };
 
     const connection = this.connections.get(slotId);
     const isAsked =
@@ -261,7 +261,7 @@ export class OwnConnections {
       connection.socket?.send({ type: 'cyclopedia-request' }) === true;
     if (isAsked) Logger.info(`own ${connection.status.characterName}: cyclopedia-request`);
 
-    return { cyclopedia: null, values, isAsked };
+    return { cyclopedia: null, values, requirements, isAsked };
   }
 
   /** The prey and gold our socket in the slot was told; null without it. */

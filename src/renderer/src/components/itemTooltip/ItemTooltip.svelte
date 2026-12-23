@@ -1,29 +1,13 @@
 <script lang="ts">
-  import Package from '@lucide/svelte/icons/package';
-  import GameIcon from '@renderer/components/GameIcon.svelte';
-  import { itemIconUrl } from '@renderer/library/iconUrls';
-  import { RARITY_CLASSES } from '@renderer/screens/hunt/loot/rarityClasses';
-  import type { SheetItem } from '@shared/views/CharacterSheet';
-  import type { ItemStats } from '@shared/views/Cyclopedia';
-  import type { LootRarity } from '@shared/views/HuntSummary';
   import type { Snippet } from 'svelte';
-  import { describeItem } from './describeItem';
-  import { MATERIALS } from './materials';
+  import { tick } from 'svelte';
+  import ItemCard from './ItemCard.svelte';
   import { placeTooltip } from './placeTooltip';
+  import type { TooltipItem } from './tooltipItem';
+  import { getWearer } from './wearerContext';
 
   interface Props {
-    itemId: number;
-    name: string;
-    /** null: nothing known of what it does. */
-    stats: ItemStats | null;
-    npcValue: number | undefined;
-    auctionValue: number | undefined;
-    /** Only where a list says it (hunt loot). */
-    rarity?: LootRarity;
-    /** Only where the item's lists were told (what is carried). */
-    material?: SheetItem['material'];
-    /** The most one drop gives. */
-    max?: number | null;
+    item: TooltipItem;
     /** The hovered button's classes. */
     class: string;
     style?: string;
@@ -32,51 +16,65 @@
     children: Snippet;
   }
 
-  let {
-    itemId,
-    name,
-    stats,
-    npcValue,
-    auctionValue,
-    rarity,
-    material,
-    max = null,
-    class: buttonClass,
-    style,
-    onMenu,
-    children,
-  }: Props = $props();
+  let { item, class: buttonClass, style, onMenu, children }: Props = $props();
+
+  /** How often a shown duration counts down. */
+  const CLOCK_MS = 1000;
 
   const tooltipId = $props.id();
-  const lines = $derived(stats ? describeItem(stats) : []);
-  const prices = $derived(
-    [
-      { label: 'NPC value', gold: npcValue },
-      { label: 'Auction value', gold: auctionValue },
-    ].filter(({ gold }) => gold !== undefined),
-  );
+  const readWearer = getWearer();
+  const name = $derived(item.name ?? item.stats?.name ?? `item ${item.itemId}`);
+  const count = $derived(item.count ?? 1);
   let tooltip = $state<HTMLDivElement>();
+  /** The button the tooltip is shown for; null: hidden, and its card not built. */
+  let anchor = $state.raw<HTMLElement | null>(null);
+  let height = $state(0);
+  let nowMs = $state(Date.now());
 
-  // In the top layer, so no card or pane clips it.
-  function show(event: Event): void {
-    const anchor = event.currentTarget as HTMLElement;
-    const pane = anchor.closest('[data-screen-scroll]');
-    if (!tooltip || !pane) return;
+  function place(): void {
+    const pane = anchor?.closest('[data-screen-scroll]');
+    if (!tooltip || !anchor || !pane) return;
 
-    tooltip.showPopover();
-    const size = tooltip.getBoundingClientRect();
     const { top, left } = placeTooltip(
       anchor.getBoundingClientRect(),
-      size,
+      tooltip.getBoundingClientRect(),
       pane.getBoundingClientRect(),
     );
     tooltip.style.top = `${top}px`;
     tooltip.style.left = `${left}px`;
   }
 
+  // In the top layer, so no card or pane clips it.
+  async function show(event: Event): Promise<void> {
+    const button = event.currentTarget as HTMLElement;
+    if (!tooltip || !button.closest('[data-screen-scroll]')) return;
+
+    nowMs = Date.now();
+    anchor = button;
+    tooltip.showPopover();
+    await tick();
+    place();
+  }
+
   function hide(): void {
+    anchor = null;
     tooltip?.hidePopover();
   }
+
+  // The card grows when its description comes.
+  $effect(() => {
+    if (anchor && height > 0) place();
+  });
+
+  $effect(() => {
+    if (!anchor || !item.isRunningDown) return;
+
+    const clock = setInterval(() => {
+      nowMs = Date.now();
+    }, CLOCK_MS);
+
+    return () => clearInterval(clock);
+  });
 
   function openMenu(event: MouseEvent): void {
     if (!onMenu) return;
@@ -94,7 +92,7 @@
   type="button"
   class={buttonClass}
   {style}
-  aria-label={name}
+  aria-label={count > 1 ? `${count} × ${name}` : name}
   aria-describedby={tooltipId}
   onpointerenter={show}
   onpointerleave={hide}
@@ -107,47 +105,13 @@
 
 <div
   bind:this={tooltip}
+  bind:offsetHeight={height}
   id={tooltipId}
   popover="manual"
   role="tooltip"
-  class="pointer-events-none fixed m-0 w-56 rounded-lg border border-line-strong bg-surface-raised p-2.5 text-xs text-ink shadow-lg"
+  class="pointer-events-none fixed m-0 w-72 overflow-hidden rounded-[10px] border border-line-strong bg-surface-raised p-0 text-xs text-ink tabular-nums shadow-lg"
 >
-  <div class="flex items-center gap-2">
-    <GameIcon src={itemIconUrl(itemId)} fallback={Package} />
-    <div class="min-w-0">
-      <p class="font-bold wrap-break-word">{name}</p>
-      {#if rarity}
-        <p class={['capitalize', RARITY_CLASSES[rarity].text]}>{rarity}</p>
-      {/if}
-    </div>
-  </div>
-  {#if material}
-    <p class={['mt-1.5 font-bold', MATERIALS[material].classes]}>{MATERIALS[material].label}</p>
+  {#if anchor}
+    <ItemCard {item} {name} wearer={readWearer?.() ?? null} {nowMs} />
   {/if}
-  {#if max}
-    <p class="mt-1.5 text-experience">Up to {max}</p>
-  {/if}
-  {#if lines.length > 0}
-    <ul class="mt-1.5 text-gain">
-      {#each lines as line, index (index)}
-        <li>{line}</li>
-      {/each}
-    </ul>
-  {/if}
-  <dl class="mt-1.5 border-t border-line pt-1.5">
-    {#each prices as { label, gold } (label)}
-      <div class="flex justify-between gap-2">
-        <dt class="text-ink-muted">{label}</dt>
-        <dd class="text-gold">{gold?.toLocaleString('en-US')} gp</dd>
-      </div>
-    {:else}
-      <p class="text-ink-muted">No price known</p>
-    {/each}
-    {#if stats && stats.weight > 0}
-      <div class="flex justify-between gap-2">
-        <dt class="text-ink-muted">Weight</dt>
-        <dd>{(stats.weight / 100).toFixed(2)} oz</dd>
-      </div>
-    {/if}
-  </dl>
 </div>

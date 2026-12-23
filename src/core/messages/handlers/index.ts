@@ -38,6 +38,7 @@ import {
 } from './huntTally';
 import { instanceEnter } from './instanceEnter';
 import { imbuementMaterials, marketItems } from './itemMaterials';
+import { itemRequirements } from './itemRequirements';
 import { analyzerValues, itemValues } from './itemValues';
 import { costsCancelled, costsOffered, kickVoteCalled, kickVoteEnded } from './partyProposals';
 import { partyUpdate } from './partyUpdate';
@@ -106,6 +107,7 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   huntSellRules,
   imbuementMaterials,
   marketItems,
+  itemRequirements,
   lootDestinations,
   vipList,
   vipStatus,

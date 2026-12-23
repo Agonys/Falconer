@@ -26,14 +26,17 @@
 </script>
 
 <ItemTooltip
-  {itemId}
-  name={shownName}
-  stats={item ?? null}
-  npcValue={cyclopedia.values.npc[itemId]}
-  auctionValue={cyclopedia.values.auction[itemId]}
-  {rarity}
-  {material}
-  {max}
+  item={{
+    itemId,
+    kindId: itemId,
+    name: shownName,
+    stats: item ?? null,
+    npcValue: cyclopedia.values.npc[itemId],
+    auctionValue: cyclopedia.values.auction[itemId],
+    requirement: cyclopedia.requirements[itemId],
+    material,
+    max,
+  }}
   class="flex cursor-default rounded-md border bg-surface-sunken p-0.5 hover:bg-surface {RARITY_CLASSES[
     rarity
   ].border}"

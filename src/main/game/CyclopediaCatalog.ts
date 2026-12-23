@@ -1,4 +1,4 @@
-import type { Cyclopedia } from '@shared/views/Cyclopedia';
+import type { Cyclopedia, ItemRequirement } from '@shared/views/Cyclopedia';
 import type { ItemValues } from '@shared/views/ItemValues';
 
 /**
@@ -8,6 +8,7 @@ import type { ItemValues } from '@shared/views/ItemValues';
 export class CyclopediaCatalog {
   private cyclopedia: Cyclopedia | null = null;
   private prices: ItemValues = { npc: {}, auction: {} };
+  private needs: Record<number, ItemRequirement> = {};
   private listener: (cyclopedia: Cyclopedia) => void = () => {};
 
   get(): Cyclopedia | null {
@@ -16,6 +17,14 @@ export class CyclopediaCatalog {
 
   get values(): ItemValues {
     return this.prices;
+  }
+
+  get requirements(): Record<number, ItemRequirement> {
+    return this.needs;
+  }
+
+  keepRequirements(requirements: Record<number, ItemRequirement>): void {
+    if (Object.keys(requirements).length > 0) this.needs = requirements;
   }
 
   keep(cyclopedia: Cyclopedia): void {

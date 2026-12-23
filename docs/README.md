@@ -32,6 +32,8 @@ Decisions and how things work:
 - [page-tweaks.md](page-tweaks.md): how tweaks get into the game page; one file per tweak.
 - [hunt-return-notifications.md](hunt-return-notifications.md): notices when a hunt ends.
 - [library.md](library.md): the game's pictures, built on the player's machine.
+- [item-tooltip-fields.md](item-tooltip-fields.md): everything known about an item, and the game's tooltip.
+- [item-tooltip.md](item-tooltip.md): the item tooltip's design and where its data comes from.
 - [protocol-at-runtime.md](protocol-at-runtime.md): protocol values read from the live game.
 - [updates.md](updates.md), [packaging.md](packaging.md): updates, installers, releases.
 

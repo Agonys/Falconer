@@ -1,17 +1,15 @@
 import { toImbuements } from '@core/messages/toImbuements';
 import { toItemStats } from '@core/messages/toItemStats';
-import type { CarriedItem } from '@core/session/SessionState';
+import type { CarriedItem, ItemDuration } from '@core/session/SessionState';
 import { isFiniteNumber, isRecord, isString } from '@core/utils/validators';
 
-/** `{ remainingMs, totalMs }`: the part left of a used one; null for one never used. */
-function readDurationLeft(duration: unknown): number | null {
+function readDuration(duration: unknown): ItemDuration | null {
   if (!isRecord(duration)) return null;
 
   const { remainingMs, totalMs } = duration;
-  if (!isFiniteNumber(remainingMs) || !isFiniteNumber(totalMs)) return null;
-  if (totalMs <= 0 || remainingMs >= totalMs) return null;
+  if (!isFiniteNumber(remainingMs) || !isFiniteNumber(totalMs) || totalMs <= 0) return null;
 
-  return Math.max(0, remainingMs / totalMs);
+  return { remainingMs, totalMs, saidAtMs: Date.now() };
 }
 
 /** A carried or stored item for showing; a worn one looks as it does equipped. */
@@ -21,10 +19,7 @@ export function toCarriedItem(item: unknown, isWorn: boolean): CarriedItem | nul
 
   const itemId =
     isWorn && isFiniteNumber(item.equippedItemId) ? item.equippedItemId : (item.itemId as number);
-  const { uid, count, duration, tier } = item;
-  // A carried item says the time it has left, the Cyclopedia how long a new one lasts.
-  if (isRecord(duration) && isFiniteNumber(duration.remainingMs))
-    stats.durationMs = duration.remainingMs;
+  const { uid, count, tier, chargesTotal } = item;
 
   const carried: CarriedItem = {
     kindId: item.itemId as number,
@@ -36,8 +31,13 @@ export function toCarriedItem(item: unknown, isWorn: boolean): CarriedItem | nul
   const imbuements = toImbuements(item.imbuements);
   if (imbuements.length > 0) carried.imbuements = imbuements;
   if (isFiniteNumber(tier) && tier > 0) carried.tier = tier;
-  const durationLeft = readDurationLeft(duration);
-  if (durationLeft !== null) carried.durationLeft = durationLeft;
+  if (isFiniteNumber(chargesTotal) && chargesTotal > 0) carried.chargesTotal = chargesTotal;
+  const duration = readDuration(item.duration);
+  if (duration) {
+    carried.duration = duration;
+    const { remainingMs, totalMs } = duration;
+    if (remainingMs < totalMs) carried.durationLeft = Math.max(0, remainingMs / totalMs);
+  }
   if (item.sellLocked === true) carried.isSellLocked = true;
   if (item.bound === true) carried.isBound = true;
   // As the game: the field being there at all, whatever is in it.

@@ -21,13 +21,16 @@
 </script>
 
 <ItemTooltip
-  {itemId}
-  {name}
-  stats={cyclopedia.all?.items[itemId] ?? null}
-  npcValue={facts?.price ?? undefined}
-  auctionValue={cyclopedia.values.auction[itemId]}
-  rarity={rarity ?? undefined}
-  material={findMaterial(itemId, materials)}
+  item={{
+    itemId,
+    kindId: itemId,
+    name,
+    stats: cyclopedia.all?.items[itemId] ?? null,
+    npcValue: facts?.price ?? undefined,
+    auctionValue: cyclopedia.values.auction[itemId],
+    requirement: cyclopedia.requirements[itemId],
+    material: findMaterial(itemId, materials),
+  }}
   class="flex flex-none cursor-default rounded-md border bg-surface-sunken p-0.5 hover:bg-surface {rarity
     ? RARITY_CLASSES[rarity].border
     : 'border-line'}"

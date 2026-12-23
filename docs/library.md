@@ -59,7 +59,7 @@ character one tile tall) scaled in whole pixels.
   (`renderer/src/library/iconUrls.ts`): `falconer-icon://` URLs main serves. `GameIcon` shows
   our own icon while one loads or if the game has none.
 - Item names: `itemNames.get(id)` (`library/itemNames.svelte.ts`), asked from main in batches
-  and kept for the run.
+  and kept for the run; a tooltip's flavour text the same way (`itemDescriptions.get(id)`).
 
 ## Decoders
 

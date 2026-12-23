@@ -48,6 +48,14 @@
   --color-stamina: #2bb5a6;
   --color-capacity: #a98b5c;
   --color-forge-dust: #2cc4e0;
+  /* The item tooltip: elemental damage, a creature product's tan and the price footer. */
+  --color-element-fire: #f08c2e;
+  --color-element-ice: #7fd8f5;
+  --color-element-energy: #b78cff;
+  --color-element-earth: #4cc771;
+  --color-element-death: #b0b6c0;
+  --color-product: #d3ab74;
+  --color-surface-footer: #0e1014;
   /* Twitch's own purple, for minimal mode's Twitch button. */
   --color-twitch: #9146ff;
   --color-scrollbar-thumb: #3a414c;

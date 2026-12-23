@@ -6,6 +6,7 @@ import {
   chestSlotPrice,
 } from '@core/depot/accountChestPrices';
 import { findDispatchReach } from '@core/dispatch/dispatchMessages';
+import { isHunting } from '@core/prey/isHunting';
 import type { CarriedItem, SessionState } from '@core/session/SessionState';
 import type { CharacterSheet, SheetChest, SheetItem } from '@shared/views/CharacterSheet';
 import { findMaterial } from '@shared/views/findMaterial';
@@ -18,6 +19,7 @@ type ItemState = Pick<
   | 'lootDestinations'
   | 'imbuementMaterialIds'
   | 'creatureProductIds'
+  | 'itemRequirements'
 >;
 
 function toSheetItem(item: CarriedItem | null, state: ItemState): SheetItem | null {
@@ -33,7 +35,16 @@ function toSheetItem(item: CarriedItem | null, state: ItemState): SheetItem | nu
     analyzerValue: state.analyzerValues[kindId],
     lootDestination: state.lootDestinations[kindId],
     material: findMaterial(kindId, state),
+    requirement: state.itemRequirements[kindId],
   };
+}
+
+/** A worn item with a duration loses it while its character hunts. */
+function toWornItem(item: CarriedItem | null, state: SessionState): SheetItem | null {
+  const sheetItem = toSheetItem(item, state);
+  if (!sheetItem?.duration || !isHunting(state.scenarioId)) return sheetItem;
+
+  return { ...sheetItem, isRunningDown: true };
 }
 
 /** The items with their prices, only those carried: the game's price lists are thousands long. */
@@ -45,7 +56,7 @@ function toSheetInventory(state: SessionState): CharacterSheet['inventory'] {
 
   return {
     equipment: Object.fromEntries(
-      Object.entries(inventory.equipment).map(([slot, item]) => [slot, price(item)]),
+      Object.entries(inventory.equipment).map(([slot, item]) => [slot, toWornItem(item, state)]),
     ),
     backpack: inventory.backpack.map(price),
     satchel: inventory.satchel.map(price),

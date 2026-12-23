@@ -33,7 +33,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   (read from the site at runtime, never built in), `extractProtocol` (from the site's scripts, by
   shape).
 - `messages/`: `MessageRouter`, `defineHandler`, one handler per message type in `handlers/`.
-- `session/`: `GameSession` (one entry into the game, from a `MessageSource`), `SessionState`.
+- `session/`: `GameSession` (one entry into the game, from a `MessageSource`), `SessionState`, `rebaseDurations` (worn items' time left as the place changes).
 - `connection/`: `OwnSocket` (minimal mode's socket), `TwitchWatching`, `BossLeaving`.
 - `map/`: `WorldMap`, `readFloorChanges` (minimal mode's Map screen).
 - `dispatch/`: `DispatchState`, `dispatchMessages` (minimal mode's "Dispatch loot"), `LootClick`,
@@ -126,7 +126,7 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
 - `stores/`: `$state` stores (`workspace`, `arrangement`, `settings`, `gameViewAreas`,
   `overlayLayer`, `ownConnections`, `huntLists`, `huntFavorites`, `huntEntries`, `huntSearches`, `huntPages`, `huntAnalyses`, `mapCameras`, `cyclopedia`, `preyViews`, `socialViews`, `characterSheets`, `lootSetups`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`).
 - `components/` (no app state; `LoadingSpinner`, the one spinner for anything loading), `definitions/` (`layouts`, `views`), `types/`, `game/`
-  (vocations, health colours), `library/` (icon URLs, item names), `utils/` (`Logger`,
+  (vocations, health colours), `library/` (icon URLs, item names and descriptions), `utils/` (`Logger`,
   `SwitchTiming`, `playSound`, `formatCompactNumber`), `assets/`.
 
 ## Where a new file goes

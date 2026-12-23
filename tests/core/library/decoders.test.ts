@@ -48,10 +48,11 @@ describe('readAppearances', () => {
       field(2, encodeMessage([field(3, encodeMessage([field(5, 99)]))])),
       field(3, encodeMessage([field(7, 1)])),
       field(4, new TextEncoder().encode('tower shield')),
+      field(5, new TextEncoder().encode('A shield.')),
     ]);
     const index = readAppearances(encodeMessage([field(1, item), field(2, outfit), field(9, 5)]));
 
-    expect(index.item.get(3428)).toMatchObject({ name: 'tower shield' });
+    expect(index.item.get(3428)).toMatchObject({ name: 'tower shield', description: 'A shield.' });
     expect(index.item.get(3428)?.frameGroups[0].sprite.spriteIds).toEqual([99]);
     const info = index.outfit.get(130)?.frameGroups[0].sprite;
     expect(info).toMatchObject({

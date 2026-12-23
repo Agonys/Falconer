@@ -48,6 +48,9 @@ export interface CarriedItem {
   /** An equipment slot's is its look while worn. */
   itemId: number;
   count: number;
+  /** The charges it has when full, on charged jewellery. */
+  chargesTotal?: number;
+  duration?: ItemDuration;
   /** What the message says it does: its name, attack, weight, the charges or time left… */
   stats: ItemStats;
   /** Absent: none. */
@@ -67,6 +70,20 @@ export interface CarriedItem {
 }
 
 /** What the player carries, item by item (`player-inventory`, `inventory-delta`). */
+/** The time an item has left, as last said: the game counts it down itself from there. */
+export interface ItemDuration {
+  remainingMs: number;
+  totalMs: number;
+  /** When `remainingMs` held (ms since 1970). */
+  saidAtMs: number;
+}
+
+/** What wearing an item takes (`item-requirements`); an empty `vocations` is none. */
+export interface ItemRequirement {
+  level?: number;
+  vocations?: string[];
+}
+
 export interface Inventory {
   /** By slot (`weapon`, `armor`, `backpack`…); an empty slot is null or absent. */
   equipment: Record<string, CarriedItem | null>;
@@ -386,6 +403,8 @@ export interface SessionState {
   imbuementMaterialIds: number[];
   /** The creature products among the market's items (`market-items`). */
   creatureProductIds: number[];
+  /** By item id (`item-requirements`); an item left out takes nothing. */
+  itemRequirements: Record<number, ItemRequirement>;
   /** Messages received per type that no handler reads yet: the to-do list of the client. */
   unhandledCounts: Record<string, number>;
 }
@@ -487,6 +506,10 @@ export interface ItemStats {
   name: string;
   /** Where it is worn (`weapon`, `ring`); absent: nowhere. */
   slot?: string;
+  /** A weapon's kind (`sword`, `distance`); absent: a wand or a rod, or no weapon. */
+  attackSkill?: string;
+  /** What it shoots: `arrow` or `bolt`. */
+  ammoType?: string;
   attack: number;
   defense: number;
   armor: number;
@@ -607,6 +630,7 @@ export function createSessionState(): SessionState {
     dispatch: createDispatchState(),
     imbuementMaterialIds: [],
     creatureProductIds: [],
+    itemRequirements: {},
     unhandledCounts: {},
   };
 }

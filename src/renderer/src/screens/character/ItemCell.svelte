@@ -28,12 +28,7 @@
 
 {#if item}
   <ItemTooltip
-    itemId={item.itemId}
-    name={item.count > 1 ? `${item.count} × ${item.stats.name}` : item.stats.name}
-    stats={item.stats}
-    material={item.material}
-    npcValue={item.npcValue}
-    auctionValue={item.auctionValue}
+    {item}
     class="{CELL_CLASSES} cursor-default hover:border-focus"
     style={lootColor
       ? `border-color: ${lootColor}; box-shadow: ${getLootColorShadow(lootColor)}`

@@ -1,5 +1,5 @@
 import { Logger } from '@renderer/utils/Logger';
-import type { Cyclopedia } from '@shared/views/Cyclopedia';
+import type { Cyclopedia, ItemRequirement } from '@shared/views/Cyclopedia';
 import type { ItemValues } from '@shared/views/ItemValues';
 
 /** The game's Cyclopedia and prices, the same for every character. */
@@ -7,6 +7,7 @@ class CyclopediaStore {
   // Replaced whole: no deep proxies.
   private catalog = $state.raw<Cyclopedia | null>(null);
   private prices = $state.raw<ItemValues>({ npc: {}, auction: {} });
+  private needs = $state.raw<Record<number, ItemRequirement>>({});
   private askedSlots = $state.raw<Record<string, boolean>>({});
 
   get all(): Cyclopedia | null {
@@ -15,6 +16,10 @@ class CyclopediaStore {
 
   get values(): ItemValues {
     return this.prices;
+  }
+
+  get requirements(): Record<number, ItemRequirement> {
+    return this.needs;
   }
 
   /** The game was asked from this slot and hasn't answered. */
@@ -35,9 +40,10 @@ class CyclopediaStore {
   request(slotId: string): void {
     window.falconer
       .invoke('game-views:cyclopedia', { slotId })
-      .then(({ cyclopedia, values, isAsked }) => {
+      .then(({ cyclopedia, values, requirements, isAsked }) => {
         if (cyclopedia) this.catalog = cyclopedia;
         this.prices = values;
+        this.needs = requirements;
         this.askedSlots = { ...this.askedSlots, [slotId]: isAsked };
       })
       .catch((error: unknown) => Logger.error('cyclopedia not read', error));

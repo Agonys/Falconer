@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { setWearer } from '@renderer/components/itemTooltip/wearerContext';
   import { characterSheets } from '@renderer/stores/characterSheets.svelte';
   import { characterWindows } from '@renderer/stores/characterWindows.svelte';
   import { dispatchLoot } from '@renderer/stores/dispatchLoot.svelte';
@@ -33,6 +34,14 @@
   const openWindows = $derived(
     windows.filter(({ id }) => characterWindows.isOpen(character.id, id)),
   );
+
+  // Item tooltips compare with what this character wears.
+  setWearer(() => ({
+    level: character.level,
+    vocation: character.vocation,
+    skills: sheet?.attributes?.skills ?? [],
+    equipment: sheet?.inventory?.equipment ?? {},
+  }));
 
   onMount(() => {
     if (slotId) characterSheets.load(slotId);

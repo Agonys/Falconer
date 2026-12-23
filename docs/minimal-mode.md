@@ -266,9 +266,9 @@ select." A click opens the Prey screen. It reads the same `stores/preyViews` as 
 
 **Equipment** (`EquipmentWindow.svelte`): 40×40 cells: the equipment
 laid out as the game's, free capacity (with a bar of how much is used), satchel and backpack (as wide as the room left), stack
-counts. Each item has the hunt
-details' tooltip (`components/itemTooltip/`), filled from the inventory message itself (with the
-charges and time left) and the game's prices, so nothing is asked of the game. No imbuement marks. As in the
+counts. Each item has the
+item tooltip ([item-tooltip.md](item-tooltip.md)), filled from what the game already said, so
+nothing is asked of the game. No imbuement marks on the cells. As in the
 game's inventory: a gold square with the tier at the top right, and a thin bar at the bottom for
 what's left of a duration, here only once some of it is used (`remainingMs` below `totalMs`), as
 last said by the game. Charges have no bar.
@@ -460,7 +460,8 @@ by itself at each entry; our socket doesn't. So the app keeps the one any socket
 page's too, `main/game/CyclopediaCatalog`), and only when it has none does the click that opens a
 hunt send one `cyclopedia-request`. Until the answer, the statistics are dashes, with a line
 saying why. The tooltip's prices are `item-values`, sent by the server by itself. A potion's
-healing, vocations and level are written in the game's code, not sent: the tooltip lacks them.
+healing, vocations and level are written in the game's code, not sent: the tooltip lacks them
+([item-tooltip.md](item-tooltip.md)).
 
 #### Starting a hunt
 

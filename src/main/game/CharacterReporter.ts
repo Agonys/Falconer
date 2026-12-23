@@ -72,6 +72,7 @@ export class CharacterReporter {
 
     return (state) => {
       followDrops(state);
+      cyclopediaCatalog.keepRequirements(state.itemRequirements);
       if (state.cyclopedia && state.cyclopedia !== lastCyclopedia) {
         lastCyclopedia = state.cyclopedia;
         cyclopediaCatalog.keep(lastCyclopedia);

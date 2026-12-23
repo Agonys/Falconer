@@ -189,6 +189,18 @@ export class GameLibrary {
     keeping.catch(() => this.downloads.delete(path));
   }
 
+  /** The game's flavour text for items, by id; most have none and are left out. */
+  async itemDescriptions(ids: number[]): Promise<Record<number, string>> {
+    const { item } = await this.loadAppearances();
+    const descriptions: Record<number, string> = {};
+    for (const id of ids) {
+      const description = item.get(id)?.description;
+      if (description) descriptions[id] = description;
+    }
+
+    return descriptions;
+  }
+
   /** The game's names for items, by id; unknown ids are left out. */
   async itemNames(ids: number[]): Promise<Record<number, string>> {
     const { item } = await this.loadAppearances();

@@ -75,6 +75,9 @@ export interface InvokeChannels {
   /** Minimal mode's open Twitch players; changes come as `twitch-player:state-changed`. */
   'twitch-player:states': { request: null; response: TwitchPlayerState[] };
 
+  /** The game's flavour text for items, from the library's copy of its data; some have none. */
+  'library:item-descriptions': { request: { ids: number[] }; response: Record<number, string> };
+
   /**
    * The game's names for items (potions, runes), from the library's copy of its data. The
    * pictures themselves come as `falconer-icon://` URLs (docs/library.md).

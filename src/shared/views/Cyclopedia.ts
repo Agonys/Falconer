@@ -29,6 +29,10 @@ export interface ItemStats {
   name: string;
   /** Where it is worn (`weapon`, `ring`); absent: nowhere. */
   slot?: string;
+  /** A weapon's kind (`sword`, `distance`); absent: a wand or a rod, or no weapon. */
+  attackSkill?: string;
+  /** What it shoots: `arrow` or `bolt`. */
+  ammoType?: string;
   attack: number;
   defense: number;
   armor: number;
@@ -53,6 +57,12 @@ export interface ItemStats {
   regeneration: { health: number; mana: number } | null;
 }
 
+/** What wearing an item takes (`item-requirements`); an empty `vocations` is none. */
+export interface ItemRequirement {
+  level?: number;
+  vocations?: string[];
+}
+
 /** The game's Cyclopedia: monsters by its monster id (`frostTroll`), items by item id. */
 export interface Cyclopedia {
   monsters: Record<string, MonsterStats>;
@@ -64,6 +74,8 @@ export interface CyclopediaAnswer {
   cyclopedia: Cyclopedia | null;
   /** The NPCs' and the market's prices, as last told. */
   values: ItemValues;
+  /** By item id, as last told. */
+  requirements: Record<number, ItemRequirement>;
   /** The game was just asked for the Cyclopedia: it comes by `game-views:cyclopedia`. */
   isAsked: boolean;
 }

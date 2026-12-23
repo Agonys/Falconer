@@ -22,6 +22,14 @@ export type OverlayChannel = Extract<InvokeChannel, `overlay:${string}`>;
 
 export type AppWindowChannel = Exclude<InvokeChannel, UpdateWindowChannel | OverlayChannel>;
 
+function isItemIdRequest(request: unknown): request is { ids: number[] } {
+  if (typeof request !== 'object' || request === null) return false;
+
+  const { ids } = request as { ids?: unknown };
+
+  return Array.isArray(ids) && ids.length <= 500 && ids.every((id) => Number.isInteger(id));
+}
+
 /** One handler per channel of a window: a channel without one is a type error. */
 export type InvokeHandlers<Channel extends InvokeChannel> = {
   [Name in Channel]: InvokeHandler<Name>;
@@ -50,13 +58,12 @@ export function createInvokeHandlers(
       handle: () => settings.current.gameViews.lootColors,
     },
     'library:item-names': {
-      isValidRequest: (request): request is { ids: number[] } =>
-        typeof request === 'object' &&
-        request !== null &&
-        Array.isArray((request as { ids?: unknown }).ids) &&
-        (request as { ids: unknown[] }).ids.length <= 500 &&
-        (request as { ids: unknown[] }).ids.every((id) => Number.isInteger(id)),
+      isValidRequest: isItemIdRequest,
       handle: ({ ids }) => library.itemNames(ids),
+    },
+    'library:item-descriptions': {
+      isValidRequest: isItemIdRequest,
+      handle: ({ ids }) => library.itemDescriptions(ids),
     },
     'twitch-player:states': {
       isValidRequest: (request): request is null => request === null,
