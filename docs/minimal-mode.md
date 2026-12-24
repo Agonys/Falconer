@@ -444,7 +444,10 @@ hunt's loot preset ([below](#loot-preset)).
 
 A monster is one compact card: its picture, core stats (HP, experience, melee, speed) and
 resistances side by side, then its loot table in two columns of rarities (an odd last one takes
-the whole width). At most five cards sit in a row, each one column wide. Resistances are text:
+the whole width). The picture and the name open the monster's details on the Bestiary screen
+(`screens/bestiary/showMonsterEntry.ts`); a monster with no bestiary entry (no `bestiaryId`, or
+one the Cyclopedia lacks) has neither as a button. At most five cards sit in a row, each one column
+wide. Resistances are text:
 green "+75%" takes 25% of that damage, red "-5%" takes 105%, grey "0%" the normal amount; a button
 sorts every card's list (most vulnerable first, as it starts; the game's order; most resisted
 first).
@@ -588,10 +591,11 @@ The Bestiary screen (minimal mode only, `screens/bestiary/`), a switch between *
 (`stores/bestiaryPages`). The data comes in `game-views:character-sheet`, the monsters' statistics
 from the Cyclopedia.
 
-- **Messages, each from one click:** the rail's Bestiary sends one `cyclopedia-request`, only while
-  the app has no Cyclopedia; the switch to Bosstiary one `bosstiary-request`, each time, since the
-  game never sends the bosses by itself; a boss's "Default" one `bosstiary-pattern`. Opened any
-  other way (a reconnect), the screen shows a "Load" button instead of asking.
+- **Messages, each from one click:** the rail's Bestiary, or a monster's picture or name in a
+  hunt's details, sends one `cyclopedia-request`, only while the app has no Cyclopedia; the switch
+  to Bosstiary one `bosstiary-request`, each time, since the game never sends the bosses by itself; a
+  boss's "Default" one `bosstiary-pattern`. Opened any other way (a reconnect), the screen shows a
+  "Load" button instead of asking.
 - **Progress:** entries completed and the three bonuses, as `bestiary-progress` says them
   (`completed`, `total`, `bonusPercent`, `damagePercent`, `bossLootPercent`).
 - **Tiles:** all the monsters, the nearest to their next stage first (the game's own default order).

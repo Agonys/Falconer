@@ -20,9 +20,18 @@
     absentFrom: string | null;
     resistanceSort: ResistanceSort;
     onSortResistances: () => void;
+    /** null: no bestiary entry, the picture and name are not buttons. */
+    onOpenBestiary: (() => void) | null;
   }
 
-  let { monster, stats, absentFrom, resistanceSort, onSortResistances }: Props = $props();
+  let {
+    monster,
+    stats,
+    absentFrom,
+    resistanceSort,
+    onSortResistances,
+    onOpenBestiary,
+  }: Props = $props();
 
   const SORT_BUTTONS = {
     natural: { Icon: ArrowUpDown, label: 'Resistances in the game’s order' },
@@ -30,6 +39,7 @@
     'vulnerable-first': { Icon: ArrowUp, label: 'Most vulnerable first' },
   };
 
+  const bestiaryTitle = $derived(`Open ${monster.name} in the Bestiary`);
   const sortButton = $derived(SORT_BUTTONS[resistanceSort]);
   const damageTaken = $derived(
     sortDamageTaken(describeDamageTaken(monster.elements), resistanceSort),
@@ -50,14 +60,42 @@
 >
   <div class="flex flex-wrap items-start gap-x-4 gap-y-2">
     <div class="flex w-28 flex-none flex-col items-center gap-0.5 text-center">
-      <div class="rounded-lg border border-line-strong bg-surface-sunken p-1.5">
+      {#snippet picture()}
         <GameIcon
           src={outfitIconUrl(monster.outfitId, monster.outfitColors ?? undefined)}
           fallback={Skull}
           size={96}
         />
-      </div>
-      <h6 class="max-w-full text-sm font-bold wrap-break-word">{monster.name}</h6>
+      {/snippet}
+      {#if onOpenBestiary}
+        <button
+          type="button"
+          class="cursor-pointer rounded-lg border border-line-strong bg-surface-sunken p-1.5 hover:border-focus"
+          aria-label={bestiaryTitle}
+          title={bestiaryTitle}
+          onclick={onOpenBestiary}
+        >
+          {@render picture()}
+        </button>
+      {:else}
+        <div class="rounded-lg border border-line-strong bg-surface-sunken p-1.5">
+          {@render picture()}
+        </div>
+      {/if}
+      <h6 class="max-w-full text-sm font-bold wrap-break-word">
+        {#if onOpenBestiary}
+          <button
+            type="button"
+            class="max-w-full cursor-pointer font-bold wrap-break-word hover:text-focus hover:underline"
+            title={bestiaryTitle}
+            onclick={onOpenBestiary}
+          >
+            {monster.name}
+          </button>
+        {:else}
+          {monster.name}
+        {/if}
+      </h6>
       {#if stats?.bestiaryClass}
         <p class="text-[11px] tracking-wide text-focus uppercase">{stats.bestiaryClass}</p>
       {/if}

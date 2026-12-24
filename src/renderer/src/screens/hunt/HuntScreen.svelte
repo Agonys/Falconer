@@ -36,7 +36,12 @@
 
 {#if slotId && openHunt}
   {#key openHunt.id}
-    <HuntDetail {slotId} hunt={openHunt} onBack={() => huntPages.close(character.id)} />
+    <HuntDetail
+      characterId={character.id}
+      {slotId}
+      hunt={openHunt}
+      onBack={() => huntPages.close(character.id)}
+    />
   {/key}
 {:else}
   <!-- Only what the game said. -->
