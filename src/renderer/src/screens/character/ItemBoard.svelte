@@ -3,6 +3,7 @@
   import type { ItemMove, ItemPlace, ItemTarget } from '@shared/views/ItemClick';
   import type { Snippet } from 'svelte';
   import type { ClassValue } from 'svelte/elements';
+  import { chooseClickAction } from './chooseClickAction';
   import {
     type BoardTarget,
     type ChestMove,
@@ -179,7 +180,8 @@
 
   /**
    * As in the game: with the depot open a click moves the item across (into or out of the chest
-   * on its tab), without it puts a carried one on. A worn one stays.
+   * on its tab), without it trains with a carried training weapon, or puts a carried one on. A
+   * worn one stays.
    */
   function click(event: MouseEvent): void {
     const cell = (event.target as Element).closest<HTMLElement>('[data-item-place]');
@@ -194,13 +196,11 @@
     const { target, item } = at;
     if (isChestTarget(target)) return;
 
-    const { place: from } = target;
+    const action = chooseClickAction(item, target.place, containers.depot !== undefined);
     // Ctrl moves the whole stack without asking, as on a drop.
-    if (containers.depot && event.ctrlKey) sendTransfer(target, item.count, item.count);
-    else if (containers.depot) transfer(target, item);
-    else if (slotId && item.slot && from.container !== 'equipment') {
-      sendItemClick({ slotId, target, action: { type: 'equip' } });
-    }
+    if (action === 'transfer' && event.ctrlKey) sendTransfer(target, item.count, item.count);
+    else if (action === 'transfer') transfer(target, item);
+    else if (slotId && action) sendItemClick({ slotId, target, action: { type: action } });
   }
 
   /** Sends one message, or asks how many first. */

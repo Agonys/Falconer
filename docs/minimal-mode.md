@@ -101,7 +101,9 @@ offer repeats on every entry.
 
 ## Training
 
-A training weapon (`usable`, `trains` in the inventory messages; no equipment slot) is used from
+A training weapon (`usable`, `trains` in the inventory messages; no equipment slot) is used by a
+left click on it in the backpack or satchel (not with the depot open, where the click stores it),
+or from
 its menu on the Character screen: "Use: train <skill>", the game's Training tab's "Use exercise
 weapon". It is one `equip-item` from the backpack or satchel (recorded: `training-update` follows
 within 0.3 s; the server walks the character to the dummy, no `walk` is sent). Offered only in town
@@ -314,7 +316,8 @@ what's left of a duration, here only once some of it is used (`remainingMs` belo
 last said by the game. Charges have no bar.
 
 **A click on a carried item** with the depot closed puts it on (one `equip-item`, only for one that
-has a slot). A worn item does nothing on a click; its menu takes it off.
+has a slot); a training weapon is used to train instead ([Training](#training)). A worn item does
+nothing on a click; its menu takes it off.
 
 **An item's menu** (`itemMenu/ItemMenu.svelte`): a right click on an item of the equipment, backpack
 or satchel. What each entry sends and when it shows are read from the game's own menu; ours shows the current choices without submenus:
