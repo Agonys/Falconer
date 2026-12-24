@@ -47,7 +47,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `dailyReward/`: `DailyRewardOffer` (the day's training weapon, until claimed).
 - `training/`: `isInTown` (where training can start), `readSkillPercents` (how far each skill is
   into its level).
-- `bosses/`: `DailyBosses` (the daily bosses), `DailyBossRoom` (their rooms, chat and refusals), `createBossRoomMessage` (a click in a room), `DailyBossNotices` (the invitation and "Everyone is ready": `followStartCall` when to ask, `answerBossNotice` a click on one), `dailyBossName`, `dailyBossSeats` and `dailyBossRoomSeats` (what the messages lack).
+- `bosses/`: `DailyBosses` (the daily bosses), `DailyBossRoom` (their rooms, chat and refusals), `createBossRoomMessage` (a click in a room), `DailyBossNotices` (the invitation and "Everyone is ready": `followStartCall` when to ask, `answerBossNotice` a click on one), `dailyBossName`, `dailyBossSeats` and `dailyBossRoomSeats` (what the messages lack), `readRoomBossName` (a boss room's boss).
 - `bosstiary/`: `Bosstiary` (its bosses), `createBossDefaultMessage` (a boss's "Default" on the
   Bestiary screen).
 - `social/`: `Social` (friends and ignored names), `SocialAction`, `createSocialMessage` (what a

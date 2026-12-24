@@ -273,7 +273,7 @@ export interface LootedDrop {
 
 /** A boss room's fight, as the game's boss bar has it. */
 export interface BossFight {
-  /** The boss on the map, for its `creature-health`; null while there is no fight. */
+  /** The boss on the map, for its `creature-health`; null while not known. */
   creatureId: number | null;
   name: string;
   healthPercent: number | null;

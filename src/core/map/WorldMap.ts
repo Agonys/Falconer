@@ -1,3 +1,4 @@
+import { readRoomBossName } from '@core/bosses/readRoomBossName';
 import type { GameMessage } from '@core/protocol/messageTypes';
 import { isFiniteNumber, isRecord, isString } from '@core/utils/validators';
 
@@ -131,6 +132,8 @@ export class WorldMap {
   private playerId: number | null = null;
   /** The creature of the boss fight going on; it may be told before the creature appears. */
   private bossId: number | null = null;
+  /** The boss room's boss by name, for a fight joined after its start, which is never told. */
+  private roomBossName: string | null = null;
   private partyIds = new Set<number>();
 
   /** Stairs, ladders and holes, when the game's appearances could be read. */
@@ -183,6 +186,7 @@ export class WorldMap {
 
         this.terrainId = message.terrainId;
         this.bossId = null;
+        this.roomBossName = readRoomBossName(message.scenarioId);
         this.creatures.clear();
         return 'terrain';
       }
@@ -203,21 +207,36 @@ export class WorldMap {
         if (!creature || !isFiniteNumber(message.healthPercent)) return null;
 
         creature.healthPercent = message.healthPercent;
+        this.markRoomBoss(creature);
         return 'creatures';
       }
       case 'creature-disappear':
         return isFiniteNumber(message.id) && this.creatures.delete(message.id) ? 'creatures' : null;
       case 'daily-boss-fight': {
-        if (message.fight === null) return this.setBoss(null);
+        if (message.fight === null) return this.endFight();
         if (!isRecord(message.fight) || !isFiniteNumber(message.fight.creatureId)) return null;
 
         return this.setBoss(message.fight.creatureId);
       }
       case 'daily-boss-victory':
-        return this.setBoss(null);
+        return this.endFight();
       default:
         return null;
     }
+  }
+
+  private endFight(): WorldMapChange {
+    this.roomBossName = null;
+
+    return this.setBoss(null);
+  }
+
+  /** With no fight told: the monster with the room boss's name, once it has lost health. */
+  private markRoomBoss({ id, role, name, healthPercent }: MapCreature): void {
+    if (this.bossId !== null || name !== this.roomBossName) return;
+    if (role !== 'monster' || healthPercent >= 100) return;
+
+    this.setBoss(id);
   }
 
   private setBoss(bossId: number | null): WorldMapChange {
@@ -249,7 +268,7 @@ export class WorldMap {
     if (!position) return null;
 
     const kind = isString(value.kind) ? value.kind : '';
-    this.creatures.set(value.id, {
+    const creature: MapCreature = {
       id: value.id,
       role: this.roleOf(value.id, kind),
       name: isString(value.name) ? value.name : '',
@@ -258,7 +277,9 @@ export class WorldMap {
       healthPercent: isFiniteNumber(value.healthPercent) ? value.healthPercent : 100,
       isBoss: value.id === this.bossId,
       moveMs: 0,
-    });
+    };
+    this.creatures.set(creature.id, creature);
+    this.markRoomBoss(creature);
     return 'creatures';
   }
 

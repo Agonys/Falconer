@@ -40,6 +40,33 @@ describe('boss fight', () => {
     expect(apply(enter, fight, over)).toMatchObject({ healthPercent: null, isDefeated: false });
   });
 
+  it('finds the boss of a fight joined late by its name, once it has lost health', () => {
+    const appear = (id: number, name: string, healthPercent: number) => ({
+      type: 'creature-appear',
+      creature: { id, kind: 'monster', name, healthPercent },
+    });
+    const add = appear(8, 'Burster Spectre', 50);
+
+    expect(apply(enter, add, appear(7, 'Faceless Bane', 72))).toMatchObject({
+      creatureId: 7,
+      healthPercent: 72,
+      endsAt: null,
+    });
+    expect(apply(enter, appear(7, 'Faceless Bane', 100))).toMatchObject({ healthPercent: null });
+    expect(apply(enter, appear(7, 'Faceless Bane', 100), health)).toMatchObject({
+      healthPercent: 40,
+    });
+  });
+
+  it('keeps the fight it was told over a creature of the same name', () => {
+    const twin = {
+      type: 'creature-appear',
+      creature: { id: 8, kind: 'monster', name: 'Faceless Bane', healthPercent: 5 },
+    };
+
+    expect(apply(enter, fight, twin)).toMatchObject({ creatureId: 7, healthPercent: 100 });
+  });
+
   it('is gone in the city', () => {
     expect(apply(enter, fight, { type: 'instance-enter', scenarioId: 'main-city' })).toBeNull();
   });

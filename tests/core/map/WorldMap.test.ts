@@ -132,6 +132,24 @@ describe('WorldMap', () => {
     expect(map.creatureList[0].isBoss).toBe(false);
   });
 
+  it('marks the boss of a fight joined late by its name, once it has lost health', () => {
+    const map = enter();
+    map.receive({ type: 'instance-enter', terrainId: 'room', scenarioId: 'boss-jaul' });
+    const jaul = { id: 4, kind: 'monster', name: 'Jaul', position: { x: 1, y: 0, z: 7 } };
+    const bosses = () => map.creatureList.filter(({ isBoss }) => isBoss).map(({ id }) => id);
+    map.receive(creature(5, 'monster', 2, 0));
+    map.receive({ type: 'creature-appear', creature: { ...jaul, healthPercent: 100 } });
+    map.receive({ type: 'creature-health', id: 5, healthPercent: 50 });
+    expect(bosses()).toEqual([]);
+
+    map.receive({ type: 'creature-health', id: 4, healthPercent: 72 });
+    expect(bosses()).toEqual([4]);
+
+    map.receive({ type: 'daily-boss-fight', fight: null });
+    map.receive({ type: 'creature-health', id: 4, healthPercent: 1 });
+    expect(bosses()).toEqual([]);
+  });
+
   it('follows moves, health and leaving, and forgets everyone on a new instance', () => {
     const map = enter();
     map.receive(creature(4, 'monster', 3, 0));

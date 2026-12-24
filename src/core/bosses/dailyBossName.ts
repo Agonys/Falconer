@@ -1,6 +1,6 @@
 import { speciesName } from '@core/session/speciesKey';
 
-/** The game's messages name no daily boss: these are the names its id doesn't spell. */
+/** `daily-boss-status` names no boss: these are the names its id doesn't spell (`bosstiary`'s). */
 const NAMES: Record<string, string> = {
   oberon: 'Grand Master Oberon',
   urmahlullu: 'Urmahlullu the Immaculate',
@@ -14,6 +14,7 @@ const NAMES: Record<string, string> = {
   goshnarsSpite: "Goshnar's Spite",
   goshnarsCruelty: "Goshnar's Cruelty",
   goshnarsGreed: "Goshnar's Greed",
+  paleWorm: 'The Pale Worm',
   theBaronFromBelow: 'The Baron from Below',
 };
 

@@ -1,7 +1,7 @@
 import type { MessageHandler } from '@core/messages/defineHandler';
 import { bestiaryProgress, monsterAppear } from './bestiary';
 import { bestiaryUnlock } from './bestiaryUnlock';
-import { bossDefeated, bossFight, bossHealth, bossRoomEntered } from './bossFight';
+import { bossAppear, bossDefeated, bossFight, bossHealth, bossRoomEntered } from './bossFight';
 import { bosstiary } from './bosstiary';
 import { creatureAppear } from './creatureAppear';
 import { creatureOutfit } from './creatureOutfit';
@@ -93,6 +93,7 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   partyUpdate,
   instanceEnter,
   bossRoomEntered,
+  bossAppear,
   bossFight,
   bossHealth,
   bossDefeated,
