@@ -17,6 +17,11 @@ class HuntAnalyses {
   private states = $state<Record<string, HuntAnalysis>>({});
   private readonly scrolls: Record<string, number> = {};
 
+  reset(characterId: string): void {
+    delete this.states[characterId];
+    delete this.scrolls[characterId];
+  }
+
   get(characterId: string): HuntAnalysis {
     return this.states[characterId] ?? INITIAL;
   }

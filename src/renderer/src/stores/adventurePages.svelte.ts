@@ -15,6 +15,11 @@ class AdventurePages {
   private openBosses = $state<Record<string, string | null>>({});
   private askedForRoom = $state<Record<string, boolean>>({});
 
+  reset(characterId: string): void {
+    delete this.tabs[characterId];
+    delete this.openBosses[characterId];
+  }
+
   tab(characterId: string): AdventureTab {
     return this.tabs[characterId] ?? 'hunts';
   }

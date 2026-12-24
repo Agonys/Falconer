@@ -9,6 +9,11 @@ class HuntPages {
   private openHunts = $state<Record<string, string>>({});
   private readonly listScrolls: Record<string, number> = {};
 
+  reset(characterId: string): void {
+    this.close(characterId);
+    delete this.listScrolls[characterId];
+  }
+
   openHunt(characterId: string): string | null {
     return this.openHunts[characterId] ?? null;
   }

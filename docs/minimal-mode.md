@@ -37,6 +37,10 @@ Switching back to regular keeps our socket until the player enters again in the 
 takeover (4000–4002) is expected and logged as such, and switching to minimal again before it
 keeps the same socket.
 
+The switch to minimal opens the character's screens on their main pages (`resetScreenPages`): the
+Adventures, Hunt and Bestiary sub-tabs, open hunts and bosses, searches, scroll spots and the map's
+camera are as at the app's start. Which screen shows, and the Character screen's closed windows, stay.
+
 Once our socket has the character in the game, the slot's page is closed entirely (the window
 stops listing it, `gameViewAreas`), freeing all its memory, and it stays closed after the socket
 closes. Main says when it's needed (`needsPage` in the connection's status), and it opens again on
@@ -520,7 +524,7 @@ where "Leave hunt" is.
 One bar (`HuntToolbar`) holds the List / Analysis switch and the search field, and stays at the
 top while the rest scrolls. The search keeps the hunts whose name, or any monster's name (the ones
 behind "+X" too), has what was typed, whatever the case (`filterHunts`), in both views, and says
-"No hunts match." when none does. Each character keeps its own query while the app runs
+"No hunts match." when none does. Each character keeps its own query until its next switch to minimal
 (`stores/huntSearches`). The map's Space doesn't count while typing there. Ctrl+F (shown at the
 field's end) focuses it and selects its text, only in the focused pane's Hunt screen and not under
 Settings; Escape clears it, and leaves it once empty. Each view keeps its own scroll: switching
@@ -583,7 +587,7 @@ The camera (`MapCamera`) follows the player until the map is dragged by hand; th
 where it was dragged (still showing the player's floor). The **Follow** button at the bottom is lit
 while following; clicking it, or pressing Space, follows again (clicking it while lit changes
 nothing). Each character has its own camera (dragged spot, Follow and zoom, `stores/mapCameras`),
-kept while the app runs, so it is the same after another screen or character; another terrain
+kept until the character's next switch to minimal, so it is the same after another screen or character; another terrain
 follows the player again. Space counts only for the focused pane's map, not while typing or under
 Settings, and it never presses a focused button. Display only: nothing is sent to the game.
 
@@ -749,7 +753,7 @@ time runs), the gold `player-inventory` and `inventory-delta`; `OwnConnections` 
 ## The Bestiary screen
 
 The Bestiary screen (minimal mode only, `screens/bestiary/`), a switch between **Bestiary** and
-**Bosstiary**. What each character's screen shows is kept while the app runs
+**Bosstiary**. What each character's screen shows is kept until its next switch to minimal
 (`stores/bestiaryPages`). The data comes in `game-views:character-sheet`, the monsters' statistics
 from the Cyclopedia.
 

@@ -15,6 +15,7 @@ import type { LayoutId } from '@shared/workspace/layoutIds';
 import { MAX_TRACKED_MONSTERS, type TrackedMonsters } from '@shared/workspace/TrackedMonsters';
 import { SLOT_IDS } from '@shared/workspace/tileOrder';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
+import { resetScreenPages } from './resetScreenPages';
 
 /** A character that just entered the game from the slot's site page: the game fills in the rest. */
 function createEnteredCharacter(slotId: string, name: string): Character {
@@ -522,6 +523,7 @@ export class Workspace {
     const previousViewId = character.viewId;
     character.mode = nextMode;
     character.viewId = getViewAfterModeSwitch(character.viewId, nextMode);
+    if (nextMode === 'minimal') resetScreenPages(characterId);
 
     Logger.info(`${character.name}: ${nextMode} mode`, {
       view: `${previousViewId} → ${character.viewId}`,

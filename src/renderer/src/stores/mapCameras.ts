@@ -7,6 +7,10 @@ import { MapCamera } from '@renderer/screens/map/MapCamera';
 class MapCameras {
   private readonly cameras: Record<string, MapCamera> = {};
 
+  reset(characterId: string): void {
+    delete this.cameras[characterId];
+  }
+
   get(characterId: string): MapCamera {
     this.cameras[characterId] ??= new MapCamera();
 

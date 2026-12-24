@@ -36,6 +36,11 @@ class BestiaryPages {
   private askedForBosses = $state<Record<string, boolean>>({});
   private readonly tileScrolls: Record<string, number> = {};
 
+  reset(characterId: string): void {
+    delete this.pages[characterId];
+    delete this.tileScrolls[characterId];
+  }
+
   get(characterId: string): BestiaryPage {
     return this.pages[characterId] ?? INITIAL;
   }

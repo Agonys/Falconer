@@ -49,7 +49,7 @@
     />
   {/if}
   <ul
-    class="grid flex-none grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-2"
+    class="grid flex-none grid-cols-[repeat(auto-fill,minmax(min(22rem,100%),1fr))] gap-2"
     aria-label="Daily bosses"
   >
     {#each daily.bosses as boss (boss.id)}

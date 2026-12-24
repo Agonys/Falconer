@@ -5,6 +5,10 @@
 class HuntSearches {
   private queries = $state<Record<string, string>>({});
 
+  reset(characterId: string): void {
+    delete this.queries[characterId];
+  }
+
   get(characterId: string): string {
     return this.queries[characterId] ?? '';
   }
