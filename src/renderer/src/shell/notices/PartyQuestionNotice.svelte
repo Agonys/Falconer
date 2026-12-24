@@ -5,6 +5,7 @@
     title: string;
     question: string;
     characterName: string;
+    raisedAt: number;
     /** When the server stops waiting, in ms since 1970. */
     expiresAt: number;
     acceptLabel?: string;
@@ -16,6 +17,7 @@
     title,
     question,
     characterName,
+    raisedAt,
     expiresAt,
     acceptLabel = 'Accept',
     onAccept,
@@ -38,6 +40,7 @@
   <NoticeCard
     {title}
     {characterName}
+    {raisedAt}
     actions={[
       { label: acceptLabel, isMain: true, onClick: onAccept },
       { label: 'Decline', onClick: onDecline },

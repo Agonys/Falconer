@@ -72,6 +72,16 @@ export interface HuntPlace {
   partyRole: 'none' | 'leader' | 'member';
 }
 
+/** The parts of the entry that show as a notice. */
+export type HuntNotice =
+  | 'partyInvite'
+  | 'team'
+  | 'walkingTo'
+  | 'leavingAt'
+  | 'refusal'
+  | 'costsOffer'
+  | 'kickVote';
+
 /** What the window shows of a hunt about to start, and of a party invitation. */
 export interface HuntEntryView {
   place: HuntPlace;
@@ -85,4 +95,6 @@ export interface HuntEntryView {
   refusal: string | null;
   costsOffer: CostsOffer | null;
   kickVote: KickVoteCall | null;
+  /** When each notice was raised, in ms since 1970; 0 while it isn't up. */
+  raisedAt: Record<HuntNotice, number>;
 }

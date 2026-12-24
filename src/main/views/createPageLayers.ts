@@ -12,15 +12,12 @@ import { Logger } from '@main/logging/Logger';
 import type { AppNotification } from '@main/notifications/AppNotification';
 import type { CustomSounds } from '@main/notifications/CustomSounds';
 import { DailyRewardNotices } from '@main/notifications/DailyRewardNotices';
-import {
-  clockTime,
-  HUNT_RETURN_TITLE,
-  HuntReturnNotices,
-} from '@main/notifications/HuntReturnNotices';
+import { HUNT_RETURN_TITLE, HuntReturnNotices } from '@main/notifications/HuntReturnNotices';
 import { showAppNotification } from '@main/notifications/showAppNotification';
 import type { Settings } from '@main/settings/Settings';
 import { type NotificationEventId, soundVolume } from '@shared/settings/notificationSettings';
 import type { RestartSettings } from '@shared/settings/restartSettings';
+import { clockTime } from '@shared/time/clockTime';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import type { BrowserWindow } from 'electron';

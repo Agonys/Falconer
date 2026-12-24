@@ -115,7 +115,7 @@ game views (`falconerGame.saveWindowSpot`, `showPortrait`); `keepTwitchPlaying.t
 `ipc/` (channel contract, `FalconerApi`, allowlists), `logging/`, `workspace/` (tracked monsters, string lists, layout and slot
 ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readShellShortcut`,
 `GameViewCharacter`, `CharacterSheet`, `ItemClick`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`), `sounds/`,
-`twitch/`, `lootColors/` (`pickItemValue`, `getLootColorShadow`),
+`time/` (`clockTime`: a notification's HH:MM), `twitch/`, `lootColors/` (`pickItemValue`, `getLootColorShadow`),
 `dispatchLoot/` (which items can go where, totals, the hunt's loot preset rows, `planLootCopy`),
 `huntEntry/` (`readHuntAction`: what a hunt's button does now),
 `lootCode/` (the game's loot code: `encodeLootCode`, `decodeLootCode`),

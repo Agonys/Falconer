@@ -5,6 +5,8 @@ export interface DailyBossInvite {
   fromName: string;
   /** When the server stops letting them in (ms since 1970, this machine's clock). */
   expiresAt: number;
+  /** When it came (ms since 1970). */
+  raisedAt: number;
 }
 
 /** Why the "Everyone is ready" question was taken back. */
@@ -19,4 +21,6 @@ export interface DailyBossStartCall {
   roomId: string;
   /** null while the room still waits for the host's Start. */
   change: DailyBossStartChange | null;
+  /** When the question, or what took it back, came up (ms since 1970). */
+  raisedAt: number;
 }

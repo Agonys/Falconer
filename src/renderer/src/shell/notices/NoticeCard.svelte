@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { clockTime } from '@shared/time/clockTime';
   import type { Snippet } from 'svelte';
 
   interface Action {
@@ -12,11 +13,13 @@
     title: string;
     /** Whose notice it is: one pane can show several characters'. */
     characterName: string;
+    /** When it was raised, in ms since 1970. */
+    raisedAt: number;
     actions?: Action[];
     children: Snippet;
   }
 
-  let { title, characterName, actions = [], children }: Props = $props();
+  let { title, characterName, raisedAt, actions = [], children }: Props = $props();
 </script>
 
 <section
@@ -25,7 +28,10 @@
 >
   <header class="flex items-baseline justify-between gap-3">
     <h4 class="font-semibold">{title}</h4>
-    <span class="min-w-0 truncate text-xs text-ink-muted">{characterName}</span>
+    <span class="flex min-w-0 items-baseline gap-2 text-xs text-ink-muted">
+      <span class="truncate">{characterName}</span>
+      <time class="flex-none tabular-nums">{clockTime(new Date(raisedAt))}</time>
+    </span>
   </header>
   {@render children()}
   {#if actions.length > 0}

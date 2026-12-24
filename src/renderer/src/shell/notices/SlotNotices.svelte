@@ -47,6 +47,7 @@
   <NoticeCard
     title="Party invitation"
     {characterName}
+    raisedAt={view.raisedAt.partyInvite}
     actions={[
       { label: 'Accept', isMain: true, onClick: () => answer('accept-party') },
       {
@@ -74,6 +75,7 @@
       ? `${fromName} proposes to stop sharing hunt costs. The bill so far settles now and the hunt goes on.`
       : `${fromName} invites you to share hunt costs.`}
     {characterName}
+    raisedAt={view.raisedAt.costsOffer}
     {expiresAt}
     onAccept={() => answer('accept-costs')}
     onDecline={() => answer('decline-costs')}
@@ -86,6 +88,7 @@
     title="Vote to remove"
     question={`${fromName} called a vote to remove ${targetName} from the party.`}
     {characterName}
+    raisedAt={view.raisedAt.kickVote}
     {expiresAt}
     onAccept={() => answer('accept-kick')}
     onDecline={() => answer('decline-kick')}
@@ -97,12 +100,14 @@
     team={view.team}
     huntName={nameHunt(view.team)}
     {characterName}
+    raisedAt={view.raisedAt.team}
     onAnswer={answer}
   />
 {:else if view?.walkingTo && !isQuestionsOnly}
   <NoticeCard
     title="Starting the hunt"
     {characterName}
+    raisedAt={view.raisedAt.walkingTo}
     actions={view.place.partyRole === 'member'
       ? []
       : [{ label: 'Cancel the hunt', onClick: () => answer('cancel-hunt') }]}
@@ -110,13 +115,18 @@
     <p>Walking to the mystic flame for <strong>{nameHunt(view.walkingTo)}</strong>.</p>
   </NoticeCard>
 {:else if view?.leavingAt && !isQuestionsOnly}
-  <LeavingNotice leavingAt={view.leavingAt} {characterName} />
+  <LeavingNotice
+      leavingAt={view.leavingAt}
+      {characterName}
+      raisedAt={view.raisedAt.leavingAt}
+    />
 {/if}
 
 {#if view?.refusal && !isQuestionsOnly}
   <NoticeCard
     title="The hunt didn't start"
     {characterName}
+    raisedAt={view.raisedAt.refusal}
     actions={[{ label: 'Dismiss', onClick: () => answer('dismiss-refusal') }]}
   >
     <p>{view.refusal}</p>

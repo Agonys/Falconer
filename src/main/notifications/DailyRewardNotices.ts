@@ -1,3 +1,4 @@
+import { clockTime } from '@shared/time/clockTime';
 import type { AppNotification } from './AppNotification';
 
 export const DAILY_REWARD_TITLE = 'Daily reward';
@@ -31,7 +32,7 @@ export class DailyRewardNotices {
     this.toldOn.set(characterName, day);
     this.show({
       title: DAILY_REWARD_TITLE,
-      body: `${characterName} can claim a training weapon`,
+      body: `${characterName} can claim a training weapon\n${clockTime(new Date())}`,
       slotId,
       eventId: 'dailyReward',
     });

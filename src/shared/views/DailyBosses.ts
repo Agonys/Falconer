@@ -115,11 +115,12 @@ export interface DailyBossEntry {
   staminaMs: number | null;
   /** null in no room. */
   room: DailyBossRoomView | null;
-  /** An invitation waiting for an answer; `expiresAt`: in ms since 1970. */
-  invite: { bossName: string; fromName: string; expiresAt: number } | null;
+  /** An invitation waiting for an answer; `expiresAt` and `raisedAt`: in ms since 1970. */
+  invite: { bossName: string; fromName: string; expiresAt: number; raisedAt: number } | null;
   /** The host's "Everyone is ready"; `change`: what took it back. */
   startCall: {
     change: { kind: 'left' | 'unready' | 'changed'; name: string | null } | null;
+    raisedAt: number;
   } | null;
   /** Why the server refused the last thing asked of a room. */
   refusal: { reason: string; name: string | null } | null;

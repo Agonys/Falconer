@@ -97,7 +97,7 @@ claim it refuses.
 
 The notification ("Daily reward", Settings → Notifications) comes from either mode's socket, once
 a day for each character per run of the app (`main/notifications/DailyRewardNotices.ts`), since the
-offer repeats on every entry.
+offer repeats on every entry. Its body ends with the time it was raised.
 
 ## Training
 
@@ -651,7 +651,15 @@ Accept and Decline for a member asked, `hunt-team-respond`; Cancel for the leade
 share or stop sharing hunt costs (`party-costs-offered`, `party-costs-respond`), a vote to remove
 a member (`party-kick-vote`, `party-kick-respond`), both with the seconds left, the walk, the
 countdown, and why a hunt didn't start (`core/hunt/huntRefusals`), in the server's words, until
-dismissed. "Accept all" is the game's: every later proposal of the leader's is accepted unasked.
+dismissed.
+
+Every card shows beside the character's name when it was raised (HH:MM, local, 24 h). The time is
+taken where the notice is, not in the card, so it survives a screen switch or a window reload: the
+hunt cards' in `main/game/stampHuntNotices` (the same one said again keeps its time), the boss
+ones' in `core/bosses`. The system notifications end their body with it
+([hunt-return-notifications.md](hunt-return-notifications.md)).
+
+"Accept all" is the game's: every later proposal of the leader's is accepted unasked.
 
 A minimal character off screen has its cards in the minimal pane nearest to the window's top
 right, and on Insight pages all are shown; there a member shows only what it is asked. With only

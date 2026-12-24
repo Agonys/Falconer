@@ -38,9 +38,11 @@ export function followStartCall(
 
   const wasWaiting = isRoomWaitingOnYou(previous);
   if (isRoomWaitingOnYou(room)) {
-    return wasWaiting ? call : { roomId: room.roomId, change: null };
+    return wasWaiting ? call : { roomId: room.roomId, change: null, raisedAt: Date.now() };
   }
   if (!wasWaiting) return call;
 
-  return call && { roomId: room.roomId, change: describeChange(previous, room) };
+  return (
+    call && { roomId: room.roomId, change: describeChange(previous, room), raisedAt: Date.now() }
+  );
 }

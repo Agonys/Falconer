@@ -57,7 +57,10 @@ describe('the boss room notices', () => {
     const { session, receive } = startSession();
     receive(INVITE);
 
-    expect(session.snapshot.dailyBossInvite?.expiresAt).toBe(NOW + 60_000);
+    expect(session.snapshot.dailyBossInvite).toMatchObject({
+      raisedAt: NOW,
+      expiresAt: NOW + 60_000,
+    });
     expect(answerBossNotice(session.snapshot, 'join-invite')).toEqual({
       message: { type: 'daily-boss-join', roomId: 'jaul-1', bossId: 'jaul' },
       notices: { dailyBossInvite: null },
@@ -110,7 +113,11 @@ describe('the boss room notices', () => {
 
     receive(room([true, true, true, false]));
     receive(room([true, true, true, true]));
-    expect(session.snapshot.dailyBossStartCall).toEqual({ roomId: 'jaul-1', change: null });
+    expect(session.snapshot.dailyBossStartCall).toEqual({
+      roomId: 'jaul-1',
+      change: null,
+      raisedAt: NOW,
+    });
   });
 
   it('takes the question back with its reason, and starts nothing', () => {

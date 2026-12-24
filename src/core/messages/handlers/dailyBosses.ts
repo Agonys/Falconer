@@ -202,7 +202,9 @@ export const dailyBossInvited = defineHandler('daily-boss-invited', (message, st
   if (!isString(roomId) || !isString(bossId) || !isString(fromName)) return;
   if (!isFiniteNumber(expiresInMs)) return;
 
-  state.dailyBossInvite = { roomId, bossId, fromName, expiresAt: Date.now() + expiresInMs };
+  const raisedAt = Date.now();
+  const expiresAt = raisedAt + expiresInMs;
+  state.dailyBossInvite = { roomId, bossId, fromName, expiresAt, raisedAt };
 });
 
 /** As many lines of a room's chat as the game keeps. */

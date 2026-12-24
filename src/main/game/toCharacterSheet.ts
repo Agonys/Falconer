@@ -191,9 +191,9 @@ function toSheetBossInvite({
 }: SessionState): CharacterSheet['bossEntry']['invite'] {
   if (!invite) return null;
 
-  const { bossId, fromName, expiresAt } = invite;
+  const { bossId, fromName, expiresAt, raisedAt } = invite;
 
-  return { bossName: dailyBossName(bossId), fromName, expiresAt };
+  return { bossName: dailyBossName(bossId), fromName, expiresAt, raisedAt };
 }
 
 function toSheetBossEntry(state: SessionState): CharacterSheet['bossEntry'] {
@@ -202,7 +202,10 @@ function toSheetBossEntry(state: SessionState): CharacterSheet['bossEntry'] {
     staminaMs: state.progress?.staminaMs ?? null,
     room: toSheetBossRoom(state),
     invite: toSheetBossInvite(state),
-    startCall: state.dailyBossStartCall && { change: state.dailyBossStartCall.change },
+    startCall: state.dailyBossStartCall && {
+      change: state.dailyBossStartCall.change,
+      raisedAt: state.dailyBossStartCall.raisedAt,
+    },
     refusal: state.dailyBossRefusal,
   };
 }

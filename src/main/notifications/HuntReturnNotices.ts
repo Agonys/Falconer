@@ -4,6 +4,7 @@ import {
   type NotificationEventId,
   notificationEventFor,
 } from '@shared/settings/notificationSettings';
+import { clockTime } from '@shared/time/clockTime';
 import type { AppNotification } from './AppNotification';
 
 /** Party members get the line within a moment of each other: wait for them all. */
@@ -115,10 +116,4 @@ export class HuntReturnNotices {
 function sentencesFor(causes: Gathered[]): string[] {
   const sentences = causes.map(({ reason, name }) => SENTENCES[reason]?.(name) ?? '');
   return [...new Set(sentences.filter(Boolean))];
-}
-
-/** "21:03": the system may say "just now" long after. */
-export function clockTime(date: Date): string {
-  const pad = (value: number): string => String(value).padStart(2, '0');
-  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }

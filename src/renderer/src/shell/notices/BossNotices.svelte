@@ -27,11 +27,12 @@
 </script>
 
 {#if entry?.invite}
-  {@const { bossName, fromName, expiresAt } = entry.invite}
+  {@const { bossName, fromName, expiresAt, raisedAt } = entry.invite}
   <PartyQuestionNotice
     title="Boss room invitation"
     question="{fromName} invites you to face {bossName}."
     {characterName}
+    {raisedAt}
     {expiresAt}
     acceptLabel="Join"
     onAccept={() => answer('join-invite')}
@@ -44,6 +45,7 @@
     <NoticeCard
       title="The room changed"
       {characterName}
+      raisedAt={entry.startCall.raisedAt}
       actions={[{ label: 'Dismiss', onClick: () => answer('dismiss-change') }]}
     >
       <p>{describeStartChange(entry.startCall.change)}</p>
@@ -52,6 +54,7 @@
     <NoticeCard
       title="Everyone is ready"
       {characterName}
+      raisedAt={entry.startCall.raisedAt}
       actions={[
         { label: 'Start the fight', isMain: true, onClick: () => answer('start-fight') },
         { label: 'Cancel', onClick: () => answer('cancel-start') },

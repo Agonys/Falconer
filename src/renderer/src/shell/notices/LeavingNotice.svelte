@@ -5,9 +5,10 @@
     /** In ms since 1970. */
     leavingAt: number;
     characterName: string;
+    raisedAt: number;
   }
 
-  let { leavingAt, characterName }: Props = $props();
+  let { leavingAt, characterName, raisedAt }: Props = $props();
 
   const TICK_MS = 250;
 
@@ -21,6 +22,6 @@
   });
 </script>
 
-<NoticeCard title="Leaving the hunt" {characterName}>
+<NoticeCard title="Leaving the hunt" {characterName} {raisedAt}>
   <p>Out of here in {secondsLeft} s.</p>
 </NoticeCard>

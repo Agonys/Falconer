@@ -7,10 +7,11 @@
     /** The hunt and its difficulty, named. */
     huntName: string;
     characterName: string;
+    raisedAt: number;
     onAnswer: (answer: HuntEntryAnswer) => void;
   }
 
-  let { team, huntName, characterName, onAnswer }: Props = $props();
+  let { team, huntName, characterName, raisedAt, onAnswer }: Props = $props();
 
   const acceptedCount = $derived(team.members.filter(({ hasAccepted }) => hasAccepted).length);
   const isAgreed = $derived(acceptedCount === team.members.length);
@@ -32,7 +33,7 @@
   });
 </script>
 
-<NoticeCard title={team.isChange ? 'Change of hunt' : 'Party hunt'} {characterName} {actions}>
+<NoticeCard title={team.isChange ? 'Change of hunt' : 'Party hunt'} {characterName} {raisedAt} {actions}>
   <p>
     {#if team.canAnswer}
       {team.leaderName} {team.isChange ? 'wants to move the party to' : 'is starting'}

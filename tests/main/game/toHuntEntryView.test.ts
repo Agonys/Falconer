@@ -1,6 +1,6 @@
 import { createSessionState, type SessionState } from '@core/session/SessionState';
 import { toHuntEntryView } from '@main/game/toHuntEntryView';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 function partyOf(leaderId: number, ids: number[]): SessionState['party'] {
   const members = ids.map((id) => ({ id })) as NonNullable<SessionState['party']>['members'];
@@ -9,6 +9,8 @@ function partyOf(leaderId: number, ids: number[]): SessionState['party'] {
 }
 
 describe('toHuntEntryView', () => {
+  afterEach(() => vi.useRealTimers());
+
   it.each([
     ['none', null],
     ['none', partyOf(7, [7])],
@@ -30,5 +32,33 @@ describe('toHuntEntryView', () => {
     state.huntEntry = { ...state.huntEntry, leavingAt: 5 };
 
     expect(toHuntEntryView(state, view)).toMatchObject({ leavingAt: 5 });
+  });
+
+  it('keeps the time a notice was raised while the server says it again', () => {
+    vi.useFakeTimers({ now: 1000 });
+    const state = createSessionState();
+    const team = {
+      huntId: 'rat-hunt',
+      tier: 0,
+      leaderName: 'Ana',
+      members: [],
+      canAnswer: true,
+      isLeader: false,
+      isChange: false,
+    };
+    state.huntEntry = { ...state.huntEntry, team };
+    const raised = toHuntEntryView(state, null);
+    expect(raised.raisedAt).toMatchObject({ team: 1000, refusal: 0 });
+
+    vi.setSystemTime(5000);
+    state.huntEntry = { ...state.huntEntry, team: { ...team, canAnswer: false }, refusal: 'No.' };
+    const again = toHuntEntryView(state, raised);
+    expect(again.raisedAt).toMatchObject({ team: 1000, refusal: 5000 });
+
+    vi.setSystemTime(9000);
+    state.huntEntry = { ...state.huntEntry, team: null };
+    const gone = toHuntEntryView(state, again);
+    state.huntEntry = { ...state.huntEntry, team };
+    expect(toHuntEntryView(state, gone).raisedAt).toMatchObject({ team: 9000, refusal: 5000 });
   });
 });

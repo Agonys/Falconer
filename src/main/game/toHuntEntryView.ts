@@ -1,5 +1,6 @@
 import type { SessionState } from '@core/session/SessionState';
 import type { HuntEntryView, HuntPlace } from '@shared/views/HuntEntry';
+import { stampHuntNotices } from './stampHuntNotices';
 
 const CITY_SCENARIO = 'main-city';
 
@@ -44,5 +45,7 @@ export function toHuntEntryView(
     isSamePlace(previous.place, place) &&
     ENTRY_KEYS.every((key) => previous[key] === huntEntry[key]);
 
-  return isSame ? previous : { ...huntEntry, place };
+  if (isSame) return previous;
+
+  return { ...huntEntry, place, raisedAt: stampHuntNotices(huntEntry, previous) };
 }
