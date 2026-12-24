@@ -22,7 +22,9 @@ the orchestrator's own model) and starts it with `/orchestrator`
 (`.claude/skills/orchestrator/`): when they sit down, not on a schedule, since a thread left idle
 loses its cache and loads it all again on the first reply. Never yesterday's thread: reloading a
 long context costs more than starting fresh. It reads, in this order and nothing more: the titles
-of the board's Todo and In Progress issues, `git log --oneline -10`, `git branch`.
+of the board's Todo and In Progress issues, `git log --oneline -10`, `git branch`. Before its first
+tool search it reads [orchestrator-tools.md](orchestrator-tools.md) and loads only the tools named
+there, by exact name.
 Then it proposes the day's plan and waits for the user.
 
 ## Handing over to a new thread

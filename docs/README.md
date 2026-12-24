@@ -24,6 +24,7 @@ Decisions and how things work:
 - [architecture.md](architecture.md): processes, how both modes share one core.
 - [folders.md](folders.md): where everything is in the code.
 - [guides/orchestrator.md](guides/orchestrator.md): the daily orchestrator, workers, Linear, models.
+- [guides/orchestrator-tools.md](guides/orchestrator-tools.md): the orchestrator's tool names and call shapes.
 - [sessions-and-modes.md](sessions-and-modes.md): sign-in, the slot lifecycle, switching modes.
 - [minimal-mode.md](minimal-mode.md): minimal mode as built: our socket, the page, the Map.
 - [layout.md](layout.md): the window: panes, focus, tiles, rail, switching without flicker.
