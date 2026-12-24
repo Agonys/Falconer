@@ -12,6 +12,7 @@ import type { DevToolsClient } from './attachDevTools';
 import {
   type CharacterListener,
   CharacterReporter,
+  type DailyRewardListener,
   type HuntReturnListener,
 } from './CharacterReporter';
 import { createHuntFavoritesMessage } from './createHuntFavoritesMessage';
@@ -35,10 +36,11 @@ export function followCharacter(
   onHuntReturn: HuntReturnListener,
   lootEvents: LootFeedEvents,
   drops: DropSink,
+  onDailyReward: DailyRewardListener,
 ): PageLootClicks {
   const loot = new LootFeed(lootEvents);
   let session: GameSession | null = null;
-  const reporter = new CharacterReporter(name, onCharacter, onHuntReturn, drops);
+  const reporter = new CharacterReporter(name, onCharacter, onHuntReturn, drops, onDailyReward);
 
   // Through the page's own partition and network stack, never the HTTP cache.
   const fetchText = async (path: string): Promise<string> => {

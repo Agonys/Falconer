@@ -32,6 +32,7 @@ import { Logger } from '@main/logging/Logger';
 import { removeUrlParameters } from '@main/logging/removeUrlParameters';
 import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
+import type { DailyRewardChoice } from '@shared/views/DailyReward';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { GuildView } from '@shared/views/Guild';
 import type { HuntAction, HuntEntryAnswer, HuntEntryView } from '@shared/views/HuntEntry';
@@ -48,6 +49,7 @@ import type { SocialView } from '@shared/views/Social';
 import { askReferrals } from './askReferrals';
 import { CharacterReporter, type HuntReturnListener } from './CharacterReporter';
 import { cyclopediaCatalog } from './CyclopediaCatalog';
+import { createDailyRewardClaim } from './createDailyRewardClaim';
 import { createHuntActionMessage } from './createHuntActionMessage';
 import { createHuntFavoritesMessage } from './createHuntFavoritesMessage';
 import type { CallApi, SiteAccess, SiteResponse } from './createSiteAccess';
@@ -83,6 +85,10 @@ export interface OwnConnectionEvents {
   onStatus(status: OwnConnectionStatus): void;
   onCharacter(slotId: string, character: InGameCharacter | null): void;
   onHuntReturn(slotId: string, ...line: Parameters<HuntReturnListener>): void;
+  /** Our socket was told of a daily reward to claim, for the notification. */
+  onDailyRewardOffered(slotId: string, characterName: string): void;
+  /** The daily reward to pick from; null once claimed, or the socket closed. */
+  onDailyReward(slotId: string, choices: DailyRewardChoice[] | null): void;
   /** The slot's Twitch player is wanted (its character is in the game in minimal mode), or not. */
   onTwitchWanted(slotId: string, isWanted: boolean): void;
   /** The Map screen's terrain changed (another instance, or none once closed). */
@@ -116,6 +122,8 @@ interface Connection {
    */
   isHandedBack: boolean;
   socket: OwnSocket | null;
+  /** The daily reward not claimed yet, while the socket is open. */
+  dailyReward: DailyRewardChoice[] | null;
   /** While the socket is open: where everything is, for the Map screen. */
   map: WorldMap | null;
   /** The hunt catalog our socket was told; kept after it closes. */
@@ -270,6 +278,22 @@ export class OwnConnections {
     if (isAsked) Logger.info(`own ${connection.status.characterName}: cyclopedia-request`);
 
     return { cyclopedia: null, values, requirements, isAsked };
+  }
+
+  /** The daily reward our socket in the slot was offered; null without one. */
+  dailyRewardOf(slotId: string): DailyRewardChoice[] | null {
+    return this.connections.get(slotId)?.dailyReward ?? null;
+  }
+
+  /** The player's click on "Claim reward": one `claim-daily-reward`; false when nothing went out. */
+  claimDailyReward(slotId: string, itemId: number): boolean {
+    const offer = this.connections.get(slotId)?.session?.snapshot.dailyReward ?? null;
+    const message = createDailyRewardClaim(offer, itemId, Date.now());
+    if (!offer || !message || !this.sendClick(slotId, message)) return false;
+
+    offer.claimSentAt = Date.now();
+
+    return true;
   }
 
   /** The prey and gold our socket in the slot was told; null without it. */
@@ -532,6 +556,15 @@ export class OwnConnections {
     return isSent;
   }
 
+  private followDailyReward(connection: Connection, state: SessionState): void {
+    const choices = state.dailyReward?.choices ?? null;
+    if (choices === connection.dailyReward) return;
+
+    connection.dailyReward = choices;
+    const { slotId } = connection.status;
+    if (this.connections.get(slotId) === connection) this.events.onDailyReward(slotId, choices);
+  }
+
   private followPrey(connection: Connection, state: SessionState): void {
     const { prey, gold, preyResult } = state;
     const sent = connection.prey;
@@ -645,6 +678,7 @@ export class OwnConnections {
       map: null,
       hunts: null,
       huntFavorites: null,
+      dailyReward: null,
       prey: null,
       social: null,
       guild: new GuildFeed(wanted, (view) => this.events.onGuild(slotId, view)),
@@ -660,6 +694,7 @@ export class OwnConnections {
     this.connections.set(slotId, connection);
     // The older one's close says nothing: its outfit must not stand for this character.
     previous?.loot.end();
+    if (previous?.dailyReward) this.events.onDailyReward(slotId, null);
     if (previous?.social) this.events.onSocial(slotId, null);
     previous?.guild.end();
     if (previous?.sheet) this.events.onSheet(slotId, null);
@@ -744,6 +779,7 @@ export class OwnConnections {
         (character) => this.events.onCharacter(slotId, character),
         (...line) => this.events.onHuntReturn(slotId, ...line),
         this.events.drops,
+        (rewarded) => this.events.onDailyRewardOffered(slotId, rewarded),
       );
 
       const socket = new OwnSocket({
@@ -808,6 +844,8 @@ export class OwnConnections {
           reporter.leave();
           this.events.onMapTerrain(slotId, null);
           this.events.onMapCreatures(slotId, []);
+          connection.dailyReward = null;
+          this.events.onDailyReward(slotId, null);
           connection.prey = null;
           this.events.onPrey(slotId, null);
           connection.social = null;
@@ -832,6 +870,7 @@ export class OwnConnections {
       const report = reporter.followSession();
       connection.session = new GameSession(socket, (state) => {
         report(state);
+        this.followDailyReward(connection, state);
         this.followPrey(connection, state);
         this.followSocial(connection, state);
         if (this.connections.get(slotId) === connection) connection.guild.follow(state);

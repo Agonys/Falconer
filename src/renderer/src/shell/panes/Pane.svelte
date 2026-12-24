@@ -7,6 +7,8 @@
   import { ownConnections } from '@renderer/stores/ownConnections.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Slot } from '@renderer/types/slot';
+  import DailyRewardButton from './DailyRewardButton.svelte';
+  import DailyRewardDialog from './DailyRewardDialog.svelte';
   import GamePagePlaceholder from './GamePagePlaceholder.svelte';
   import SitePagePlaceholder from './SitePagePlaceholder.svelte';
   import TwitchButton from './TwitchButton.svelte';
@@ -39,7 +41,14 @@
   {:else if character.mode === 'regular'}
     <GamePagePlaceholder slotId={slot.id} {character} />
   {:else}
-    <ScreenView {character} view={getGameView(character.viewId)} />
+    <div class="flex h-full flex-col">
+      <DailyRewardButton slotId={slot.id} />
+      <div class="min-h-0 flex-1">
+        <ScreenView {character} view={getGameView(character.viewId)} />
+      </div>
+    </div>
+    <!-- After the screen, so over its windows; over this pane alone. -->
+    <DailyRewardDialog slotId={slot.id} />
     <NoticeStack slotIds={noticeSlotIds} ownSlotId={slot.id} />
     {#if ownConnections.statuses[slot.id]?.state === 'in-game'}
       <TwitchButton slotId={slot.id} characterName={character.name} />

@@ -4,15 +4,7 @@ import {
   type NotificationEventId,
   notificationEventFor,
 } from '@shared/settings/notificationSettings';
-
-export interface HuntReturnNotification {
-  title: string;
-  body: string;
-  /** The slot of the character who caused it: a click brings it forward. */
-  slotId: string;
-  /** The cause's event: its sound plays. */
-  eventId: NotificationEventId;
-}
+import type { AppNotification } from './AppNotification';
 
 /** Party members get the line within a moment of each other: wait for them all. */
 export const GATHER_MS = 3000;
@@ -63,7 +55,7 @@ export class HuntReturnNotices {
   private startedAt = new Date();
 
   constructor(
-    private readonly show: (notification: HuntReturnNotification) => void,
+    private readonly show: (notification: AppNotification) => void,
     /** Settings → Notifications: whether this event is on. */
     private readonly isOn: (eventId: NotificationEventId) => boolean,
   ) {}

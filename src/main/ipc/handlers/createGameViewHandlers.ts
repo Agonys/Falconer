@@ -31,6 +31,8 @@ interface GameViewHandlers {
   'game-views:hunt-entry-view': InvokeHandler<'game-views:hunt-entry-view'>;
   'game-views:hunt-action': InvokeHandler<'game-views:hunt-action'>;
   'game-views:hunt-entry-answer': InvokeHandler<'game-views:hunt-entry-answer'>;
+  'game-views:daily-reward-view': InvokeHandler<'game-views:daily-reward-view'>;
+  'game-views:claim-daily-reward': InvokeHandler<'game-views:claim-daily-reward'>;
   'game-views:prey-view': InvokeHandler<'game-views:prey-view'>;
   'game-views:prey-pick': InvokeHandler<'game-views:prey-pick'>;
   'game-views:prey-reroll': InvokeHandler<'game-views:prey-reroll'>;
@@ -80,6 +82,10 @@ function isBossDefaultRequest(
   const { bossId, stars } = Object(request) as { bossId?: unknown; stars?: unknown };
 
   return isSlotRequest(request) && typeof bossId === 'string' && Number.isInteger(stars);
+}
+
+function isClaimRequest(request: unknown): request is { slotId: string; itemId: number } {
+  return isSlotRequest(request) && isIndex((Object(request) as { itemId?: unknown }).itemId);
 }
 
 function isDepotSortRequest(request: unknown): request is { slotId: string; categories: string[] } {
@@ -289,6 +295,14 @@ export function createGameViewHandlers(
 
         return undefined;
       },
+    },
+    'game-views:daily-reward-view': {
+      isValidRequest: isSlotRequest,
+      handle: ({ slotId }) => ownConnections.dailyRewardOf(slotId),
+    },
+    'game-views:claim-daily-reward': {
+      isValidRequest: isClaimRequest,
+      handle: ({ slotId, itemId }) => ownConnections.claimDailyReward(slotId, itemId),
     },
     'game-views:prey-view': {
       isValidRequest: isSlotRequest,

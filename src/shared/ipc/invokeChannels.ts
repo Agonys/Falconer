@@ -9,6 +9,7 @@ import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import type { AccountChestAction } from '@shared/views/AccountChestAction';
 import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
+import type { DailyRewardChoice } from '@shared/views/DailyReward';
 import type { DispatchDestination, SellRules } from '@shared/views/DispatchLoot';
 import type { DropHistory } from '@shared/views/DropHistory';
 import type { GameViewPlacement } from '@shared/views/GameViewPlacement';
@@ -120,6 +121,18 @@ export interface InvokeChannels {
   'game-views:hunt-entry-answer': {
     request: { slotId: string; answer: HuntEntryAnswer };
     response: undefined;
+  };
+
+  /** The daily reward our socket in the slot was offered, for a window that loads again. */
+  'game-views:daily-reward-view': {
+    request: { slotId: string };
+    response: DailyRewardChoice[] | null;
+  };
+
+  /** At most one `claim-daily-reward`: only on the player's click. */
+  'game-views:claim-daily-reward': {
+    request: { slotId: string; itemId: number };
+    response: boolean;
   };
 
   /** The prey our socket in the slot was told, for a Prey screen that opens. */

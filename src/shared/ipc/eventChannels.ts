@@ -5,6 +5,7 @@ import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { Cyclopedia } from '@shared/views/Cyclopedia';
+import type { DailyRewardChoice } from '@shared/views/DailyReward';
 import type { GameViewAccount } from '@shared/views/GameViewAccount';
 import type { GameViewCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
@@ -45,6 +46,9 @@ export interface EventChannels {
 
   /** The hunt about to start for this slot's character; null once its socket closed. */
   'game-views:hunt-entry': { slotId: string; view: HuntEntryView | null };
+
+  /** The daily reward to claim in this slot; null once claimed, or its socket closed. */
+  'game-views:daily-reward': { slotId: string; choices: DailyRewardChoice[] | null };
 
   /** The prey and gold our own socket for this slot was told; null once it closed. */
   'game-views:prey': { slotId: string; view: PreyView | null };

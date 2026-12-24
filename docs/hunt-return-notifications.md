@@ -1,6 +1,8 @@
 # Hunt return notifications (prototype)
 
-A system notification when a character heads back to the city from a hunt.
+A system notification when a character heads back to the city from a hunt. The daily reward's
+([minimal-mode.md](minimal-mode.md#the-daily-reward)) is shown the same way
+(`main/notifications/showAppNotification.ts`), with its own switch and sound.
 
 - **Where it comes from:** main already reads each game view's own socket (`followCharacter`,
   `PageTap`). When a character heads back, the server sends a `system-message` with the line,

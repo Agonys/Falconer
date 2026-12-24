@@ -13,6 +13,8 @@ const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
   'game-views:hunt-favorites-view': true,
   'game-views:set-hunt-favorite': true,
   'game-views:character-sheet-view': true,
+  'game-views:daily-reward-view': true,
+  'game-views:claim-daily-reward': true,
   'game-views:hunt-entry-view': true,
   'game-views:hunt-action': true,
   'game-views:hunt-entry-answer': true,

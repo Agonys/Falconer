@@ -9,14 +9,15 @@ import { listenToGamePages } from '@main/ipc/listenToGamePages';
 import { registerInvokeHandlers } from '@main/ipc/registerInvokeHandlers';
 import type { GameLibrary } from '@main/library/GameLibrary';
 import { Logger } from '@main/logging/Logger';
+import type { AppNotification } from '@main/notifications/AppNotification';
 import type { CustomSounds } from '@main/notifications/CustomSounds';
+import { DailyRewardNotices } from '@main/notifications/DailyRewardNotices';
 import {
   clockTime,
   HUNT_RETURN_TITLE,
   HuntReturnNotices,
-  type HuntReturnNotification,
 } from '@main/notifications/HuntReturnNotices';
-import { showHuntReturnNotification } from '@main/notifications/showHuntReturnNotification';
+import { showAppNotification } from '@main/notifications/showAppNotification';
 import type { Settings } from '@main/settings/Settings';
 import { type NotificationEventId, soundVolume } from '@shared/settings/notificationSettings';
 import type { RestartSettings } from '@shared/settings/restartSettings';
@@ -101,15 +102,19 @@ export function createPageLayers(
     const bytes = await customSounds.read(sound.file);
     if (bytes) send('shell:play-sound', { kind: 'bytes', bytes, volume });
   };
-  const notifyHuntReturn = (notification: HuntReturnNotification): void => {
-    showHuntReturnNotification(notification, bringWindowForward);
+  const notify = (notification: AppNotification): void => {
+    showAppNotification(notification, bringWindowForward);
     playSound(notification.eventId).catch((error: unknown) =>
       Logger.error(`sound for ${notification.eventId} failed`, error),
     );
   };
   const huntReturnNotices = new HuntReturnNotices(
-    notifyHuntReturn,
+    notify,
     (eventId) => settings.current.notifications.events[eventId].isOn,
+  );
+  const dailyRewardNotices = new DailyRewardNotices(
+    notify,
+    () => settings.current.notifications.events.dailyReward.isOn,
   );
   // Settings → Dev mode: past the gathering, but as Notifications' switch for it says.
   const testNotification = (): void => {
@@ -119,7 +124,7 @@ export function createPageLayers(
     }
 
     Logger.info('test notification asked for in Settings');
-    notifyHuntReturn({
+    notify({
       title: HUNT_RETURN_TITLE,
       body: `Test is out of capacity\n${clockTime(new Date())}`,
       slotId: '1',
@@ -168,6 +173,7 @@ export function createPageLayers(
         onAccount: (account) => send('game-views:account', { slotId, account }),
         onPortrait: (portrait) => send('game-views:portrait', { slotId, portrait }),
         onHuntReturn: (line, characterName) => huntReturnNotices.add(slotId, characterName, line),
+        onDailyReward: (characterName) => dailyRewardNotices.add(slotId, characterName),
         libraryPathOf: (url) => library.pathOf(url),
         keepLibraryFile: (path, bytes) => library.keepFromPage(path, bytes),
         getTweaksState: () => ({
@@ -206,6 +212,8 @@ export function createPageLayers(
     },
     onHuntReturn: (slotId, line, characterName) =>
       huntReturnNotices.add(slotId, characterName, line),
+    onDailyRewardOffered: (slotId, characterName) => dailyRewardNotices.add(slotId, characterName),
+    onDailyReward: (slotId, choices) => send('game-views:daily-reward', { slotId, choices }),
     onMapTerrain: (slotId, terrain) => send('game-views:map-terrain', { slotId, terrain }),
     onMapCreatures: (slotId, creatures) => send('game-views:map-creatures', { slotId, creatures }),
     onHunts: (slotId, hunts) => send('game-views:hunt-list', { slotId, hunts }),

@@ -17,6 +17,9 @@ export type HuntReturnListener = (
   huntName: string | null,
 ) => void;
 
+/** A character has a daily reward to claim: once for each offer the game sends. */
+export type DailyRewardListener = (characterName: string) => void;
+
 /** Entering, leaving and party changes; not every hit point. */
 function logChanges(
   name: string,
@@ -58,6 +61,7 @@ export class CharacterReporter {
     private readonly onCharacter: CharacterListener,
     private readonly onHuntReturn: HuntReturnListener,
     private readonly drops?: DropSink,
+    private readonly onDailyReward?: DailyRewardListener,
   ) {}
 
   /** For a new entry's `GameSession`: its every change. */
@@ -69,9 +73,16 @@ export class CharacterReporter {
     let lastAuction: SessionState['itemValues']['auction'] | null = null;
 
     const followDrops = this.followDrops();
+    let hasToldOfReward = false;
 
     return (state) => {
       followDrops(state);
+      // The offer can come before the character's name: told once both are known.
+      if (!state.dailyReward) hasToldOfReward = false;
+      else if (!hasToldOfReward && state.player.name) {
+        hasToldOfReward = true;
+        this.onDailyReward?.(state.player.name);
+      }
       cyclopediaCatalog.keepRequirements(state.itemRequirements);
       if (state.cyclopedia && state.cyclopedia !== lastCyclopedia) {
         lastCyclopedia = state.cyclopedia;

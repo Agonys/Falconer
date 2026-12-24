@@ -98,6 +98,7 @@ describe('OwnConnections', () => {
   let catalogs: string[];
   let favorites: string[];
   let returns: string[];
+  let rewards: string[];
 
   const last = (): OwnConnectionStatus | undefined => statuses.at(-1);
 
@@ -110,10 +111,13 @@ describe('OwnConnections', () => {
     catalogs = [];
     favorites = [];
     returns = [];
+    rewards = [];
     events = {
       onStatus: (status) => statuses.push(status),
       onCharacter: () => {},
       onHuntReturn: (slotId, line) => returns.push(`${slotId} ${line.reason}`),
+      onDailyRewardOffered: () => {},
+      onDailyReward: (slotId, choices) => rewards.push(`${slotId} ${choices?.length ?? 'none'}`),
       onMapTerrain: () => {},
       onMapCreatures: () => {},
       onHunts: (slotId, hunts) => catalogs.push(`${slotId} ${hunts.length}`),
@@ -239,6 +243,28 @@ describe('OwnConnections', () => {
     FakeSocket.last?.closeWith(4000);
     expect(connections.huntFavoritesOf('slot-1')).toBeNull();
     expect(favorites.at(-1)).toBe('slot-1 undefined');
+  });
+
+  it('claims the daily reward with one message a click, and forgets it with the socket', async () => {
+    await connections.connect('slot-1', 'Sekional');
+    FakeSocket.last?.enterGame();
+    const claims = () => FakeSocket.last?.sent.filter(({ type }) => type === 'claim-daily-reward');
+    const rod = { itemId: 28544, name: 'training rod', recommended: true };
+
+    expect(connections.claimDailyReward('slot-1', rod.itemId)).toBe(false);
+    FakeSocket.last?.receive({ type: 'daily-reward-offer', choices: [rod] });
+    expect(connections.dailyRewardOf('slot-1')).toEqual([rod]);
+    expect(claims()).toEqual([]);
+
+    expect(connections.claimDailyReward('slot-1', 1)).toBe(false);
+    expect(connections.claimDailyReward('slot-1', rod.itemId)).toBe(true);
+    expect(connections.claimDailyReward('slot-1', rod.itemId)).toBe(false);
+    expect(claims()).toEqual([{ type: 'claim-daily-reward', itemId: rod.itemId }]);
+
+    FakeSocket.last?.closeWith(4000);
+    expect(connections.dailyRewardOf('slot-1')).toBeNull();
+    expect(connections.claimDailyReward('slot-1', rod.itemId)).toBe(false);
+    expect(rewards).toEqual(['slot-1 1', 'slot-1 none']);
   });
 
   it('sends one message per Bosstiary click, and no default the boss can’t have', async () => {

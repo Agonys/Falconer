@@ -1,8 +1,9 @@
 /** Settings → Notifications: what happens in the background, its sound and its volume. */
 
 /**
- * The events, in the page's order: each reason a character heads back to the city
- * (`reason`, as `core/messages/huntReturns.ts` reads it), with its own switch and sound.
+ * The events, in the page's order, each with its own switch and sound: each reason a character
+ * heads back to the city (`reason`, as `core/messages/huntReturns.ts` reads it), and the daily
+ * reward.
  */
 export const NOTIFICATION_EVENTS = [
   {
@@ -67,6 +68,13 @@ export const NOTIFICATION_EVENTS = [
     label: 'Party left the hunt',
     description:
       'The party heads back with no reason given: usually a member who is not yours left.',
+    isOnByDefault: true,
+  },
+  {
+    id: 'dailyReward',
+    reason: 'dailyReward',
+    label: 'Daily reward',
+    description: 'A character has a training weapon to claim. Once a day for each character.',
     isOnByDefault: true,
   },
 ] as const;

@@ -1,4 +1,5 @@
 import type { Bosstiary } from '@core/bosstiary/Bosstiary';
+import type { DailyRewardOffer } from '@core/dailyReward/DailyRewardOffer';
 import type { DepotState } from '@core/depot/DepotState';
 import { createDispatchState, type DispatchState } from '@core/dispatch/DispatchState';
 import type { GuildChatLine, GuildDetails, GuildLogEntry, GuildNotice } from '@core/guild/Guild';
@@ -383,6 +384,8 @@ export interface SessionState {
   huntEntry: HuntEntry;
   /** null until it came. */
   cyclopedia: Cyclopedia | null;
+  /** The daily reward to claim (`daily-reward-offer`); null once claimed, or with none. */
+  dailyReward: DailyRewardOffer | null;
   /** null until one came. */
   huntReturn: HuntReturn | null;
   /**
@@ -653,6 +656,7 @@ export function createSessionState(): SessionState {
     huntFavorites: null,
     huntEntry: createHuntEntry(),
     cyclopedia: null,
+    dailyReward: null,
     huntReturn: null,
     bestiary: null,
     bestiaryStages: {},

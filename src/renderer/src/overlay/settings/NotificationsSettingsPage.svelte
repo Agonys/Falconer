@@ -71,8 +71,8 @@
 
 <SettingsSection title="While you're away">
   <p class="px-4 py-3 text-xs text-ink-muted">
-    A system notification and its sound when a character heads back to the city, once for all your
-    game views.
+    A system notification and its sound when a character heads back to the city (once for all your
+    game views) or has a daily reward to claim.
   </p>
 
   {#each NOTIFICATION_EVENTS as event (event.id)}

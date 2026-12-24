@@ -1,5 +1,6 @@
 import { Logger } from '@renderer/utils/Logger';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
+import { dailyRewards } from './dailyRewards.svelte';
 import { workspace } from './workspace.svelte';
 
 /** What a tile says of a minimal character's socket while it isn't in the game. */
@@ -87,6 +88,8 @@ class OwnConnectionsStore {
     const characterName = workspace.slots.find((slot) => slot.id === slotId)?.character?.name;
     if (!characterName) return;
 
+    // Minimal mode opened again: a reward put off shows again.
+    dailyRewards.reopen(slotId);
     window.falconer
       .invoke('game-views:own-connect', { slotId, characterName })
       .catch((error: unknown) => Logger.error(`${slotId}: own connection not started`, error));

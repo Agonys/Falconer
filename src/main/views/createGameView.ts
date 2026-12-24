@@ -69,6 +69,8 @@ export interface GameViewEvents {
   onCharacter(character: InGameCharacter | null): void;
   /** A "… heading back to the city" line from the page's socket. */
   onHuntReturn(line: HuntReturn, characterName: string, huntName: string | null): void;
+  /** The page's socket was told a daily reward can be claimed. */
+  onDailyReward(characterName: string): void;
   /** The page's loot choices and hunt catalog, from its socket. */
   loot: LootFeedEvents;
   /** Where the page's socket tells its character's loot. */
@@ -176,6 +178,7 @@ export function createGameView(
     events.onHuntReturn,
     events.loot,
     events.drops,
+    events.onDailyReward,
   );
   followAccount(
     {

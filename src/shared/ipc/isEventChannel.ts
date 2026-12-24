@@ -13,6 +13,7 @@ const EVENT_CHANNEL_NAMES: Record<EventChannel, true> = {
   'twitch-player:state-changed': true,
   'game-views:hunt-list': true,
   'game-views:hunt-favorites': true,
+  'game-views:daily-reward': true,
   'game-views:hunt-entry': true,
   'game-views:prey': true,
   'game-views:social': true,

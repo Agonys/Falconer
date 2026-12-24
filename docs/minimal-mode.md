@@ -77,6 +77,28 @@ Not checked in the game yet: that the site gives a ticket to a request its page 
 The stamina bonus works in minimal mode too: each character has its own Twitch player and sends
 `twitch-watching` ([the Twitch README](../src/features/twitchPlayer/README.md), "Minimal mode").
 
+## The daily reward
+
+After the server's daily reset (4 AM CEST) the game offers a training weapon: `daily-reward-offer`
+(`choices`: `itemId`, `name`, `recommended`) comes right after `welcome` on **every** entry until
+it is claimed (recorded 2026-12-24: the offer reached the page, then came again on our own socket
+for the same unclaimed character; none for one already claimed). So nothing has to be kept across a
+switch of mode or a reconnect.
+
+While a slot's socket has an offer, its pane shows the popup over any screen
+(`shell/panes/DailyRewardDialog.svelte`): a tile per choice, the recommended ones "your vocation".
+"Claim reward" sends one `claim-daily-reward` (`itemId`), only for an offered choice, and no other
+for 5 s unless the game answers (`CLAIM_WAIT_MS`); `daily-reward-claimed` closes it, wherever it
+was claimed. "Maybe later", the cross and Escape put it off until minimal mode is opened again (or
+Reconnect). Until then a "Daily reward pending" button has its own row at the top of the pane, over
+every screen (`shell/panes/DailyRewardButton.svelte`): it reopens the popup and sends nothing. The
+offer is forgotten when the socket closes. Not seen: what the game answers to a
+claim it refuses.
+
+The notification ("Daily reward", Settings → Notifications) comes from either mode's socket, once
+a day for each character per run of the app (`main/notifications/DailyRewardNotices.ts`), since the
+offer repeats on every entry.
+
 ## While a character loads
 
 The Hunt, Character and Map screens show one shared panel (`screens/loading/`), centred, until our

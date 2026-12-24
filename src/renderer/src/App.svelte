@@ -6,6 +6,7 @@
   import { arrangement } from '@renderer/stores/arrangement.svelte';
   import { characterSheets } from '@renderer/stores/characterSheets.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
+  import { dailyRewards } from '@renderer/stores/dailyRewards.svelte';
   import { gameViewAreas, syncKeyboard } from '@renderer/stores/gameViewAreas.svelte';
   import { guildViews } from '@renderer/stores/guildViews.svelte';
   import { huntEntries } from '@renderer/stores/huntEntries.svelte';
@@ -39,6 +40,7 @@
   $effect(() => huntLists.follow());
   $effect(() => huntFavorites.follow());
   $effect(() => huntEntries.follow());
+  $effect(() => dailyRewards.follow());
   $effect(() => preyViews.follow());
   $effect(() => socialViews.follow());
   $effect(() => guildViews.follow());

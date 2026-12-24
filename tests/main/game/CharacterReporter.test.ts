@@ -67,6 +67,34 @@ describe('CharacterReporter', () => {
     expect(returns).toEqual([[state.huntReturn, 'Sekional', 'Rat Cellars']]);
   });
 
+  it('tells of each daily reward offer once, when the character has a name', () => {
+    const rewarded: string[] = [];
+    const follow = new CharacterReporter(
+      'test',
+      () => {},
+      () => {},
+      undefined,
+      (name) => rewarded.push(name),
+    ).followSession();
+    const state = playing(90);
+    const offer = { choices: [], claimSentAt: null };
+    state.dailyReward = offer;
+    state.player = { ...state.player, name: null };
+    follow(state);
+    expect(rewarded).toEqual([]);
+
+    state.player = { ...state.player, name: 'Sekional' };
+    follow(state);
+    follow(state);
+    expect(rewarded).toEqual(['Sekional']);
+
+    state.dailyReward = null;
+    follow(state);
+    state.dailyReward = offer;
+    follow(state);
+    expect(rewarded).toEqual(['Sekional', 'Sekional']);
+  });
+
   it('tells your own "Leave hunt" when the countdown answers it', () => {
     reporter.followSession()(playing(90));
     reporter.askedToLeave();

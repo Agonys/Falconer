@@ -5,6 +5,7 @@ import { bosstiary } from './bosstiary';
 import { creatureAppear } from './creatureAppear';
 import { creatureOutfit } from './creatureOutfit';
 import { cyclopediaCatalog } from './cyclopediaCatalog';
+import { dailyRewardClaimed, dailyRewardOffer } from './dailyReward';
 import { accountChestUpdate, depotUpdate } from './depot';
 import {
   autoLootUpdate,
@@ -62,6 +63,8 @@ import { welcome } from './welcome';
 /** Every handler a session runs. A new one goes here too. */
 export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   welcome,
+  dailyRewardOffer,
+  dailyRewardClaimed,
   creatureAppear,
   creatureOutfit,
   monsterAppear,

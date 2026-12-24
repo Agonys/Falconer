@@ -1,10 +1,6 @@
 import type { HuntReturn } from '@core/session/SessionState';
-import {
-  GATHER_MS,
-  HuntReturnNotices,
-  type HuntReturnNotification,
-  REPEAT_MS,
-} from '@main/notifications/HuntReturnNotices';
+import type { AppNotification } from '@main/notifications/AppNotification';
+import { GATHER_MS, HuntReturnNotices, REPEAT_MS } from '@main/notifications/HuntReturnNotices';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const DIED: HuntReturn = {
@@ -36,7 +32,7 @@ function leaving(name: string): HuntReturn {
 }
 
 describe('HuntReturnNotices', () => {
-  let shown: HuntReturnNotification[];
+  let shown: AppNotification[];
   let turnedOff: Set<string>;
   let notices: HuntReturnNotices;
 
@@ -163,7 +159,7 @@ describe('HuntReturnNotices', () => {
 });
 
 describe('HuntReturnNotices, each reason', () => {
-  let shown: HuntReturnNotification[];
+  let shown: AppNotification[];
   let notices: HuntReturnNotices;
 
   beforeEach(() => {

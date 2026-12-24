@@ -44,6 +44,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   `createMoveMessage` (what a drop sends), `createDepotTransferMessage` ("Store" and "Withdraw"),
   `findItem`, `toMessagePlace`, `ItemContainers`.
 - `prey/`: `readPrey` (`prey-state`), `rebasePrey`, `isHunting` (minimal mode's Prey screen).
+- `dailyReward/`: `DailyRewardOffer` (the day's training weapon, until claimed).
 - `bosstiary/`: `Bosstiary` (its bosses), `createBossDefaultMessage` (a boss's "Default" on the
   Bestiary screen).
 - `social/`: `Social` (friends and ignored names), `SocialAction`, `createSocialMessage` (what a
@@ -83,8 +84,8 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   the window), `TwitchPlayers`(minimal mode's players),`askBeforeClosing`,
   `restartCrashedPage`.
 - `library/`: `GameLibrary`, built on the player's machine ([library.md](library.md)).
-- `notifications/`: hunt return notices and custom sounds
-  ([hunt-return-notifications.md](hunt-return-notifications.md)).
+- `notifications/`: hunt return notices, `DailyRewardNotices`, `showAppNotification` (the system's
+  notification) and custom sounds ([hunt-return-notifications.md](hunt-return-notifications.md)).
 - `logging/`: `LogFile`, `Logger`, failure and console hooks, `startLogging`.
 - `stores/`: `JsonFileStore` (atomic write, sanitised read), `BackedUpJsonFile` (with a copy, for
   what can't be had again), `createStores`: `workspace.json`,
@@ -120,7 +121,7 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
 
 `index.html` (main window), `update.html`, `overlay.html`. Under `src/`:
 
-- `shell/`: `topBar/` (tiles, a boss room's line `describeBoss`, update badge, layout picker), `rail/` (rail, party panel), `panes/`,
+- `shell/`: `topBar/` (tiles, a boss room's line `describeBoss`, update badge, layout picker), `rail/` (rail, party panel), `panes/` (with minimal mode's `DailyRewardDialog` and `DailyRewardButton`),
   `notices/` (minimal mode's cards at the top right)
   ([layout.md](layout.md)).
 - `screens/`: what a pane shows (`character/` with its windows, `ItemBoard` (the cells items are dragged and right-clicked in), an item's menu in `itemMenu/`, dragging in `itemDrag/`, the depot window in `depot/` (with `AccountChest`, its second tab), the static layout in `StaticWindows` with the overview's `Static*` parts, Hunt in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,
@@ -129,7 +130,7 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
   `ExitDialog`.
 - `updateWindow/`: the update window.
 - `stores/`: `$state` stores (`workspace`, `arrangement`, `settings`, `gameViewAreas`,
-  `overlayLayer`, `ownConnections`, `huntLists`, `huntFavorites`, `huntEntries`, `huntSearches`, `huntPages`, `huntAnalyses`, `mapCameras`, `cyclopedia`, `preyViews`, `bestiaryPages`, `socialViews`, `guildViews`, `characterSheets`, `lootSetups`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`).
+  `overlayLayer`, `ownConnections`, `huntLists`, `huntFavorites`, `huntEntries`, `huntSearches`, `huntPages`, `huntAnalyses`, `mapCameras`, `cyclopedia`, `preyViews`, `bestiaryPages`, `dailyRewards`, `socialViews`, `guildViews`, `characterSheets`, `lootSetups`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`).
 - `components/` (no app state; `LoadingSpinner`, the one spinner for anything loading; `ContextMenu`, a menu at the pointer), `definitions/` (`layouts`, `views`), `types/`, `game/`
   (vocations, health colours), `library/` (icon URLs, item names and descriptions), `utils/` (`Logger`,
   `SwitchTiming`, `playSound`, `formatCompactNumber`), `assets/`.
