@@ -99,6 +99,24 @@ The notification ("Daily reward", Settings → Notifications) comes from either 
 a day for each character per run of the app (`main/notifications/DailyRewardNotices.ts`), since the
 offer repeats on every entry.
 
+## Training
+
+A training weapon (`usable`, `trains` in the inventory messages; no equipment slot) is used from
+its menu on the Character screen: "Use: train <skill>", the game's Training tab's "Use exercise
+weapon". It is one `equip-item` from the backpack or satchel (recorded: `training-update` follows
+within 0.3 s; the server walks the character to the dummy, no `walk` is sent). Offered only in town
+(`core/training/isInTown`), as the game's Training tab is, so it never ends a hunt, and not with the
+depot open, where `equip-item` stores the item. While training, the menu says it replaces it. The
+game shows no warning about the party, and neither do we.
+
+While a slot's socket is in the game and training, a row at the top of its pane, over every screen
+(`shell/panes/TrainingPanel.svelte`), has the skill, a bar, "17% · next in ~2h 58m" and "Cancel"
+(one `leave-training`; disabled for 5 s). It follows `training-update` (`active`, `skill`, `etaMs`),
+which also comes on entry, so training started in the game's page shows too. The percent is
+`player-stats`' `skillProgress` over `skillProgressNeeded` (`magicProgress` for magic level), rounded
+down. Online training (without a weapon) and the offline skill aren't offered; started in the page,
+online training shows in the same panel. Not checked in the game yet.
+
 ## While a character loads
 
 The Hunt, Character and Map screens show one shared panel (`screens/loading/`), centred, until our

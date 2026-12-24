@@ -28,6 +28,7 @@ function isAction(value: unknown): boolean {
   const action = toRecord(value);
   switch (action.type) {
     case 'equip':
+    case 'use':
       return true;
     case 'move':
       return isMove(action);

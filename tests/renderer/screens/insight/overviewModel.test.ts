@@ -71,6 +71,8 @@ function entry(
     huntName: null,
     boss: null,
     isInCity: true,
+    isInTown: true,
+    training: null,
     party: party ? party.ids.map(member) : null,
     partyLeaderId: party?.leaderId ?? null,
     isPartyLeader: false,

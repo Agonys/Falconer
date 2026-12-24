@@ -17,6 +17,8 @@ function inGame(overrides: Partial<InGameCharacter> = {}): InGameCharacter {
     huntName: null,
     boss: null,
     isInCity: true,
+    isInTown: true,
+    training: null,
     party: null,
     partyLeaderId: null,
     isPartyLeader: false,

@@ -2,7 +2,9 @@
   import DestinationButtons from '@renderer/components/DestinationButtons.svelte';
   import type { ItemContainers } from '@renderer/screens/character/ItemContainers';
   import { describeDrop } from '@renderer/screens/character/itemDrag/describeDrop';
+  import { SKILL_LOOKS } from '@renderer/screens/character/skillLooks';
   import { dispatchLoot } from '@renderer/stores/dispatchLoot.svelte';
+  import { workspace } from '@renderer/stores/workspace.svelte';
   import type { CharacterSheet, SheetItem } from '@shared/views/CharacterSheet';
   import type { DispatchDestination } from '@shared/views/DispatchLoot';
   import type { ItemAction, ItemTarget } from '@shared/views/ItemClick';
@@ -35,7 +37,10 @@
     { id: 'satchel', label: 'Satchel', hint: 'Hunts put it in the satchel' },
   ] as const;
 
-  const offer = $derived(describeItemMenu(inventory, item, target.place));
+  const character = $derived(workspace.inGame[slotId]);
+  const offer = $derived(
+    describeItemMenu(inventory, item, target.place, character?.isInTown ?? false),
+  );
   const isMarked = $derived(dispatch.markedItemIds?.includes(item.kindId) ?? false);
   const marked = $derived(isMarked ? (dispatch.routes[item.kindId] ?? 'sell') : null);
 
@@ -50,7 +55,7 @@
 
   function act(action: ItemAction): void {
     sendItemClick({ slotId, target: $state.snapshot(target), action });
-    if (action.type === 'equip' || action.type === 'destroy') onClose();
+    if (action.type === 'equip' || action.type === 'use' || action.type === 'destroy') onClose();
   }
 
   /** With the depot open `equip-item` moves an item across, so the game puts it on by a move. */
@@ -64,6 +69,10 @@
     const drop = describeDrop(inventory, target, { container: 'equipment', slot });
     if (drop) act({ type: 'move', ...drop.move });
     onClose();
+  }
+
+  function trainedSkill(skill: string): string {
+    return SKILL_LOOKS[skill as keyof typeof SKILL_LOOKS]?.label ?? skill;
   }
 
   function transfer(): void {
@@ -172,6 +181,21 @@
       >
         {offer.equipLabel}
       </button>
+    {/if}
+    {#if offer.use}
+      <button
+        type="button"
+        class="min-h-7 rounded border border-gold/60 px-2 text-gold hover:border-gold disabled:border-line disabled:text-ink-muted"
+        disabled={offer.use.blocked !== null}
+        onclick={() => act({ type: 'use' })}
+      >
+        Use: train {trainedSkill(offer.use.skill)}
+      </button>
+      {#if offer.use.blocked}
+        <p class="text-[11px] text-ink-muted">{offer.use.blocked}</p>
+      {:else if character?.training}
+        <p class="text-[11px] text-ink-muted">Replaces the training running now</p>
+      {/if}
     {/if}
     {#if offer.canLock}
       <SwitchRow

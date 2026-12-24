@@ -25,6 +25,7 @@ export const TEST_TABLES: ProtocolTables = {
     bosstiary: 27,
     'daily-reward-offer': 28,
     'daily-reward-claimed': 29,
+    'training-update': 44,
     pong: 40,
   },
   outgoing: {
@@ -38,6 +39,8 @@ export const TEST_TABLES: ProtocolTables = {
     'bosstiary-pattern': 42,
     'set-hunt-favorites': 173,
     'claim-daily-reward': 43,
+    'equip-item': 45,
+    'leave-training': 46,
   },
 };
 

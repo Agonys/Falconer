@@ -30,6 +30,7 @@ const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
   'game-views:referrals': true,
   'game-views:dispatch-mark': true,
   'game-views:item-click': true,
+  'game-views:leave-training': true,
   'game-views:depot-open': true,
   'game-views:depot-close': true,
   'game-views:depot-sort': true,

@@ -25,6 +25,8 @@ export interface ItemMove {
 /** One click in an item's menu, or one drop: at most one message. */
 export type ItemAction =
   | { type: 'equip' }
+  /** "Use" on a training weapon: starts training. */
+  | { type: 'use' }
   | ({ type: 'move' } & ItemMove)
   /** "Store" or "Withdraw", with the depot open. */
   | { type: 'depot-transfer'; count: number; stackCount: number }

@@ -43,6 +43,7 @@ export function toCarriedItem(item: unknown, isWorn: boolean): CarriedItem | nul
   // As the game: the field being there at all, whatever is in it.
   if (item.imbuements) carried.isImbued = true;
   if (isString(item.slot)) carried.slot = item.slot;
+  if (item.usable === true && isString(item.trains)) carried.trains = item.trains;
   // As the game: the one is said of goods and ammo, the other of unused rings and amulets.
   if (item.cumulative === true || item.piles === true) carried.isStackable = true;
 

@@ -25,6 +25,8 @@ export interface ItemMove {
 export type ItemAction =
   /** Puts it on; a worn one comes off. */
   | { type: 'equip' }
+  /** Trains with it: the game's "Use", an `equip-item` of a training weapon. */
+  | { type: 'use' }
   | ({ type: 'move' } & ItemMove)
   /** "Store" or "Withdraw", with the depot open: `count` of the stack's `stackCount`. */
   | { type: 'depot-transfer'; count: number; stackCount: number }

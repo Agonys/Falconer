@@ -57,6 +57,7 @@ import { playerVitals } from './playerVitals';
 import { preyResult, preyState } from './preyState';
 import { ignoreList, socialRefused, vipList, vipStatus } from './social';
 import { systemMessage } from './systemMessage';
+import { trainingUpdate } from './training';
 import { twitchState } from './twitch';
 import { welcome } from './welcome';
 
@@ -65,6 +66,7 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   welcome,
   dailyRewardOffer,
   dailyRewardClaimed,
+  trainingUpdate,
   creatureAppear,
   creatureOutfit,
   monsterAppear,

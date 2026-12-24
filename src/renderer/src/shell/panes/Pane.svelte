@@ -11,6 +11,7 @@
   import DailyRewardDialog from './DailyRewardDialog.svelte';
   import GamePagePlaceholder from './GamePagePlaceholder.svelte';
   import SitePagePlaceholder from './SitePagePlaceholder.svelte';
+  import TrainingPanel from './TrainingPanel.svelte';
   import TwitchButton from './TwitchButton.svelte';
 
   interface Props {
@@ -43,6 +44,7 @@
   {:else}
     <div class="flex h-full flex-col">
       <DailyRewardButton slotId={slot.id} />
+      <TrainingPanel slotId={slot.id} />
       <div class="min-h-0 flex-1">
         <ScreenView {character} view={getGameView(character.viewId)} />
       </div>

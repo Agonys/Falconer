@@ -45,6 +45,8 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   `findItem`, `toMessagePlace`, `ItemContainers`.
 - `prey/`: `readPrey` (`prey-state`), `rebasePrey`, `isHunting` (minimal mode's Prey screen).
 - `dailyReward/`: `DailyRewardOffer` (the day's training weapon, until claimed).
+- `training/`: `isInTown` (where training can start), `readSkillPercents` (how far each skill is
+  into its level).
 - `bosstiary/`: `Bosstiary` (its bosses), `createBossDefaultMessage` (a boss's "Default" on the
   Bestiary screen).
 - `social/`: `Social` (friends and ignored names), `SocialAction`, `createSocialMessage` (what a
@@ -121,7 +123,7 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
 
 `index.html` (main window), `update.html`, `overlay.html`. Under `src/`:
 
-- `shell/`: `topBar/` (tiles, a boss room's line `describeBoss`, update badge, layout picker), `rail/` (rail, party panel), `panes/` (with minimal mode's `DailyRewardDialog` and `DailyRewardButton`),
+- `shell/`: `topBar/` (tiles, a boss room's line `describeBoss`, update badge, layout picker), `rail/` (rail, party panel), `panes/` (with minimal mode's `DailyRewardDialog`, `DailyRewardButton` and `TrainingPanel`),
   `notices/` (minimal mode's cards at the top right)
   ([layout.md](layout.md)).
 - `screens/`: what a pane shows (`character/` with its windows, `ItemBoard` (the cells items are dragged and right-clicked in), an item's menu in `itemMenu/`, dragging in `itemDrag/`, the depot window in `depot/` (with `AccountChest`, its second tab), the static layout in `StaticWindows` with the overview's `Static*` parts, Hunt in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,

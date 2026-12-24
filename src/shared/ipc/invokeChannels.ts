@@ -123,6 +123,9 @@ export interface InvokeChannels {
     response: undefined;
   };
 
+  /** At most one `leave-training`: only on the player's click on the panel's "Cancel". */
+  'game-views:leave-training': { request: { slotId: string }; response: undefined };
+
   /** The daily reward our socket in the slot was offered, for a window that loads again. */
   'game-views:daily-reward-view': {
     request: { slotId: string };

@@ -45,6 +45,7 @@ interface GameViewHandlers {
   'game-views:referrals': InvokeHandler<'game-views:referrals'>;
   'game-views:dispatch-mark': InvokeHandler<'game-views:dispatch-mark'>;
   'game-views:item-click': InvokeHandler<'game-views:item-click'>;
+  'game-views:leave-training': InvokeHandler<'game-views:leave-training'>;
   'game-views:depot-open': InvokeHandler<'game-views:depot-open'>;
   'game-views:depot-close': InvokeHandler<'game-views:depot-close'>;
   'game-views:depot-sort': InvokeHandler<'game-views:depot-sort'>;
@@ -292,6 +293,14 @@ export function createGameViewHandlers(
       isValidRequest: isHuntAnswerRequest,
       handle: ({ slotId, answer }) => {
         ownConnections.answerHuntEntry(slotId, answer);
+
+        return undefined;
+      },
+    },
+    'game-views:leave-training': {
+      isValidRequest: isSlotRequest,
+      handle: ({ slotId }) => {
+        ownConnections.leaveTraining(slotId);
 
         return undefined;
       },

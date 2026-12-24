@@ -28,6 +28,7 @@ describe('describeItemMenu', () => {
     expect(offer).toEqual({
       transferLabel: null,
       equipLabel: 'De-equip',
+      use: null,
       canLock: true,
       isCoin: false,
       wholeKind: null,
@@ -40,6 +41,7 @@ describe('describeItemMenu', () => {
     expect(describeItemMenu(inventory, STACK, inBackpack(0))).toEqual({
       transferLabel: null,
       equipLabel: null,
+      use: null,
       canLock: true,
       isCoin: false,
       wholeKind: { count: 120, bag: 'backpack' },
@@ -88,5 +90,22 @@ describe('readOwnValue', () => {
     expect(readOwnValue('12.500 gp')).toBe(12500);
     expect(readOwnValue('0')).toBe(0);
     expect(readOwnValue('gold')).toBeNull();
+  });
+});
+
+describe('describeItemMenu, "Use"', () => {
+  const WEAPON = item(8, 28540, { trains: 'sword' });
+  const place = { container: 'backpack' as const, index: 0 };
+  const carried = { equipment: {}, backpack: [WEAPON], satchel: [] };
+
+  it('offers it on a training weapon, saying why when it can’t be', () => {
+    expect(describeItemMenu(carried, WEAPON, place, true).use).toEqual({
+      skill: 'sword',
+      blocked: null,
+    });
+    expect(describeItemMenu(carried, WEAPON, place, false).use?.blocked).toMatch('city');
+    expect(describeItemMenu({ ...carried, depot: [] }, WEAPON, place, true).use?.blocked).toMatch(
+      'depot',
+    );
   });
 });

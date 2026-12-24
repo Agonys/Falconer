@@ -16,6 +16,23 @@ function createEquipMessage(item: CarriedItem, place: ItemPlace): GameMessage | 
   return { type: 'equip-item', ref: { container: place.container, index: place.index } };
 }
 
+/**
+ * "Use" on a training weapon, as the game's Training tab does it: an `equip-item` of it, from a
+ * bag, which walks the character to the dummy. In town alone, so it ends no hunt; not with the
+ * depot open, where the same message would store it.
+ */
+function createUseMessage(
+  inventory: ItemContainers,
+  item: CarriedItem,
+  place: ItemPlace,
+  isInTown: boolean,
+): GameMessage | null {
+  if (!item.trains || !isInTown || inventory.depot) return null;
+  if (place.container !== 'backpack' && place.container !== 'satchel') return null;
+
+  return { type: 'equip-item', ref: { container: place.container, index: place.index } };
+}
+
 function countKind(inventory: Inventory, bag: 'backpack' | 'satchel', kindId: number): number {
   return inventory[bag].reduce(
     (total, item) => total + (item?.kindId === kindId ? item.count : 0),
@@ -51,6 +68,7 @@ export function createItemMessage(
   target: ItemTarget,
   action: ItemAction,
   lootDestination?: 'backpack' | 'satchel',
+  isInTown = false,
 ): GameMessage | null {
   const { place, uid } = target;
   const item = findItem(inventory, place);
@@ -60,6 +78,8 @@ export function createItemMessage(
   switch (action.type) {
     case 'equip':
       return createEquipMessage(item, place);
+    case 'use':
+      return createUseMessage(inventory, item, place, isInTown);
     case 'lock-sell':
       if (place.container === 'satchel' || place.container === 'depot' || item.isBound) return null;
 

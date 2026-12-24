@@ -267,6 +267,20 @@ describe('OwnConnections', () => {
     expect(rewards).toEqual(['slot-1 1', 'slot-1 none']);
   });
 
+  it('cancels the training with one message, and only while there is one', async () => {
+    await connections.connect('slot-1', 'Sekional');
+    FakeSocket.last?.enterGame();
+    const cancels = () => FakeSocket.last?.sent.filter(({ type }) => type === 'leave-training');
+
+    connections.leaveTraining('slot-1');
+    FakeSocket.last?.receive({ type: 'training-update', active: true });
+    expect(cancels()).toEqual([]);
+
+    connections.leaveTraining('slot-1');
+
+    expect(cancels()).toEqual([{ type: 'leave-training' }]);
+  });
+
   it('sends one message per Bosstiary click, and no default the boss can’t have', async () => {
     await connections.connect('slot-1', 'Sekional');
     FakeSocket.last?.enterGame();

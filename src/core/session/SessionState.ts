@@ -44,6 +44,8 @@ export interface Imbuement {
 }
 
 export interface CarriedItem {
+  /** On a weapon that can be used to train: the skill it trains. */
+  trains?: string;
   /** This very item or stack, wherever it moves; absent: not said. */
   uid?: number;
   /** Its kind in every list and message; `itemId` differs while some rings and boots are worn. */
@@ -305,6 +307,14 @@ export interface Attributes {
   forgeDustCap: number;
 }
 
+/** The training going on; its skill and time are null while the game hasn't said them. */
+export interface TrainingState {
+  /** `sword`, `magic`… */
+  skill: string | null;
+  /** To the next level. */
+  etaMs: number | null;
+}
+
 /**
  * Everything one game session knows. Plain data only: it is copied to the window as it is.
  */
@@ -386,6 +396,10 @@ export interface SessionState {
   cyclopedia: Cyclopedia | null;
   /** The daily reward to claim (`daily-reward-offer`); null once claimed, or with none. */
   dailyReward: DailyRewardOffer | null;
+  /** null while the character isn't training (`training-update`). */
+  training: TrainingState | null;
+  /** How far each skill is into its level, in whole percents (`player-stats`); null until said. */
+  skillPercents: Record<string, number> | null;
   /** null until one came. */
   huntReturn: HuntReturn | null;
   /**
@@ -657,6 +671,8 @@ export function createSessionState(): SessionState {
     huntEntry: createHuntEntry(),
     cyclopedia: null,
     dailyReward: null,
+    training: null,
+    skillPercents: null,
     huntReturn: null,
     bestiary: null,
     bestiaryStages: {},

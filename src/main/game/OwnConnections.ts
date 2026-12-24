@@ -27,6 +27,7 @@ import { GameSession } from '@core/session/GameSession';
 import type { SessionState } from '@core/session/SessionState';
 import { createSocialMessage } from '@core/social/createSocialMessage';
 import type { SocialAction } from '@core/social/SocialAction';
+import { isInTown } from '@core/training/isInTown';
 import type { DropSink } from '@main/drops/DropSink';
 import { Logger } from '@main/logging/Logger';
 import { removeUrlParameters } from '@main/logging/removeUrlParameters';
@@ -375,9 +376,18 @@ export class OwnConnections {
     const inventory = state?.inventory;
     const lootDestination = state?.lootDestinations[this.kindAt(state, target) ?? -1];
     const containers = inventory && { ...inventory, depot: state.depot?.slots ?? undefined };
-    const message = containers && createItemMessage(containers, target, action, lootDestination);
+    const inTown = isInTown(state?.scenarioId ?? null);
+    const message =
+      containers && createItemMessage(containers, target, action, lootDestination, inTown);
     if (message) this.sendClick(slotId, message);
     else Logger.info(`${slotId}: ${action.type} not sent, the item isn't as it was clicked`);
+  }
+
+  /** The player's click on the training panel's "Cancel": one `leave-training`. */
+  leaveTraining(slotId: string): void {
+    if (!this.connections.get(slotId)?.session?.snapshot.training) return;
+
+    this.sendClick(slotId, { type: 'leave-training' });
   }
 
   /** The kind of the depot's item clicked: where hunts put it is where it is withdrawn to. */

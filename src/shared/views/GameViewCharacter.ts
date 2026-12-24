@@ -101,6 +101,16 @@ export interface InGameBoss {
   isDefeated: boolean;
 }
 
+/** The training going on; what the game hasn't said is null. */
+export interface InGameTraining {
+  /** `sword`, `magic`… */
+  skill: string | null;
+  /** How far the skill is into its level, in whole percents. */
+  percent: number | null;
+  /** To the next level. */
+  etaMs: number | null;
+}
+
 /** Who is in the game in a game page, as its own socket says. */
 export interface InGameCharacter {
   /** The game's id for the player: the party lists members by it. */
@@ -121,6 +131,10 @@ export interface InGameCharacter {
   /** The hunt's name while hunting; null anywhere else. */
   huntName: string | null;
   isInCity: boolean;
+  /** In the city or its training ground: where training can start. */
+  isInTown: boolean;
+  /** null while not training. */
+  training: InGameTraining | null;
   /** In the game's order; null when not in a party. */
   party: InGamePartyMember[] | null;
   /** Who leads the party: two of our characters with the same leader are in one party. */

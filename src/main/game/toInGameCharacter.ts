@@ -2,10 +2,12 @@ import { valueOfItems } from '@core/session/itemValue';
 import type { HuntTally, SessionState, Vitals } from '@core/session/SessionState';
 import { speciesName } from '@core/session/speciesKey';
 import { summarizeSources } from '@core/session/summarizeSources';
+import { isInTown } from '@core/training/isInTown';
 import type {
   InGameBoss,
   InGameCharacter,
   InGameKills,
+  InGameTraining,
   ManaShield,
 } from '@shared/views/GameViewCharacter';
 
@@ -46,6 +48,14 @@ function toBoss(boss: SessionState['boss']): InGameBoss | null {
     endsAt: endsAt === null ? null : Math.round(endsAt / 1000) * 1000,
     isDefeated,
   };
+}
+
+function toTraining({ training, skillPercents }: SessionState): InGameTraining | null {
+  if (!training) return null;
+
+  const { skill, etaMs } = training;
+
+  return { skill, etaMs, percent: skill === null ? null : (skillPercents?.[skill] ?? null) };
 }
 
 /** The backpack and the equipment, in hundredths of an oz. */
@@ -117,6 +127,8 @@ export function toInGameCharacter(state: SessionState, now = Date.now()): InGame
     huntName: (scenarioId && huntNames[scenarioId]) || null,
     boss: toBoss(state.boss),
     isInCity: scenarioId === CITY_SCENARIO,
+    isInTown: isInTown(scenarioId),
+    training: toTraining(state),
     party:
       party?.members.map((member) => ({ ...member, isLeader: member.id === party.leaderId })) ??
       null,

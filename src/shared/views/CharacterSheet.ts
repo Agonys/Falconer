@@ -19,6 +19,8 @@ export interface SheetImbuement {
 }
 
 export interface SheetItem {
+  /** On a training weapon: the skill it trains. */
+  trains?: string;
   /** This very item or stack, wherever it moves; absent: not said. */
   uid?: number;
   /** Its kind in every list and message; `itemId` differs while some rings and boots are worn. */
