@@ -14,6 +14,7 @@
     prey: Prey;
     index: number;
     hunts: HuntSummary[] | null;
+    currentHunt: HuntSummary | null;
     gold: number | null;
     /** The clock the countdown and "Free in" go by. */
     now: number;
@@ -25,7 +26,7 @@
     onReroll(): void;
   }
 
-  let { prey, index, hunts, gold, now, isPending, isBusy, isRefused, onPick, onReroll }: Props =
+  let { prey, index, hunts, currentHunt, gold, now, isPending, isBusy, isRefused, onPick, onReroll }: Props =
     $props();
 
   const slot = $derived(prey.slots[index]);
@@ -68,7 +69,17 @@
       {onReroll}
     />
   {:else if slot.state === 'selection'}
-    <PreySelection {prey} {slot} {hunts} {gold} {now} {isPending} {onPick} {onReroll} />
+    <PreySelection
+      {prey}
+      {slot}
+      {hunts}
+      {currentHunt}
+      {gold}
+      {now}
+      {isPending}
+      {onPick}
+      {onReroll}
+    />
   {:else}
     <p class="text-ink-muted">
       "Pick any creature" is open for this slot: finish it in regular mode.

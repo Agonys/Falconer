@@ -558,7 +558,10 @@ The data is `prey-state` (after `welcome`, after every prey action, and each min
 time runs), the gold `player-inventory` and `inventory-delta`; `OwnConnections` pushes them as
 `game-views:prey` (`stores/preyViews`).
 
-- **Selection:** the nine monsters; clicking one is only ours and shows the boost it would get
+- **Selection:** the nine monsters; the ones in the hunt the character is on now have a gold border
+  and a "Hunting" mark (explained on hover), following the hunt as it changes; none in the city, at a
+  boss or while the hunt is unknown (`huntEntries`' `huntId` in the `hunt-catalog`, matched by name,
+  whatever the difficulty, which the game doesn't name for a running hunt). Clicking one is only ours and shows the boost it would get
   (the slot's `bonus`, which comes before the pick). Beside it, badges name the hunts the monster is
   in (from the `hunt-catalog` already told, matched by name; four at most, the last being "+x" with
   the rest on hover; none for a monster in no hunt). "Select" sends one `prey-pick`, "New list"

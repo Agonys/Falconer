@@ -3,6 +3,7 @@
   import GameIcon from '@renderer/components/GameIcon.svelte';
   import { itemIconUrl } from '@renderer/library/iconUrls';
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
+  import { huntEntries } from '@renderer/stores/huntEntries.svelte';
   import { huntLists } from '@renderer/stores/huntLists.svelte';
   import { preyViews } from '@renderer/stores/preyViews.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
@@ -25,6 +26,9 @@
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
   const view = $derived(slotId ? preyViews.get(slotId) : null);
   const hunts = $derived(slotId ? huntLists.get(slotId) : null);
+  // The hunt the character is on now: none in the city, at a boss or before the catalog.
+  const currentId = $derived(slotId ? huntEntries.get(slotId)?.place.huntId : null);
+  const currentHunt = $derived(hunts?.find((hunt) => hunt.id === currentId) ?? null);
 
   let now = $state(Date.now());
   /** The click still unanswered: its slot, and what the game had said by then. */
@@ -99,6 +103,7 @@
         {prey}
         {index}
         {hunts}
+        {currentHunt}
         gold={view.gold}
         {now}
         {isPending}

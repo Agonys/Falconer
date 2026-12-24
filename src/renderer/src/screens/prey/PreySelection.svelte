@@ -1,8 +1,10 @@
 <script lang="ts">
+  import Crosshair from '@lucide/svelte/icons/crosshair';
   import type { HuntSummary } from '@shared/views/HuntSummary';
   import type { Prey, PreySlot } from '@shared/views/Prey';
   import { describePreyBonus } from './describePreyBonus';
   import { findMonsterHunts } from './findMonsterHunts';
+  import { isHuntedMonster } from './isHuntedMonster';
   import PreyCardIcon from './PreyCardIcon.svelte';
   import PreyHuntBadges from './PreyHuntBadges.svelte';
   import PreyMonsterPicture from './PreyMonsterPicture.svelte';
@@ -14,6 +16,8 @@
     slot: PreySlot;
     /** The hunt catalog; null until the game said it. */
     hunts: HuntSummary[] | null;
+    /** The hunt the character is on now; null off a hunt. */
+    currentHunt: HuntSummary | null;
     gold: number | null;
     now: number;
     isPending: boolean;
@@ -21,7 +25,7 @@
     onReroll(): void;
   }
 
-  let { prey, slot, hunts, gold, now, isPending, onPick, onReroll }: Props = $props();
+  let { prey, slot, hunts, currentHunt, gold, now, isPending, onPick, onReroll }: Props = $props();
 
   // Picking one here is only ours: the game hears of it on "Select".
   let selectedName = $state<string | null>(null);
@@ -40,19 +44,29 @@
 
 <ul class="grid grid-cols-3 gap-2" aria-label="Monsters to choose from">
   {#each slot.candidates as monster (monster.name)}
+    {@const isHunted = isHuntedMonster(currentHunt, monster.name)}
     <li class="flex">
       <button
         type="button"
         class={[
           'flex w-full min-w-0 flex-col items-center gap-1.5 rounded-md border bg-surface px-1.5 py-3 hover:border-focus',
-          monster.name === selectedName ? 'border-focus' : 'border-line',
+          monster.name === selectedName
+            ? 'border-focus'
+            : isHunted
+              ? 'border-gold'
+              : 'border-line',
         ]}
         aria-pressed={monster.name === selectedName}
-        title={monster.name}
+        title={isHunted ? `${monster.name}: in the hunt you are on now` : monster.name}
         onclick={() => (selectedName = monster.name)}
       >
         <PreyMonsterPicture {monster} size={48} />
         <span class="line-clamp-2 w-full text-center text-xs wrap-break-word">{monster.name}</span>
+        {#if isHunted}
+          <span class="flex items-center gap-1 text-[11px] leading-4 font-bold text-gold">
+            <Crosshair size={11} aria-hidden="true" />Hunting
+          </span>
+        {/if}
       </button>
     </li>
   {/each}
