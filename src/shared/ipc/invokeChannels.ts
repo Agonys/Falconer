@@ -151,6 +151,8 @@ export interface InvokeChannels {
   'game-views:prey-reroll': { request: { slotId: string; slot: number }; response: undefined };
   /** One `bosstiary-request`: only on the player's click. It comes in the character sheet. */
   'game-views:bosstiary-open': { request: { slotId: string }; response: undefined };
+  /** One `daily-boss-open`: only on the player's click that opens Adventures' Bosses. */
+  'game-views:daily-bosses-open': { request: { slotId: string }; response: undefined };
   /** One `bosstiary-pattern`: only on the player's choice in a boss's "Default". */
   'game-views:boss-default': {
     request: { slotId: string; bossId: string; stars: number };

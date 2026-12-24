@@ -5,7 +5,7 @@
   import type { Boss } from '@shared/views/Bosstiary';
 
   interface Props {
-    boss: Boss;
+    boss: Pick<Boss, 'outfitId' | 'outfitColors' | 'outfitAddons'>;
     size: number;
   }
 

@@ -1,3 +1,4 @@
+import { adventurePages } from './adventurePages.svelte';
 import { cyclopedia } from './cyclopedia.svelte';
 
 /**
@@ -14,6 +15,7 @@ class HuntPages {
 
   /** The player's click on a hunt, here or in another view. */
   open(characterId: string, slotId: string, huntId: string): void {
+    adventurePages.showHunts(characterId);
     this.openHunts[characterId] = huntId;
     cyclopedia.request(slotId);
   }

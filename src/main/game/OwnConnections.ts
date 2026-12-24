@@ -351,6 +351,15 @@ export class OwnConnections {
     this.sendClick(slotId, { type: 'bosstiary-request' });
   }
 
+  /** The player's click that opens Adventures' Bosses: one `daily-boss-open`. */
+  openDailyBosses(slotId: string): void {
+    const state = this.connections.get(slotId)?.session?.snapshot;
+    if (!state || !this.sendClick(slotId, { type: 'daily-boss-open', bossId: 'all' })) return;
+
+    // As the game's window does: the rooms are counted again from the answer.
+    state.dailyBossRooms = {};
+  }
+
   /** The player's choice in a boss's "Default": one `bosstiary-pattern`; the server answers it. */
   setBossDefault(slotId: string, bossId: string, stars: number): void {
     const bosstiary = this.connections.get(slotId)?.session?.snapshot.bosstiary ?? null;

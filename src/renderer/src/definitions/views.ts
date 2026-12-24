@@ -34,7 +34,7 @@ export const INSIGHT_VIEWS: ViewDefinition[] = [
 export const GAME_VIEWS: GameViewDefinition[] = [
   { id: GAME_PAGE_VIEW_ID, label: 'Game', icon: Gamepad2, modes: ['regular'] },
   { id: 'character', label: 'Character', icon: UserRound, modes: ['minimal'] },
-  { id: 'hunt', label: 'Hunt', icon: Swords, modes: ['minimal'] },
+  { id: 'hunt', label: 'Adventures', icon: Swords, modes: ['minimal'] },
   { id: 'map', label: 'Map', icon: MapIcon, modes: ['minimal'] },
   { id: 'prey', label: 'Prey', icon: Crosshair, modes: ['minimal'] },
   { id: 'guild', label: 'Guild', icon: Shield, modes: ['minimal'] },

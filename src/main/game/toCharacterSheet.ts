@@ -123,6 +123,13 @@ function toSheetBestiary(state: SessionState): CharacterSheet['bestiary'] {
   );
 }
 
+function toSheetDailyBosses({
+  dailyBosses,
+  dailyBossRooms: rooms,
+}: SessionState): CharacterSheet['dailyBosses'] {
+  return dailyBosses && rooms && { ...dailyBosses, rooms };
+}
+
 function toSheetHunt({ scenarioId, hunts, hunt: counted }: SessionState): CharacterSheet['hunt'] {
   const hunt = hunts?.find(({ id }) => id === scenarioId);
   if (!hunt) return null;
@@ -165,6 +172,7 @@ export function toCharacterSheet(
     twitch: state.twitch,
     bestiary: toSheetBestiary(state),
     bosstiary: state.bosstiary,
+    dailyBosses: toSheetDailyBosses(state),
     hunt: toSheetHunt(state),
     expeditions: toSheetExpeditions(state, families),
   };

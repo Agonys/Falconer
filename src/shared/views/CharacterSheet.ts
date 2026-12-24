@@ -4,6 +4,7 @@
 import type { AnalyzerChoice } from '@shared/lootColors/pickItemValue';
 import type { Bosstiary } from './Bosstiary';
 import type { ItemRequirement, ItemStats } from './Cyclopedia';
+import type { DailyBosses } from './DailyBosses';
 import type { DispatchView } from './DispatchLoot';
 import type { GuildExpeditionsView } from './Expeditions';
 import type { LootDestination } from './ItemClick';
@@ -171,6 +172,8 @@ export interface CharacterSheet {
   } | null;
   /** null until the player opened the Bosstiary. */
   bosstiary: Bosstiary | null;
+  /** null until the player opened Adventures' Bosses. */
+  dailyBosses: DailyBosses | null;
   /** The monsters of the hunt the character is on; null anywhere else. */
   hunt: {
     name: string;

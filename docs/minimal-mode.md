@@ -121,7 +121,7 @@ online training shows in the same panel. Not checked in the game yet.
 
 ## While a character loads
 
-The Hunt, Character and Map screens show one shared panel (`screens/loading/`), centred, until our
+The Adventures (Hunts), Character and Map screens show one shared panel (`screens/loading/`), centred, until our
 socket is in the game and has said how the character is: the connection's real step (finding the
 character, ticket, connecting, authenticating, loading), with a spinner. A failed, closed or
 missing connection stops the spinner and shows why, with Reconnect (the click is the only way
@@ -385,9 +385,36 @@ list in `window-layout.windows.bestiary.picks`; we don't read it, and writing it
 `set-window-layout`. "Add monster" searches the Cyclopedia's monsters: while the app has none, that
 click sends one `cyclopedia-request`, as opening a hunt does.
 
+## The Adventures screen
+
+The rail's **Adventures** (view id `hunt`), after the game's Adventures window: two sub-tabs in the
+header, **Hunts** ([below](#the-hunt-screen)) and **Bosses**. Each character keeps its sub-tab while
+the app runs (`stores/adventurePages`); opening a hunt from elsewhere lands on Hunts. The game's
+Quests, Arena, Tower and Training aren't here.
+
+### Bosses
+
+`screens/adventures/BossesView.svelte`, the game's daily bosses: today's boosted boss on top (until
+its time ends), then every boss in the game's order with its picture, name, state and open rooms.
+The state is Available, "Available again in 13h07" (fought: `locked: "cooldown"`) or Locked (any
+other `locked`). Rooms are counted as the game does: those running several bosses in a row are
+left out. **Bosstiary** opens the [Bestiary](#the-bestiary-screen)'s Bosstiary (one
+`bosstiary-request`). Not here yet: a boss's details and "See boss" (FAL-99), Invasions, Rewards,
+itineraries.
+
+- **One `daily-boss-open { bossId: "all" }` for one click:** the Bosses sub-tab, the rail's
+  Adventures when that brings up Bosses, or "Load the bosses" (shown when nothing was asked on this
+  connection). The answer is `daily-boss-status` and one `daily-boss-rooms` per boss with rooms;
+  the latter keep coming as rooms change.
+- **`bossId: null` is never sent:** the game sends it on closing its window, and the recordings
+  show the room messages stopping after it. Without it they keep coming, so the counts stay
+  current when the player comes back to the tab.
+- The messages name no boss: `core/bosses/dailyBossName` spells the name from the id, with the few
+  it can't spell listed.
+
 ## The Hunt screen
 
-Under the line saying where the character is, a switch between its two views: **List** and
+Adventures' Hunts sub-tab. Under the line saying where the character is, a switch between its two views: **List** and
 **Analysis** ([below](#analysis)).
 
 The list (`screens/hunt/list/HuntList.svelte`) is a grid of tiles, one per hunt in the game's order, each with

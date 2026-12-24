@@ -47,6 +47,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `dailyReward/`: `DailyRewardOffer` (the day's training weapon, until claimed).
 - `training/`: `isInTown` (where training can start), `readSkillPercents` (how far each skill is
   into its level).
+- `bosses/`: `DailyBosses` (the daily bosses), `dailyBossName` (names the messages lack).
 - `bosstiary/`: `Bosstiary` (its bosses), `createBossDefaultMessage` (a boss's "Default" on the
   Bestiary screen).
 - `social/`: `Social` (friends and ignored names), `SocialAction`, `createSocialMessage` (what a
@@ -127,13 +128,13 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
 - `shell/`: `topBar/` (tiles, a boss room's line `describeBoss`, update badge, layout picker), `rail/` (rail, party panel), `panes/` (with minimal mode's `DailyRewardDialog`, `DailyRewardButton` and `TrainingPanel`),
   `notices/` (minimal mode's cards at the top right)
   ([layout.md](layout.md)).
-- `screens/`: what a pane shows (`character/` with its windows, `ItemBoard` (the cells items are dragged and right-clicked in; `chooseClickAction` says what a left click does), an item's menu in `itemMenu/`, dragging in `itemDrag/`, the depot window in `depot/` (with `AccountChest`, its second tab), the static layout in `StaticWindows` with the overview's `Static*` parts, Hunt in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,
+- `screens/`: what a pane shows (`character/` with its windows, `ItemBoard` (the cells items are dragged and right-clicked in; `chooseClickAction` says what a left click does), an item's menu in `itemMenu/`, dragging in `itemDrag/`, the depot window in `depot/` (with `AccountChest`, its second tab), the static layout in `StaticWindows` with the overview's `Static*` parts, Adventures in `adventures/` (`AdventuresScreen`, its sub-tabs, `BossesView`) with its Hunts in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,
   `analysis/`, `detail/` and `loot/`, `map/`, `prey/`, `bestiary/` (with the Bosstiary), `social/`, `guild/` with `members/`, `offerings/` and `manage/`, `insight/` with `overview/` (party panel, cards, their models), `drops/` and `lootPresets/`, placeholders, the loading panel in `loading/`).
 - `overlay/`: `Overlay.svelte`, `SettingsDialog` and `settings/` pages, `ArrangeCovers`,
   `ExitDialog`.
 - `updateWindow/`: the update window.
 - `stores/`: `$state` stores (`workspace`, `arrangement`, `settings`, `gameViewAreas`,
-  `overlayLayer`, `ownConnections`, `huntLists`, `huntFavorites`, `huntEntries`, `huntSearches`, `huntPages`, `huntAnalyses`, `mapCameras`, `cyclopedia`, `preyViews`, `bestiaryPages`, `dailyRewards`, `socialViews`, `guildViews`, `characterSheets`, `lootSetups`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`).
+  `overlayLayer`, `ownConnections`, `huntLists`, `huntFavorites`, `huntEntries`, `huntSearches`, `huntPages`, `adventurePages`, `huntAnalyses`, `mapCameras`, `cyclopedia`, `preyViews`, `bestiaryPages`, `dailyRewards`, `socialViews`, `guildViews`, `characterSheets`, `lootSetups`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`).
 - `components/` (no app state; `LoadingSpinner`, the one spinner for anything loading; `ContextMenu`, a menu at the pointer), `definitions/` (`layouts`, `views`), `types/`, `game/`
   (vocations, health colours), `library/` (icon URLs, item names and descriptions), `utils/` (`Logger`,
   `SwitchTiming`, `playSound`, `formatCompactNumber`), `assets/`.

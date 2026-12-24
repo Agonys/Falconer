@@ -37,6 +37,7 @@ interface GameViewHandlers {
   'game-views:prey-pick': InvokeHandler<'game-views:prey-pick'>;
   'game-views:prey-reroll': InvokeHandler<'game-views:prey-reroll'>;
   'game-views:bosstiary-open': InvokeHandler<'game-views:bosstiary-open'>;
+  'game-views:daily-bosses-open': InvokeHandler<'game-views:daily-bosses-open'>;
   'game-views:bestiary-unlock': InvokeHandler<'game-views:bestiary-unlock'>;
   'game-views:boss-default': InvokeHandler<'game-views:boss-default'>;
   'game-views:social-view': InvokeHandler<'game-views:social-view'>;
@@ -346,6 +347,14 @@ export function createGameViewHandlers(
       isValidRequest: isSlotRequest,
       handle: ({ slotId }) => {
         ownConnections.openBosstiary(slotId);
+
+        return undefined;
+      },
+    },
+    'game-views:daily-bosses-open': {
+      isValidRequest: isSlotRequest,
+      handle: ({ slotId }) => {
+        ownConnections.openDailyBosses(slotId);
 
         return undefined;
       },

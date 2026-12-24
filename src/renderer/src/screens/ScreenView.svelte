@@ -3,10 +3,11 @@
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
   import type { ViewDefinition } from '@renderer/types/view';
+  import AdventuresScreen from './adventures/AdventuresScreen.svelte';
+  import AdventureTabs from './adventures/AdventureTabs.svelte';
   import BestiaryScreen from './bestiary/BestiaryScreen.svelte';
   import CharacterScreen from './character/CharacterScreen.svelte';
   import GuildScreen from './guild/GuildScreen.svelte';
-  import HuntScreen from './hunt/HuntScreen.svelte';
   import { isCharacterLoaded } from './loading/isCharacterLoaded';
   import LoadingPanel from './loading/LoadingPanel.svelte';
   import MapScreen from './map/MapScreen.svelte';
@@ -46,7 +47,11 @@
       <h3 class="flex items-center gap-2 text-lg font-bold @max-[520px]:text-[15px]">
         <view.icon class="text-ink-muted" size={18} aria-hidden="true" />{view.label}
       </h3>
-      {#if view.id === 'social'}
+      {#if view.id === 'hunt' && slotId && !isWaiting}
+        <div class="ml-auto">
+          <AdventureTabs characterId={character.id} {slotId} />
+        </div>
+      {:else if view.id === 'social'}
         <div class="ml-auto flex items-center gap-2">
           {#if slotId && !isWaiting}
             <!-- One per character: an open window doesn't carry over. -->
@@ -63,8 +68,8 @@
       <LoadingPanel {slotId} awaited={character.name} />
     {:else if view.id === 'character'}
       <CharacterScreen {character} />
-    {:else if view.id === 'hunt'}
-      <HuntScreen {character} />
+    {:else if view.id === 'hunt' && slotId}
+      <AdventuresScreen {character} {slotId} />
     {:else if view.id === 'map'}
       <!-- One per character: nothing shown of the one before carries over. -->
       {#key character.id}

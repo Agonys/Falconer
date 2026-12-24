@@ -1,3 +1,4 @@
+import type { DailyBosses } from '@core/bosses/DailyBosses';
 import type { Bosstiary } from '@core/bosstiary/Bosstiary';
 import type { DailyRewardOffer } from '@core/dailyReward/DailyRewardOffer';
 import type { DepotState } from '@core/depot/DepotState';
@@ -417,6 +418,10 @@ export interface SessionState {
   bestiaryUnlockAnswer: BestiaryUnlockAnswer | null;
   /** null until the player opened it. */
   bosstiary: Bosstiary | null;
+  /** The daily bosses (`daily-boss-status`); null until said. */
+  dailyBosses: DailyBosses | null;
+  /** Open rooms by boss id (`daily-boss-rooms`), none left out; null until the player asked. */
+  dailyBossRooms: Record<string, number> | null;
   /** How each monster species seen looks, by its bestiary species (`cobraScout`). */
   monsterLooks: Record<string, MonsterLook>;
   /** The character's guild (`guild-info`); null without one, or until said. */
@@ -690,6 +695,8 @@ export function createSessionState(): SessionState {
     bestiaryProgress: null,
     bestiaryUnlockAnswer: null,
     bosstiary: null,
+    dailyBosses: null,
+    dailyBossRooms: null,
     monsterLooks: {},
     guild: null,
     isGuildKnown: false,
