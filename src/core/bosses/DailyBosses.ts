@@ -23,11 +23,17 @@ export interface DailyBoss {
   /** The bosses to defeat first. */
   bossesMissing: string[];
   loot: { itemId: number; name: string; rarity: LootRarity }[];
+  /** 1 to 4: what a Bosstiary star pays depends on it. */
+  classification: number;
+  /** The Bosstiary stars the character unlocked for it. */
+  stars: number;
 }
 
 export interface DailyBosses {
   /** Today's boosted boss; null without one. */
   boosted: { bossId: string; endsAt: number } | null;
+  /** The character's Bosstiary points. */
+  bossPoints: number;
   /** In the game's order. */
   bosses: DailyBoss[];
 }

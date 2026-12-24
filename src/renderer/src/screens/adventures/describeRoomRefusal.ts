@@ -26,6 +26,10 @@ const MESSAGES: Record<string, string> = {
   'not-host': 'Only the host can do that.',
   'world-full': 'The world you would fight on has no room right now. Try again in a moment.',
   'too-fast': 'Wait a moment before trying that again.',
+  'too-few': 'Nobody fights this one alone. Wait for at least one more.',
+  'no-battlefield': 'No battlefield is free for this room right now. Try again in a moment.',
+  'in-battle': 'Your room is still fighting. Use Return to my battle to go back to it.',
+  'save-near': 'The server save is near. Bosses and missions open again after it.',
   'vocation-seated': 'Your vocation is already seated, and the host allows one of each.',
 };
 

@@ -1,4 +1,5 @@
 import { Logger } from '@renderer/utils/Logger';
+import type { BossRoomAction } from '@shared/views/DailyBosses';
 
 export type AdventureTab = 'hunts' | 'bosses';
 
@@ -73,6 +74,22 @@ class AdventurePages {
   /** The player's click on "Leave the room": one `daily-boss-leave`. */
   leaveRoom(slotId: string): void {
     this.askForRoom(slotId, window.falconer.invoke('game-views:boss-room-leave', { slotId }));
+  }
+
+  /** A click that changes the room's state (ready, privacy, start, remove): one message. */
+  changeRoom(slotId: string, action: BossRoomAction): void {
+    this.askForRoom(slotId, this.invokeRoomAction(slotId, action));
+  }
+
+  /** A click that only adds to the room (chat, invite, stars): one message, no wait after it. */
+  tellRoom(slotId: string, action: BossRoomAction): void {
+    this.invokeRoomAction(slotId, action).catch((error: unknown) =>
+      Logger.error('room not told', error),
+    );
+  }
+
+  private invokeRoomAction(slotId: string, action: BossRoomAction): Promise<unknown> {
+    return window.falconer.invoke('game-views:boss-room-action', { slotId, action });
   }
 
   private askForRoom(slotId: string, sent: Promise<unknown>): void {

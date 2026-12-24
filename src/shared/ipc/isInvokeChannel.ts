@@ -26,6 +26,7 @@ const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
   'game-views:boss-room-create': true,
   'game-views:boss-room-join': true,
   'game-views:boss-room-leave': true,
+  'game-views:boss-room-action': true,
   'game-views:bestiary-unlock': true,
   'game-views:boss-default': true,
   'game-views:social-view': true,

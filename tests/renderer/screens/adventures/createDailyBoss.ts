@@ -18,6 +18,8 @@ export function createDailyBoss(changes: Partial<DailyBoss> = {}): DailyBoss {
     key: null,
     bossesMissing: [],
     loot: [],
+    classification: 2,
+    stars: 0,
     ...changes,
   };
 }

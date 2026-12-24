@@ -1,3 +1,4 @@
+import { type BossRoomAction, createBossRoomMessage } from '@core/bosses/createBossRoomMessage';
 import { createBossDefaultMessage } from '@core/bosstiary/createBossDefaultMessage';
 import { BossLeaving } from '@core/connection/BossLeaving';
 import { type GameSocket, OwnSocket } from '@core/connection/OwnSocket';
@@ -378,6 +379,17 @@ export class OwnConnections {
   /** The player's click on "Leave the room": one `daily-boss-leave`. */
   leaveBossRoom(slotId: string): void {
     this.sendClick(slotId, { type: 'daily-boss-leave' });
+  }
+
+  /** One click in the room the character is in: at most one message. */
+  askBossRoom(slotId: string, action: BossRoomAction): void {
+    const state = this.connections.get(slotId)?.session?.snapshot;
+    if (!state) return;
+
+    const { dailyBossRoom: room, dailyBosses } = state;
+    const boss = dailyBosses?.bosses.find(({ id }) => id === room?.bossId);
+    const message = createBossRoomMessage(room, boss?.stars ?? null, action);
+    if (message) this.sendRoomClick(slotId, message);
   }
 
   private sendRoomClick(slotId: string, message: GameMessage): void {

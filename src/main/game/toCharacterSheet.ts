@@ -142,22 +142,55 @@ function toSheetDailyBosses({
     species: boss.species.map((entry) => ({ ...entry, look: looks.get(entry.name) ?? null })),
   }));
 
-  return { boosted: dailyBosses.boosted, bosses, rooms };
+  const { boosted, bossPoints } = dailyBosses;
+
+  return { boosted, bossPoints, bosses, rooms };
+}
+
+function toSheetBossRoom({
+  dailyBossRoom: room,
+  dailyBossChat,
+  dailyBosses,
+}: SessionState): CharacterSheet['bossEntry']['room'] {
+  if (!room) return null;
+
+  const { bossId, youId, hostId, isPublic, hasPassword, isDeparting, seats, members } = room;
+  const boss = dailyBosses?.bosses.find(({ id }) => id === bossId);
+
+  return {
+    bossId,
+    bossName: dailyBossName(bossId),
+    look: boss
+      ? {
+          outfitId: boss.outfitId,
+          outfitColors: boss.outfitColors,
+          outfitAddons: boss.outfitAddons,
+        }
+      : null,
+    youId,
+    hostId,
+    isPublic,
+    hasPassword,
+    isDeparting,
+    seats,
+    members,
+    chat: dailyBossChat,
+    bosstiary:
+      dailyBosses && boss
+        ? {
+            unlocked: boss.stars,
+            classification: boss.classification,
+            points: dailyBosses.bossPoints,
+          }
+        : null,
+  };
 }
 
 function toSheetBossEntry(state: SessionState): CharacterSheet['bossEntry'] {
-  const room = state.dailyBossRoom;
-
   return {
     isInTown: isInTown(state.scenarioId),
     staminaMs: state.progress?.staminaMs ?? null,
-    room: room && {
-      bossId: room.bossId,
-      bossName: dailyBossName(room.bossId),
-      hostName: room.members.find(({ characterId }) => characterId === room.hostId)?.name ?? '',
-      isHost: room.hostId === room.youId,
-      memberCount: room.members.length,
-    },
+    room: toSheetBossRoom(state),
     refusal: state.dailyBossRefusal,
   };
 }

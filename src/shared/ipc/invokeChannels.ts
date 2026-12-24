@@ -9,6 +9,7 @@ import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import type { AccountChestAction } from '@shared/views/AccountChestAction';
 import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
+import type { BossRoomAction } from '@shared/views/DailyBosses';
 import type { DailyRewardChoice } from '@shared/views/DailyReward';
 import type { DispatchDestination, SellRules } from '@shared/views/DispatchLoot';
 import type { DropHistory } from '@shared/views/DropHistory';
@@ -165,6 +166,11 @@ export interface InvokeChannels {
   };
   /** One `daily-boss-leave`: only on the player's click on "Leave the room". */
   'game-views:boss-room-leave': { request: { slotId: string }; response: undefined };
+  /** At most one message: only on the player's click in the boss room. */
+  'game-views:boss-room-action': {
+    request: { slotId: string; action: BossRoomAction };
+    response: undefined;
+  };
   /** One `bosstiary-pattern`: only on the player's choice in a boss's "Default". */
   'game-views:boss-default': {
     request: { slotId: string; bossId: string; stars: number };

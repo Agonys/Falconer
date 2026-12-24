@@ -1,6 +1,7 @@
 import type { DailyBoss } from '@core/bosses/DailyBosses';
 import type { DailyBossRoomListing, DailyBossRoomMember } from '@core/bosses/DailyBossRoom';
 import { dailyBossName } from '@core/bosses/dailyBossName';
+import { dailyBossSeats } from '@core/bosses/dailyBossSeats';
 import { defineHandler } from '@core/messages/defineHandler';
 import { toLootRarity } from '@core/messages/toLootRarity';
 import { toOutfitColors } from '@core/messages/toOutfitColors';
@@ -50,6 +51,8 @@ function toDailyBoss(value: unknown): DailyBoss | null {
   if (!isString(bossId) || !isFiniteNumber(outfitId)) return null;
   if (locked !== null && !isString(locked)) return null;
 
+  const { classification, stars } = value;
+
   return {
     id: bossId,
     name: dailyBossName(bossId),
@@ -66,6 +69,8 @@ function toDailyBoss(value: unknown): DailyBoss | null {
     key: toKey(key),
     bossesMissing: toList(bossesMissing, (name) => (isString(name) ? name : null)),
     loot: toList(loot, toLoot),
+    classification: isFiniteNumber(classification) ? classification : 1,
+    stars: isFiniteNumber(stars) ? stars : 0,
   };
 }
 
@@ -93,38 +98,52 @@ function isChainRoom(room: unknown): boolean {
 
 /** The daily bosses, sent after `daily-boss-open` (and at times by itself). */
 export const dailyBossStatus = defineHandler('daily-boss-status', (message, state) => {
-  const { boosted, bosses } = message;
+  const { boosted, bosses, bossPoints } = message;
   if (!Array.isArray(bosses)) return;
 
   state.dailyBosses = {
     boosted: toBoosted(boosted),
+    bossPoints: isFiniteNumber(bossPoints) ? bossPoints : 0,
     bosses: bosses.flatMap((value) => toDailyBoss(value) ?? []),
   };
 });
 
-function toMember(value: unknown): DailyBossRoomMember | null {
+function toMember(value: unknown, bossId: string): DailyBossRoomMember | null {
   if (!isRecord(value)) return null;
 
   const { characterId, name, level, vocation, ready } = value;
   if (!isFiniteNumber(characterId) || !isString(name)) return null;
   if (!isFiniteNumber(level) || !isString(vocation)) return null;
 
-  return { characterId, name, level, vocation, isReady: ready === true };
+  const { bossStars, lock, cursed } = value;
+  const stars = isRecord(bossStars) ? bossStars[bossId] : null;
+
+  return {
+    characterId,
+    name,
+    level,
+    vocation,
+    isReady: ready === true,
+    stars: isFiniteNumber(stars) ? stars : 0,
+    lock: isString(lock) ? lock : null,
+    isCursed: Array.isArray(cursed) && cursed.includes(bossId),
+  };
 }
 
-function toListing(value: unknown): DailyBossRoomListing | null {
+function toListing(value: unknown, bossId: string): DailyBossRoomListing | null {
   if (!isRecord(value) || isChainRoom(value)) return null;
 
   const { roomId, hostId, locked } = value;
   if (!isString(roomId) || !isFiniteNumber(hostId)) return null;
 
-  const members = toList(value.members, toMember);
+  const members = toList(value.members, (member) => toMember(member, bossId));
   const host = members.find(({ characterId }) => characterId === hostId);
 
   return {
     roomId,
     hostName: host?.name ?? '',
     vocations: members.map(({ vocation }) => vocation),
+    seats: dailyBossSeats(bossId),
     hasPassword: locked === true,
   };
 }
@@ -137,30 +156,48 @@ export const dailyBossRooms = defineHandler('daily-boss-rooms', (message, state)
   const { bossId, rooms } = message;
   if (!state.dailyBossRooms || !isString(bossId) || !Array.isArray(rooms)) return;
 
-  state.dailyBossRooms = { ...state.dailyBossRooms, [bossId]: toList(rooms, toListing) };
+  state.dailyBossRooms = {
+    ...state.dailyBossRooms,
+    [bossId]: toList(rooms, (room) => toListing(room, bossId)),
+  };
 });
 
 /** The room the character is in, whole each time; null once it's in none. */
 export const dailyBossRoom = defineHandler('daily-boss-room', (message, state) => {
-  const { room, youId } = message;
+  const { room, youId, departing } = message;
   if (room === null) {
     state.dailyBossRoom = null;
+    state.dailyBossChat = [];
     return;
   }
   if (!isRecord(room) || !isFiniteNumber(youId)) return;
 
-  const { roomId, bossId, isPublic, hostId, members } = room;
+  const { roomId, bossId, isPublic, locked, hostId, members } = room;
   if (!isString(roomId) || !isString(bossId) || !isFiniteNumber(hostId)) return;
 
   state.dailyBossRoom = {
     roomId,
     bossId,
     isPublic: isPublic === true,
+    hasPassword: locked === true,
+    isDeparting: departing === true,
+    seats: dailyBossSeats(bossId),
     hostId,
     youId,
-    members: toList(members, toMember),
+    members: toList(members, (member) => toMember(member, bossId)),
   };
   state.dailyBossRefusal = null;
+});
+
+/** As many lines of a room's chat as the game keeps. */
+const ROOM_CHAT_MAX_LINES = 30;
+
+/** One line of the room's chat; they go with the room. */
+export const dailyBossChat = defineHandler('daily-boss-chat', (message, state) => {
+  const { from, text } = message;
+  if (!isString(from) || !isString(text)) return;
+
+  state.dailyBossChat = [...state.dailyBossChat, { from, text }].slice(-ROOM_CHAT_MAX_LINES);
 });
 
 export const dailyBossRefused = defineHandler('daily-boss-refused', (message, state) => {

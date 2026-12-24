@@ -5,7 +5,7 @@
   import { onDestroy } from 'svelte';
   import BossDetail from './BossDetail.svelte';
   import BossList from './BossList.svelte';
-  import BossRoomPlaceholder from './BossRoomPlaceholder.svelte';
+  import BossRoom from './BossRoom.svelte';
 
   interface Props {
     character: Character;
@@ -38,7 +38,7 @@
 </script>
 
 {#if entry?.room}
-  <BossRoomPlaceholder {slotId} room={entry.room} refusal={entry.refusal} />
+  <BossRoom {slotId} room={entry.room} refusal={entry.refusal} />
 {:else if daily && entry && openBoss}
   <BossDetail
     characterId={character.id}

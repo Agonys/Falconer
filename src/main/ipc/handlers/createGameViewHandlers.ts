@@ -7,6 +7,7 @@ import { isGameViewPlacements } from '@main/views/isGameViewPlacements';
 import { DISPATCH_DESTINATIONS } from '@shared/dispatchLoot/buildDispatchRows';
 import type { LootCodeEntry } from '@shared/lootCode/LootCodeEntry';
 import { MAX_LOOT_CODE_ENTRIES } from '@shared/lootCode/lootCodeFormat';
+import type { BossRoomAction } from '@shared/views/DailyBosses';
 import type { DispatchDestination, SellRules } from '@shared/views/DispatchLoot';
 import { isAccountChestRequest } from './isAccountChestRequest';
 import { isGuildActionRequest } from './isGuildActionRequest';
@@ -41,6 +42,7 @@ interface GameViewHandlers {
   'game-views:boss-room-create': InvokeHandler<'game-views:boss-room-create'>;
   'game-views:boss-room-join': InvokeHandler<'game-views:boss-room-join'>;
   'game-views:boss-room-leave': InvokeHandler<'game-views:boss-room-leave'>;
+  'game-views:boss-room-action': InvokeHandler<'game-views:boss-room-action'>;
   'game-views:bestiary-unlock': InvokeHandler<'game-views:bestiary-unlock'>;
   'game-views:boss-default': InvokeHandler<'game-views:boss-default'>;
   'game-views:social-view': InvokeHandler<'game-views:social-view'>;
@@ -108,6 +110,39 @@ function isBossRoomJoinRequest(
     typeof bossId === 'string' &&
     typeof roomId === 'string' &&
     (password === undefined || typeof password === 'string')
+  );
+}
+
+function isBossRoomAction(action: unknown): action is BossRoomAction {
+  const { type, isPublic, password, stars, name, text, isReady, characterId } = Object(
+    action,
+  ) as Record<string, unknown>;
+
+  switch (type) {
+    case 'privacy':
+      return (
+        typeof isPublic === 'boolean' && (password === undefined || typeof password === 'string')
+      );
+    case 'stars':
+      return Number.isInteger(stars);
+    case 'invite':
+      return typeof name === 'string';
+    case 'say':
+      return typeof text === 'string';
+    case 'ready':
+      return typeof isReady === 'boolean';
+    case 'kick':
+      return Number.isInteger(characterId);
+    default:
+      return type === 'start';
+  }
+}
+
+function isBossRoomActionRequest(
+  request: unknown,
+): request is { slotId: string; action: BossRoomAction } {
+  return (
+    isSlotRequest(request) && isBossRoomAction((Object(request) as { action?: unknown }).action)
   );
 }
 
@@ -403,6 +438,14 @@ export function createGameViewHandlers(
       isValidRequest: isSlotRequest,
       handle: ({ slotId }) => {
         ownConnections.leaveBossRoom(slotId);
+
+        return undefined;
+      },
+    },
+    'game-views:boss-room-action': {
+      isValidRequest: isBossRoomActionRequest,
+      handle: ({ slotId, action }) => {
+        ownConnections.askBossRoom(slotId, action);
 
         return undefined;
       },

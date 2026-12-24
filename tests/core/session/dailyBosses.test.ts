@@ -109,7 +109,7 @@ describe('the daily bosses', () => {
     });
     receive({ type: 'daily-boss-rooms', bossId: 'drume', rooms: 'none' });
 
-    const listing = { hostName: 'Host', vocations: ['knight'] };
+    const listing = { hostName: 'Host', vocations: ['knight'], seats: 4 };
     expect(session.snapshot.dailyBossRooms).toEqual({
       jaul: [
         { ...listing, roomId: 'a', hasPassword: false },
@@ -133,5 +133,52 @@ describe('the daily bosses', () => {
 
     expect(session.snapshot.dailyBossRoom).toBeNull();
     expect(session.snapshot.dailyBossRefusal).toEqual({ reason: 'kicked', name: null });
+  });
+
+  it('keeps what the room’s screen shows of it and of its members', () => {
+    const { session, receive } = startSession();
+    const member = {
+      characterId: 1,
+      name: 'Host',
+      level: 200,
+      vocation: 'knight',
+      ready: true,
+      bossStars: { jaul: 2, drume: 3 },
+    };
+    const late = { ...member, characterId: 2, ready: false, lock: 'key', cursed: ['jaul'] };
+    const room = {
+      roomId: 'a',
+      bossId: 'jaul',
+      isPublic: false,
+      locked: true,
+      hostId: 1,
+      members: [member, late],
+    };
+
+    receive({ type: 'daily-boss-room', room, youId: 2, departing: true });
+
+    expect(session.snapshot.dailyBossRoom).toMatchObject({
+      hasPassword: true,
+      isDeparting: true,
+      seats: 4,
+      members: [
+        { stars: 2, lock: null, isCursed: false },
+        { stars: 2, lock: 'key', isCursed: true, isReady: false },
+      ],
+    });
+  });
+
+  it('keeps the room’s last 30 lines of chat, until the character is in no room', () => {
+    const { session, receive } = startSession();
+    for (let line = 0; line < 31; line += 1)
+      receive({ type: 'daily-boss-chat', from: '', text: `${line}` });
+    receive({ type: 'daily-boss-chat', from: 'Host' });
+
+    expect(session.snapshot.dailyBossChat).toHaveLength(30);
+    expect(session.snapshot.dailyBossChat[0]).toEqual({ from: '', text: '1' });
+
+    receive({ type: 'daily-boss-room', room: null, youId: 1 });
+
+    expect(session.snapshot.dailyBossChat).toEqual([]);
   });
 });

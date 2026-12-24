@@ -400,7 +400,7 @@ The state is Available, "Available again in 13h07" (fought: `locked: "cooldown"`
 other `locked`). Rooms are counted as the game does: those running several bosses in a row are
 left out. **Bosstiary** opens the [Bestiary](#the-bestiary-screen)'s Bosstiary (one
 `bosstiary-request`). A click on a boss, or the boosted one's "See boss", opens its details
-([below](#a-boss-and-its-rooms)). Not here yet: the room's screen (FAL-100), invitations and
+([below](#a-boss-and-its-rooms)). Not here yet: invitations and
 "Everyone is ready" (FAL-101), Invasions, Rewards, itineraries.
 
 - **One `daily-boss-open { bossId: "all" }` for one click:** the Bosses sub-tab, the rail's
@@ -431,10 +431,35 @@ the list's `daily-boss-open` already brings every boss's rooms (the game asks ag
 - **Refusals** (`daily-boss-refused`, the game's words in `describeRoomRefusal`) show under the
   rooms until the next Open or Join. Removal by the host is `daily-boss-room { room: null }`, then
   `kicked`.
-- **In a room** (`daily-boss-room`), Bosses shows only `BossRoomPlaceholder` (boss, whose room,
-  member count, "Leave the room"), until FAL-100 draws the room. Leaving comes back to that boss.
-  The whole room is in `SessionState.dailyBossRoom`. A run that starts sends `departing: true` and
-  then no room.
+- **In a room** (`daily-boss-room`), Bosses shows the room ([below](#the-boss-room)); leaving
+  comes back to that boss.
+
+#### The boss room
+
+`BossRoom`, from `daily-boss-room` and `daily-boss-chat`. The header has the boss, whose room
+and the seats, and beside them (under them in a narrow pane) the ready state: the count, a chip
+per member (a check and a solid border when ready, an hourglass and a dashed one when not) and
+the empty seats, with Start (filled only when it can be clicked) or Ready and its hint. Under it,
+one column has the run and fight bars (disabled: not ours to change yet), Bosstiary stars,
+members (vocation, level, lit stars, Ready / Preparing), empty seats and "Invite by name"; the
+other public or private with the password, and the room's chat (`components/ChatBox`, the guild
+chat's list and field; the last 30 lines, gone with the room). A refusal stays at the bottom. A
+main click is one message, built in `core/bosses/createBossRoomMessage`, which sends nothing the
+game's window wouldn't offer:
+
+- **Host only:** privacy (`daily-boss-privacy { isPublic }`; in a private room "Save" adds
+  `password`, at most 16 characters, empty to remove it), `daily-boss-invite { name }`,
+  `daily-boss-kick { characterId }` (no question first, as in the game) and
+  `daily-boss-start`. Start reads "Waiting (r/n)" until everyone is ready, and then asks "Start
+  the fight?" before it sends ("Start anyway" when a member's `lock` or entry curse says the Start
+  would be refused or weakened). Alone, the host can start.
+- **Member:** `daily-boss-ready { ready }`.
+- **Everyone:** `daily-boss-stars { stars }` (up to the ones unlocked, `daily-boss-status`'s
+  `stars`; without that status the dropdown is off), `daily-boss-say { text }` and
+  `daily-boss-leave`.
+- A run that starts sends `departing: true` (controls off, "The room is leaving") and then no room.
+- **Seats** aren't in any message: `core/bosses/dailyBossSeats` lists the game's exceptions to 4.
+- Invitations and "Everyone is ready" notifications aren't here yet (FAL-101).
 
 ## The Hunt screen
 

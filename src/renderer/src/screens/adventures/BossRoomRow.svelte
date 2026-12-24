@@ -12,8 +12,6 @@
 
   let { slotId, bossId, room, isBlocked }: Props = $props();
 
-  const SEATS = 4;
-
   let isAskingPassword = $state(false);
   let password = $state('');
 
@@ -43,7 +41,7 @@
     </p>
     <p class="text-xs text-ink-muted">{vocations}</p>
   </div>
-  <span class="flex-none text-xs tabular-nums">{room.vocations.length}/{SEATS}</span>
+  <span class="flex-none text-xs tabular-nums">{room.vocations.length}/{room.seats}</span>
   {#if isAskingPassword}
     <input
       type="password"

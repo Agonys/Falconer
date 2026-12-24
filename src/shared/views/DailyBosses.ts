@@ -29,6 +29,10 @@ export interface DailyBoss extends Look {
   /** The bosses to defeat first. */
   bossesMissing: string[];
   loot: { itemId: number; name: string; rarity: LootRarity }[];
+  /** 1 to 4: what a Bosstiary star pays depends on it. */
+  classification: number;
+  /** The Bosstiary stars the character unlocked for it. */
+  stars: number;
 }
 
 /** An open room of a boss, as its list shows it. */
@@ -37,6 +41,7 @@ export interface DailyBossRoomListing {
   hostName: string;
   /** The members', in their order. */
   vocations: string[];
+  seats: number;
   hasPassword: boolean;
 }
 
@@ -44,11 +49,55 @@ export interface DailyBossRoomListing {
 export interface DailyBosses {
   /** Today's boosted boss; null without one. */
   boosted: { bossId: string; endsAt: number } | null;
+  bossPoints: number;
   /** In the game's order. */
   bosses: DailyBoss[];
   /** Open rooms by boss id; a boss left out has none. */
   rooms: Record<string, DailyBossRoomListing[]>;
 }
+
+export interface DailyBossRoomMember {
+  characterId: number;
+  name: string;
+  level: number;
+  vocation: string;
+  isReady: boolean;
+  /** The Bosstiary stars they lit on this run. */
+  stars: number;
+  /** Why the Start would be refused for them; null when it wouldn't. */
+  lock: string | null;
+  /** Fights the boss at part of their health, for a missing item. */
+  isCursed: boolean;
+}
+
+/** The room the character is in. */
+export interface DailyBossRoomView {
+  bossId: string;
+  bossName: string;
+  /** null until the game said what the boss looks like. */
+  look: (Look & { outfitAddons: number }) | null;
+  youId: number;
+  hostId: number;
+  isPublic: boolean;
+  hasPassword: boolean;
+  isDeparting: boolean;
+  seats: number;
+  members: DailyBossRoomMember[];
+  /** Oldest first; `from` is empty for the room's own lines. */
+  chat: { from: string; text: string }[];
+  /** The character's stars of this boss; null until the game said them. */
+  bosstiary: { unlocked: number; classification: number; points: number } | null;
+}
+
+/** What the player asked of the room they are in. */
+export type BossRoomAction =
+  | { type: 'privacy'; isPublic: boolean; password?: string }
+  | { type: 'stars'; stars: number }
+  | { type: 'invite'; name: string }
+  | { type: 'say'; text: string }
+  | { type: 'ready'; isReady: boolean }
+  | { type: 'start' }
+  | { type: 'kick'; characterId: number };
 
 /** What a boss's room needs of the character, and the room it is in. Told without being asked. */
 export interface DailyBossEntry {
@@ -57,13 +106,7 @@ export interface DailyBossEntry {
   /** null until the game said. */
   staminaMs: number | null;
   /** null in no room. */
-  room: {
-    bossId: string;
-    bossName: string;
-    hostName: string;
-    isHost: boolean;
-    memberCount: number;
-  } | null;
+  room: DailyBossRoomView | null;
   /** Why the server refused the last thing asked of a room. */
   refusal: { reason: string; name: string | null } | null;
 }

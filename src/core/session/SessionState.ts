@@ -1,5 +1,6 @@
 import type { DailyBosses } from '@core/bosses/DailyBosses';
 import type {
+  DailyBossChatLine,
   DailyBossRefusal,
   DailyBossRoom,
   DailyBossRoomListing,
@@ -429,6 +430,8 @@ export interface SessionState {
   dailyBossRooms: Record<string, DailyBossRoomListing[]> | null;
   /** The room the character is in (`daily-boss-room`); null in none. */
   dailyBossRoom: DailyBossRoom | null;
+  /** Its chat (`daily-boss-chat`), oldest first. */
+  dailyBossChat: DailyBossChatLine[];
   /** The last refusal of a room (`daily-boss-refused`), until the next one is asked for. */
   dailyBossRefusal: DailyBossRefusal | null;
   /** How each monster species seen looks, by its bestiary species (`cobraScout`). */
@@ -707,6 +710,7 @@ export function createSessionState(): SessionState {
     dailyBosses: null,
     dailyBossRooms: null,
     dailyBossRoom: null,
+    dailyBossChat: [],
     dailyBossRefusal: null,
     monsterLooks: {},
     guild: null,
