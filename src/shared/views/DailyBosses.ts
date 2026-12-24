@@ -99,6 +99,14 @@ export type BossRoomAction =
   | { type: 'start' }
   | { type: 'kick'; characterId: number };
 
+/** What the player can click on a notice about a boss room. */
+export type BossNoticeAnswer =
+  | 'join-invite'
+  | 'decline-invite'
+  | 'start-fight'
+  | 'cancel-start'
+  | 'dismiss-change';
+
 /** What a boss's room needs of the character, and the room it is in. Told without being asked. */
 export interface DailyBossEntry {
   /** In town or on the training ground: a room can be opened or joined only from there. */
@@ -107,6 +115,12 @@ export interface DailyBossEntry {
   staminaMs: number | null;
   /** null in no room. */
   room: DailyBossRoomView | null;
+  /** An invitation waiting for an answer; `expiresAt`: in ms since 1970. */
+  invite: { bossName: string; fromName: string; expiresAt: number } | null;
+  /** The host's "Everyone is ready"; `change`: what took it back. */
+  startCall: {
+    change: { kind: 'left' | 'unready' | 'changed'; name: string | null } | null;
+  } | null;
   /** Why the server refused the last thing asked of a room. */
   refusal: { reason: string; name: string | null } | null;
 }

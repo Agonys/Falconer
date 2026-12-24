@@ -9,7 +9,7 @@ import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import type { AccountChestAction } from '@shared/views/AccountChestAction';
 import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
-import type { BossRoomAction } from '@shared/views/DailyBosses';
+import type { BossNoticeAnswer, BossRoomAction } from '@shared/views/DailyBosses';
 import type { DailyRewardChoice } from '@shared/views/DailyReward';
 import type { DispatchDestination, SellRules } from '@shared/views/DispatchLoot';
 import type { DropHistory } from '@shared/views/DropHistory';
@@ -152,6 +152,11 @@ export interface InvokeChannels {
   'game-views:prey-reroll': { request: { slotId: string; slot: number }; response: undefined };
   /** One `bosstiary-request`: only on the player's click. It comes in the character sheet. */
   'game-views:bosstiary-open': { request: { slotId: string }; response: undefined };
+  /** At most one message: only on the player's click on a boss room notice. */
+  'game-views:boss-notice-answer': {
+    request: { slotId: string; answer: BossNoticeAnswer };
+    response: undefined;
+  };
   /** One `daily-boss-open`: only on the player's click that opens Adventures' Bosses. */
   'game-views:daily-bosses-open': { request: { slotId: string }; response: undefined };
   /** One `daily-boss-create`: only on the player's click on "Open a room". */

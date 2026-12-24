@@ -5,7 +5,14 @@ import { describe, expect, it } from 'vitest';
 import { createDailyBoss } from './createDailyBoss';
 
 const NOW = 1_000_000;
-const ENTRY: DailyBossEntry = { isInTown: true, staminaMs: null, room: null, refusal: null };
+const ENTRY: DailyBossEntry = {
+  isInTown: true,
+  staminaMs: null,
+  room: null,
+  invite: null,
+  startCall: null,
+  refusal: null,
+};
 
 function block(boss: Partial<DailyBoss>, entry: Partial<DailyBossEntry> = {}): string | null {
   return describeRoomBlock(createDailyBoss(boss), { ...ENTRY, ...entry }, NOW);

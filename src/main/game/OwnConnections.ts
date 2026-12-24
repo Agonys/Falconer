@@ -1,3 +1,4 @@
+import { answerBossNotice, type BossNoticeAnswer } from '@core/bosses/answerBossNotice';
 import { type BossRoomAction, createBossRoomMessage } from '@core/bosses/createBossRoomMessage';
 import { createBossDefaultMessage } from '@core/bosstiary/createBossDefaultMessage';
 import { BossLeaving } from '@core/connection/BossLeaving';
@@ -392,10 +393,26 @@ export class OwnConnections {
     if (message) this.sendRoomClick(slotId, message);
   }
 
-  private sendRoomClick(slotId: string, message: GameMessage): void {
+  /** The player's click on a notice about a boss room: at most one message. */
+  answerBossNotice(slotId: string, answer: BossNoticeAnswer): void {
+    const connection = this.connections.get(slotId);
+    const state = connection?.session?.snapshot;
+    const answered = state && answerBossNotice(state, answer);
+    if (!connection || !answered) return;
+    if (answered.message && !this.sendRoomClick(slotId, answered.message)) return;
+
+    Object.assign(state, answered.notices);
+    this.followSheet(connection, state);
+  }
+
+  private sendRoomClick(slotId: string, message: GameMessage): boolean {
     const state = this.connections.get(slotId)?.session?.snapshot;
+    if (!state || !this.sendClick(slotId, message)) return false;
+
     // As the game does: the last refusal goes as the next room is asked for.
-    if (state && this.sendClick(slotId, message)) state.dailyBossRefusal = null;
+    state.dailyBossRefusal = null;
+
+    return true;
   }
 
   /** The player's choice in a boss's "Default": one `bosstiary-pattern`; the server answers it. */

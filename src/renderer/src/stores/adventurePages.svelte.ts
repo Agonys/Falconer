@@ -1,5 +1,5 @@
 import { Logger } from '@renderer/utils/Logger';
-import type { BossRoomAction } from '@shared/views/DailyBosses';
+import type { BossNoticeAnswer, BossRoomAction } from '@shared/views/DailyBosses';
 
 export type AdventureTab = 'hunts' | 'bosses';
 
@@ -86,6 +86,13 @@ class AdventurePages {
     this.invokeRoomAction(slotId, action).catch((error: unknown) =>
       Logger.error('room not told', error),
     );
+  }
+
+  /** The player's click on a boss room notice: at most one message. */
+  answerNotice(slotId: string, answer: BossNoticeAnswer): void {
+    window.falconer
+      .invoke('game-views:boss-notice-answer', { slotId, answer })
+      .catch((error: unknown) => Logger.error('boss notice not answered', error));
   }
 
   private invokeRoomAction(slotId: string, action: BossRoomAction): Promise<unknown> {

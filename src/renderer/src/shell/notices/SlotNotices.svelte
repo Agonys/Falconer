@@ -2,6 +2,7 @@
   import { huntEntries } from '@renderer/stores/huntEntries.svelte';
   import { huntLists } from '@renderer/stores/huntLists.svelte';
   import type { HuntChoice, HuntEntryAnswer } from '@shared/views/HuntEntry';
+  import BossNotices from './BossNotices.svelte';
   import LeavingNotice from './LeavingNotice.svelte';
   import NoticeCard from './NoticeCard.svelte';
   import PartyQuestionNotice from './PartyQuestionNotice.svelte';
@@ -38,6 +39,8 @@
     if (!huntLists.get(slotId)) huntLists.load(slotId);
   });
 </script>
+
+<BossNotices {slotId} {characterName} />
 
 {#if view?.partyInvite}
   {@const { fromName, members } = view.partyInvite}

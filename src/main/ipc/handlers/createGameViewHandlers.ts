@@ -7,7 +7,7 @@ import { isGameViewPlacements } from '@main/views/isGameViewPlacements';
 import { DISPATCH_DESTINATIONS } from '@shared/dispatchLoot/buildDispatchRows';
 import type { LootCodeEntry } from '@shared/lootCode/LootCodeEntry';
 import { MAX_LOOT_CODE_ENTRIES } from '@shared/lootCode/lootCodeFormat';
-import type { BossRoomAction } from '@shared/views/DailyBosses';
+import type { BossNoticeAnswer, BossRoomAction } from '@shared/views/DailyBosses';
 import type { DispatchDestination, SellRules } from '@shared/views/DispatchLoot';
 import { isAccountChestRequest } from './isAccountChestRequest';
 import { isGuildActionRequest } from './isGuildActionRequest';
@@ -38,6 +38,7 @@ interface GameViewHandlers {
   'game-views:prey-pick': InvokeHandler<'game-views:prey-pick'>;
   'game-views:prey-reroll': InvokeHandler<'game-views:prey-reroll'>;
   'game-views:bosstiary-open': InvokeHandler<'game-views:bosstiary-open'>;
+  'game-views:boss-notice-answer': InvokeHandler<'game-views:boss-notice-answer'>;
   'game-views:daily-bosses-open': InvokeHandler<'game-views:daily-bosses-open'>;
   'game-views:boss-room-create': InvokeHandler<'game-views:boss-room-create'>;
   'game-views:boss-room-join': InvokeHandler<'game-views:boss-room-join'>;
@@ -143,6 +144,26 @@ function isBossRoomActionRequest(
 ): request is { slotId: string; action: BossRoomAction } {
   return (
     isSlotRequest(request) && isBossRoomAction((Object(request) as { action?: unknown }).action)
+  );
+}
+
+const BOSS_NOTICE_ANSWERS: Record<BossNoticeAnswer, true> = {
+  'join-invite': true,
+  'decline-invite': true,
+  'start-fight': true,
+  'cancel-start': true,
+  'dismiss-change': true,
+};
+
+function isBossNoticeRequest(
+  request: unknown,
+): request is { slotId: string; answer: BossNoticeAnswer } {
+  const { answer } = Object(request) as { answer?: unknown };
+
+  return (
+    isSlotRequest(request) &&
+    typeof answer === 'string' &&
+    Object.hasOwn(BOSS_NOTICE_ANSWERS, answer)
   );
 }
 
@@ -414,6 +435,14 @@ export function createGameViewHandlers(
       isValidRequest: isSlotRequest,
       handle: ({ slotId }) => {
         ownConnections.openDailyBosses(slotId);
+
+        return undefined;
+      },
+    },
+    'game-views:boss-notice-answer': {
+      isValidRequest: isBossNoticeRequest,
+      handle: ({ slotId, answer }) => {
+        ownConnections.answerBossNotice(slotId, answer);
 
         return undefined;
       },

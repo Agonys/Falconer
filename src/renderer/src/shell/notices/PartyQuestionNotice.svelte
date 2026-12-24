@@ -7,11 +7,20 @@
     characterName: string;
     /** When the server stops waiting, in ms since 1970. */
     expiresAt: number;
+    acceptLabel?: string;
     onAccept: () => void;
     onDecline: () => void;
   }
 
-  let { title, question, characterName, expiresAt, onAccept, onDecline }: Props = $props();
+  let {
+    title,
+    question,
+    characterName,
+    expiresAt,
+    acceptLabel = 'Accept',
+    onAccept,
+    onDecline,
+  }: Props = $props();
 
   const TICK_MS = 250;
 
@@ -30,7 +39,7 @@
     {title}
     {characterName}
     actions={[
-      { label: 'Accept', isMain: true, onClick: onAccept },
+      { label: acceptLabel, isMain: true, onClick: onAccept },
       { label: 'Decline', onClick: onDecline },
     ]}
   >

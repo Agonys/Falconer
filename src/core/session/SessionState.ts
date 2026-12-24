@@ -1,4 +1,5 @@
 import type { DailyBosses } from '@core/bosses/DailyBosses';
+import type { DailyBossInvite, DailyBossStartCall } from '@core/bosses/DailyBossNotices';
 import type {
   DailyBossChatLine,
   DailyBossRefusal,
@@ -432,6 +433,10 @@ export interface SessionState {
   dailyBossRoom: DailyBossRoom | null;
   /** Its chat (`daily-boss-chat`), oldest first. */
   dailyBossChat: DailyBossChatLine[];
+  /** An invitation to a boss room waiting for an answer. */
+  dailyBossInvite: DailyBossInvite | null;
+  /** The host's "Everyone is ready"; null once answered, or with nothing to ask. */
+  dailyBossStartCall: DailyBossStartCall | null;
   /** The last refusal of a room (`daily-boss-refused`), until the next one is asked for. */
   dailyBossRefusal: DailyBossRefusal | null;
   /** How each monster species seen looks, by its bestiary species (`cobraScout`). */
@@ -711,6 +716,8 @@ export function createSessionState(): SessionState {
     dailyBossRooms: null,
     dailyBossRoom: null,
     dailyBossChat: [],
+    dailyBossInvite: null,
+    dailyBossStartCall: null,
     dailyBossRefusal: null,
     monsterLooks: {},
     guild: null,

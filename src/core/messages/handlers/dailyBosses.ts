@@ -1,7 +1,9 @@
 import type { DailyBoss } from '@core/bosses/DailyBosses';
 import type { DailyBossRoomListing, DailyBossRoomMember } from '@core/bosses/DailyBossRoom';
 import { dailyBossName } from '@core/bosses/dailyBossName';
+import { dailyBossRoomSeats } from '@core/bosses/dailyBossRoomSeats';
 import { dailyBossSeats } from '@core/bosses/dailyBossSeats';
+import { followStartCall } from '@core/bosses/followStartCall';
 import { defineHandler } from '@core/messages/defineHandler';
 import { toLootRarity } from '@core/messages/toLootRarity';
 import { toOutfitColors } from '@core/messages/toOutfitColors';
@@ -167,6 +169,7 @@ export const dailyBossRoom = defineHandler('daily-boss-room', (message, state) =
   const { room, youId, departing } = message;
   if (room === null) {
     state.dailyBossRoom = null;
+    state.dailyBossStartCall = null;
     state.dailyBossChat = [];
     return;
   }
@@ -175,18 +178,31 @@ export const dailyBossRoom = defineHandler('daily-boss-room', (message, state) =
   const { roomId, bossId, isPublic, locked, hostId, members } = room;
   if (!isString(roomId) || !isString(bossId) || !isFiniteNumber(hostId)) return;
 
-  state.dailyBossRoom = {
+  const previous = state.dailyBossRoom;
+  const next = {
     roomId,
     bossId,
     isPublic: isPublic === true,
     hasPassword: locked === true,
     isDeparting: departing === true,
-    seats: dailyBossSeats(bossId),
+    seats: dailyBossRoomSeats(bossId, room),
     hostId,
     youId,
     members: toList(members, (member) => toMember(member, bossId)),
   };
+  state.dailyBossRoom = next;
+  state.dailyBossStartCall = followStartCall(state.dailyBossStartCall, previous, next);
+  // In the room that asked: the invitation is answered, here or anywhere else.
+  if (state.dailyBossInvite?.roomId === roomId) state.dailyBossInvite = null;
   state.dailyBossRefusal = null;
+});
+
+export const dailyBossInvited = defineHandler('daily-boss-invited', (message, state) => {
+  const { roomId, bossId, fromName, expiresInMs } = message;
+  if (!isString(roomId) || !isString(bossId) || !isString(fromName)) return;
+  if (!isFiniteNumber(expiresInMs)) return;
+
+  state.dailyBossInvite = { roomId, bossId, fromName, expiresAt: Date.now() + expiresInMs };
 });
 
 /** As many lines of a room's chat as the game keeps. */

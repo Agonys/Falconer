@@ -186,11 +186,23 @@ function toSheetBossRoom({
   };
 }
 
+function toSheetBossInvite({
+  dailyBossInvite: invite,
+}: SessionState): CharacterSheet['bossEntry']['invite'] {
+  if (!invite) return null;
+
+  const { bossId, fromName, expiresAt } = invite;
+
+  return { bossName: dailyBossName(bossId), fromName, expiresAt };
+}
+
 function toSheetBossEntry(state: SessionState): CharacterSheet['bossEntry'] {
   return {
     isInTown: isInTown(state.scenarioId),
     staminaMs: state.progress?.staminaMs ?? null,
     room: toSheetBossRoom(state),
+    invite: toSheetBossInvite(state),
+    startCall: state.dailyBossStartCall && { change: state.dailyBossStartCall.change },
     refusal: state.dailyBossRefusal,
   };
 }

@@ -23,6 +23,7 @@ const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
   'game-views:prey-reroll': true,
   'game-views:bosstiary-open': true,
   'game-views:daily-bosses-open': true,
+  'game-views:boss-notice-answer': true,
   'game-views:boss-room-create': true,
   'game-views:boss-room-join': true,
   'game-views:boss-room-leave': true,

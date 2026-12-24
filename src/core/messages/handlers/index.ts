@@ -8,6 +8,7 @@ import { creatureOutfit } from './creatureOutfit';
 import { cyclopediaCatalog } from './cyclopediaCatalog';
 import {
   dailyBossChat,
+  dailyBossInvited,
   dailyBossRefused,
   dailyBossRoom,
   dailyBossRooms,
@@ -83,6 +84,7 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   dailyBossRooms,
   dailyBossRoom,
   dailyBossChat,
+  dailyBossInvited,
   dailyBossRefused,
   playerStats,
   playerVitals,

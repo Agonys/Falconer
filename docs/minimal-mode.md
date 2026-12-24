@@ -400,8 +400,8 @@ The state is Available, "Available again in 13h07" (fought: `locked: "cooldown"`
 other `locked`). Rooms are counted as the game does: those running several bosses in a row are
 left out. **Bosstiary** opens the [Bestiary](#the-bestiary-screen)'s Bosstiary (one
 `bosstiary-request`). A click on a boss, or the boosted one's "See boss", opens its details
-([below](#a-boss-and-its-rooms)). Not here yet: invitations and
-"Everyone is ready" (FAL-101), Invasions, Rewards, itineraries.
+([below](#a-boss-and-its-rooms)). Not here yet: Invasions,
+Rewards, itineraries.
 
 - **One `daily-boss-open { bossId: "all" }` for one click:** the Bosses sub-tab, the rail's
   Adventures when that brings up Bosses, or "Load the bosses" (shown when nothing was asked on this
@@ -458,8 +458,28 @@ game's window wouldn't offer:
   `stars`; without that status the dropdown is off), `daily-boss-say { text }` and
   `daily-boss-leave`.
 - A run that starts sends `departing: true` (controls off, "The room is leaving") and then no room.
-- **Seats** aren't in any message: `core/bosses/dailyBossSeats` lists the game's exceptions to 4.
-- Invitations and "Everyone is ready" notifications aren't here yet (FAL-101).
+- **Seats:** a daily boss's messages name none: `core/bosses/dailyBossSeats` lists the game's
+  exceptions to 4, and `dailyBossRoomSeats` takes a room's `seats` when it says one, else the
+  fewest among the bosses it runs in a row.
+- **A member who accepts proposals automatically** ("Accept all" on a party invitation) is put in
+  the leader's room, ready, by the server: nothing is sent, and `daily-boss-room` shows it.
+
+#### Invitation and "Everyone is ready"
+
+Two notices (`shell/notices/BossNotices`, with the hunt and party ones, so on every screen, and
+for off-screen minimal characters too). Each click is one `game-views:boss-notice-answer`, at most
+one message (`core/bosses/answerBossNotice`); nothing is sent by itself.
+
+- **Boss room invitation** (`daily-boss-invited`): Join sends `daily-boss-join`, Decline only
+  drops it (as the game does). It goes once the character is in that room, and after its
+  `expiresInMs` (60 s; unlike the game, which keeps it, though the server then refuses the Join).
+  A refused Join shows only in Adventures' Bosses.
+- **Everyone is ready** (`core/bosses/followStartCall`, the game's rule): the host's, once **every
+  seat** is taken and ready in a room seen incomplete before. Start the fight sends
+  `daily-boss-start`, Cancel nothing; answered, it comes back only after the room was incomplete
+  again. It lists the same warnings as the room's Start. If the room stops being complete first,
+  it says who left or is no longer ready. The room's own Start stays as it was.
+- The game also plays an alert sound for "Everyone is ready"; we don't.
 
 ## The Hunt screen
 
