@@ -26,6 +26,10 @@ export interface PartyInvite {
   members: { name: string; level: number }[];
 }
 
+export interface TransferOffer {
+  fromName: string;
+}
+
 export interface TeamHunt extends HuntChoice {
   leaderName: string;
   members: TeamHuntMember[];
@@ -54,6 +58,8 @@ export type HuntEntryAnswer =
   | 'accept-party'
   | 'accept-party-and-proposals'
   | 'decline-party'
+  | 'accept-transfer'
+  | 'decline-transfer'
   | 'accept-hunt'
   | 'decline-hunt'
   | 'cancel-hunt'
@@ -75,6 +81,7 @@ export interface HuntPlace {
 /** The parts of the entry that show as a notice. */
 export type HuntNotice =
   | 'partyInvite'
+  | 'transferOffer'
   | 'team'
   | 'walkingTo'
   | 'leavingAt'
@@ -86,6 +93,7 @@ export type HuntNotice =
 export interface HuntEntryView {
   place: HuntPlace;
   partyInvite: PartyInvite | null;
+  transferOffer: TransferOffer | null;
   team: TeamHunt | null;
   /** The character walks to the mystic flame for this hunt. */
   walkingTo: HuntChoice | null;

@@ -75,6 +75,8 @@ const SITE_CHECK_MS = 100;
 /** A ticket refused while the character's last session is still being saved is asked again. */
 const TICKET_BUSY_RETRY_MS = 250;
 const TICKET_BUSY_TRIES = 40;
+/** As the game's page waits before its first ticket after the server closed the socket. */
+const TRANSFER_RECONNECT_DELAY_MS = 2_500;
 /** Steps take 100–350 ms: the Map screen gets the creatures at most this often. */
 const CREATURES_INTERVAL_MS = 40;
 /** The game's appearances are read this long after the character is in: not while it loads. */
@@ -125,6 +127,8 @@ interface Connection {
    * then is what we asked for.
    */
   isHandedBack: boolean;
+  /** The server said `transfer-begin`: it closes the socket, and we connect again. */
+  isTransferring: boolean;
   socket: OwnSocket | null;
   /** The daily reward not claimed yet, while the socket is open. */
   dailyReward: DailyRewardChoice[] | null;
@@ -758,6 +762,7 @@ export class OwnConnections {
         since: Date.now(),
       },
       isHandedBack: false,
+      isTransferring: false,
       socket: null,
       map: null,
       hunts: null,
@@ -942,6 +947,9 @@ export class OwnConnections {
           connection.huntFavorites = null;
           this.events.onHuntFavorites(slotId, null);
           connection.loot.end();
+          const isOurDoing = isOurs || connection.isHandedBack;
+          if (connection.isTransferring && !isOurDoing && !isTakenOver)
+            this.reconnectAfterTransfer(connection);
         },
         onDecoded: (isSent, message) => {
           // Everything we send, as sent: a secret (the ticket) shows its length only.
@@ -979,6 +987,7 @@ export class OwnConnections {
       const bossLeaving = new BossLeaving();
       socket.onMessage((message) => {
         if (message.type === 'hunt-leave-pending') reporter.leavePending();
+        if (message.type === 'transfer-begin') connection.isTransferring = true;
         // Sent without a click, unless the slot's page is taking the character back.
         const leave = bossLeaving.receive(message);
         if (leave && !connection.isHandedBack && socket.send(leave))
@@ -999,6 +1008,23 @@ export class OwnConnections {
       this.setState(connection, 'failed');
       Logger.warn(`${name}: failed`, connection.status.detail);
     }
+  }
+
+  /**
+   * The server closes the socket of a character it moves to another world (`transfer-begin`): one
+   * connect, with a new ticket and `authenticate`, as the game's page does. None once the player
+   * clicked something else about the slot meanwhile.
+   */
+  private reconnectAfterTransfer(connection: Connection): void {
+    const { slotId, characterName } = connection.status;
+    const { attempt } = connection;
+    Logger.info(`own ${characterName}: moving to another world, reconnecting`);
+    setTimeout(() => {
+      const isCurrent = this.connections.get(slotId) === connection;
+      if (!isCurrent || connection.attempt !== attempt || !connection.status.isMinimal) return;
+
+      void this.connect(slotId, characterName);
+    }, TRANSFER_RECONNECT_DELAY_MS);
   }
 
   /**

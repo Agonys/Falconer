@@ -165,7 +165,9 @@ One click (Reconnect on the tile): a new ticket, then connect. Tickets are singl
 connection asks for a new one. It's asked for with the slot's page still closed; the page opens
 again only if the site refuses one, never for a network error ([minimal-mode.md](minimal-mode.md),
 "Reconnect without the page"). A socket that stops answering pings is closed after 15–20 s, so the
-tile offers Reconnect; nothing reconnects by itself.
+tile offers Reconnect; nothing reconnects by itself, except a character the server moves to
+another world after the player accepted ([minimal-mode.md](minimal-mode.md), "Moving to another
+world").
 
 ## Closing the app
 

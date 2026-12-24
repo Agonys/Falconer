@@ -92,13 +92,25 @@ export const partyInvited = defineHandler('party-invited', (message, state) => {
   state.huntEntry = { ...state.huntEntry, partyInvite: { fromId, fromName, members } };
 });
 
+/** As `party-invited`, from another world: the game's page calls it a join invitation. */
+export const transferOffered = defineHandler('transfer-offer', (message, state) => {
+  const { fromName } = message;
+  if (!isString(fromName)) return;
+
+  state.huntEntry = { ...state.huntEntry, transferOffer: { fromName } };
+});
+
 /** In the party that asked: the invitation is answered, here or anywhere else. */
 export const partyJoined = defineHandler('party-update', (message, state) => {
-  const { partyInvite } = state.huntEntry;
-  if (!partyInvite || !Array.isArray(message.members)) return;
+  const { partyInvite, transferOffer } = state.huntEntry;
+  const { members } = message;
+  if ((!partyInvite && !transferOffer) || !Array.isArray(members)) return;
 
-  const isJoined = message.members.some(
-    (member) => isRecord(member) && member.id === partyInvite.fromId,
-  );
-  if (isJoined) state.huntEntry = { ...state.huntEntry, partyInvite: null };
+  const isMember = (key: 'id' | 'name', value: unknown): boolean =>
+    members.some((member) => isRecord(member) && member[key] === value);
+  if (partyInvite && isMember('id', partyInvite.fromId))
+    state.huntEntry = { ...state.huntEntry, partyInvite: null };
+  // The offer names its sender only.
+  if (transferOffer && isMember('name', transferOffer.fromName))
+    state.huntEntry = { ...state.huntEntry, transferOffer: null };
 });

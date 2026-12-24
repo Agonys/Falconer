@@ -63,7 +63,8 @@ export interface OwnSocketOptions {
  * own, opened with a ticket. It sends only what the protocol needs to stay in the game, as the
  * game's page does: `authenticate` once open, then `ping` every 5 s. Nothing else is sent unless
  * the player asks for it (`send`). Pongs become latency; every other message goes to listeners.
- * A socket that stops answering is closed; it never connects again by itself.
+ * A socket that stops answering is closed; it never connects again by itself (`OwnConnections`
+ * opens a new one only after `transfer-begin`).
  */
 export class OwnSocket implements MessageSource {
   private readonly codec: FrameCodec;

@@ -2,6 +2,8 @@
 export interface HuntEntry {
   /** Someone asked the character to join their party; null once answered or joined. */
   partyInvite: PartyInvite | null;
+  /** Someone on another world asked the character to join them; null once answered or joined. */
+  transferOffer: TransferOffer | null;
   /** The party's hunt while its members accept and walk to the mystic flame. */
   team: TeamHunt | null;
   /** The character walks to the mystic flame for this hunt. */
@@ -43,6 +45,10 @@ export interface PartyInvite {
   members: { name: string; level: number }[];
 }
 
+export interface TransferOffer {
+  fromName: string;
+}
+
 export interface TeamHunt extends HuntChoice {
   leaderName: string;
   members: TeamHuntMember[];
@@ -68,6 +74,9 @@ export type HuntEntryAnswer =
   /** And from then on every proposal of the leader's, without being asked. */
   | 'accept-party-and-proposals'
   | 'decline-party'
+  /** Moves to the inviter's world, into their party. */
+  | 'accept-transfer'
+  | 'decline-transfer'
   | 'accept-hunt'
   | 'decline-hunt'
   | 'cancel-hunt'
@@ -80,6 +89,7 @@ export type HuntEntryAnswer =
 export function createHuntEntry(): HuntEntry {
   return {
     partyInvite: null,
+    transferOffer: null,
     team: null,
     walkingTo: null,
     leavingAt: null,

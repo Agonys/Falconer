@@ -119,4 +119,16 @@ describe('a party invitation', () => {
     expect(play(invited, party(9)).partyInvite?.fromName).toBe('Aldric');
     expect(play(invited, party(5)).partyInvite).toBeNull();
   });
+
+  it('from another world is over once in the party of who asked, by name', () => {
+    const offered: GameMessage = { type: 'transfer-offer', fromName: 'Aldric' };
+    const party = (name: string): GameMessage => ({
+      type: 'party-update',
+      leaderId: 9,
+      members: [{ id: 9, name }],
+    });
+
+    expect(play(offered, party('Brynja')).transferOffer).toEqual({ fromName: 'Aldric' });
+    expect(play(offered, party('Aldric')).transferOffer).toBeNull();
+  });
 });

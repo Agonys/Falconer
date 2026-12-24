@@ -67,6 +67,22 @@
   </NoticeCard>
 {/if}
 
+{#if view?.transferOffer}
+  {@const { fromName } = view.transferOffer}
+  <NoticeCard
+    title="Party invitation"
+    {characterName}
+    raisedAt={view.raisedAt.transferOffer}
+    actions={[
+      { label: 'Accept', isMain: true, onClick: () => answer('accept-transfer') },
+      { label: 'Decline', onClick: () => answer('decline-transfer') },
+    ]}
+  >
+    <p><strong>{fromName}</strong> is on another world and invites you to their party.</p>
+    <p class="text-xs text-ink-muted">Accepting moves this character to their world.</p>
+  </NoticeCard>
+{/if}
+
 {#if view?.costsOffer}
   {@const { kind, fromName, expiresAt } = view.costsOffer}
   <PartyQuestionNotice

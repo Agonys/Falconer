@@ -43,6 +43,7 @@ import {
   huntTeamInvited,
   partyInvited,
   partyJoined,
+  transferOffered,
 } from './huntEntry';
 import { huntFavorites } from './huntFavorites';
 import {
@@ -126,6 +127,7 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   huntRefused,
   partyInvited,
   partyJoined,
+  transferOffered,
   costsOffered,
   costsCancelled,
   kickVoteCalled,

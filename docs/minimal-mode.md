@@ -72,6 +72,19 @@ and `ticket from slot-N through its page`.
 
 Not checked in the game yet: that the site gives a ticket to a request its page didn't make.
 
+## Moving to another world
+
+An invitation from a character on another world comes as `transfer-offer { fromName }`, not
+`party-invited`. Its card (Accept, Decline) sends one `transfer-respond { fromName, accept }`.
+After a yes the server says `transfer-begin` (usually twice) and closes the socket;
+`OwnConnections` then connects once by itself, 2.5 s later as the game's page does: a new ticket,
+`authenticate`, nothing more. The server puts the character in the party. It does the same for any
+`transfer-begin`, which in one recording reached all four characters with no offer. Not when the
+close says another login took the character, or once the player switched back to regular.
+
+The game's "Join and accept all" is left out: it sends a `party-follow-leader` by itself after the
+move, which no click of ours would stand for.
+
 ## Twitch
 
 The stamina bonus works in minimal mode too: each character has its own Twitch player and sends
@@ -647,7 +660,8 @@ joining a leader who is in the hunt already (`hunt-leader-entered`).
 
 What waits for an answer or is under way is a card at the top right of the character's pane, over
 whatever screen is open (`shell/notices/`), until it is over: a **party invitation** (Accept,
-Accept all, Decline: `party-respond`), the **party's hunt** (who accepted, who is at the flame;
+Accept all, Decline: `party-respond`; from another world, Accept and Decline: `transfer-respond`,
+[Moving to another world](#moving-to-another-world)), the **party's hunt** (who accepted, who is at the flame;
 Accept and Decline for a member asked, `hunt-team-respond`; Cancel for the leader), a proposal to
 share or stop sharing hunt costs (`party-costs-offered`, `party-costs-respond`), a vote to remove
 a member (`party-kick-vote`, `party-kick-respond`), both with the seconds left, the walk, the

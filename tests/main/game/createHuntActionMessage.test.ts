@@ -22,6 +22,7 @@ function viewAt(place: Partial<HuntPlace>, fields: Partial<HuntEntryView> = {}):
   return {
     place: { huntId: null, isInCity: true, partyRole: 'none', ...place },
     partyInvite: null,
+    transferOffer: null,
     team: null,
     walkingTo: null,
     leavingAt: null,
@@ -30,6 +31,7 @@ function viewAt(place: Partial<HuntPlace>, fields: Partial<HuntEntryView> = {}):
     kickVote: null,
     raisedAt: {
       partyInvite: 0,
+      transferOffer: 0,
       team: 0,
       walkingTo: 0,
       leavingAt: 0,

@@ -30,6 +30,17 @@ describe('answerHuntEntry', () => {
   });
 
   it.each([
+    ['accept-transfer', true],
+    ['decline-transfer', false],
+  ] as const)('%s sends one transfer-respond, once', (answer, accept) => {
+    const transferOffer = { fromName: 'Aldric' };
+    const answered = answerHuntEntry(entryWith({ transferOffer }), answer);
+
+    expect(answered?.message).toEqual({ type: 'transfer-respond', fromName: 'Aldric', accept });
+    expect(answered && answerHuntEntry(answered.entry, answer)).toBeNull();
+  });
+
+  it.each([
     ['accept-hunt', true],
     ['decline-hunt', false],
   ] as const)('%s sends one hunt-team-respond, once', (answer, accept) => {

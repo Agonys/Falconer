@@ -21,6 +21,7 @@ function isSamePlace(one: HuntPlace, other: HuntPlace): boolean {
 /** The parts the session replaces whole when they change. */
 const ENTRY_KEYS = [
   'partyInvite',
+  'transferOffer',
   'team',
   'walkingTo',
   'leavingAt',

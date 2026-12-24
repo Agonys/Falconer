@@ -4,6 +4,8 @@ const ANSWERS: Record<HuntEntryAnswer, true> = {
   'accept-party': true,
   'accept-party-and-proposals': true,
   'decline-party': true,
+  'accept-transfer': true,
+  'decline-transfer': true,
   'accept-hunt': true,
   'decline-hunt': true,
   'accept-costs': true,

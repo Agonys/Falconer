@@ -225,6 +225,50 @@ describe('OwnConnections', () => {
     expect(connections.statuses).toHaveLength(1);
   });
 
+  describe('a move to another world', () => {
+    afterEach(() => vi.useRealTimers());
+
+    async function enterAndTransfer(): Promise<FakeSocket | null> {
+      await connections.connect('slot-1', 'Sekional');
+      const socket = FakeSocket.last;
+      socket?.enterGame();
+      vi.useFakeTimers();
+      socket?.receive({ type: 'transfer-begin' });
+      socket?.receive({ type: 'transfer-begin' });
+
+      return socket;
+    }
+
+    it('connects again once the server closed the socket, with authenticate alone', async () => {
+      const first = await enterAndTransfer();
+      first?.closeWith(1012);
+      await vi.advanceTimersByTimeAsync(5_000);
+
+      const second = FakeSocket.last;
+      expect(second).not.toBe(first);
+      second?.enterGame();
+      expect(second?.sent.map(({ type }) => type)).toEqual(['authenticate']);
+      expect(last()).toMatchObject({ slotId: 'slot-1', state: 'in-game' });
+    });
+
+    it('stays closed when another login took the character', async () => {
+      const first = await enterAndTransfer();
+      first?.closeWith(4000);
+      await vi.advanceTimersByTimeAsync(5_000);
+
+      expect(FakeSocket.last).toBe(first);
+    });
+
+    it('stays closed when switched back to regular meanwhile', async () => {
+      const first = await enterAndTransfer();
+      first?.closeWith(1012);
+      connections.handBack('slot-1');
+      await vi.advanceTimersByTimeAsync(5_000);
+
+      expect(FakeSocket.last).toBe(first);
+    });
+  });
+
   it('marks a favourite hunt with one message, only once the game said the list', async () => {
     await connections.connect('slot-1', 'Sekional');
     FakeSocket.last?.enterGame();

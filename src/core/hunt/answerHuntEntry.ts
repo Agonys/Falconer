@@ -10,7 +10,7 @@ interface Answered {
 
 /** The player's click on a notice; null when what it answers is gone. */
 export function answerHuntEntry(entry: HuntEntry, answer: HuntEntryAnswer): Answered | null {
-  const { partyInvite, team, walkingTo, costsOffer, kickVote } = entry;
+  const { partyInvite, transferOffer, team, walkingTo, costsOffer, kickVote } = entry;
 
   switch (answer) {
     case 'accept-party':
@@ -24,6 +24,17 @@ export function answerHuntEntry(entry: HuntEntry, answer: HuntEntryAnswer): Answ
       return {
         message: followsLeader ? { ...message, followLeader: true } : message,
         entry: { ...entry, partyInvite: null },
+      };
+    }
+    case 'accept-transfer':
+    case 'decline-transfer': {
+      if (!transferOffer) return null;
+
+      const { fromName } = transferOffer;
+
+      return {
+        message: { type: 'transfer-respond', fromName, accept: answer === 'accept-transfer' },
+        entry: { ...entry, transferOffer: null },
       };
     }
     case 'accept-hunt':

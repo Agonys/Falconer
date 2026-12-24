@@ -7,6 +7,7 @@ import type { HuntEntryView, HuntNotice } from '@shared/views/HuntEntry';
  */
 const IDENTITIES: Readonly<Record<HuntNotice, (entry: HuntEntry) => string | null>> = {
   partyInvite: ({ partyInvite }) => partyInvite && `${partyInvite.fromId}`,
+  transferOffer: ({ transferOffer }) => transferOffer?.fromName ?? null,
   team: ({ team }) => team && `${team.huntId}:${team.tier}:${team.isChange}`,
   walkingTo: ({ walkingTo }) => walkingTo && `${walkingTo.huntId}:${walkingTo.tier}`,
   leavingAt: ({ leavingAt }) => (leavingAt === null ? null : 'leaving'),
@@ -32,6 +33,7 @@ export function stampHuntNotices(
 
   return {
     partyInvite: stamp('partyInvite'),
+    transferOffer: stamp('transferOffer'),
     team: stamp('team'),
     walkingTo: stamp('walkingTo'),
     leavingAt: stamp('leavingAt'),
