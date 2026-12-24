@@ -13,7 +13,7 @@
 </script>
 
 {#if adventurePages.tab(character.id) === 'bosses'}
-  <BossesView characterId={character.id} {slotId} />
+  <BossesView {character} {slotId} />
 {:else}
   <HuntScreen {character} />
 {/if}

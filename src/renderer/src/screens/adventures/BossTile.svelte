@@ -7,9 +7,10 @@
     boss: DailyBoss;
     state: BossState;
     roomCount: number;
+    onOpen: () => void;
   }
 
-  let { boss, state: bossState, roomCount }: Props = $props();
+  let { boss, state: bossState, roomCount, onOpen }: Props = $props();
 
   const STATE_CLASSES = { available: 'text-gain', timer: 'text-gold', locked: 'text-ink-muted' };
 
@@ -18,13 +19,21 @@
   );
 </script>
 
-<li class="flex items-center gap-3 rounded-lg border border-line bg-surface-raised px-3 py-2">
-  <BossPicture {boss} size={48} />
-  <div class="min-w-0 flex-1">
-    <h4 class="text-sm font-bold">{boss.name}</h4>
-    <p class={['text-xs tabular-nums', STATE_CLASSES[bossState.kind]]}>{bossState.text}</p>
-  </div>
-  <span class={['flex-none text-sm tabular-nums', roomCount > 0 ? 'text-ink' : 'text-ink-muted']}>
-    {rooms}
-  </span>
+<li>
+  <button
+    type="button"
+    class="flex h-full w-full items-center gap-3 rounded-lg border border-line bg-surface-raised px-3 py-2 text-left hover:border-focus"
+    onclick={onOpen}
+  >
+    <BossPicture {boss} size={48} />
+    <span class="min-w-0 flex-1">
+      <span class="block text-sm font-bold">{boss.name}</span>
+      <span class={['block text-xs tabular-nums', STATE_CLASSES[bossState.kind]]}>
+        {bossState.text}
+      </span>
+    </span>
+    <span class={['flex-none text-sm tabular-nums', roomCount > 0 ? 'text-ink' : 'text-ink-muted']}>
+      {rooms}
+    </span>
+  </button>
 </li>

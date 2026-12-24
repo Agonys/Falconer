@@ -399,8 +399,9 @@ its time ends), then every boss in the game's order with its picture, name, stat
 The state is Available, "Available again in 13h07" (fought: `locked: "cooldown"`) or Locked (any
 other `locked`). Rooms are counted as the game does: those running several bosses in a row are
 left out. **Bosstiary** opens the [Bestiary](#the-bestiary-screen)'s Bosstiary (one
-`bosstiary-request`). Not here yet: a boss's details and "See boss" (FAL-99), Invasions, Rewards,
-itineraries.
+`bosstiary-request`). A click on a boss, or the boosted one's "See boss", opens its details
+([below](#a-boss-and-its-rooms)). Not here yet: the room's screen (FAL-100), invitations and
+"Everyone is ready" (FAL-101), Invasions, Rewards, itineraries.
 
 - **One `daily-boss-open { bossId: "all" }` for one click:** the Bosses sub-tab, the rail's
   Adventures when that brings up Bosses, or "Load the bosses" (shown when nothing was asked on this
@@ -411,6 +412,29 @@ itineraries.
   current when the player comes back to the tab.
 - The messages name no boss: `core/bosses/dailyBossName` spells the name from the id, with the few
   it can't spell listed.
+
+#### A boss and its rooms
+
+`BossDetail`: picture, name and state; minimum level and the character's, stamina (10 min for every
+boss), daily entry, required kills (each species done or not; Oberon and Scarlett Etzel count one
+total, which no message says, so `handlers/dailyBosses.ts` lists them), bosses to defeat first,
+key, access, loot (our item tooltip), and the open rooms, updated live (host, vocations, seats,
+Join). "Private — by invite only" and "Open a room" stay at the bottom. Opening it sends nothing:
+the list's `daily-boss-open` already brings every boss's rooms (the game asks again per boss).
+
+- **One click, one message:** `daily-boss-create { bossId, isPublic }`, `daily-boss-join { roomId,
+  bossId }`, `daily-boss-leave`. A room with a password shows a field first, and its Join sends
+  `password` too (from the game's code: no recording has one).
+- **Blocked as the game does** (`describeRoomBlock`): Open and Join are off out of town, while the
+  boss is locked or on cooldown, and with under 10 min of stamina, with the reason at the bottom. A
+  full room keeps its Join, as in the game: the server refuses it.
+- **Refusals** (`daily-boss-refused`, the game's words in `describeRoomRefusal`) show under the
+  rooms until the next Open or Join. Removal by the host is `daily-boss-room { room: null }`, then
+  `kicked`.
+- **In a room** (`daily-boss-room`), Bosses shows only `BossRoomPlaceholder` (boss, whose room,
+  member count, "Leave the room"), until FAL-100 draws the room. Leaving comes back to that boss.
+  The whole room is in `SessionState.dailyBossRoom`. A run that starts sends `departing: true` and
+  then no room.
 
 ## The Hunt screen
 

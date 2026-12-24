@@ -48,6 +48,41 @@ describe('the daily bosses', () => {
     ]);
   });
 
+  it('keeps what a boss’s door asks and drops', () => {
+    const { session, receive } = startSession();
+
+    receive({
+      type: 'daily-boss-status',
+      boosted: null,
+      bosses: [
+        {
+          bossId: 'jaul',
+          outfitId: 2,
+          locked: 'kills',
+          minLevel: 150,
+          kills: 3,
+          killsRequired: 10,
+          species: [{ name: 'Deepling Scout', kills: 3 }, { name: 4 }],
+          key: { name: 'crystal', held: 1, access: false, trophy: 'hat' },
+          bossesMissing: ['Drume', 5],
+          loot: [
+            { itemId: 7, name: 'coin', rarity: 'common' },
+            { itemId: 8, name: 'odd', rarity: 'legendary' },
+          ],
+        },
+      ],
+    });
+
+    expect(session.snapshot.dailyBosses?.bosses[0]).toMatchObject({
+      minLevel: 150,
+      isKillTotal: false,
+      species: [{ name: 'Deepling Scout', kills: 3 }],
+      key: { name: 'crystal', held: 1, hasAccess: false, trophy: 'hat' },
+      bossesMissing: ['Drume'],
+      loot: [{ itemId: 7, name: 'coin', rarity: 'common' }],
+    });
+  });
+
   it('counts no rooms before the player asked for them', () => {
     const { session, receive } = startSession();
 
@@ -56,17 +91,47 @@ describe('the daily bosses', () => {
     expect(session.snapshot.dailyBossRooms).toBeNull();
   });
 
-  it('counts a boss’s rooms, leaving out those of a chain of bosses', () => {
+  it('lists a boss’s rooms, leaving out those of a chain of bosses', () => {
     const { session, receive } = startSession();
     session.snapshot.dailyBossRooms = {};
+
+    const member = { characterId: 1, name: 'Host', level: 200, vocation: 'knight', ready: true };
+    const room = { roomId: 'a', hostId: 1, members: [member] };
 
     receive({
       type: 'daily-boss-rooms',
       bossId: 'jaul',
-      rooms: [{}, { itinerary: ['jaul'] }, { itinerary: ['jaul', 'drume'] }],
+      rooms: [
+        room,
+        { ...room, roomId: 'b', locked: true, itinerary: ['jaul'] },
+        { ...room, roomId: 'c', itinerary: ['jaul', 'drume'] },
+      ],
     });
     receive({ type: 'daily-boss-rooms', bossId: 'drume', rooms: 'none' });
 
-    expect(session.snapshot.dailyBossRooms).toEqual({ jaul: 2 });
+    const listing = { hostName: 'Host', vocations: ['knight'] };
+    expect(session.snapshot.dailyBossRooms).toEqual({
+      jaul: [
+        { ...listing, roomId: 'a', hasPassword: false },
+        { ...listing, roomId: 'b', hasPassword: true },
+      ],
+    });
+  });
+
+  it('keeps the room the character is in until the game says it is in none', () => {
+    const { session, receive } = startSession();
+    const member = { characterId: 1, name: 'Host', level: 200, vocation: 'knight', ready: true };
+    const room = { roomId: 'a', bossId: 'jaul', isPublic: true, hostId: 1, members: [member] };
+
+    receive({ type: 'daily-boss-room', room, youId: 1, departing: false });
+    receive({ type: 'daily-boss-room', room: { roomId: 5 }, youId: 1 });
+
+    expect(session.snapshot.dailyBossRoom).toMatchObject({ roomId: 'a', youId: 1 });
+
+    receive({ type: 'daily-boss-room', room: null, youId: 1 });
+    receive({ type: 'daily-boss-refused', reason: 'kicked' });
+
+    expect(session.snapshot.dailyBossRoom).toBeNull();
+    expect(session.snapshot.dailyBossRefusal).toEqual({ reason: 'kicked', name: null });
   });
 });

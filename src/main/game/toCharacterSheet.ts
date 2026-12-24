@@ -1,3 +1,4 @@
+import { dailyBossName } from '@core/bosses/dailyBossName';
 import type { AccountChestState } from '@core/depot/AccountChestState';
 import {
   CHEST_SLOT_COUNT,
@@ -8,6 +9,7 @@ import {
 import { findDispatchReach } from '@core/dispatch/dispatchMessages';
 import { isHunting } from '@core/prey/isHunting';
 import type { CarriedItem, SessionState } from '@core/session/SessionState';
+import { isInTown } from '@core/training/isInTown';
 import type { CharacterSheet, SheetChest, SheetItem } from '@shared/views/CharacterSheet';
 import { findMaterial } from '@shared/views/findMaterial';
 import { toSheetExpeditions } from './toSheetExpeditions';
@@ -126,8 +128,38 @@ function toSheetBestiary(state: SessionState): CharacterSheet['bestiary'] {
 function toSheetDailyBosses({
   dailyBosses,
   dailyBossRooms: rooms,
+  hunts,
 }: SessionState): CharacterSheet['dailyBosses'] {
-  return dailyBosses && rooms && { ...dailyBosses, rooms };
+  if (!dailyBosses || !rooms) return null;
+
+  const looks = new Map(
+    hunts
+      ?.flatMap(({ monsters }) => monsters)
+      .map(({ name, outfitId, outfitColors }) => [name, { outfitId, outfitColors }]),
+  );
+  const bosses = dailyBosses.bosses.map((boss) => ({
+    ...boss,
+    species: boss.species.map((entry) => ({ ...entry, look: looks.get(entry.name) ?? null })),
+  }));
+
+  return { boosted: dailyBosses.boosted, bosses, rooms };
+}
+
+function toSheetBossEntry(state: SessionState): CharacterSheet['bossEntry'] {
+  const room = state.dailyBossRoom;
+
+  return {
+    isInTown: isInTown(state.scenarioId),
+    staminaMs: state.progress?.staminaMs ?? null,
+    room: room && {
+      bossId: room.bossId,
+      bossName: dailyBossName(room.bossId),
+      hostName: room.members.find(({ characterId }) => characterId === room.hostId)?.name ?? '',
+      isHost: room.hostId === room.youId,
+      memberCount: room.members.length,
+    },
+    refusal: state.dailyBossRefusal,
+  };
 }
 
 function toSheetHunt({ scenarioId, hunts, hunt: counted }: SessionState): CharacterSheet['hunt'] {
@@ -173,6 +205,7 @@ export function toCharacterSheet(
     bestiary: toSheetBestiary(state),
     bosstiary: state.bosstiary,
     dailyBosses: toSheetDailyBosses(state),
+    bossEntry: toSheetBossEntry(state),
     hunt: toSheetHunt(state),
     expeditions: toSheetExpeditions(state, families),
   };

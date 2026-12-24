@@ -360,6 +360,32 @@ export class OwnConnections {
     state.dailyBossRooms = {};
   }
 
+  /** The player's click on "Open a room": one `daily-boss-create`. */
+  createBossRoom(slotId: string, bossId: string, isPublic: boolean): void {
+    this.sendRoomClick(slotId, { type: 'daily-boss-create', bossId, isPublic });
+  }
+
+  /** The player's click on a room's "Join": one `daily-boss-join`. */
+  joinBossRoom(slotId: string, bossId: string, roomId: string, password?: string): void {
+    this.sendRoomClick(slotId, {
+      type: 'daily-boss-join',
+      roomId,
+      bossId,
+      ...(password && { password }),
+    });
+  }
+
+  /** The player's click on "Leave the room": one `daily-boss-leave`. */
+  leaveBossRoom(slotId: string): void {
+    this.sendClick(slotId, { type: 'daily-boss-leave' });
+  }
+
+  private sendRoomClick(slotId: string, message: GameMessage): void {
+    const state = this.connections.get(slotId)?.session?.snapshot;
+    // As the game does: the last refusal goes as the next room is asked for.
+    if (state && this.sendClick(slotId, message)) state.dailyBossRefusal = null;
+  }
+
   /** The player's choice in a boss's "Default": one `bosstiary-pattern`; the server answers it. */
   setBossDefault(slotId: string, bossId: string, stars: number): void {
     const bosstiary = this.connections.get(slotId)?.session?.snapshot.bosstiary ?? null;

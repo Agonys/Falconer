@@ -1,17 +1,10 @@
 import { describeBossState } from '@renderer/screens/adventures/describeBossState';
 import type { DailyBoss } from '@shared/views/DailyBosses';
 import { describe, expect, it } from 'vitest';
+import { createDailyBoss } from './createDailyBoss';
 
 function boss(locked: string | null, availableAt: number | null = null): DailyBoss {
-  return {
-    id: 'jaul',
-    name: 'Jaul',
-    outfitId: 444,
-    outfitColors: null,
-    outfitAddons: 0,
-    locked,
-    availableAt,
-  };
+  return createDailyBoss({ locked, availableAt });
 }
 
 describe('a daily boss’s state', () => {

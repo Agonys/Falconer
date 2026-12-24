@@ -6,7 +6,7 @@ import { bosstiary } from './bosstiary';
 import { creatureAppear } from './creatureAppear';
 import { creatureOutfit } from './creatureOutfit';
 import { cyclopediaCatalog } from './cyclopediaCatalog';
-import { dailyBossRooms, dailyBossStatus } from './dailyBosses';
+import { dailyBossRefused, dailyBossRoom, dailyBossRooms, dailyBossStatus } from './dailyBosses';
 import { dailyRewardClaimed, dailyRewardOffer } from './dailyReward';
 import { accountChestUpdate, depotUpdate } from './depot';
 import {
@@ -75,6 +75,8 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   bosstiary,
   dailyBossStatus,
   dailyBossRooms,
+  dailyBossRoom,
+  dailyBossRefused,
   playerStats,
   playerVitals,
   preyState,

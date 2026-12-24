@@ -153,6 +153,18 @@ export interface InvokeChannels {
   'game-views:bosstiary-open': { request: { slotId: string }; response: undefined };
   /** One `daily-boss-open`: only on the player's click that opens Adventures' Bosses. */
   'game-views:daily-bosses-open': { request: { slotId: string }; response: undefined };
+  /** One `daily-boss-create`: only on the player's click on "Open a room". */
+  'game-views:boss-room-create': {
+    request: { slotId: string; bossId: string; isPublic: boolean };
+    response: undefined;
+  };
+  /** One `daily-boss-join`: only on the player's click on a room's "Join". */
+  'game-views:boss-room-join': {
+    request: { slotId: string; bossId: string; roomId: string; password?: string };
+    response: undefined;
+  };
+  /** One `daily-boss-leave`: only on the player's click on "Leave the room". */
+  'game-views:boss-room-leave': { request: { slotId: string }; response: undefined };
   /** One `bosstiary-pattern`: only on the player's choice in a boss's "Default". */
   'game-views:boss-default': {
     request: { slotId: string; bossId: string; stars: number };

@@ -38,6 +38,9 @@ interface GameViewHandlers {
   'game-views:prey-reroll': InvokeHandler<'game-views:prey-reroll'>;
   'game-views:bosstiary-open': InvokeHandler<'game-views:bosstiary-open'>;
   'game-views:daily-bosses-open': InvokeHandler<'game-views:daily-bosses-open'>;
+  'game-views:boss-room-create': InvokeHandler<'game-views:boss-room-create'>;
+  'game-views:boss-room-join': InvokeHandler<'game-views:boss-room-join'>;
+  'game-views:boss-room-leave': InvokeHandler<'game-views:boss-room-leave'>;
   'game-views:bestiary-unlock': InvokeHandler<'game-views:bestiary-unlock'>;
   'game-views:boss-default': InvokeHandler<'game-views:boss-default'>;
   'game-views:social-view': InvokeHandler<'game-views:social-view'>;
@@ -85,6 +88,27 @@ function isBossDefaultRequest(
   const { bossId, stars } = Object(request) as { bossId?: unknown; stars?: unknown };
 
   return isSlotRequest(request) && typeof bossId === 'string' && Number.isInteger(stars);
+}
+
+function isBossRoomCreateRequest(
+  request: unknown,
+): request is { slotId: string; bossId: string; isPublic: boolean } {
+  const { bossId, isPublic } = Object(request) as { bossId?: unknown; isPublic?: unknown };
+
+  return isSlotRequest(request) && typeof bossId === 'string' && typeof isPublic === 'boolean';
+}
+
+function isBossRoomJoinRequest(
+  request: unknown,
+): request is { slotId: string; bossId: string; roomId: string; password?: string } {
+  const { bossId, roomId, password } = Object(request) as Record<string, unknown>;
+
+  return (
+    isSlotRequest(request) &&
+    typeof bossId === 'string' &&
+    typeof roomId === 'string' &&
+    (password === undefined || typeof password === 'string')
+  );
 }
 
 function isClaimRequest(request: unknown): request is { slotId: string; itemId: number } {
@@ -355,6 +379,30 @@ export function createGameViewHandlers(
       isValidRequest: isSlotRequest,
       handle: ({ slotId }) => {
         ownConnections.openDailyBosses(slotId);
+
+        return undefined;
+      },
+    },
+    'game-views:boss-room-create': {
+      isValidRequest: isBossRoomCreateRequest,
+      handle: ({ slotId, bossId, isPublic }) => {
+        ownConnections.createBossRoom(slotId, bossId, isPublic);
+
+        return undefined;
+      },
+    },
+    'game-views:boss-room-join': {
+      isValidRequest: isBossRoomJoinRequest,
+      handle: ({ slotId, bossId, roomId, password }) => {
+        ownConnections.joinBossRoom(slotId, bossId, roomId, password);
+
+        return undefined;
+      },
+    },
+    'game-views:boss-room-leave': {
+      isValidRequest: isSlotRequest,
+      handle: ({ slotId }) => {
+        ownConnections.leaveBossRoom(slotId);
 
         return undefined;
       },
