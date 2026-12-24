@@ -110,6 +110,7 @@ function toSheetDispatch(state: SessionState): CharacterSheet['dispatch'] {
 
 function toSheetBestiary(state: SessionState): CharacterSheet['bestiary'] {
   const { bestiary, bestiaryStages, bestiaryKillsRequired, bestiaryProgress } = state;
+  const { bestiaryUnlockAnswer } = state;
 
   return (
     bestiary && {
@@ -117,6 +118,7 @@ function toSheetBestiary(state: SessionState): CharacterSheet['bestiary'] {
       stages: bestiaryStages,
       killsRequired: bestiaryKillsRequired,
       progress: bestiaryProgress,
+      unlockAnswer: bestiaryUnlockAnswer,
     }
   );
 }

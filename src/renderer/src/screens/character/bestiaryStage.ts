@@ -1,14 +1,11 @@
+import { killsThrough } from '@shared/bestiary/killsThrough';
+
 export interface BestiaryStage {
   /** Stages done: the first by killing, each one past it unlocked in the game. */
   tier: number;
   /** Kills into the stage the count has reached, out of its size. */
   progress: number;
   size: number;
-}
-
-/** A stage takes twice the kills of the one before: all up to stage n take `first × (2ⁿ − 1)`. */
-export function killsThrough(stage: number, killsRequired: number): number {
-  return killsRequired * (2 ** stage - 1);
 }
 
 /**

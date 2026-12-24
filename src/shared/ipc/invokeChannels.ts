@@ -156,6 +156,11 @@ export interface InvokeChannels {
     request: { slotId: string; bossId: string; stars: number };
     response: undefined;
   };
+  /** One `bestiary-unlock`: only on the player's click. False when nothing went out. */
+  'game-views:bestiary-unlock': {
+    request: { slotId: string; monsterId: string };
+    response: boolean;
+  };
   /** The friends and ignored names of the slot's socket, for a Social screen that opens. */
   'game-views:social-view': { request: { slotId: string }; response: SocialView | null };
   /** The account's invites, asked of the site when the referral window opens. */

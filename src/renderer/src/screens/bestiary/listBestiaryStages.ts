@@ -1,4 +1,4 @@
-import { killsThrough } from '@renderer/screens/character/bestiaryStage';
+import { killsThrough } from '@shared/bestiary/killsThrough';
 import type { BestiaryEntry } from './bestiaryEntry';
 
 export type StageState = 'unlocked' | 'ready' | 'current' | 'locked';

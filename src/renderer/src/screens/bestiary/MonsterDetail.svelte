@@ -7,8 +7,11 @@
   import { outfitIconUrl } from '@renderer/library/iconUrls';
   import MonsterPanel from '@renderer/screens/hunt/detail/MonsterPanel.svelte';
   import LootBands from '@renderer/screens/hunt/loot/LootBands.svelte';
+  import { bestiaryPages } from '@renderer/stores/bestiaryPages.svelte';
+  import { characterSheets } from '@renderer/stores/characterSheets.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import { MAX_TRACKED_MONSTERS } from '@shared/workspace/TrackedMonsters';
+  import { describeUnlock } from './describeUnlock';
   import type { BestiaryMonster } from './listBestiaryMonsters';
   import { listBestiaryStages } from './listBestiaryStages';
   import MonsterHunts from './MonsterHunts.svelte';
@@ -37,6 +40,8 @@
   const isTracked = $derived(tracked.some(({ id }) => id === monster.id));
   const isFull = $derived(!isTracked && tracked.length >= MAX_TRACKED_MONSTERS);
   const killsLeft = $derived(entry.size - entry.progress);
+  const sheet = $derived(characterSheets.get(slotId));
+  const unlock = $derived(describeUnlock(monster, sheet, bestiaryPages.unlockOf(slotId)));
   const coreStats = $derived([
     { label: 'Hit points', value: stats.maxHealth.toLocaleString('en-US') },
     { label: 'Experience', value: stats.experience.toLocaleString('en-US') },
@@ -48,6 +53,11 @@
   // Opens at its top, whatever the pane was scrolled to.
   function scrollToTop(node: HTMLElement): void {
     node.closest('[data-screen-scroll]')?.scrollTo({ top: 0 });
+  }
+
+  function unlockStage(): void {
+    const answersBefore = sheet?.bestiary?.unlockAnswer?.count ?? 0;
+    bestiaryPages.unlockStage(slotId, monster.id, answersBefore);
   }
 
   // Only ours, as the Character screen's Bestiary window: nothing is sent to the game.
@@ -106,7 +116,7 @@
     <StageProgress {entry} />
     <p class="text-xs text-ink-muted">
       {entry.isReady
-        ? `Stage ${entry.tier + 1} is complete: it can be unlocked in the game.`
+        ? `Stage ${entry.tier + 1} is complete: unlock it below.`
         : `${killsLeft.toLocaleString('en-US')} more ${killsLeft === 1 ? 'kill' : 'kills'} for stage ${entry.tier + 1}`}
     </p>
   </div>
@@ -114,7 +124,11 @@
 
 <ul class="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-2" aria-label="Stages">
   {#each stages as stage (stage.number)}
-    <StageCard {stage} />
+    <StageCard
+      {stage}
+      unlock={stage.state === 'ready' ? unlock : null}
+      onUnlock={unlockStage}
+    />
   {/each}
 </ul>
 

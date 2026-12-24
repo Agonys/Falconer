@@ -50,6 +50,7 @@ import type { SocialView } from '@shared/views/Social';
 import { askReferrals } from './askReferrals';
 import { CharacterReporter, type HuntReturnListener } from './CharacterReporter';
 import { cyclopediaCatalog } from './CyclopediaCatalog';
+import { createBestiaryUnlockMessage } from './createBestiaryUnlockMessage';
 import { createDailyRewardClaim } from './createDailyRewardClaim';
 import { createHuntActionMessage } from './createHuntActionMessage';
 import { createHuntFavoritesMessage } from './createHuntFavoritesMessage';
@@ -355,6 +356,15 @@ export class OwnConnections {
     const bosstiary = this.connections.get(slotId)?.session?.snapshot.bosstiary ?? null;
     const message = createBossDefaultMessage(bosstiary, bossId, stars);
     if (message) this.sendClick(slotId, message);
+  }
+
+  /** The player's click on "Unlock": one `bestiary-unlock`; false when nothing went out. */
+  unlockBestiaryStage(slotId: string, monsterId: string): boolean {
+    const state = this.connections.get(slotId)?.session?.snapshot;
+    const stats = cyclopediaCatalog.get()?.monsters[monsterId];
+    const message = state && createBestiaryUnlockMessage(state, monsterId, stats);
+
+    return message ? this.sendClick(slotId, message) : false;
   }
 
   /** The player's click on "Select": one `prey-pick`, from the slot's character in the game. */

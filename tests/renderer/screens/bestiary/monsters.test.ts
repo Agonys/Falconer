@@ -26,7 +26,7 @@ const MONSTERS = listBestiaryMonsters(
     vampire: buildStats('Vampire', 'Undead'),
     badger: buildStats('Badger', 'Mammal'),
   },
-  { kills: { vampire: 50 }, stages: {}, killsRequired: 100, progress: null },
+  { kills: { vampire: 50 }, stages: {}, killsRequired: 100, progress: null, unlockAnswer: null },
 );
 
 describe('the bestiary’s monsters', () => {

@@ -37,6 +37,7 @@ interface GameViewHandlers {
   'game-views:prey-pick': InvokeHandler<'game-views:prey-pick'>;
   'game-views:prey-reroll': InvokeHandler<'game-views:prey-reroll'>;
   'game-views:bosstiary-open': InvokeHandler<'game-views:bosstiary-open'>;
+  'game-views:bestiary-unlock': InvokeHandler<'game-views:bestiary-unlock'>;
   'game-views:boss-default': InvokeHandler<'game-views:boss-default'>;
   'game-views:social-view': InvokeHandler<'game-views:social-view'>;
   'game-views:social-action': InvokeHandler<'game-views:social-action'>;
@@ -87,6 +88,14 @@ function isBossDefaultRequest(
 
 function isClaimRequest(request: unknown): request is { slotId: string; itemId: number } {
   return isSlotRequest(request) && isIndex((Object(request) as { itemId?: unknown }).itemId);
+}
+
+function isBestiaryUnlockRequest(
+  request: unknown,
+): request is { slotId: string; monsterId: string } {
+  const { monsterId } = Object(request) as { monsterId?: unknown };
+
+  return isSlotRequest(request) && typeof monsterId === 'string';
 }
 
 function isDepotSortRequest(request: unknown): request is { slotId: string; categories: string[] } {
@@ -348,6 +357,10 @@ export function createGameViewHandlers(
 
         return undefined;
       },
+    },
+    'game-views:bestiary-unlock': {
+      isValidRequest: isBestiaryUnlockRequest,
+      handle: ({ slotId, monsterId }) => ownConnections.unlockBestiaryStage(slotId, monsterId),
     },
     'game-views:social-view': {
       isValidRequest: isSlotRequest,

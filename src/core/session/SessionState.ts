@@ -413,6 +413,8 @@ export interface SessionState {
   bestiaryKillsRequired: number | null;
   /** null until `bestiary-progress` came. */
   bestiaryProgress: BestiaryProgress | null;
+  /** The last line that answered an unlock; null until one came. */
+  bestiaryUnlockAnswer: BestiaryUnlockAnswer | null;
   /** null until the player opened it. */
   bosstiary: Bosstiary | null;
   /** How each monster species seen looks, by its bestiary species (`cobraScout`). */
@@ -513,6 +515,14 @@ export interface HuntRecord {
   experiencePerHour: number;
   /** Profit in gold; negative is a loss. */
   balancePerHour: number;
+}
+
+/** A line that answers `bestiary-unlock`: done, or refused. */
+export interface BestiaryUnlockAnswer {
+  text: string;
+  isRefusal: boolean;
+  /** How many came: what tells a new one from the last. */
+  count: number;
 }
 
 /** How much of the bestiary is complete, and what it gives (`bestiary-progress`). */
@@ -678,6 +688,7 @@ export function createSessionState(): SessionState {
     bestiaryStages: {},
     bestiaryKillsRequired: null,
     bestiaryProgress: null,
+    bestiaryUnlockAnswer: null,
     bosstiary: null,
     monsterLooks: {},
     guild: null,

@@ -166,6 +166,8 @@ export interface CharacterSheet {
     killsRequired: number | null;
     /** null until said. */
     progress: BestiaryProgress | null;
+    /** The last line that answered an unlock; `count` tells a new one from the last. */
+    unlockAnswer: { text: string; isRefusal: boolean; count: number } | null;
   } | null;
   /** null until the player opened the Bosstiary. */
   bosstiary: Bosstiary | null;

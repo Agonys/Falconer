@@ -73,7 +73,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `game/`: reading the game. `PageTap` (regular mode: the page's socket through the DevTools
   protocol), `OwnConnections` (minimal mode: one socket per slot), `CharacterReporter`,
   `followCharacter`, `LootFeed`, `LootSetups`, `toLootSetup` (the loot choices, both sources),
-  `toInGameCharacter`, `toCharacterSheet`, `toHuntEntryView`, `toPartyCard`, `GuildFeed` and `toGuildSummary` (the Guild screen's view), `askReferrals` (the referral window's call), `createHuntActionMessage`, `createHuntFavoritesMessage`, `toSheetExpeditions`, `ExpeditionFamiliesCatalog`, `createSiteAccess` (the site's API through a slot's
+  `toInGameCharacter`, `toCharacterSheet`, `toHuntEntryView`, `toPartyCard`, `GuildFeed` and `toGuildSummary` (the Guild screen's view), `askReferrals` (the referral window's call), `createBestiaryUnlockMessage` (the "Unlock" button's), `createHuntActionMessage`, `createHuntFavoritesMessage`, `toSheetExpeditions`, `ExpeditionFamiliesCatalog`, `createSiteAccess` (the site's API through a slot's
   page), `askSiteWithoutPage` (the same once that page is closed), `NeedsSiteError` (the site wants its own page), `ticketAnswers` (reads a ticket refusal),
   `readCharacterNames` / `readLastPlayedName` (the site's character list), `MessageRecorder`, `runPageTweaks`.
 - `drops/`: `DropHistoryKeeper` (every character's loot), `DropFiles` (`drop-history.json` and
@@ -117,7 +117,8 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
 `twitch/`, `lootColors/` (`pickItemValue`, `getLootColorShadow`),
 `dispatchLoot/` (which items can go where, totals, the hunt's loot preset rows, `planLootCopy`),
 `huntEntry/` (`readHuntAction`: what a hunt's button does now),
-`lootCode/` (the game's loot code: `encodeLootCode`, `decodeLootCode`).
+`lootCode/` (the game's loot code: `encodeLootCode`, `decodeLootCode`),
+`bestiary/` (`killsThrough`, `bestiaryUnlockCost`: the stages' kills and price).
 
 ## `src/renderer/`: the windows' pages (Svelte 5)
 

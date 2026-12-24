@@ -1,4 +1,4 @@
-import { killsThrough } from '@renderer/screens/character/bestiaryStage';
+import { killsThrough } from '@shared/bestiary/killsThrough';
 
 export interface BestiaryEntry {
   /** Stages unlocked: the first by killing, each one past it in the game, for gold. */

@@ -1,13 +1,23 @@
 <script lang="ts">
   import Check from '@lucide/svelte/icons/check';
   import Lock from '@lucide/svelte/icons/lock';
+  import type { StageUnlock } from './describeUnlock';
   import type { ListedStage, StageState } from './listBestiaryStages';
 
   interface Props {
     stage: ListedStage;
+    /** Only on the stage that is ready. */
+    unlock: StageUnlock | null;
+    /** The player's click: one message. */
+    onUnlock: () => void;
   }
 
-  let { stage }: Props = $props();
+  let { stage, unlock, onUnlock }: Props = $props();
+
+  // A double-click's second half would pay for the stage after, if its answer were already in.
+  function click(event: MouseEvent): void {
+    if (event.detail <= 1) onUnlock();
+  }
 
   const LOOKS: Record<StageState, { label: string; card: string; chip: string }> = {
     unlocked: { label: 'Unlocked', card: 'border-gain', chip: 'text-gain' },
@@ -35,4 +45,20 @@
   {#each stage.rewards as reward (reward)}
     <p class="text-ink-muted">{reward}</p>
   {/each}
+  {#if unlock}
+    <button
+      type="button"
+      class="mt-1 rounded-md border border-focus px-2 py-1 font-bold hover:bg-surface disabled:opacity-50"
+      disabled={unlock.isPending || unlock.blocker !== null}
+      onclick={click}
+    >
+      {unlock.isPending ? 'Unlocking…' : `Unlock · ${unlock.cost.toLocaleString('en-US')} gold`}
+    </button>
+    {#if unlock.blocker}
+      <p class="text-ink-muted">{unlock.blocker}</p>
+    {/if}
+    {#if unlock.error}
+      <p class="text-loss" role="alert">{unlock.error}</p>
+    {/if}
+  {/if}
 </li>
