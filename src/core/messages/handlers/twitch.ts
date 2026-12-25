@@ -6,7 +6,7 @@ import { defineHandler } from '@core/messages/defineHandler';
  */
 export const twitchState = defineHandler('twitch-state', (message, state) => {
   const { available, linked, broadcast } = message;
-  if (typeof linked !== 'boolean') return;
+  if (typeof linked !== 'boolean') return false;
 
   state.twitch =
     available === false ? null : { isLinked: linked, isBroadcasting: broadcast === true };

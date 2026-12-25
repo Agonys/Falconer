@@ -24,6 +24,7 @@ import { createItemMessage } from '@core/inventory/createItemMessage';
 import type { ItemAction, ItemTarget } from '@core/inventory/ItemClick';
 import { readFloorChanges } from '@core/map/readFloorChanges';
 import { WorldMap } from '@core/map/WorldMap';
+import { messageProblems } from '@core/messages/MessageProblems';
 import { extractProtocolCached } from '@core/protocol/extractProtocolCached';
 import type { GameMessage } from '@core/protocol/messageTypes';
 import { GameSession } from '@core/session/GameSession';
@@ -803,7 +804,8 @@ export class OwnConnections {
    */
   private followSheetSoon(connection: Connection, state: SessionState): void {
     connection.sheetTimer ??= setTimeout(
-      () => this.followSheet(connection, state),
+      // A timer of its own: nothing above it would catch what a message's odd shape throws.
+      () => messageProblems.guard('sheet check', () => this.followSheet(connection, state)),
       SHEET_CHECK_INTERVAL_MS,
     );
   }
@@ -1138,7 +1140,10 @@ export class OwnConnections {
           this.events.onMapTerrain(slotId, map.terrain);
           sendCreatures();
         } else if (change === 'creatures' && !creaturesTimer) {
-          creaturesTimer = setTimeout(sendCreatures, CREATURES_INTERVAL_MS);
+          creaturesTimer = setTimeout(
+            () => messageProblems.guard('map creatures', sendCreatures),
+            CREATURES_INTERVAL_MS,
+          );
         }
       });
     } catch (error) {

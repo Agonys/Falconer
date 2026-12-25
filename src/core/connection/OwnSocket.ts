@@ -1,3 +1,4 @@
+import { messageProblems } from '@core/messages/MessageProblems';
 import { FrameCodec } from '@core/protocol/FrameCodec';
 import type { GameMessage } from '@core/protocol/messageTypes';
 import type { ProtocolTables } from '@core/protocol/ProtocolTables';
@@ -160,16 +161,23 @@ export class OwnSocket implements MessageSource {
     if (!(data instanceof ArrayBuffer) && !(data instanceof Uint8Array)) return;
 
     this.unansweredPings = 0;
-    for (const message of this.codec.decodeFrame(data)) {
-      this.options.onDecoded?.(false, message);
-      if (message.type === 'pong') {
-        if (typeof message.t === 'number')
-          this.options.onLatency?.(Math.round(this.now() - this.startedAt - message.t));
-        continue;
-      }
-      if (message.type === 'welcome') this.setStatus('in-game');
-      for (const listener of this.listeners) listener(message);
+    for (const message of this.codec.decodeFrame(data)) this.deliver(message);
+  }
+
+  /** What one of them throws stays with it: the rest of the frame is still read. */
+  private deliver(message: GameMessage): void {
+    const { type } = message;
+    messageProblems.guard(type, () => this.options.onDecoded?.(false, message));
+    if (type === 'pong') {
+      if (typeof message.t !== 'number') return;
+
+      const latencyMs = Math.round(this.now() - this.startedAt - message.t);
+      messageProblems.guard(type, () => this.options.onLatency?.(latencyMs));
+      return;
     }
+
+    if (type === 'welcome') messageProblems.guard(type, () => this.setStatus('in-game'));
+    for (const listener of this.listeners) messageProblems.guard(type, () => listener(message));
   }
 
   private handleClose(code: number, reason: string): void {

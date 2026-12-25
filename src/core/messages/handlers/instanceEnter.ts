@@ -6,7 +6,7 @@ import { isString } from '@core/utils/validators';
 
 /** The player moved to another place: the city, a hunt. */
 export const instanceEnter = defineHandler('instance-enter', (message, state) => {
-  if (!isString(message.scenarioId)) return;
+  if (!isString(message.scenarioId)) return false;
 
   const nowMs = Date.now();
   if (state.inventory)

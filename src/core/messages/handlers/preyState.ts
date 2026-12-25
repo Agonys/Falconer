@@ -13,7 +13,7 @@ export const preyState = defineHandler('prey-state', (message, state) => {
   state.premiumEndsAt = isFiniteNumber(message.premiumEndsAt) ? message.premiumEndsAt : null;
 
   const prey = readPrey(message);
-  if (!prey) return;
+  if (!prey) return false;
 
   state.prey = {
     ...prey,
@@ -25,7 +25,7 @@ export const preyState = defineHandler('prey-state', (message, state) => {
 /** `prey-result`: whether the game did what a pick or a new list asked. */
 export const preyResult = defineHandler('prey-result', (message, state) => {
   const { slot, ok } = message;
-  if (!isFiniteNumber(slot) || typeof ok !== 'boolean') return;
+  if (!isFiniteNumber(slot) || typeof ok !== 'boolean') return false;
 
   state.preyResult = { slot, ok, count: (state.preyResult?.count ?? 0) + 1 };
 });

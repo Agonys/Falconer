@@ -5,7 +5,8 @@ import { readOutfit } from './readOutfit';
 /** Only the player's own creature for now: its name, level, vocation and look. */
 export const creatureAppear = defineHandler('creature-appear', (message, state) => {
   const creature = message.creature;
-  if (!isRecord(creature) || state.playerId === null || creature.id !== state.playerId) return;
+  if (!isRecord(creature)) return false;
+  if (state.playerId === null || creature.id !== state.playerId) return;
 
   const { name, level, vocation } = creature;
   if (isString(name)) state.player.name = name;

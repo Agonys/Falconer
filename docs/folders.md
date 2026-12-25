@@ -32,7 +32,8 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `protocol/`: `FrameCodec` (mask, deflate, batches, `[code, fields]`), `xorMask`, `ProtocolTables`
   (read from the site at runtime, never built in), `extractProtocol` (from the site's scripts, by
   shape).
-- `messages/`: `MessageRouter`, `defineHandler`, one handler per message type in `handlers/`.
+- `messages/`: `MessageRouter`, `defineHandler`, `MessageProblems` (messages that failed or could
+  not be read, counted), `isNoneRead`, one handler per message type in `handlers/`.
 - `session/`: `GameSession` (one entry into the game, from a `MessageSource`), `SessionState`, `rebaseDurations` (worn items' time left as the place changes).
 - `connection/`: `OwnSocket` (minimal mode's socket), `TwitchWatching`, `BossLeaving`.
 - `map/`: `WorldMap`, `readFloorChanges` (minimal mode's Map screen).

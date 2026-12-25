@@ -1,4 +1,5 @@
 import { defineHandler } from '@core/messages/defineHandler';
+import { isNoneRead } from '@core/messages/isNoneRead';
 import type { KickVoteTally, PartyMember, SharedCosts } from '@core/session/SessionState';
 import { isFiniteNumber, isRecord, isString } from '@core/utils/validators';
 
@@ -73,7 +74,7 @@ function readMember(value: unknown, spentGold: Map<number, number> | null): Part
 
 /** The whole party, every time anything in it changes. No members: not in a party. */
 export const partyUpdate = defineHandler('party-update', (message, state) => {
-  if (!Array.isArray(message.members)) return;
+  if (!Array.isArray(message.members)) return false;
 
   const spentGold = readSpentGold(message.sharedCosts);
   const members = message.members
@@ -89,4 +90,5 @@ export const partyUpdate = defineHandler('party-update', (message, state) => {
   if (!state.party) state.huntEntry = { ...state.huntEntry, costsOffer: null, kickVote: null };
   else if (wasPending && !sharedCosts?.isOfferPending)
     state.huntEntry = { ...state.huntEntry, costsOffer: null };
+  if (isNoneRead(message.members, members)) return false;
 });

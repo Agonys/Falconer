@@ -41,7 +41,7 @@ function readInventory(slots: unknown[], satchel: unknown, equipment: object): I
  */
 export const playerInventory = defineHandler('player-inventory', (message, state) => {
   const { slots, equipment } = message;
-  if (!Array.isArray(slots) || !isRecord(equipment)) return;
+  if (!Array.isArray(slots) || !isRecord(equipment)) return false;
 
   const carried: NonNullable<SessionState['carried']> = { backpack: {}, equipment: {} };
   slots.forEach((item, index) => {
@@ -127,7 +127,7 @@ function trimBackpack(slotCount: unknown, state: SessionState): void {
 /** `inventory-delta`: `changes: [{ container, slot?, index?, item | null }]`, what moved. */
 export const inventoryDelta = defineHandler('inventory-delta', (message, state) => {
   if (isFiniteNumber(message.gold)) state.gold = message.gold;
-  if (!Array.isArray(message.changes)) return;
+  if (!Array.isArray(message.changes)) return false;
 
   for (const change of message.changes) readChange(change, state);
   trimBackpack(message.slotCount, state);
@@ -138,7 +138,7 @@ export const inventoryDelta = defineHandler('inventory-delta', (message, state) 
 
 /** `ammo-rules`: `rules: [{ itemId, conditions?, enabled? }]`, the ammo the server may pick. */
 export const ammoRules = defineHandler('ammo-rules', (message, state) => {
-  if (!Array.isArray(message.rules)) return;
+  if (!Array.isArray(message.rules)) return false;
 
   state.ammoItemIds = message.rules.flatMap((rule) =>
     isRecord(rule) && isFiniteNumber(rule.itemId) ? [rule.itemId] : [],

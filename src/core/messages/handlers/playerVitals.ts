@@ -17,13 +17,13 @@ function readStatusIds(statuses: unknown, state: SessionState): void {
  * Both `player-vitals` and `player-stats` carry the current health, mana and magic shield, and
  * the effects on the player and what is cooling down.
  */
-export function readVitals(message: GameMessage, state: SessionState): void {
+export function readVitals(message: GameMessage, state: SessionState): boolean {
   readStatusIds(message.statuses, state);
   state.cooldowns = readCooldowns(state.cooldowns, message.cooldowns, Date.now());
 
   const { health, maxHealth, mana, maxMana, manaShield, manaShieldMax, manaShieldMs } = message;
   const isComplete = [health, maxHealth, mana, maxMana].every(isFiniteNumber);
-  if (!isComplete) return;
+  if (!isComplete) return false;
 
   const orNone = (value: unknown): number => (isFiniteNumber(value) ? value : 0);
   state.vitals = {
@@ -35,6 +35,10 @@ export function readVitals(message: GameMessage, state: SessionState): void {
     manaShieldMax: orNone(manaShieldMax),
     manaShieldMs: orNone(manaShieldMs),
   };
+
+  return true;
 }
 
-export const playerVitals = defineHandler('player-vitals', readVitals);
+export const playerVitals = defineHandler('player-vitals', (message, state) => {
+  if (!readVitals(message, state)) return false;
+});

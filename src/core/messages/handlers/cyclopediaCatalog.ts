@@ -49,7 +49,7 @@ function toStats(monster: Record<string, unknown>): MonsterStats | null {
  * entry): the monsters' statistics and the items', for minimal mode's hunt details.
  */
 export const cyclopediaCatalog = defineHandler('cyclopedia-catalog', (message, state) => {
-  if (!Array.isArray(message.monsters)) return;
+  if (!Array.isArray(message.monsters)) return false;
 
   const monsters = message.monsters.flatMap((monster) => {
     if (!isRecord(monster) || !isString(monster.id)) return [];
@@ -58,7 +58,8 @@ export const cyclopediaCatalog = defineHandler('cyclopedia-catalog', (message, s
 
     return stats ? [[monster.id, stats] as const] : [];
   });
-  if (monsters.length === 0) return;
+  // Monsters sent and none read: their shape changed.
+  if (monsters.length === 0) return message.monsters.length === 0 ? undefined : false;
 
   const entries = Array.isArray(message.items) ? message.items : [];
   const items = entries.flatMap((item) => {

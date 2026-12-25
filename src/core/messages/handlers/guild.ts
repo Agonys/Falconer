@@ -32,7 +32,7 @@ const CHAT_MAX_LINES = 500;
 /** `guild-info` comes unasked right after `welcome`; `guild: null` says there is none. */
 export const guildInfo = defineHandler('guild-info', (message, state) => {
   const { guild } = message;
-  if (guild !== null && !isRecord(guild)) return;
+  if (guild !== null && !isRecord(guild)) return false;
 
   const details = guild && readGuildDetails(guild);
   // Another guild's history and chat aren't this one's.
@@ -42,12 +42,14 @@ export const guildInfo = defineHandler('guild-info', (message, state) => {
   }
   state.isGuildKnown = true;
   state.guild = guild && { expeditions: toExpeditions(guild.expeditions), details };
+  if (guild && !details) return false;
 });
 
 /** `guild-expeditions`: the assignments' progress, as the guild kills. */
 export const guildExpeditions = defineHandler('guild-expeditions', (message, state) => {
   const expeditions = toExpeditions(message.expeditions);
-  if (!state.guild || !expeditions) return;
+  if (!expeditions) return false;
+  if (!state.guild) return;
 
   state.guild = { ...state.guild, expeditions };
 });
@@ -56,7 +58,8 @@ export const guildExpeditions = defineHandler('guild-expeditions', (message, sta
 export const guildMemberStatus = defineHandler('guild-member-status', (message, state) => {
   const { name, online, level, lastSeenAt } = message;
   const details = state.guild?.details;
-  if (!state.guild || !details || !isString(name) || typeof online !== 'boolean') return;
+  if (!isString(name) || typeof online !== 'boolean') return false;
+  if (!state.guild || !details) return;
   if (!details.members.some((member) => member.name === name)) return;
 
   const members = details.members.map((member) => {
@@ -90,7 +93,10 @@ function readLogEntry(value: unknown): GuildLogEntry | null {
 }
 
 export const guildLog = defineHandler('guild-log', (message, state) => {
-  state.guildLog = readList(message.entries, readLogEntry) ?? state.guildLog;
+  const entries = readList(message.entries, readLogEntry);
+  if (!entries) return false;
+
+  state.guildLog = entries;
 });
 
 function readChatLine(value: unknown): GuildChatLine | null {
@@ -104,13 +110,18 @@ function readChatLine(value: unknown): GuildChatLine | null {
 }
 
 export const guildChatHistory = defineHandler('guild-chat-history', (message, state) => {
-  state.guildChat = readList(message.lines, readChatLine) ?? state.guildChat;
+  const lines = readList(message.lines, readChatLine);
+  if (!lines) return false;
+
+  state.guildChat = lines;
 });
 
 /** A line said now. Before the history came it is left out: the history will have it. */
 export const guildChatMessage = defineHandler('chat-message', (message, state) => {
   const { channel, author, text } = message;
-  if (channel !== 'guild' || !state.guildChat || !isString(author) || !isString(text)) return;
+  if (channel !== 'guild') return;
+  if (!isString(author) || !isString(text)) return false;
+  if (!state.guildChat) return;
 
   const member = state.guild?.details?.members.find(({ name }) => name === author);
   const line = { at: Date.now(), author, rankLevel: member?.rankLevel ?? 0, text };

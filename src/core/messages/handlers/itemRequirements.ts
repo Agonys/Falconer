@@ -12,7 +12,7 @@ function toRequirement({ level, vocations }: Record<string, unknown>): ItemRequi
 /** `item-requirements`: what wearing each item takes, sent by the server by itself. */
 export const itemRequirements = defineHandler('item-requirements', (message, state) => {
   const { items } = message;
-  if (!Array.isArray(items)) return;
+  if (!Array.isArray(items)) return false;
 
   state.itemRequirements = Object.fromEntries(
     items.flatMap((item) =>

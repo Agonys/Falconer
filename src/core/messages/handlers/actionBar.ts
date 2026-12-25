@@ -29,9 +29,9 @@ function isBlockedSlot(value: unknown): value is BlockedSlot {
 /** The whole bar: at login and after every change. */
 export const actionBarUpdate = defineHandler('action-bar-update', (message, state) => {
   const { slots, managed, blocked } = message;
-  if (!Array.isArray(slots) || !slots.every((slot) => slot === null || isRule(slot))) return;
-  if (typeof managed !== 'boolean') return;
-  if (!Array.isArray(blocked) || !blocked.every(isBlockedSlot)) return;
+  if (!Array.isArray(slots) || !slots.every((slot) => slot === null || isRule(slot))) return false;
+  if (typeof managed !== 'boolean') return false;
+  if (!Array.isArray(blocked) || !blocked.every(isBlockedSlot)) return false;
 
   state.actionBar = { slots, managed, blocked };
 });
@@ -39,18 +39,18 @@ export const actionBarUpdate = defineHandler('action-bar-update', (message, stat
 /** The saved sets' names and which one is on the bar. */
 export const actionBarPresets = defineHandler('action-bar-presets', (message, state) => {
   const { names, active } = message;
-  if (!Array.isArray(names) || !names.every(isString) || !isFiniteNumber(active)) return;
+  if (!Array.isArray(names) || !names.every(isString) || !isFiniteNumber(active)) return false;
 
   state.actionBarSets = { names, active };
 });
 
 /** The combat settings in use. Following one member is kept as following the leader, as in a set. */
 export const battleSettingsUpdate = defineHandler('battle-settings-update', (message, state) => {
-  if (!isRecord(message.settings)) return;
+  if (!isRecord(message.settings)) return false;
 
   const { stance, movement, keepDistance, targetStrategy } = message.settings;
-  if (!isString(stance) || !isString(movement) || !isString(targetStrategy)) return;
-  if (!isFiniteNumber(keepDistance)) return;
+  if (!isString(stance) || !isString(movement) || !isString(targetStrategy)) return false;
+  if (!isFiniteNumber(keepDistance)) return false;
 
   state.battleStance = {
     stance,

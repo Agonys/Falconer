@@ -4,6 +4,7 @@ import { app } from 'electron';
 import { getLogsFolder } from './getLogsFolder';
 import { Logger } from './Logger';
 import { logAppFailures } from './logAppFailures';
+import { logMessageProblems } from './logMessageProblems';
 import { logPageFailures } from './logPageFailures';
 import { logPageMessages } from './logPageMessages';
 
@@ -108,6 +109,7 @@ export function startLogging(): void {
   // }, 30000);
 
   logAppFailures();
+  logMessageProblems();
 
   app.on('web-contents-created', (_event, contents) => {
     logPageMessages(contents);

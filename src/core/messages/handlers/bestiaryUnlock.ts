@@ -45,7 +45,7 @@ function applyUnlock(state: SessionState, params: Record<string, unknown>): bool
 /** The game answers `bestiary-unlock` only with a line of text. */
 export const bestiaryUnlock = defineHandler('system-message', (message, state) => {
   const { text, template, params } = message;
-  if (!isString(text)) return;
+  if (!isString(text)) return false;
 
   const key = isString(template) ? template : text;
   if (REFUSALS.has(key)) return answer(state, text, true);

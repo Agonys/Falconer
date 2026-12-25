@@ -1,4 +1,5 @@
 import { defineHandler } from '@core/messages/defineHandler';
+import { isNoneRead } from '@core/messages/isNoneRead';
 import { toElements } from '@core/messages/toElements';
 import { toLootRarity } from '@core/messages/toLootRarity';
 import { toOutfitColors } from '@core/messages/toOutfitColors';
@@ -112,9 +113,10 @@ function toHunt(value: unknown): HuntSummary | null {
  * player hunts in, and everything minimal mode's Hunt screen shows of each hunt.
  */
 export const huntCatalog = defineHandler('hunt-catalog', (message, state) => {
-  if (!Array.isArray(message.hunts)) return;
+  if (!Array.isArray(message.hunts)) return false;
 
   const hunts = message.hunts.flatMap((hunt) => toHunt(hunt) ?? []);
   state.hunts = hunts;
   state.huntNames = Object.fromEntries(hunts.map(({ id, name }) => [id, name]));
+  if (isNoneRead(message.hunts, hunts)) return false;
 });

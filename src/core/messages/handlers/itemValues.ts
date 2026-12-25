@@ -23,7 +23,9 @@ export const itemValues = defineHandler('item-values', (message, state) => {
   const npc = readPrices(message.npc);
   const auction = readPrices(message.auction);
   if (npc) state.itemValues.npc = npc;
-  if (auction) state.itemValues.auction = auction;
+  if (!auction) return false;
+
+  state.itemValues.auction = auction;
 });
 
 function isMode(mode: unknown): mode is AnalyzerValue['mode'] {
@@ -32,7 +34,7 @@ function isMode(mode: unknown): mode is AnalyzerValue['mode'] {
 
 /** The player's choices, all of them each time: `{ entries: [{ itemId, mode, value? }] }`. */
 export const analyzerValues = defineHandler('analyzer-values', (message, state) => {
-  if (!Array.isArray(message.entries)) return;
+  if (!Array.isArray(message.entries)) return false;
 
   const values: Record<number, AnalyzerValue> = {};
   for (const entry of message.entries) {

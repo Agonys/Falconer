@@ -26,10 +26,10 @@ function readFriend(value: unknown): FriendUpdate | null {
 
 /** The whole friends list: at login, and after every `vip-add` and `vip-remove`. */
 export const vipList = defineHandler('vip-list', (message, state) => {
-  if (!Array.isArray(message.entries)) return;
+  if (!Array.isArray(message.entries)) return false;
 
   const friends = message.entries.map(readFriend);
-  if (!friends.every((friend) => friend !== null)) return;
+  if (!friends.every((friend) => friend !== null)) return false;
 
   state.social = { ...state.social, friends };
 });
@@ -38,7 +38,8 @@ export const vipList = defineHandler('vip-list', (message, state) => {
 export const vipStatus = defineHandler('vip-status', (message, state) => {
   const update = readFriend(message);
   const { friends } = state.social;
-  if (!update || !friends?.some((friend) => friend.name === update.name)) return;
+  if (!update) return false;
+  if (!friends?.some((friend) => friend.name === update.name)) return;
 
   const updated = friends.map((friend) => {
     if (friend.name !== update.name) return friend;
@@ -56,7 +57,7 @@ export const vipStatus = defineHandler('vip-status', (message, state) => {
 
 export const ignoreList = defineHandler('ignore-list', (message, state) => {
   const { names } = message;
-  if (!Array.isArray(names) || !names.every(isString)) return;
+  if (!Array.isArray(names) || !names.every(isString)) return false;
 
   state.social = { ...state.social, ignored: names };
 });

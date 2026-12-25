@@ -1,5 +1,6 @@
 import type { Boss } from '@core/bosstiary/Bosstiary';
 import { defineHandler } from '@core/messages/defineHandler';
+import { isNoneRead } from '@core/messages/isNoneRead';
 import { toOutfitColors } from '@core/messages/toOutfitColors';
 import { isFiniteNumber, isRecord, isString } from '@core/utils/validators';
 
@@ -28,11 +29,10 @@ function toBoss(value: unknown): Boss | null {
 /** The answer to `bosstiary-request` and to `bosstiary-pattern`: every boss, each time. */
 export const bosstiary = defineHandler('bosstiary', (message, state) => {
   const { points, killsTotal, bosses } = message;
-  if (!isFiniteNumber(points) || !isFiniteNumber(killsTotal) || !Array.isArray(bosses)) return;
+  if (!isFiniteNumber(points) || !isFiniteNumber(killsTotal) || !Array.isArray(bosses))
+    return false;
 
-  state.bosstiary = {
-    points,
-    kills: killsTotal,
-    bosses: bosses.flatMap((value) => toBoss(value) ?? []),
-  };
+  const read = bosses.flatMap((value) => toBoss(value) ?? []);
+  state.bosstiary = { points, kills: killsTotal, bosses: read };
+  if (isNoneRead(bosses, read)) return false;
 });

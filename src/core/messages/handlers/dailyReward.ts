@@ -14,7 +14,7 @@ function isChoice(value: unknown): value is DailyRewardChoice {
 /** Comes after `welcome` on every entry into the game, until the day's reward is claimed. */
 export const dailyRewardOffer = defineHandler('daily-reward-offer', (message, state) => {
   const { choices } = message;
-  if (!Array.isArray(choices) || choices.length === 0 || !choices.every(isChoice)) return;
+  if (!Array.isArray(choices) || choices.length === 0 || !choices.every(isChoice)) return false;
 
   state.dailyReward = {
     choices: choices.map(({ itemId, name, recommended }) => ({ itemId, name, recommended })),
@@ -23,5 +23,7 @@ export const dailyRewardOffer = defineHandler('daily-reward-offer', (message, st
 });
 
 export const dailyRewardClaimed = defineHandler('daily-reward-claimed', (message, state) => {
-  if (isFiniteNumber(message.itemId)) state.dailyReward = null;
+  if (!isFiniteNumber(message.itemId)) return false;
+
+  state.dailyReward = null;
 });

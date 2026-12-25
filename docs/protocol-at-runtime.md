@@ -43,7 +43,15 @@ Tickets are single-use and short-lived, which is why the read runs beside the ti
 - **The server rejects the version** → stop and say so, with no retry loop.
 - **Codes renumbered** → nothing to do: they're read every time, and handlers are keyed by type
   name.
-- **A message's shape changed** → the handler's validation drops it and counts it (as in Light).
+- **A message's shape changed** → the handler's validation drops it and returns false; it is
+  counted by type and logged as `message <type>: not as expected, <count> so far`. A list that
+  came with entries and not one readable counts too; one odd entry is only left out.
+- **Handling a message throws** → caught per handler and per listener, so the rest of the frame
+  and the other characters go on. Logged as `message <type>: handling failed` with the error's
+  name and stack, never its text (it may quote the message).
+  Both are logged at the first, the 10th, the 100th… of a type, counted over all characters since
+  the app started (`MessageProblems`). Nothing of a message's contents is logged, and nothing is
+  sent to the game.
 
 ## Development
 

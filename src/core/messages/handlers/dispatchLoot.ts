@@ -15,14 +15,14 @@ function isRoute(value: unknown): value is [number, 'depot' | 'guild'] {
 /** `auto-loot-update`: every item hunts don't pick up. */
 export const autoLootUpdate = defineHandler('auto-loot-update', (message, state) => {
   const { disabledItemIds } = message;
-  if (!areNumbers(disabledItemIds)) return;
+  if (!areNumbers(disabledItemIds)) return false;
 
   state.dispatch = { ...state.dispatch, disabledLootIds: disabledItemIds };
 });
 
 /** `loot-destinations`: the player's choices, all of them: `{ entries: [{ itemId, destination }] }`. */
 export const lootDestinations = defineHandler('loot-destinations', (message, state) => {
-  if (!Array.isArray(message.entries)) return;
+  if (!Array.isArray(message.entries)) return false;
 
   const destinations: SessionState['lootDestinations'] = {};
   for (const entry of message.entries) {
@@ -37,7 +37,7 @@ export const lootDestinations = defineHandler('loot-destinations', (message, sta
 /** `quick-sell-update`: the marked items, and where those not sold go. */
 export const quickSellUpdate = defineHandler('quick-sell-update', (message, state) => {
   const { itemIds, routes = [], guildItemIds } = message;
-  if (!areNumbers(itemIds) || !Array.isArray(routes) || !routes.every(isRoute)) return;
+  if (!areNumbers(itemIds) || !Array.isArray(routes) || !routes.every(isRoute)) return false;
 
   state.dispatch = {
     ...state.dispatch,
@@ -50,7 +50,7 @@ export const quickSellUpdate = defineHandler('quick-sell-update', (message, stat
 /** `hunt-quick-sell-state`: the time left before the next dispatch, and the server's own sales. */
 export const huntQuickSellState = defineHandler('hunt-quick-sell-state', (message, state) => {
   const { remainingMs, timerMs, previewMs, previewTrigger } = message;
-  if (!isFiniteNumber(remainingMs)) return;
+  if (!isFiniteNumber(remainingMs)) return false;
 
   const endsAt = (milliseconds: unknown): number | null =>
     isFiniteNumber(milliseconds) && milliseconds > 0 ? Date.now() + milliseconds : null;
@@ -69,10 +69,10 @@ export const huntQuickSellState = defineHandler('hunt-quick-sell-state', (messag
 /** `hunt-sell-rules`: when the server sells on its own. */
 export const huntSellRules = defineHandler('hunt-sell-rules', (message, state) => {
   const { rules } = message;
-  if (!isRecord(rules)) return;
+  if (!isRecord(rules)) return false;
 
   const { onCapacityFull, everyHalfHour } = rules;
-  if (typeof onCapacityFull !== 'boolean' || typeof everyHalfHour !== 'boolean') return;
+  if (typeof onCapacityFull !== 'boolean' || typeof everyHalfHour !== 'boolean') return false;
 
   state.dispatch = { ...state.dispatch, sellRules: { onCapacityFull, everyHalfHour } };
 });

@@ -7,7 +7,7 @@ import { isFiniteNumber, isString } from '@core/utils/validators';
  */
 export const trainingUpdate = defineHandler('training-update', (message, state) => {
   const { active, skill, etaMs } = message;
-  if (typeof active !== 'boolean') return;
+  if (typeof active !== 'boolean') return false;
   if (!active) {
     state.training = null;
     return;

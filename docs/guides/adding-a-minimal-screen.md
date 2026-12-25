@@ -15,7 +15,8 @@ first ([game-messages.md](game-messages.md)).
    record it (Settings → Dev mode → Record game messages), then `pnpm message-catalog`.
 2. **Handler:** `src/core/messages/handlers/<name>.ts` with `defineHandler('<type>', …)`, validating
    every field it reads (`@core/utils/validators`) and ignoring the message when one is wrong.
-   Add it to `MESSAGE_HANDLERS` in `handlers/index.ts`. Copy `playerVitals.ts`.
+   every field it reads (`@core/utils/validators`) and returning `false` when one is wrong (it is
+   counted and logged; a message it just has no use for now returns nothing).
 3. **State:** a field on `SessionState` (`src/core/session/`), or a class in `src/core/` for
    something big (the Map's `WorldMap`).
 4. **To the window:** main pushes it, throttled (`OwnConnections` and its callbacks, types in

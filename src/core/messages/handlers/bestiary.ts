@@ -10,7 +10,7 @@ import { isFiniteNumber, isRecord, isString } from '@core/utils/validators';
  */
 export const bestiaryProgress = defineHandler('bestiary-progress', (message, state) => {
   const { kills, stages, killsRequired } = message;
-  if (!isRecord(kills)) return;
+  if (!isRecord(kills)) return false;
 
   if (isFiniteNumber(killsRequired)) state.bestiaryKillsRequired = killsRequired;
   if (isRecord(stages)) {
@@ -50,10 +50,11 @@ export const bestiaryProgress = defineHandler('bestiary-progress', (message, sta
 /** How each monster species looks, for its picture next to its kills. */
 export const monsterAppear = defineHandler('creature-appear', (message, state) => {
   const { creature } = message;
-  if (!isRecord(creature) || creature.kind !== 'monster') return;
+  if (!isRecord(creature)) return false;
+  if (creature.kind !== 'monster') return;
 
   const { name, outfitId, outfitColors } = creature;
-  if (!isString(name) || !isFiniteNumber(outfitId)) return;
+  if (!isString(name) || !isFiniteNumber(outfitId)) return false;
 
   const species = speciesKey(name);
   if (!species || state.monsterLooks[species]?.outfitId === outfitId) return;

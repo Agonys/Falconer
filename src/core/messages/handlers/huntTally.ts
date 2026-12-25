@@ -94,7 +94,7 @@ function batchFor(state: SessionState): PendingBatch | null {
  */
 export const huntAnalyzerSession = defineHandler('hunt-analyzer-session', (message, state) => {
   const { startedAt, durationMs } = message;
-  if (!isFiniteNumber(startedAt) || !isFiniteNumber(durationMs)) return;
+  if (!isFiniteNumber(startedAt) || !isFiniteNumber(durationMs)) return false;
 
   const now = Date.now();
   if (state.hunt?.serverStartedAt === startedAt) {
@@ -134,7 +134,8 @@ export const huntEnd = defineHandler('instance-enter', (message, state) => {
 export const experienceGain = defineHandler('experience-gain', (message, state) => {
   const { hunt } = state;
   const { playerId, value } = message;
-  if (!hunt || hunt.endedAt !== null || !isFiniteNumber(playerId) || !isFiniteNumber(value)) return;
+  if (!isFiniteNumber(playerId) || !isFiniteNumber(value)) return false;
+  if (!hunt || hunt.endedAt !== null) return;
 
   hunt.experienceByPlayer[playerId] = (hunt.experienceByPlayer[playerId] ?? 0) + value;
 });
@@ -142,7 +143,9 @@ export const experienceGain = defineHandler('experience-gain', (message, state) 
 /** A hit that landed; only the player's own count. */
 export const creatureHit = defineHandler('creature-hit', (message, state) => {
   const { attackerId, value } = message;
-  if (attackerId !== state.playerId || !isFiniteNumber(value) || value <= 0) return;
+  if (attackerId !== state.playerId) return;
+  if (!isFiniteNumber(value)) return false;
+  if (value <= 0) return;
 
   const batch = batchFor(state);
   if (!batch || !state.hunt) return;
@@ -156,7 +159,9 @@ export const creatureHit = defineHandler('creature-hit', (message, state) => {
 /** Health given back to anyone: the player's heals on the party count too. */
 export const creatureRestore = defineHandler('creature-restore', (message, state) => {
   const { id, vital, value } = message;
-  if (vital !== 'health' || !isFiniteNumber(id) || !isFiniteNumber(value) || value <= 0) return;
+  if (vital !== 'health') return;
+  if (!isFiniteNumber(id) || !isFiniteNumber(value)) return false;
+  if (value <= 0) return;
 
   batchFor(state)?.restores.push({ id, value });
 });
@@ -164,7 +169,8 @@ export const creatureRestore = defineHandler('creature-restore', (message, state
 /** A spell's words, a rune's name or a potion's "Aaaah...": what the player used. */
 export const creatureSay = defineHandler('creature-say', (message, state) => {
   const { id, kind, spellId, itemId, text } = message;
-  if (kind !== 'spell' || !isFiniteNumber(id)) return;
+  if (kind !== 'spell') return;
+  if (!isFiniteNumber(id)) return false;
 
   const batch = batchFor(state);
   if (!batch) return;
@@ -184,7 +190,8 @@ export const creatureSay = defineHandler('creature-say', (message, state) => {
 /** The player's arrow, bolt or wand shot: an auto-attack, unless a cast came with it. */
 export const projectileMove = defineHandler('projectile-move', (message, state) => {
   const { attackerId, kind } = message;
-  if (attackerId !== state.playerId || !isString(kind)) return;
+  if (attackerId !== state.playerId) return;
+  if (!isString(kind)) return false;
 
   const batch = batchFor(state);
   if (batch) batch.projectile = kind;
@@ -199,10 +206,11 @@ function rarityHere({ hunts, scenarioId }: SessionState, itemId: number) {
 
 /** An item the player got from a kill, a stack at a time (`count`). */
 export const lootDrop = defineHandler('loot-drop', (message, state) => {
-  if (!isRecord(message.item)) return;
+  if (!isRecord(message.item)) return false;
 
   const { uid, itemId, count } = message.item;
-  if (!isFiniteNumber(itemId) || !isFiniteNumber(count) || count <= 0) return;
+  if (!isFiniteNumber(itemId) || !isFiniteNumber(count)) return false;
+  if (count <= 0) return;
 
   const hunt = state.hunt?.endedAt === null ? state.hunt : null;
   if (hunt) hunt.lootByItem[itemId] = (hunt.lootByItem[itemId] ?? 0) + count;

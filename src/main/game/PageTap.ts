@@ -1,3 +1,4 @@
+import { messageProblems } from '@core/messages/MessageProblems';
 import { FrameCodec } from '@core/protocol/FrameCodec';
 import type { GameMessage } from '@core/protocol/messageTypes';
 import type { ProtocolTables } from '@core/protocol/ProtocolTables';
@@ -113,19 +114,25 @@ class Entry implements MessageSource {
     if (isSent) {
       const sent = codec.decodeClientFrame(bytes);
       this.checkClientVersion(sent);
-      for (const message of sent) this.options.onDecoded?.(true, message);
+      for (const message of sent) this.report(true, message);
       return;
     }
 
     const messages = codec.decodeFrame(bytes);
-    for (const message of messages) this.options.onDecoded?.(false, message);
+    for (const message of messages) this.report(false, message);
     // Prototype: a frame that decodes to nothing could be a message we can't read yet.
     if (messages.length === 0) {
       Logger.debug(`${this.options.name}: a frame of ${bytes.length} bytes decoded to no message`);
     }
     for (const message of messages) {
-      for (const listener of this.listeners) listener(message);
+      for (const listener of this.listeners) {
+        messageProblems.guard(message.type, () => listener(message));
+      }
     }
+  }
+
+  private report(isSent: boolean, message: GameMessage): void {
+    messageProblems.guard(message.type, () => this.options.onDecoded?.(isSent, message));
   }
 
   /** The page's own `authenticate` shows the version it was built with: the extractor's check. */

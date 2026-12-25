@@ -30,10 +30,10 @@ function readInviteMember(value: unknown): PartyInvite['members'][number] | null
 /** The party's hunt, whole, every time someone accepts or gets to the flame. */
 export const huntTeamInvited = defineHandler('hunt-team-invited', (message, state) => {
   const choice = readChoice(message);
-  if (!choice || !isString(message.leaderName) || !Array.isArray(message.members)) return;
+  if (!choice || !isString(message.leaderName) || !Array.isArray(message.members)) return false;
 
   const members = message.members.map(readTeamMember);
-  if (!members.every((member) => member !== null)) return;
+  if (!members.every((member) => member !== null)) return false;
 
   state.huntEntry = {
     ...state.huntEntry,
@@ -57,7 +57,7 @@ export const huntTeamInviteCancelled = defineHandler('hunt-team-invite-cancelled
 /** The hunt the character walks to; none once it got there, or no longer goes. */
 export const huntPending = defineHandler('hunt-pending', (message, state) => {
   const walkingTo = readChoice(message.hunt);
-  if (!walkingTo && message.hunt !== null) return;
+  if (!walkingTo && message.hunt !== null) return false;
 
   const { refusal } = state.huntEntry;
   state.huntEntry = { ...state.huntEntry, walkingTo, refusal: walkingTo ? null : refusal };
@@ -66,7 +66,7 @@ export const huntPending = defineHandler('hunt-pending', (message, state) => {
 /** The countdown out of a hunt: to the city, or to the next hunt after `change-hunt`. */
 export const huntLeavePending = defineHandler('hunt-leave-pending', (message, state) => {
   const { remainingMs } = message;
-  if (remainingMs !== null && !isFiniteNumber(remainingMs)) return;
+  if (remainingMs !== null && !isFiniteNumber(remainingMs)) return false;
 
   const leavingAt = remainingMs === null ? null : Date.now() + remainingMs;
   state.huntEntry = { ...state.huntEntry, leavingAt };
@@ -86,7 +86,8 @@ export const huntRefused = defineHandler('system-message', (message, state) => {
 
 export const partyInvited = defineHandler('party-invited', (message, state) => {
   const { fromId, fromName } = message;
-  if (!isFiniteNumber(fromId) || !isString(fromName) || !Array.isArray(message.members)) return;
+  if (!isFiniteNumber(fromId) || !isString(fromName) || !Array.isArray(message.members))
+    return false;
 
   const members = message.members.map(readInviteMember).filter((member) => member !== null);
   state.huntEntry = { ...state.huntEntry, partyInvite: { fromId, fromName, members } };
@@ -95,7 +96,7 @@ export const partyInvited = defineHandler('party-invited', (message, state) => {
 /** As `party-invited`, from another world: the game's page calls it a join invitation. */
 export const transferOffered = defineHandler('transfer-offer', (message, state) => {
   const { fromName } = message;
-  if (!isString(fromName)) return;
+  if (!isString(fromName)) return false;
 
   state.huntEntry = { ...state.huntEntry, transferOffer: { fromName } };
 });
@@ -104,7 +105,8 @@ export const transferOffered = defineHandler('transfer-offer', (message, state) 
 export const partyJoined = defineHandler('party-update', (message, state) => {
   const { partyInvite, transferOffer } = state.huntEntry;
   const { members } = message;
-  if ((!partyInvite && !transferOffer) || !Array.isArray(members)) return;
+  if (!Array.isArray(members)) return false;
+  if (!partyInvite && !transferOffer) return;
 
   const isMember = (key: 'id' | 'name', value: unknown): boolean =>
     members.some((member) => isRecord(member) && member[key] === value);

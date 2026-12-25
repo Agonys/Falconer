@@ -67,6 +67,33 @@ describe('PageTap', () => {
     expect(received.map(({ type }) => type)).toEqual(['welcome', 'players-online', 'pong']);
   });
 
+  it('goes on past a listener that throws, to the next message', async () => {
+    const seen: string[] = [];
+    let emit: (method: string, params: Record<string, unknown>) => void = () => undefined;
+    new PageTap({
+      name: 'game view slot-1',
+      page: { listen: (onEvent) => (emit = onEvent) },
+      readProtocol: async () => TEST_TABLES,
+      onEntry: (source) =>
+        source.onMessage(({ type }) => {
+          seen.push(type);
+          throw new Error('broken');
+        }),
+      onExit: vi.fn(),
+    });
+    emit('Network.webSocketCreated', { requestId: 'socket-1', url: GAME_SOCKET });
+    await settle();
+
+    for (const type of ['welcome', 'players-online']) {
+      emit('Network.webSocketFrameReceived', {
+        requestId: 'socket-1',
+        response: { opcode: 2, payloadData: toPayload(createServerFrame(type, { playerId: 5 })) },
+      });
+    }
+
+    expect(seen).toEqual(['welcome', 'players-online']);
+  });
+
   it("ignores the page's other sockets", async () => {
     const { open, receive, received, readProtocol } = createTap();
     open('socket-2', 'wss://example.com/live');

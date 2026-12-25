@@ -5,7 +5,7 @@ import { isRecord, isString } from '@core/utils/validators';
 /** A line from the server; only "… heading back to the city" is kept, as the last return. */
 export const systemMessage = defineHandler('system-message', (message, state) => {
   const { text, template, params } = message;
-  if (!isString(text)) return;
+  if (!isString(text)) return false;
 
   const line = readHuntReturn(
     text,

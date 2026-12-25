@@ -169,6 +169,22 @@ describe('OwnSocket', () => {
     expect(own.status).toBe('authenticating');
   });
 
+  it('goes on past a listener that throws, to the others and to the next message', () => {
+    const own = connect();
+    const received: string[] = [];
+    own.onMessage(() => {
+      throw new Error('broken');
+    });
+    own.onMessage(({ type }) => received.push(type));
+    socket.open();
+
+    socket.receive('welcome', { playerId: 5 });
+    socket.receive('players-online', { count: 3 });
+
+    expect(received).toEqual(['welcome', 'players-online']);
+    expect(own.status).toBe('in-game');
+  });
+
   it('closes normally when we close it, without a logout', () => {
     const own = connect();
     socket.open();
