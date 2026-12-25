@@ -1,5 +1,6 @@
 import type { DropHistoryKeeper } from '@main/drops/DropHistoryKeeper';
 import type { GameLibrary } from '@main/library/GameLibrary';
+import { SavedActions } from '@main/savedActions/SavedActions';
 import type { Settings } from '@main/settings/Settings';
 import type { Stores } from '@main/stores/createStores';
 import type { PageLayers } from '@main/views/createPageLayers';
@@ -11,6 +12,7 @@ import {
 } from './handlers/createAppUpdateHandlers';
 import { createGameViewHandlers } from './handlers/createGameViewHandlers';
 import { createSetOverlayHandler } from './handlers/createOverlayHandlers';
+import { createSavedActionHandlers } from './handlers/createSavedActionHandlers';
 import { createWorkspaceHandlers } from './handlers/createWorkspaceHandlers';
 import { pingHandler } from './handlers/pingHandler';
 import type { InvokeHandler } from './InvokeHandler';
@@ -48,6 +50,7 @@ export function createInvokeHandlers(
     'app:ping': pingHandler,
     ...createWorkspaceHandlers(stores),
     ...createAppUpdateHandlers(updates),
+    ...createSavedActionHandlers(new SavedActions(stores.savedActions)),
     ...createGameViewHandlers(gameViews, ownConnections, lootSetups),
     'drops:view': {
       isValidRequest: (request): request is null => request === null,

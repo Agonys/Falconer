@@ -11,7 +11,9 @@ A click on a slot of the Map's **skill dock** ([minimal-mode.md](minimal-mode.md
 character and the active set. From the dock it opens on the slot clicked, else on the first that
 holds an action.
 
-The window is 65% of the pane's height (at least 600 px, or the whole pane less its margin when that is smaller), decided by the player.
+On the right, the [configured actions](#configured-actions) have their own sidebar.
+
+The window is up to 66rem wide and 65% of the pane's height (at least 600 px, or the whole pane less its margin when that is smaller), decided by the player.
 
 One view (the player's sketch, 2026-12-25): the list in a column on the left, the selected
 action on the right, and all the slots in a bar along the bottom, always shown. In a narrow pane
@@ -39,6 +41,32 @@ the list and the editor stack and scroll above the bar.
 - A managed bar (`managed: true`) is read only.
 
 The same action saved again keeps every field the window doesn't show (the heal target). Another action in the slot starts a new rule.
+
+## Configured actions
+
+Single actions kept to assemble bars faster (FAL-108); whole bars are the game's sets.
+
+- A configured action is the action, its conditions, ignored creatures and Enabled. It is a copy:
+  no slot changes when it is removed, and editing a slot doesn't change it.
+- **Add to Configured** in the editor keeps what the editor shows, saved to the slot or not, and sends
+  nothing. The same action with the same rule is kept once (the button reads **In Configured**);
+  other rules make other entries. It works on a managed bar too.
+- They are listed in a sidebar of the window, right of the editor, with its own search, always
+  shown (decided by the player: not a tab of the list). Narrower than 44rem it sits under the
+  list in the left column; narrower than 30rem it is stacked after the editor. The slot bar
+  stays below all of them.
+- It tells variants apart by the rule in words, the ignored creatures (their ids
+  until the Cyclopedia is read) and "Off". **×** removes one at once, without asking.
+- A click puts it on the selected slot, a drag on the slot it is dropped on: **saved at once**
+  (decided by the player), as one `set-action-slot` into the worn set, over an occupied slot
+  too, with no confirm. A slot that holds the action already keeps its heal target; else a
+  friend heal or healing rune gets the game's, as from the list.
+- Ignored creatures are replaced by the configured ones (none clears them) for the actions that have
+  the setting.
+- As in the list, other vocations' actions are hidden and locked ones greyed, last. One
+  the game's list doesn't have is greyed too, so it stays removable. Off while the bar is
+  managed or an order isn't saved (removing still works).
+- App-wide, in `saved-actions.json` in the data folder (with its `.bak`); at most 500.
 
 ## The list
 

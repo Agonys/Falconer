@@ -2,9 +2,12 @@ import { join } from 'node:path';
 import { sanitizeWindowSpots } from '@features/windowPositions/main';
 import type { WindowSpots } from '@features/windowPositions/shared';
 import { DropFiles } from '@main/drops/DropFiles';
+import { parseSavedActions } from '@main/savedActions/parseSavedActions';
 import { sanitizeAppSettings } from '@main/settings/sanitizeAppSettings';
 import type { AppSettings } from '@shared/settings/AppSettings';
+import type { SavedAction } from '@shared/views/ActionBar';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
+import { BackedUpJsonFile } from './BackedUpJsonFile';
 import { JsonFileStore } from './JsonFileStore';
 import { sanitizeWorkspacePreferences } from './sanitizeWorkspacePreferences';
 
@@ -12,6 +15,7 @@ export interface Stores {
   workspace: JsonFileStore<WorkspacePreferences>;
   settings: JsonFileStore<AppSettings>;
   windowSpots: JsonFileStore<WindowSpots>;
+  savedActions: BackedUpJsonFile<SavedAction[]>;
   drops: DropFiles;
 }
 
@@ -21,6 +25,11 @@ export function createStores(dataFolder: string): Stores {
     workspace: new JsonFileStore(join(dataFolder, 'workspace.json'), sanitizeWorkspacePreferences),
     settings: new JsonFileStore(join(dataFolder, 'settings.json'), sanitizeAppSettings),
     windowSpots: new JsonFileStore(join(dataFolder, 'window-spots.json'), sanitizeWindowSpots),
+    savedActions: new BackedUpJsonFile(
+      join(dataFolder, 'saved-actions.json'),
+      parseSavedActions,
+      () => [],
+    ),
     drops: new DropFiles(dataFolder),
   };
 }

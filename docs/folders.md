@@ -79,6 +79,8 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   `toInGameCharacter`, `toCharacterSheet`, `toHuntEntryView`, `toPartyCard`, `GuildFeed` and `toGuildSummary` (the Guild screen's view), `askReferrals` (the referral window's call), `createBestiaryUnlockMessage` (the "Unlock" button's), `createHuntActionMessage`, `createHuntFavoritesMessage`, `createActionBarMessage` and `createActionSetMessage` (a click on the action sets), `createImportActionBarMessage` (the skill window's clicks), `toActionBarView`, `ActionCatalogReader`, `toSheetExpeditions`, `ExpeditionFamiliesCatalog`, `createSiteAccess` (the site's API through a slot's
   page), `askSiteWithoutPage` (the same once that page is closed), `NeedsSiteError` (the site wants its own page), `ticketAnswers` (reads a ticket refusal),
   `readCharacterNames` / `readLastPlayedName` (the site's character list), `MessageRecorder`, `runPageTweaks`.
+- `savedActions/`: `SavedActions` (the skill window's configured actions), `parseSavedActions`,
+  `isActionChange`.
 - `drops/`: `DropHistoryKeeper` (every character's loot), `DropFiles` (`drop-history.json` and
   `item-catalog.json`), `DropData`, `convertLegacyDropHistory`, `parseDropCounts`,
   `parseItemCatalog`, `toCatalogItem`, `DropSink`;
@@ -94,7 +96,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `logging/`: `LogFile`, `Logger`, failure and console hooks, `startLogging`.
 - `stores/`: `JsonFileStore` (atomic write, sanitised read), `BackedUpJsonFile` (with a copy, for
   what can't be had again), `createStores`: `workspace.json`,
-  `settings.json`, `drop-history.json`, `item-catalog.json`, `window-spots.json` (its code: `src/features/windowPositions/`).
+  `settings.json`, `drop-history.json`, `item-catalog.json`, `saved-actions.json`, `window-spots.json` (its code: `src/features/windowPositions/`).
 - `settings/`: `Settings` (applied, then saved), `sanitizeAppSettings`, `isAppSettings`.
 - `updates/`: start-up update window and background updates ([updates.md](updates.md)).
 
@@ -118,7 +120,7 @@ game views (`falconerGame.saveWindowSpot`, `showPortrait`); `keepTwitchPlaying.t
 ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readShellShortcut`,
 `GameViewCharacter`, `CharacterSheet`, `ItemClick`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`), `sounds/`,
 `time/` (`clockTime`: a notification's HH:MM), `twitch/`, `lootColors/` (`pickItemValue`, `getLootColorShadow`),
-`actionBar/` (`isActionLocked`), `dispatchLoot/` (which items can go where, totals, the hunt's loot preset rows, `planLootCopy`),
+`actionBar/` (`isActionLocked`, `isSameSavedAction`), `dispatchLoot/` (which items can go where, totals, the hunt's loot preset rows, `planLootCopy`),
 `huntEntry/` (`readHuntAction`: what a hunt's button does now),
 `lootCode/` (the game's loot code: `encodeLootCode`, `decodeLootCode`),
 `bestiary/` (`killsThrough`, `bestiaryUnlockCost`: the stages' kills and price).
@@ -136,7 +138,7 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
   `ExitDialog`.
 - `updateWindow/`: the update window.
 - `stores/`: `$state` stores (`workspace`, `arrangement`, `settings`, `gameViewAreas`,
-  `overlayLayer`, `ownConnections`, `huntLists`, `huntFavorites`, `huntEntries`, `huntSearches`, `huntPages`, `adventurePages`, `huntAnalyses`, `mapCameras`, `cyclopedia`, `preyViews`, `bestiaryPages`, `dailyRewards`, `socialViews`, `actionBars`, `guildViews`, `characterSheets`, `lootSetups`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`; `resetScreenPages`, which the switch to minimal calls).
+  `overlayLayer`, `ownConnections`, `huntLists`, `huntFavorites`, `huntEntries`, `huntSearches`, `huntPages`, `adventurePages`, `huntAnalyses`, `mapCameras`, `cyclopedia`, `preyViews`, `bestiaryPages`, `dailyRewards`, `socialViews`, `actionBars`, `savedActions`, `guildViews`, `characterSheets`, `lootSetups`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`; `resetScreenPages`, which the switch to minimal calls).
 - `components/` (no app state; `LoadingSpinner`, the one spinner for anything loading; `ContextMenu`, a menu at the pointer; `ChatBox`, a chat's lines and field, the guild's and a boss room's), `definitions/` (`layouts`, `views`), `types/`, `game/`
   (vocations, health colours), `library/` (icon URLs, item names and descriptions), `utils/` (`Logger`,
   `SwitchTiming`, `playSound`, `formatCompactNumber`), `assets/`.

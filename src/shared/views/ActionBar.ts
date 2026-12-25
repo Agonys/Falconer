@@ -88,6 +88,11 @@ export interface ActionChange {
   excludedMonsters?: string[];
 }
 
+/** An action with its rule, saved to be put in any slot: a copy, tied to none. */
+export interface SavedAction extends ActionChange {
+  key: string;
+}
+
 export interface PickedAction {
   kind: ActionIdKind;
   id: string;

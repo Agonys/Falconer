@@ -4,6 +4,7 @@
   import { toPickedAction } from './createRule';
   import { describeRule, getActionId, getActionName } from './describeRule';
   import { getActionIconUrl } from './getActionIconUrl';
+  import { SAVED_ACTION_DRAG_TYPE } from './savedActionDragType';
 
   interface Props {
     bar: ActionBarView;
@@ -17,6 +18,8 @@
     onSelect: (slot: number) => void;
     /** Without it nothing can be dragged. */
     onMove?: (from: number, to: number) => void;
+    /** Without it no saved action can be dropped. */
+    onDropSaved?: (key: string, slot: number) => void;
     /** Draws a diagonal stripe across the slots whose rule is off. */
     isOffStriped?: boolean;
   }
@@ -29,6 +32,7 @@
     selected,
     onSelect,
     onMove,
+    onDropSaved,
     isOffStriped = false,
   }: Props = $props();
 
@@ -57,8 +61,20 @@
       .join('\n');
   }
 
+  function dragOver(event: DragEvent): void {
+    const isSaved =
+      onDropSaved !== undefined && event.dataTransfer?.types.includes(SAVED_ACTION_DRAG_TYPE);
+    if (dragged !== null || isSaved) event.preventDefault();
+  }
+
   function drop(event: DragEvent, slot: number): void {
     event.preventDefault();
+    const savedKey = event.dataTransfer?.getData(SAVED_ACTION_DRAG_TYPE);
+    if (savedKey) {
+      onDropSaved?.(savedKey, slot);
+
+      return;
+    }
     if (dragged !== null && dragged !== slot) onMove?.(dragged, slot);
     dragged = null;
   }
@@ -83,9 +99,7 @@
         dragged = slot;
         event.dataTransfer?.setData('text/plain', String(slot));
       }}
-      ondragover={(event) => {
-        if (dragged !== null) event.preventDefault();
-      }}
+      ondragover={dragOver}
       ondrop={(event) => drop(event, slot)}
       ondragend={() => (dragged = null)}
     >

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { savedActions } from '@renderer/stores/savedActions.svelte';
+  import { isSameSavedAction } from '@shared/actionBar/isSameSavedAction';
   import type { ActionCondition, ActionRule, CatalogAction } from '@shared/views/ActionBar';
   import { untrack } from 'svelte';
   import {
@@ -9,6 +11,7 @@
   } from './allowedChecks';
   import ConditionRow from './ConditionRow.svelte';
   import { canIgnoreMonsters } from './canIgnoreMonsters';
+  import { toPickedAction } from './createRule';
   import { describeCost, describeRequirements } from './describeAction';
   import IgnoredMonsters from './IgnoredMonsters.svelte';
 
@@ -28,6 +31,12 @@
       isEnabled: boolean,
       excludedMonsters?: string[],
     ) => void;
+    /** Keeps a copy of what the editor shows in Configured; nothing goes to the game. */
+    onKeep: (
+      conditions: ActionCondition[],
+      isEnabled: boolean,
+      excludedMonsters?: string[],
+    ) => void;
     /** null: the slot is empty, or holds another action than the one shown. */
     onRemove: (() => void) | null;
   }
@@ -42,6 +51,7 @@
     isReadOnly,
     isLocked,
     onSave,
+    onKeep,
     onRemove,
   }: Props = $props();
 
@@ -61,16 +71,24 @@
     rows = [...rows, { key: nextKey++, condition: createCondition(kind) }];
   }
 
-  function save(): void {
-    onSave(
-      rows.map(({ condition }) => ({
-        ...condition,
-        value: clampValue(condition, condition.value),
-      })),
-      isEnabled,
-      canIgnoreMonsters(kind) ? ignored : undefined,
-    );
-  }
+  /** The draft as it may be saved. */
+  const conditions = $derived(
+    rows.map(({ condition }) => ({
+      ...condition,
+      value: clampValue(condition, condition.value),
+    })),
+  );
+  const excluded = $derived(canIgnoreMonsters(kind) ? ignored : undefined);
+  const isKept = $derived(
+    savedActions.list.some((saved) =>
+      isSameSavedAction(saved, {
+        action: toPickedAction(opened),
+        conditions,
+        isEnabled,
+        excludedMonsters: excluded,
+      }),
+    ),
+  );
 </script>
 
 <div class="flex flex-col gap-3">
@@ -149,6 +167,15 @@
         Remove from the bar
       </button>
     {/if}
+    <button
+      type="button"
+      class="text-focus disabled:opacity-40"
+      disabled={isKept}
+      title="Keeps a copy in the Configured sidebar, to put in any set"
+      onclick={() => onKeep(conditions, isEnabled, excluded)}
+    >
+      {isKept ? 'In Configured' : 'Add to Configured'}
+    </button>
     <label class="flex items-center gap-1.5">
       <input type="checkbox" class="accent-focus" disabled={isReadOnly} bind:checked={isEnabled} />
       Enabled
@@ -157,7 +184,7 @@
       type="button"
       class="min-h-8 rounded-md border border-focus px-4 text-xs font-semibold enabled:hover:bg-focus/15 disabled:opacity-40"
       disabled={isReadOnly || isLocked}
-      onclick={save}
+      onclick={() => onSave(conditions, isEnabled, excluded)}
     >
       Save
     </button>

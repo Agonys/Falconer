@@ -13,7 +13,9 @@ import type {
   ActionBarOrder,
   ActionBarView,
   ActionCatalog,
+  ActionChange,
   ActionSetClick,
+  SavedAction,
 } from '@shared/views/ActionBar';
 import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
@@ -213,6 +215,10 @@ export interface InvokeChannels {
     request: { slotId: string; order: ActionBarOrder };
     response: boolean;
   };
+  /** The actions saved in the skill window; kept by the app, nothing is sent to the game. */
+  'shell:saved-actions': { request: null; response: SavedAction[] };
+  'shell:save-action': { request: { change: ActionChange }; response: SavedAction[] };
+  'shell:remove-saved-action': { request: { key: string }; response: SavedAction[] };
   /** The friends and ignored names of the slot's socket, for a Social screen that opens. */
   'game-views:social-view': { request: { slotId: string }; response: SocialView | null };
   /** The account's invites, asked of the site when the referral window opens. */

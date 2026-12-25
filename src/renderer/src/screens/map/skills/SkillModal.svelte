@@ -1,6 +1,7 @@
 <script lang="ts">
   import PaneWindow from '@renderer/screens/character/itemDrag/PaneWindow.svelte';
   import { actionBars } from '@renderer/stores/actionBars.svelte';
+  import { savedActions } from '@renderer/stores/savedActions.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import { isActionLocked } from '@shared/actionBar/isActionLocked';
   import type { ActionChange, ActionRule, CatalogAction } from '@shared/views/ActionBar';
@@ -10,10 +11,13 @@
   import { createRule, toPickedAction } from './createRule';
   import { getActionId, getActionName } from './describeRule';
   import { getActionIconUrl } from './getActionIconUrl';
+  import { canApplySavedAction } from './listSavedActions';
   import { moveSlot } from './moveSlot';
+  import SavedActionList from './SavedActionList.svelte';
   import SkillConfigurator from './SkillConfigurator.svelte';
   import SkillDock from './SkillDock.svelte';
   import SkillList from './SkillList.svelte';
+  import { toAppliedChange } from './toAppliedChange';
 
   interface Props {
     slotId: string;
@@ -89,7 +93,10 @@
     return isLosing ? "The bar holds an action you can't use now: saving would drop it." : null;
   });
 
-  onMount(() => actionBars.load(slotId));
+  onMount(() => {
+    actionBars.load(slotId);
+    savedActions.load();
+  });
 
   function pressKey(event: KeyboardEvent): void {
     if (event.key === 'Escape') onClose();
@@ -120,6 +127,19 @@
     actionBars.edit(slotId, { slot: selected, actionId: actionIds[selected] ?? null, change });
   }
 
+  /** A saved action dropped or clicked: saved to the slot at once, as at most one message. */
+  function applySaved(key: string, slot: number): void {
+    if (!bar || bar.managed || pending || !catalog) return;
+
+    const saved = savedActions.list.find((entry) => entry.key === key);
+    if (!saved || !canApplySavedAction(saved, catalog.actions, bar.player)) return;
+
+    chosen = slot;
+    picked = null;
+    const change = toAppliedChange(saved, catalog);
+    actionBars.edit(slotId, { slot, actionId: actionIds[slot] ?? null, change });
+  }
+
   /** One click, one message; the window then waits for the server's bar. */
   function saveOrder(): void {
     if (!pending) return;
@@ -132,7 +152,7 @@
 
 <svelte:window onkeydown={pressKeyOutside} />
 
-<PaneWindow label="Skills" sizeClass="h-[65%] min-h-[min(600px,100%)] w-[52rem]" {onClose} onKeydown={pressKey}>
+<PaneWindow label="Skills" sizeClass="h-[65%] min-h-[min(600px,100%)] w-[66rem]" {onClose} onKeydown={pressKey}>
   <div class="flex items-center justify-between gap-2">
     <h4 class="text-sm font-semibold">
       Skills · {characterName}
@@ -167,9 +187,9 @@
     {/if}
     <div class="@container min-h-0 flex-1">
       <div
-        class="flex h-full flex-col gap-3 overflow-y-auto @[30rem]:flex-row @[30rem]:overflow-hidden"
+        class="flex h-full flex-col gap-3 overflow-y-auto @[30rem]:grid @[30rem]:grid-cols-[14rem_minmax(0,1fr)] @[30rem]:grid-rows-[repeat(2,minmax(0,1fr))] @[30rem]:overflow-hidden @[44rem]:grid-cols-[14rem_minmax(0,1fr)_13rem] @[44rem]:grid-rows-[minmax(0,1fr)]"
       >
-        <div class="h-64 shrink-0 @[30rem]:h-full @[30rem]:w-56">
+        <div class="h-64 shrink-0 @[30rem]:col-start-1 @[30rem]:row-start-1 @[30rem]:h-auto @[30rem]:min-h-0">
           {#if catalog}
             <SkillList
               {catalog}
@@ -189,7 +209,9 @@
             </p>
           {/if}
         </div>
-        <div class="min-w-0 shrink-0 @[30rem]:flex-1 @[30rem]:shrink @[30rem]:overflow-y-auto">
+        <div
+          class="min-w-0 shrink-0 @[30rem]:col-start-2 @[30rem]:row-span-2 @[30rem]:row-start-1 @[30rem]:min-h-0 @[30rem]:overflow-y-auto @[44rem]:row-span-1"
+        >
           {#if pending}
             <p class="text-ink-muted">Save or undo the order to edit a slot.</p>
           {:else if rule}
@@ -209,6 +231,10 @@
                   const action = toPickedAction(rule);
                   edit({ action, conditions, isEnabled, excludedMonsters });
                 }}
+                onKeep={(conditions, isEnabled, excludedMonsters) => {
+                  const action = toPickedAction(rule);
+                  savedActions.add({ action, conditions, isEnabled, excludedMonsters });
+                }}
                 onRemove={current && !draftAction
                   ? () => {
                       chosen = selected;
@@ -223,6 +249,19 @@
             <p class="text-ink-muted">Slot {selected + 1} is empty. Pick an action from the list.</p>
           {/if}
         </div>
+        <aside
+          aria-label="Configured actions"
+          class="h-64 shrink-0 border-t border-line pt-2 @[30rem]:col-start-1 @[30rem]:row-start-2 @[30rem]:h-auto @[30rem]:min-h-0 @[44rem]:col-start-3 @[44rem]:row-start-1 @[44rem]:border-t-0 @[44rem]:border-l @[44rem]:pt-0 @[44rem]:pl-2"
+        >
+          {#if catalog}
+            <SavedActionList
+              {catalog}
+              player={bar.player}
+              isDisabled={bar.managed || pending !== null}
+              onApply={(key) => applySaved(key, selected)}
+            />
+          {/if}
+        </aside>
       </div>
     </div>
 
@@ -238,6 +277,7 @@
           picked = null;
         }}
         onMove={move}
+        onDropSaved={bar.managed || pending ? undefined : applySaved}
       />
       {#if pending}
         <div class="flex flex-wrap items-center justify-end gap-2">
