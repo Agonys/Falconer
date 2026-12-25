@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 
+import { sendEvent } from '@main/ipc/sendEvent';
 import { Logger } from '@main/logging/Logger';
 import { namePage } from '@main/logging/pageNames';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
@@ -58,7 +59,7 @@ export function createOverlayView(
     isFocused: () => webContents.isFocused(),
     focus: () => webContents.focus(),
     showState: (state) => {
-      if (!webContents.isDestroyed()) webContents.send('overlay:state-changed', state);
+      if (!webContents.isDestroyed()) sendEvent(webContents, 'overlay:state-changed', state);
     },
     raise: () => {
       if (!window.isDestroyed()) window.contentView.addChildView(view);

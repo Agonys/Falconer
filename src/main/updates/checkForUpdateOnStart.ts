@@ -1,5 +1,6 @@
 import { createUpdateWindowHandlers } from '@main/ipc/handlers/createUpdateWindowHandlers';
 import { registerInvokeHandlers } from '@main/ipc/registerInvokeHandlers';
+import { sendEvent } from '@main/ipc/sendEvent';
 import { Logger } from '@main/logging/Logger';
 import { confirmQuit } from '@main/views/askBeforeClosing';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
@@ -47,7 +48,7 @@ function logOutcome(outcome: UpdateCheckOutcome): void {
 function sendState(updateWindow: BrowserWindow, state: UpdateWindowState): void {
   if (updateWindow.isDestroyed()) return;
 
-  updateWindow.webContents.send('update:state-changed', state);
+  sendEvent(updateWindow.webContents, 'update:state-changed', state);
 }
 
 /** Keeps the update window open in one state, with buttons that only log. */

@@ -1,0 +1,6 @@
+language js
+
+`$page.send($...)` where {
+  $page <: r"(?:.*[.])?webContents(?:[.]mainFrame)?",
+  register_diagnostic(span=$page, message="Send to a window with sendEvent (@main/ipc/sendEvent): it checks the channel and payload.", severity="error")
+}

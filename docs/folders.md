@@ -2,8 +2,8 @@
 
 Where things are. Update this when you add, move or rename a folder or a main file. The layers
 (who may import whom) are enforced by Biome's `noRestrictedImports` (`biome.json`, `overrides`),
-whose messages say why. Imports across folders use an alias, `./` only within a folder, never
-`../`: `@renderer/`, `@main/`, `@core/`, `@shared/`, `@page/`, `@features/`, `@tests/`,
+whose messages say why, and by the plugins in `lint/`. Imports across folders use an alias, `./` only
+within a folder, never `../`: `@renderer/`, `@main/`, `@core/`, `@shared/`, `@page/`, `@features/`, `@tests/`,
 `@scripts/` (tests only).
 
 ## Repository
@@ -18,6 +18,8 @@ whose messages say why. Imports across folders use an alias, `./` only within a 
   `FALCONER_APPIMAGE=` for a local build).
 - `.github/workflows/build.yml`: run by hand; checks, builds the installer and the AppImage,
   publishes them if asked (no / test / release).
+- `lint/`: Biome plugins for what its own rules can't say: no raw `webContents.send` in main, no
+  import from another feature.
 - `scripts/`: developer tools run through `pnpm` (what each does:
   [guides/commands.md](guides/commands.md)), and the helpers and tests that go with them
   (`tests/scripts/`). Never part of the app.
@@ -73,7 +75,8 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `ipc/`: one handler per invoke channel, each checking its request, grouped by the page that may
   send it (`createInvokeHandlers`, `handlers/createUpdateWindowHandlers`,
   `handlers/createOverlayHandlers`); `createInvokeListener` refuses other senders;
-  `listenToGamePages` for the game pages' one message.
+  `listenToGamePages` for the game pages' one message; `sendEvent`, the one way to push a message to
+  a window.
 - `game/`: reading the game. `PageTap` (regular mode: the page's socket through the DevTools
   protocol), `OwnConnections` (minimal mode: one socket per slot), `CharacterReporter`,
   `followCharacter`, `LootFeed`, `LootSetups`, `toLootSetup` (the loot choices, both sources),

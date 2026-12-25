@@ -1,0 +1,1 @@
+export { MinimizeWindowsController } from './MinimizeWindowsController';

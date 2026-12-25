@@ -62,22 +62,28 @@
                   {
                     "group": [
                       "electron",
+                      "electron/**",
+                      "electron-*",
                       "svelte",
                       "svelte/**",
                       "@renderer/**",
                       "@shared/**",
                       "@features/**",
-                      "@main/**"
+                      "@main/**",
+                      "@page/**"
                     ],
-                    "message": "core is pure game logic: no Electron, Svelte, window or feature code (docs/architecture.md)."
+                    "message": "core is pure game logic: no Electron, Svelte, window, page or feature code (docs/architecture.md)."
                   },
                   {
                     "group": ["../*", "../**"],
-                    "message": "Import across folders with an alias (@renderer/, @shared/\u2026), never ../ (docs/folders.md)."
+                    "message": "Import across folders with an alias (@renderer/, @shared/…), never ../ (docs/folders.md)."
                   }
                 ]
               }
             }
+          },
+          "correctness": {
+            "noNodejsModules": "error"
           }
         }
       }
@@ -94,83 +100,58 @@
                   {
                     "group": [
                       "electron",
-                      "svelte",
-                      "svelte/**",
-                      "@renderer/**",
-                      "@core/**",
-                      "@features/**",
-                      "!@features/*/shared",
-                      "@main/**"
-                    ],
-                    "message": "shared holds only types and constants both sides use: it imports nothing from them, except a feature's own shared entry (docs/features.md)."
-                  },
-                  {
-                    "group": ["../*", "../**"],
-                    "message": "Import across folders with an alias (@renderer/, @shared/\u2026), never ../ (docs/folders.md)."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["src/features/*/core/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": [
-                      "electron",
-                      "svelte",
-                      "svelte/**",
-                      "**/ui/**",
-                      "**/page/**",
-                      "@renderer/**"
-                    ],
-                    "message": "A feature's core runs in main for both modes: no UI, page tweaks or Electron."
-                  },
-                  {
-                    "group": ["../*", "../**"],
-                    "message": "Import across folders with an alias (@renderer/, @shared/\u2026), never ../ (docs/folders.md)."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["src/page/**", "src/features/*/page/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": [
-                      "electron",
+                      "electron/**",
+                      "electron-*",
                       "svelte",
                       "svelte/**",
                       "@renderer/**",
                       "@core/**",
                       "@main/**",
-                      "@features/*/core/**",
-                      "@features/*/ui/**"
+                      "@page/**",
+                      "@features/**",
+                      "!@features/*/shared"
                     ],
-                    "message": "Page tweaks run inside the game's page: only the page runtime, their own feature and shared."
+                    "message": "shared holds only types and constants both sides use: it imports nothing from them, except a feature's own shared entry (docs/features.md)."
                   },
                   {
                     "group": ["../*", "../**"],
-                    "message": "Import across folders with an alias (@renderer/, @shared/\u2026), never ../ (docs/folders.md)."
+                    "message": "Import across folders with an alias (@renderer/, @shared/…), never ../ (docs/folders.md)."
+                  }
+                ]
+              }
+            }
+          },
+          "correctness": {
+            "noNodejsModules": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/main/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "svelte",
+                      "svelte/**",
+                      "@renderer/**",
+                      "@page/**",
+                      "@features/**",
+                      "!@features/*/main",
+                      "!@features/*/shared",
+                      "!@features/*/core"
+                    ],
+                    "message": "main never imports window or page code, and takes a feature's main, shared or core entry only (docs/features.md)."
+                  },
+                  {
+                    "group": ["../*", "../**"],
+                    "message": "Import across folders with an alias (@renderer/, @shared/…), never ../ (docs/folders.md)."
                   }
                 ]
               }
@@ -191,20 +172,27 @@
                   {
                     "group": [
                       "electron",
+                      "electron/**",
+                      "electron-*",
                       "@core/**",
                       "@main/**",
-                      "@features/*/core/**",
-                      "@features/*/page/**"
+                      "@page/**",
+                      "@features/**",
+                      "!@features/*/renderer",
+                      "!@features/*/shared"
                     ],
-                    "message": "The window reaches main only through window.falconer (shared/ipc); it never imports core, main or Electron."
+                    "message": "The window reaches main only through window.falconer (shared/ipc): no core, main, page or Electron, and a feature's renderer or shared entry only."
                   },
                   {
                     "group": ["../*", "../**"],
-                    "message": "Import across folders with an alias (@renderer/, @shared/\u2026), never ../ (docs/folders.md)."
+                    "message": "Import across folders with an alias (@renderer/, @shared/…), never ../ (docs/folders.md)."
                   }
                 ]
               }
             }
+          },
+          "correctness": {
+            "noNodejsModules": "error"
           }
         }
       }
@@ -225,13 +213,14 @@
                       "@renderer/**",
                       "@core/**",
                       "@features/**",
-                      "@main/**"
+                      "@main/**",
+                      "@page/**"
                     ],
                     "message": "The preload is only the bridge: Electron and shared/ipc."
                   },
                   {
                     "group": ["../*", "../**"],
-                    "message": "Import across folders with an alias (@renderer/, @shared/\u2026), never ../ (docs/folders.md)."
+                    "message": "Import across folders with an alias (@renderer/, @shared/…), never ../ (docs/folders.md)."
                   }
                 ]
               }
@@ -241,7 +230,7 @@
       }
     },
     {
-      "includes": ["src/main/**"],
+      "includes": ["src/page/**"],
       "linter": {
         "rules": {
           "style": {
@@ -250,12 +239,96 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["svelte", "svelte/**", "@renderer/**"],
-                    "message": "main never imports window code; it talks to it over shared/ipc."
+                    "group": [
+                      "electron",
+                      "electron/**",
+                      "electron-*",
+                      "svelte",
+                      "svelte/**",
+                      "@renderer/**",
+                      "@core/**",
+                      "@main/**",
+                      "@features/**",
+                      "!@features/*/page",
+                      "!@features/*/shared"
+                    ],
+                    "message": "Page code runs inside the game's page: the page runtime, shared, and a feature's page or shared entry only."
                   },
                   {
                     "group": ["../*", "../**"],
-                    "message": "Import across folders with an alias (@renderer/, @shared/\u2026), never ../ (docs/folders.md)."
+                    "message": "Import across folders with an alias (@renderer/, @shared/…), never ../ (docs/folders.md)."
+                  }
+                ]
+              }
+            }
+          },
+          "correctness": {
+            "noNodejsModules": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/features/*/page/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "electron",
+                      "electron/**",
+                      "electron-*",
+                      "svelte",
+                      "svelte/**",
+                      "@renderer/**",
+                      "@core/**",
+                      "@main/**",
+                      "@features/**",
+                      "!@features/*/shared"
+                    ],
+                    "message": "A page tweak imports the page runtime, shared and its own feature: its page files with ./, its shared entry (docs/features.md)."
+                  },
+                  {
+                    "group": ["../*", "../**"],
+                    "message": "Import across folders with an alias (@renderer/, @shared/…), never ../ (docs/folders.md)."
+                  }
+                ]
+              }
+            }
+          },
+          "correctness": {
+            "noNodejsModules": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/features/*/main/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "svelte",
+                      "svelte/**",
+                      "@renderer/**",
+                      "@page/**",
+                      "@features/**",
+                      "!@features/*/shared"
+                    ],
+                    "message": "A feature's main imports no window or page code, no other part and no other feature (docs/features.md)."
+                  },
+                  {
+                    "group": ["../*", "../**"],
+                    "message": "Import across folders with an alias (@renderer/, @shared/…), never ../ (docs/folders.md)."
                   }
                 ]
               }
@@ -263,6 +336,128 @@
           }
         }
       }
+    },
+    {
+      "includes": ["src/features/*/renderer/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "electron",
+                      "electron/**",
+                      "electron-*",
+                      "@core/**",
+                      "@main/**",
+                      "@page/**",
+                      "@features/**",
+                      "!@features/*/shared"
+                    ],
+                    "message": "A feature's renderer is window code: no core, main, page or Electron, no other part and no other feature (docs/features.md)."
+                  },
+                  {
+                    "group": ["../*", "../**"],
+                    "message": "Import across folders with an alias (@renderer/, @shared/…), never ../ (docs/folders.md)."
+                  }
+                ]
+              }
+            }
+          },
+          "correctness": {
+            "noNodejsModules": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/features/*/core/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "electron",
+                      "electron/**",
+                      "electron-*",
+                      "svelte",
+                      "svelte/**",
+                      "@renderer/**",
+                      "@main/**",
+                      "@page/**",
+                      "@features/**",
+                      "!@features/*/shared"
+                    ],
+                    "message": "A feature's core runs in main for both modes: no UI, page tweaks, Electron, other part or other feature."
+                  },
+                  {
+                    "group": ["../*", "../**"],
+                    "message": "Import across folders with an alias (@renderer/, @shared/…), never ../ (docs/folders.md)."
+                  }
+                ]
+              }
+            }
+          },
+          "correctness": {
+            "noNodejsModules": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/features/*/shared/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "electron",
+                      "electron/**",
+                      "electron-*",
+                      "svelte",
+                      "svelte/**",
+                      "@renderer/**",
+                      "@core/**",
+                      "@main/**",
+                      "@page/**",
+                      "@features/**"
+                    ],
+                    "message": "A feature's shared holds types and constants: it imports src/shared/ and its own files only (docs/features.md)."
+                  },
+                  {
+                    "group": ["../*", "../**"],
+                    "message": "Import across folders with an alias (@renderer/, @shared/…), never ../ (docs/folders.md)."
+                  }
+                ]
+              }
+            }
+          },
+          "correctness": {
+            "noNodejsModules": "error"
+          }
+        }
+      }
+    }
+  ],
+  "plugins": [
+    {
+      "path": "./lint/noRawSend.grit",
+      "includes": ["src/main/**"]
+    },
+    {
+      "path": "./lint/noOtherFeature.grit",
+      "includes": ["src/features/**"]
     }
   ]
 }

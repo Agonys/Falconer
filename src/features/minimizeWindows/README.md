@@ -35,8 +35,7 @@ The page runtime it runs in: [page-tweaks.md](../../../docs/page-tweaks.md).
 
 ## Exports
 
-No `index.ts` yet (the contract in [features.md](../../../docs/features.md) asks for one per part).
-Today `MinimizeWindowsController` is imported by `src/page/main.ts` (starts it, with its dependencies).
+`page/index.ts`: `MinimizeWindowsController`, started by `src/page/main.ts`.
 
 ## Depends on
 
@@ -45,5 +44,6 @@ Kernel parts it imports:
 - `@page/BaseController`
 - `@page/Logger`
 - `@page/PageSettings`
+- `@shared/twitch/twitchLogo`, the docked Twitch button's logo
 - `@page/dom/DomObserver`
 - `@page/dom/addStyles`

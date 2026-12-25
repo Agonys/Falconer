@@ -1,0 +1,8 @@
+language js
+
+JsModuleSource() as $source where {
+  $source <: r"['\"]@features/([a-zA-Z0-9]+)/.*['\"]"($imported),
+  $filename <: r".*/src/features/([a-zA-Z0-9]+)/.*"($own),
+  not $imported <: $own,
+  register_diagnostic(span=$source, message="Features don't import each other (docs/features.md).", severity="error")
+}

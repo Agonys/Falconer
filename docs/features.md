@@ -63,8 +63,9 @@ Each part folder has an `index.ts`: the one file other code imports from it
 - **Features don't import each other.** When two really must talk, the kernel declares a typed
   port or event in `src/shared/`, one feature emits it and the other subscribes, and both READMEs
   list it. Not before the first real case.
-- **Biome doesn't enforce most of this yet.** It only guards `src/shared/` and `src/core/` (above),
-  so a passing `pnpm lint` says little about the rest: it is checked in review.
+- **`pnpm lint` enforces these** (`biome.json`, `overrides`, and the plugin
+  `lint/noOtherFeature.grit`, which refuses another feature's entry, `shared` included).
+  Tests aren't checked.
 
 ## README
 

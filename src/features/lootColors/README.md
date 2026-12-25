@@ -58,8 +58,7 @@ The page runtime it runs in: [page-tweaks.md](../../../docs/page-tweaks.md).
 
 ## Exports
 
-No `index.ts` yet (the contract in [features.md](../../../docs/features.md) asks for one per part).
-Today `LootColorsController` is imported by `src/page/main.ts` (starts it, with its dependencies).
+`page/index.ts`: `LootColorsController`, started by `src/page/main.ts`.
 
 ## Depends on
 

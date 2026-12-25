@@ -1,3 +1,4 @@
+import { sendEvent } from '@main/ipc/sendEvent';
 import { Logger } from '@main/logging/Logger';
 import { confirmQuit } from '@main/views/askBeforeClosing';
 import type { BrowserWindow } from 'electron';
@@ -39,7 +40,7 @@ export function createBackgroundUpdates(getWindow: () => BrowserWindow | null): 
     const window = getWindow();
     if (!window || window.isDestroyed()) return;
 
-    window.webContents.send('app:update-status-changed', status);
+    sendEvent(window.webContents, 'app:update-status-changed', status);
   });
   autoUpdater.on('download-progress', ({ percent }) => updates.showProgress(percent));
 

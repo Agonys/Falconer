@@ -1,9 +1,9 @@
-import { BRAND_NAV_ICONS } from '@features/navIcons/page/brandNavIcons';
 import { BaseController } from '@page/BaseController';
 import { addStyles } from '@page/dom/addStyles';
 import type { DomObserver } from '@page/dom/DomObserver';
 import { Logger } from '@page/Logger';
 import type { PageSettings } from '@page/PageSettings';
+import { TWITCH_LOGO_PATH } from '@shared/twitch/twitchLogo';
 import { getMinimizeStyles } from './getMinimizeStyles';
 import {
   MINIMIZABLE_WINDOWS,
@@ -19,7 +19,7 @@ const DOCK_BUTTON_CLASS = 'falconer-dock';
 const DOCK_SELECTOR = '.hud-city-actions';
 /** Minimized, Twitch hides whole and gets a square button there instead of its header. */
 const DOCKED_WINDOW: MinimizableWindow = 'twitch-window';
-const DOCK_ICON = BRAND_NAV_ICONS.find(({ slug }) => slug === 'twitch')?.path ?? '';
+const DOCK_ICON = TWITCH_LOGO_PATH;
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 const STORAGE_KEY = 'falconer:minimized-windows';
 /** The game's own minimize buttons (Hunt Analyzer, Friends) show these. */

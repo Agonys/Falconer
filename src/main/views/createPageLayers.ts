@@ -7,6 +7,7 @@ import { OwnConnections } from '@main/game/OwnConnections';
 import { createOverlayHandlers } from '@main/ipc/handlers/createOverlayHandlers';
 import { listenToGamePages } from '@main/ipc/listenToGamePages';
 import { registerInvokeHandlers } from '@main/ipc/registerInvokeHandlers';
+import { sendEvent } from '@main/ipc/sendEvent';
 import type { GameLibrary } from '@main/library/GameLibrary';
 import { Logger } from '@main/logging/Logger';
 import type { AppNotification } from '@main/notifications/AppNotification';
@@ -15,6 +16,7 @@ import { DailyRewardNotices } from '@main/notifications/DailyRewardNotices';
 import { HUNT_RETURN_TITLE, HuntReturnNotices } from '@main/notifications/HuntReturnNotices';
 import { showAppNotification } from '@main/notifications/showAppNotification';
 import type { Settings } from '@main/settings/Settings';
+import type { EventChannel, EventPayload } from '@shared/ipc/eventChannels';
 import { type NotificationEventId, soundVolume } from '@shared/settings/notificationSettings';
 import type { RestartSettings } from '@shared/settings/restartSettings';
 import { clockTime } from '@shared/time/clockTime';
@@ -62,8 +64,11 @@ export function createPageLayers(
   restartSettings: RestartSettings,
   drops: DropHistoryKeeper,
 ): PageLayers {
-  const send: Electron.WebContents['send'] = (channel, ...payload) => {
-    if (!window.isDestroyed()) window.webContents.send(channel, ...payload);
+  const send = <Channel extends EventChannel>(
+    channel: Channel,
+    payload: EventPayload<Channel>,
+  ): void => {
+    if (!window.isDestroyed()) sendEvent(window.webContents, channel, payload);
   };
   // Whether a page above said Alt is held: the release is logged only then. It's sent anyway, since
   // Alt may be held in the window's own page, which main doesn't hear of; the window ignores a

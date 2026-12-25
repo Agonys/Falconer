@@ -55,8 +55,8 @@ character ([insight.md](insight.md#loot-presets)).
 Where things are now: [folders.md](folders.md). A feature gets one folder
 (`features/<feature>/`, with only the parts it needs: `shared/`, `main/`, `core/`, `renderer/`,
 `page/`; [features.md](features.md)); features move there as tasks touch them. Biome's
-`noRestrictedImports` enforces the "may import" column above for `src/shared/` and `src/core/`;
-the rest is checked in review.
+`noRestrictedImports` enforces who may import whom, in the layers and the features
+(`biome.json`, `overrides`).
 
 ## State to the window
 
