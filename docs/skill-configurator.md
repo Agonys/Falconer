@@ -18,7 +18,8 @@ action on the right, and all the slots in a bar along the bottom, always shown. 
 the list and the editor stack and scroll above the bar.
 
 - The 20 slots, numbered, two rows of 10. A click selects one, empty ones too. Off rules are
-  dimmed; slots in the game's `blocked` list have a dot, and their hover text says which slot
+  dimmed (the Map's dock also stripes them); slots in the game's `blocked` list have a dot, and
+  their hover text says which slot
   goes first.
 - The list, like the game's "Configure action": Spells, Runes, Items and a search; the
   vocation's own actions (the game hides the others'), by level, with what can't be used yet

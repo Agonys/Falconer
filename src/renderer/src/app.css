@@ -162,6 +162,16 @@
   background: repeating-linear-gradient(135deg, #10233a 0 14px, #0d1d30 14px 28px);
 }
 
+/* One gray diagonal line, corner to corner: a skill dock slot whose rule is off. */
+@utility bg-off-stripe {
+  background: linear-gradient(
+    to bottom right,
+    transparent calc(50% - 1.5px),
+    var(--color-ink-muted) calc(50% - 1.5px) calc(50% + 1.5px),
+    transparent calc(50% + 1.5px)
+  );
+}
+
 /* A magic shield over a mana bar: the game's colours, without its moving threads. */
 @utility bg-mana-shield {
   background: repeating-linear-gradient(135deg, #7ff0ff 0 3px, rgb(8 30 48 / 72%) 3px 6px);

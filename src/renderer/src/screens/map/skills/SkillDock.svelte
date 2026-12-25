@@ -17,9 +17,20 @@
     onSelect: (slot: number) => void;
     /** Without it nothing can be dragged. */
     onMove?: (from: number, to: number) => void;
+    /** Draws a diagonal stripe across the slots whose rule is off. */
+    isOffStriped?: boolean;
   }
 
-  let { bar, slots, isMoved, catalog, selected, onSelect, onMove }: Props = $props();
+  let {
+    bar,
+    slots,
+    isMoved,
+    catalog,
+    selected,
+    onSelect,
+    onMove,
+    isOffStriped = false,
+  }: Props = $props();
 
   /** The slot a drag started on; null without one, so nothing else dropped here counts. */
   let dragged = $state<number | null>(null);
@@ -92,6 +103,9 @@
         </span>
       {:else}
         <span class="text-ink-muted" aria-hidden="true">+</span>
+      {/if}
+      {#if isOffStriped && rule?.enabled === false}
+        <span class="pointer-events-none absolute inset-0 bg-off-stripe" aria-hidden="true"></span>
       {/if}
       <span class="absolute top-0 left-0.5 text-[9px] text-ink-muted">{slot + 1}</span>
       {#if isBlocked(slot)}

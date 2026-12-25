@@ -608,7 +608,9 @@ known.
 
 The **skill dock** (shown by default) is the window's slot bar at the bottom of the map, "Dispatch
 loot" above it, Follow and the zoom buttons beside it; a map narrower than 28rem gives it the whole
-width, under them. It shows once the terrain and the action bar are known. A click on a slot opens the skills window on it;
+width, under them. It shows once the terrain and the action bar are known. A slot whose rule is off
+is dimmed, with a gray diagonal stripe across it (the window's bar only dims it). A click on a slot
+opens the skills window on it;
 a press that moves 3 px or more does nothing: the dock doesn't reorder and the map doesn't move. It
 sends nothing to the game. In a very short map the boss bar is drawn over them.
 

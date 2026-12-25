@@ -58,6 +58,7 @@
       isMoved={false}
       catalog={actionBars.catalog}
       selected={null}
+      isOffStriped
       {onSelect}
     />
   </fieldset>
