@@ -9,6 +9,7 @@ describe('sanitizeAppSettings', () => {
   it('keeps valid stored settings', () => {
     const stored = {
       general: { askBeforeClosing: false, lowEndDeviceMode: false },
+      mapOverlays: { skillDock: false },
       gameViews: {
         floatingTexts: false,
         lighting: false,
@@ -105,5 +106,11 @@ describe('sanitizeAppSettings', () => {
     expect(
       sanitizeAppSettings({ general: { lowEndDeviceMode: false } }).general.lowEndDeviceMode,
     ).toBe(false);
+  });
+});
+
+describe('sanitizeAppSettings: what the map shows', () => {
+  it.each([undefined, {}, { skillDock: 'no' }])('shows the skill dock for %j', (mapOverlays) => {
+    expect(sanitizeAppSettings({ mapOverlays }).mapOverlays).toEqual({ skillDock: true });
   });
 });

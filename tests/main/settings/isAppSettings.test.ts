@@ -1,4 +1,5 @@
 import { isAppSettings } from '@main/settings/isAppSettings';
+import { DEFAULT_APP_SETTINGS } from '@shared/settings/AppSettings';
 import { DEFAULT_LOOT_COLORS } from '@shared/settings/lootColors';
 import { DEFAULT_NOTIFICATIONS } from '@shared/settings/notificationSettings';
 import { DEFAULT_TOP_BAR } from '@shared/settings/topBarItems';
@@ -30,6 +31,7 @@ describe('isAppSettings', () => {
     expect(
       isAppSettings({
         general: GENERAL,
+        mapOverlays: { skillDock: true },
         gameViews: VALID_GAME_VIEWS,
         notifications: NOTIFICATIONS,
         devMode: DEV_MODE,
@@ -68,6 +70,7 @@ describe('isAppSettings', () => {
     expect(
       isAppSettings({
         general: GENERAL,
+        mapOverlays: { skillDock: true },
         gameViews,
         notifications: NOTIFICATIONS,
         devMode: DEV_MODE,
@@ -86,6 +89,7 @@ describe('isAppSettings', () => {
     expect(
       isAppSettings({
         general: { askBeforeClosing: 'yes' },
+        mapOverlays: { skillDock: true },
         gameViews: VALID_GAME_VIEWS,
         notifications: NOTIFICATIONS,
         devMode: DEV_MODE,
@@ -94,6 +98,7 @@ describe('isAppSettings', () => {
     expect(
       isAppSettings({
         general: { askBeforeClosing: true },
+        mapOverlays: { skillDock: true },
         gameViews: VALID_GAME_VIEWS,
         notifications: NOTIFICATIONS,
         devMode: DEV_MODE,
@@ -121,6 +126,7 @@ describe('isAppSettings', () => {
     expect(
       isAppSettings({
         general: GENERAL,
+        mapOverlays: { skillDock: true },
         gameViews: VALID_GAME_VIEWS,
         notifications,
         devMode: DEV_MODE,
@@ -132,10 +138,17 @@ describe('isAppSettings', () => {
     expect(
       isAppSettings({
         general: GENERAL,
+        mapOverlays: { skillDock: true },
         gameViews: VALID_GAME_VIEWS,
         notifications: NOTIFICATIONS,
         devMode: {},
       }),
     ).toBe(false);
+  });
+});
+
+describe('isAppSettings: what the map shows', () => {
+  it.each([undefined, {}, { skillDock: 'no' }])('refuses %j', (mapOverlays) => {
+    expect(isAppSettings({ ...DEFAULT_APP_SETTINGS, mapOverlays })).toBe(false);
   });
 });

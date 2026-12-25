@@ -4,6 +4,7 @@ import type { Settings } from '@main/settings/Settings';
 import type { Stores } from '@main/stores/createStores';
 import type { PageLayers } from '@main/views/createPageLayers';
 import type { InvokeChannel } from '@shared/ipc/invokeChannels';
+import { isMapOverlaySettings } from '@shared/settings/mapOverlays';
 import {
   type AppUpdateControls,
   createAppUpdateHandlers,
@@ -56,6 +57,18 @@ export function createInvokeHandlers(
     'shell:loot-colors': {
       isValidRequest: (request): request is null => request === null,
       handle: () => settings.current.gameViews.lootColors,
+    },
+    'shell:map-overlays': {
+      isValidRequest: (request): request is null => request === null,
+      handle: () => settings.current.mapOverlays,
+    },
+    'shell:save-map-overlays': {
+      isValidRequest: isMapOverlaySettings,
+      handle: (mapOverlays) => {
+        settings.replace({ ...settings.current, mapOverlays });
+
+        return undefined;
+      },
     },
     'library:item-names': {
       isValidRequest: isItemIdRequest,

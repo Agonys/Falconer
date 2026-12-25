@@ -591,6 +591,17 @@ kept until the character's next switch to minimal, so it is the same after anoth
 follows the player again. Space counts only for the focused pane's map, not while typing or under
 Settings, and it never presses a focused button. Display only: nothing is sent to the game.
 
+**Visibility** (beside the legend) chooses what is shown on top of the map, one choice for the whole
+app, kept in `settings.json` (`mapOverlays`, not in the Settings window). A new element is a key in
+`shared/settings/mapOverlays.ts` and its drawing in `MapScreen`. It also has **Set up skills…**, the
+way to the [skills window](skill-configurator.md) without the dock.
+
+The **skill dock** (shown by default) is the window's slot bar at the bottom of the map, Follow above
+it and the zoom buttons beside it; a map narrower than 28rem gives it the whole width, under them. It
+shows once the terrain and the action bar are known. A click on a slot opens the skills window on it;
+a press that moves 3 px or more does nothing: the dock doesn't reorder and the map doesn't move. It
+sends nothing to the game. In a very short map the boss bar is drawn over it and Follow.
+
 ### A hunt's details
 
 `huntPages.open(characterId, slotId, huntId)` opens them (from a tile, or from Analysis) and `screens/hunt/detail/HuntDetail.svelte` draws them, from the top: a

@@ -4,6 +4,7 @@
   import Plus from '@lucide/svelte/icons/plus';
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
   import { mapCameras } from '@renderer/stores/mapCameras';
+  import { mapOverlays } from '@renderer/stores/mapOverlays.svelte';
   import { settingsStore } from '@renderer/stores/settings.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
@@ -21,7 +22,10 @@
     VOCATION_COLORS,
   } from './drawMap';
   import { isCameraKey } from './isCameraKey';
+  import { isDragMove } from './isDragMove';
+  import MapSkillDock from './skills/MapSkillDock.svelte';
   import SkillModal from './skills/SkillModal.svelte';
+  import VisibilityChooser from './VisibilityChooser.svelte';
 
   interface Props {
     character: Character;
@@ -29,11 +33,10 @@
 
   let { character }: Props = $props();
 
-  let isSkillsOpen = $state(false);
+  /** The skills window while open, on the slot it was opened from. */
+  let skills = $state<{ slot: number | null } | null>(null);
 
   const ZOOM_STEP = 1.2;
-  /** A press that moves less than this is a click, not a drag. */
-  const DRAG_START_PX = 3;
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
 
@@ -195,7 +198,7 @@
 
     const movedX = event.clientX - press.x;
     const movedY = event.clientY - press.y;
-    if (!press.isDrag && Math.hypot(movedX, movedY) < DRAG_START_PX) return;
+    if (!press.isDrag && !isDragMove(movedX, movedY)) return;
     if (!press.isDrag) press = { ...press, isDrag: true };
 
     camera.drag(press.center, movedX, movedY);
@@ -214,7 +217,7 @@
 
   /** Space follows the player again, on the focused pane's map only. */
   function followBySpace(event: KeyboardEvent): void {
-    if (workspace.selectedSlotId !== slotId || settingsStore.isOpen || isSkillsOpen) return;
+    if (workspace.selectedSlotId !== slotId || settingsStore.isOpen || skills) return;
     if (!isCameraKey(event)) return;
 
     // Also keeps a focused button from being pressed, and the screen from scrolling.
@@ -239,8 +242,13 @@
 
 <svelte:window onkeydown={followBySpace} />
 
-{#if isSkillsOpen && slotId}
-  <SkillModal {slotId} characterName={character.name} onClose={() => (isSkillsOpen = false)} />
+{#if skills && slotId}
+  <SkillModal
+    {slotId}
+    characterName={character.name}
+    initialSlot={skills.slot}
+    onClose={() => (skills = null)}
+  />
 {/if}
 
 <div class="flex min-h-0 flex-1 flex-col gap-2">
@@ -268,13 +276,7 @@
       <span class="size-3 rounded-[3px] border-2" style:border-color={FLOOR_CHANGE_EDGE_COLOR} style:background-color={FLOOR_CHANGE_COLOR}></span>
       Up or down
     </span>
-    <button
-      type="button"
-      class="ml-auto rounded-md border border-line-strong bg-surface-raised px-2.5 py-0.5 text-ink hover:border-focus"
-      onclick={() => (isSkillsOpen = true)}
-    >
-      Skills
-    </button>
+    <VisibilityChooser onSetUpSkills={() => (skills = { slot: null })} />
   </div>
 
   <div
@@ -310,40 +312,58 @@
       </div>
     {/if}
 
-    {#if terrain && self}
-      <button
-        type="button"
-        class={[
-          'absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] whitespace-nowrap hover:border-focus',
-          isFollowing
-            ? 'border-focus/70 bg-[color-mix(in_srgb,var(--color-focus)_22%,var(--color-surface-raised))] text-ink'
-            : 'border-line-strong bg-surface-raised text-ink-muted',
-        ]}
-        aria-pressed={isFollowing}
-        title="Follow your character (Space)"
-        onclick={follow}
-      >
-        <LocateFixed size={12} aria-hidden="true" />Follow
-      </button>
-    {/if}
+    <!--
+      The bottom of the map: Follow above the dock, the zoom buttons in the corner. A narrow pane
+      gives the dock the whole width, under them.
+    -->
+    <div class="@container pointer-events-none absolute inset-x-2 bottom-2">
+      <div class="grid grid-cols-[1.75rem_minmax(0,1fr)_1.75rem] items-end gap-x-2">
+        {#if terrain && self}
+          <button
+            type="button"
+            class={[
+              'pointer-events-auto col-start-2 row-start-1 flex items-center gap-1 justify-self-center rounded-full border px-2.5 py-1 text-[11px] whitespace-nowrap hover:border-focus',
+              isFollowing
+                ? 'border-focus/70 bg-[color-mix(in_srgb,var(--color-focus)_22%,var(--color-surface-raised))] text-ink'
+                : 'border-line-strong bg-surface-raised text-ink-muted',
+            ]}
+            aria-pressed={isFollowing}
+            title="Follow your character (Space)"
+            onclick={follow}
+          >
+            <LocateFixed size={12} aria-hidden="true" />Follow
+          </button>
+        {/if}
 
-    <div class="absolute right-2 bottom-2 flex flex-col gap-1">
-      <button
-        type="button"
-        class="grid size-7 place-items-center rounded-md border border-line-strong bg-surface-raised hover:border-focus"
-        aria-label="Zoom in"
-        onclick={() => zoom(ZOOM_STEP)}
-      >
-        <Plus size={14} aria-hidden="true" />
-      </button>
-      <button
-        type="button"
-        class="grid size-7 place-items-center rounded-md border border-line-strong bg-surface-raised hover:border-focus"
-        aria-label="Zoom out"
-        onclick={() => zoom(1 / ZOOM_STEP)}
-      >
-        <Minus size={14} aria-hidden="true" />
-      </button>
+        {#if slotId && terrain && mapOverlays.isShown('skillDock')}
+          <MapSkillDock
+            {slotId}
+            class="pointer-events-auto col-start-2 row-start-2 mt-1 w-full max-w-[30rem] justify-self-center @max-[28rem]:col-span-3 @max-[28rem]:col-start-1"
+            onSelect={(slot) => (skills = { slot })}
+          />
+        {/if}
+
+        <div
+          class="pointer-events-auto col-start-3 row-span-2 row-start-1 flex flex-col gap-1 @max-[28rem]:row-span-1"
+        >
+          <button
+            type="button"
+            class="grid size-7 place-items-center rounded-md border border-line-strong bg-surface-raised hover:border-focus"
+            aria-label="Zoom in"
+            onclick={() => zoom(ZOOM_STEP)}
+          >
+            <Plus size={14} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            class="grid size-7 place-items-center rounded-md border border-line-strong bg-surface-raised hover:border-focus"
+            aria-label="Zoom out"
+            onclick={() => zoom(1 / ZOOM_STEP)}
+          >
+            <Minus size={14} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </div>

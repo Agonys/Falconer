@@ -1,4 +1,5 @@
 import { DEFAULT_LOOT_COLORS, type LootColorSettings } from './lootColors';
+import { DEFAULT_MAP_OVERLAYS, type MapOverlaySettings } from './mapOverlays';
 import { DEFAULT_NOTIFICATIONS, type NotificationSettings } from './notificationSettings';
 import { DEFAULT_TOP_BAR, type TopBarSettings } from './topBarItems';
 
@@ -64,6 +65,8 @@ export interface DevModeSettings {
 /** settings.json in the data folder, changed in the Settings window. */
 export interface AppSettings {
   general: GeneralSettings;
+  /** Minimal mode's Map, "Visibility": what is shown on top of the map. */
+  mapOverlays: MapOverlaySettings;
   gameViews: GameViewSettings;
   /** Settings → Notifications: main shows them and the window plays their sounds. */
   notifications: NotificationSettings;
@@ -73,6 +76,7 @@ export interface AppSettings {
 /** A first start, or a file that can't be read. */
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   general: { askBeforeClosing: true, lowEndDeviceMode: true },
+  mapOverlays: DEFAULT_MAP_OVERLAYS,
   gameViews: {
     floatingTexts: true,
     lighting: true,

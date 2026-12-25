@@ -4,6 +4,7 @@ import {
   isSpellEffectOpacity,
 } from '@shared/settings/AppSettings';
 import { isLootColorSettings } from '@shared/settings/lootColors';
+import { isMapOverlaySettings } from '@shared/settings/mapOverlays';
 import { isNotificationSettings } from '@shared/settings/notificationSettings';
 import { isTopBarSettings } from '@shared/settings/topBarItems';
 
@@ -16,6 +17,7 @@ export function isAppSettings(value: unknown): value is AppSettings {
   if (!isRecord(value) || !isRecord(value.general) || !isRecord(value.gameViews)) return false;
   if (typeof value.general.askBeforeClosing !== 'boolean') return false;
   if (typeof value.general.lowEndDeviceMode !== 'boolean') return false;
+  if (!isMapOverlaySettings(value.mapOverlays)) return false;
   if (!isNotificationSettings(value.notifications)) return false;
   if (!isRecord(value.devMode) || typeof value.devMode.debugLog !== 'boolean') return false;
   if (typeof value.devMode.recordMessages !== 'boolean') return false;

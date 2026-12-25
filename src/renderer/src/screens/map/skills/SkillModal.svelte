@@ -4,7 +4,7 @@
   import { workspace } from '@renderer/stores/workspace.svelte';
   import { isActionLocked } from '@shared/actionBar/isActionLocked';
   import type { ActionChange, ActionRule, CatalogAction } from '@shared/views/ActionBar';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import ActionSetBar from './ActionSetBar.svelte';
   import { getActionKind } from './allowedChecks';
   import { createRule, toPickedAction } from './createRule';
@@ -18,12 +18,14 @@
   interface Props {
     slotId: string;
     characterName: string;
+    /** The slot it opens on; else the first that holds an action. */
+    initialSlot?: number | null;
     onClose: () => void;
   }
 
-  let { slotId, characterName, onClose }: Props = $props();
+  let { slotId, characterName, initialSlot = null, onClose }: Props = $props();
 
-  let chosen = $state<number | null>(null);
+  let chosen = $state<number | null>(untrack(() => initialSlot));
   /** An action picked from the list, not saved yet, and the slot it was picked for. */
   let picked = $state.raw<{ slot: number; action: CatalogAction } | null>(null);
   /** Slots dragged and not saved: how the bar was then, and where each rule went. */

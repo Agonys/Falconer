@@ -12,9 +12,11 @@
     /** An order isn't saved: the game's `blocked` marks don't hold for it. */
     isMoved: boolean;
     catalog: ActionCatalog | null;
-    selected: number;
+    /** null: no slot is marked. */
+    selected: number | null;
     onSelect: (slot: number) => void;
-    onMove: (from: number, to: number) => void;
+    /** Without it nothing can be dragged. */
+    onMove?: (from: number, to: number) => void;
   }
 
   let { bar, slots, isMoved, catalog, selected, onSelect, onMove }: Props = $props();
@@ -46,7 +48,7 @@
 
   function drop(event: DragEvent, slot: number): void {
     event.preventDefault();
-    if (dragged !== null && dragged !== slot) onMove(dragged, slot);
+    if (dragged !== null && dragged !== slot) onMove?.(dragged, slot);
     dragged = null;
   }
 </script>
@@ -62,9 +64,9 @@
         rule ? 'bg-surface-raised' : 'bg-surface-sunken',
       ]}
       aria-label="Slot {slot + 1}{rule ? `, ${nameOf(rule)}` : ', empty'}"
-      aria-pressed={selected === slot}
+      aria-pressed={selected === null ? undefined : selected === slot}
       title={rule ? getTitle(slot, rule) : 'Assign action'}
-      draggable={rule !== null && !bar.managed}
+      draggable={rule !== null && !bar.managed && onMove !== undefined}
       onclick={() => onSelect(slot)}
       ondragstart={(event) => {
         dragged = slot;

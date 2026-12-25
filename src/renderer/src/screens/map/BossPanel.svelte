@@ -29,7 +29,7 @@
 <!-- The game's boss bar, floating over the top of the map; the map under it can still be dragged. -->
 {#if boss && healthPercent !== null}
   <div
-    class="pointer-events-none absolute top-2.5 left-1/2 flex w-[min(28rem,calc(100%-1.25rem))] -translate-x-1/2 flex-col gap-1.5 rounded border border-line-strong bg-surface-raised px-3 py-2"
+    class="pointer-events-none absolute top-2.5 left-1/2 z-10 flex w-[min(28rem,calc(100%-1.25rem))] -translate-x-1/2 flex-col gap-1.5 rounded border border-line-strong bg-surface-raised px-3 py-2"
   >
     <div class="flex items-baseline gap-2 text-sm">
       <span class="truncate font-bold">{boss.name}</span>

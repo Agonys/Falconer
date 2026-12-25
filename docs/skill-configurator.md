@@ -6,7 +6,10 @@ message.
 
 ## What the player sees
 
-**Skills** on the Map opens a window over the pane, naming the character and the active set.
+A click on a slot of the Map's **skill dock** ([minimal-mode.md](minimal-mode.md#the-map-screen)) or
+**Set up skills…** in the Map's **Visibility** chooser opens a window over the pane, naming the
+character and the active set. From the dock it opens on the slot clicked, else on the first that
+holds an action.
 
 The window is 65% of the pane's height (at least 600 px, or the whole pane less its margin when that is smaller), decided by the player.
 
@@ -71,7 +74,7 @@ First test, with the most recently active character:
    the codes somewhere. "Import a set from code…" brings one back.
 2. Note which set is worn. "Save as new set…", name it `Falconer test`, and check the game's set
    picker shows it as the worn one. With no room for a new set, stop: don't delete one for this.
-3. Switch to minimal, open **Skills**, and check the header says `Falconer test`.
+3. Switch to minimal, open the skills window (a slot of the Map's dock), and check the header says `Falconer test`.
 4. Move one rule onto an empty slot so that a gap is left in the middle, and press **Save order
    to "Falconer test"**.
 5. Close and reopen the window: the gap should still be there, the combat settings unchanged.
@@ -104,7 +107,7 @@ First test, with the most recently active character, out of a hunt:
 
 1. In regular mode, note which set is worn, the bar and the combat settings. For each set worth
    keeping, "Copy this set as code…" and keep the code.
-2. In minimal, open **Skills**. **Save as new…** `Falconer test`: it should appear in the picker.
+2. In minimal, open the skills window. **Save as new…** `Falconer test`: it should appear in the picker.
    With 20 sets already, stop.
 3. Make sure the picker shows `Falconer test`; pick it if it does not. Do not go on otherwise.
 4. **Clear bar…**, check the question names `Falconer test`, confirm: the slots empty.
