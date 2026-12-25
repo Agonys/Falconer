@@ -31,7 +31,7 @@ describe('isAppSettings', () => {
     expect(
       isAppSettings({
         general: GENERAL,
-        mapOverlays: { skillDock: true },
+        mapOverlays: { skillDock: true, dispatchLoot: true },
         gameViews: VALID_GAME_VIEWS,
         notifications: NOTIFICATIONS,
         devMode: DEV_MODE,
@@ -70,7 +70,7 @@ describe('isAppSettings', () => {
     expect(
       isAppSettings({
         general: GENERAL,
-        mapOverlays: { skillDock: true },
+        mapOverlays: { skillDock: true, dispatchLoot: true },
         gameViews,
         notifications: NOTIFICATIONS,
         devMode: DEV_MODE,
@@ -89,7 +89,7 @@ describe('isAppSettings', () => {
     expect(
       isAppSettings({
         general: { askBeforeClosing: 'yes' },
-        mapOverlays: { skillDock: true },
+        mapOverlays: { skillDock: true, dispatchLoot: true },
         gameViews: VALID_GAME_VIEWS,
         notifications: NOTIFICATIONS,
         devMode: DEV_MODE,
@@ -98,7 +98,7 @@ describe('isAppSettings', () => {
     expect(
       isAppSettings({
         general: { askBeforeClosing: true },
-        mapOverlays: { skillDock: true },
+        mapOverlays: { skillDock: true, dispatchLoot: true },
         gameViews: VALID_GAME_VIEWS,
         notifications: NOTIFICATIONS,
         devMode: DEV_MODE,
@@ -126,7 +126,7 @@ describe('isAppSettings', () => {
     expect(
       isAppSettings({
         general: GENERAL,
-        mapOverlays: { skillDock: true },
+        mapOverlays: { skillDock: true, dispatchLoot: true },
         gameViews: VALID_GAME_VIEWS,
         notifications,
         devMode: DEV_MODE,
@@ -138,7 +138,7 @@ describe('isAppSettings', () => {
     expect(
       isAppSettings({
         general: GENERAL,
-        mapOverlays: { skillDock: true },
+        mapOverlays: { skillDock: true, dispatchLoot: true },
         gameViews: VALID_GAME_VIEWS,
         notifications: NOTIFICATIONS,
         devMode: {},

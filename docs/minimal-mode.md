@@ -159,8 +159,8 @@ The button in Equipment's title bar puts the satchel and backpack beside the equ
 under it (`isEquipmentSideBySide` in `workspace.json`, one for all characters); beside it the bags
 have as many cells in a row as the window leaves them.
 
-**Dispatch loot** (`DispatchDialog.svelte`, opened from Equipment; over the pane only), as the
-game's window, read from its code:
+**Dispatch loot** (`DispatchDialog.svelte`, opened from Equipment and from the
+[Map](#the-map-screen); over the pane only), as the game's window, read from its code:
 
 - Lists each kind in the backpack (not the satchel or worn; no coins). Locked, bound, imbued and
   tiered copies aren't sold or given to the guild; imbued ones aren't stored either
@@ -584,9 +584,9 @@ left and a health bar, only while the boss is fought. A fight joined late has no
 says it.
 
 The camera (`MapCamera`) follows the player until the map is dragged by hand; then the view stays
-where it was dragged (still showing the player's floor). The **Follow** button at the bottom is lit
-while following; clicking it, or pressing Space, follows again (clicking it while lit changes
-nothing). Each character has its own camera (dragged spot, Follow and zoom, `stores/mapCameras`),
+where it was dragged (still showing the player's floor). The **Follow** button, above the zoom
+buttons, is lit while
+following; clicking it, or pressing Space, follows again (clicking it while lit changes nothing). Each character has its own camera (dragged spot, Follow and zoom, `stores/mapCameras`),
 kept until the character's next switch to minimal, so it is the same after another screen or character; another terrain
 follows the player again. Space counts only for the focused pane's map, not while typing or under
 Settings, and it never presses a focused button. Display only: nothing is sent to the game.
@@ -596,11 +596,16 @@ app, kept in `settings.json` (`mapOverlays`, not in the Settings window). A new 
 `shared/settings/mapOverlays.ts` and its drawing in `MapScreen`. It also has **Set up skills…**, the
 way to the [skills window](skill-configurator.md) without the dock.
 
-The **skill dock** (shown by default) is the window's slot bar at the bottom of the map, Follow above
-it and the zoom buttons beside it; a map narrower than 28rem gives it the whole width, under them. It
-shows once the terrain and the action bar are known. A click on a slot opens the skills window on it;
+**Dispatch loot** (shown by default) is the Character screen's button and window
+([above](#the-character-screen)), in the middle of the map's bottom edge, on top of the skill dock,
+or at the bottom when the dock is hidden. It shows once the terrain and the character's sheet are
+known.
+
+The **skill dock** (shown by default) is the window's slot bar at the bottom of the map, "Dispatch
+loot" above it, Follow and the zoom buttons beside it; a map narrower than 28rem gives it the whole
+width, under them. It shows once the terrain and the action bar are known. A click on a slot opens the skills window on it;
 a press that moves 3 px or more does nothing: the dock doesn't reorder and the map doesn't move. It
-sends nothing to the game. In a very short map the boss bar is drawn over it and Follow.
+sends nothing to the game. In a very short map the boss bar is drawn over them.
 
 ### A hunt's details
 

@@ -6,9 +6,10 @@
   interface Props {
     characterId: string;
     view: DispatchView;
+    class?: string;
   }
 
-  let { characterId, view }: Props = $props();
+  let { characterId, view, class: className = '' }: Props = $props();
 
   let now = $state(Date.now());
 
@@ -35,7 +36,7 @@
 <!-- Open while cooling too: what is marked can be changed. -->
 <button
   type="button"
-  class="min-h-8 rounded-md border border-line-strong px-2.5 text-xs hover:border-focus"
+  class="min-h-8 rounded-md border border-line-strong px-2.5 text-xs hover:border-focus {className}"
   onclick={() => dispatchLoot.open(characterId)}
 >
   {label}

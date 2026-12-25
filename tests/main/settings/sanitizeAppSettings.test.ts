@@ -9,7 +9,7 @@ describe('sanitizeAppSettings', () => {
   it('keeps valid stored settings', () => {
     const stored = {
       general: { askBeforeClosing: false, lowEndDeviceMode: false },
-      mapOverlays: { skillDock: false },
+      mapOverlays: { skillDock: false, dispatchLoot: false },
       gameViews: {
         floatingTexts: false,
         lighting: false,
@@ -110,7 +110,16 @@ describe('sanitizeAppSettings', () => {
 });
 
 describe('sanitizeAppSettings: what the map shows', () => {
-  it.each([undefined, {}, { skillDock: 'no' }])('shows the skill dock for %j', (mapOverlays) => {
-    expect(sanitizeAppSettings({ mapOverlays }).mapOverlays).toEqual({ skillDock: true });
+  it.each([undefined, {}, { skillDock: 'no' }])('shows everything for %j', (mapOverlays) => {
+    expect(sanitizeAppSettings({ mapOverlays }).mapOverlays).toEqual({
+      skillDock: true,
+      dispatchLoot: true,
+    });
+  });
+
+  it('shows "Dispatch loot" for a setting stored before it existed', () => {
+    const { mapOverlays } = sanitizeAppSettings({ mapOverlays: { skillDock: false } });
+
+    expect(mapOverlays).toEqual({ skillDock: false, dispatchLoot: true });
   });
 });

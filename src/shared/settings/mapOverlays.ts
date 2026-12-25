@@ -2,13 +2,16 @@
  * What minimal mode's Map draws on top of the map, chosen in its "Visibility" chooser. One setting
  * for the whole app. A new element is a key here, its default and its label.
  */
-export const MAP_OVERLAY_LABELS = { skillDock: 'Skill dock' } as const;
+export const MAP_OVERLAY_LABELS = {
+  skillDock: 'Skill dock',
+  dispatchLoot: 'Dispatch loot',
+} as const;
 
 export type MapOverlay = keyof typeof MAP_OVERLAY_LABELS;
 
 export type MapOverlaySettings = Record<MapOverlay, boolean>;
 
-export const DEFAULT_MAP_OVERLAYS: MapOverlaySettings = { skillDock: true };
+export const DEFAULT_MAP_OVERLAYS: MapOverlaySettings = { skillDock: true, dispatchLoot: true };
 
 export const MAP_OVERLAYS = Object.keys(MAP_OVERLAY_LABELS) as MapOverlay[];
 

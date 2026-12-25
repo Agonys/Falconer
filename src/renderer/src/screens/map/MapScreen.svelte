@@ -2,7 +2,11 @@
   import LocateFixed from '@lucide/svelte/icons/locate-fixed';
   import Minus from '@lucide/svelte/icons/minus';
   import Plus from '@lucide/svelte/icons/plus';
+  import DispatchButton from '@renderer/screens/character/DispatchButton.svelte';
+  import DispatchDialog from '@renderer/screens/character/DispatchDialog.svelte';
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
+  import { characterSheets } from '@renderer/stores/characterSheets.svelte';
+  import { dispatchLoot } from '@renderer/stores/dispatchLoot.svelte';
   import { mapCameras } from '@renderer/stores/mapCameras';
   import { mapOverlays } from '@renderer/stores/mapOverlays.svelte';
   import { settingsStore } from '@renderer/stores/settings.svelte';
@@ -39,6 +43,20 @@
   const ZOOM_STEP = 1.2;
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
+
+  const sheet = $derived(slotId ? characterSheets.get(slotId) : null);
+  // False without a sheet: there is no window then, and the map must not be left inert.
+  const isDispatching = $derived(sheet !== null && dispatchLoot.openCharacterId === character.id);
+
+  // For a window that loaded again, and a Character screen that was never opened.
+  $effect(() => {
+    const id = slotId;
+    if (id) untrack(() => characterSheets.load(id));
+  });
+  // Left open on another screen, it would be there on the way back.
+  $effect(() => () => {
+    if (dispatchLoot.openCharacterId === character.id) dispatchLoot.close();
+  });
 
   // Typed arrays and whole lists, replaced on each update: no deep proxies.
   let terrain = $state.raw<MapTerrain | null>(null);
@@ -217,7 +235,8 @@
 
   /** Space follows the player again, on the focused pane's map only. */
   function followBySpace(event: KeyboardEvent): void {
-    if (workspace.selectedSlotId !== slotId || settingsStore.isOpen || skills) return;
+    const isCovered = settingsStore.isOpen || skills || isDispatching;
+    if (workspace.selectedSlotId !== slotId || isCovered) return;
     if (!isCameraKey(event)) return;
 
     // Also keeps a focused button from being pressed, and the screen from scrolling.
@@ -251,7 +270,12 @@
   />
 {/if}
 
-<div class="flex min-h-0 flex-1 flex-col gap-2">
+{#if slotId && sheet && isDispatching}
+  <DispatchDialog {slotId} {sheet} />
+{/if}
+
+<!-- Nothing behind an open window of ours takes a click or the keyboard. -->
+<div class="flex min-h-0 flex-1 flex-col gap-2" inert={isDispatching}>
   <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
     {#each team as member (member.id)}
       <span class="flex items-center gap-1.5">
@@ -313,26 +337,18 @@
     {/if}
 
     <!--
-      The bottom of the map: Follow above the dock, the zoom buttons in the corner. A narrow pane
-      gives the dock the whole width, under them.
+      The bottom of the map: "Dispatch loot" in the middle, on top of the dock; Follow and the zoom
+      buttons in the corner. A narrow pane gives the dock the whole width, under them. The first
+      row takes the height the corner needs, so what is in it stays on the dock (or the bottom).
     -->
     <div class="@container pointer-events-none absolute inset-x-2 bottom-2">
-      <div class="grid grid-cols-[1.75rem_minmax(0,1fr)_1.75rem] items-end gap-x-2">
-        {#if terrain && self}
-          <button
-            type="button"
-            class={[
-              'pointer-events-auto col-start-2 row-start-1 flex items-center gap-1 justify-self-center rounded-full border px-2.5 py-1 text-[11px] whitespace-nowrap hover:border-focus',
-              isFollowing
-                ? 'border-focus/70 bg-[color-mix(in_srgb,var(--color-focus)_22%,var(--color-surface-raised))] text-ink'
-                : 'border-line-strong bg-surface-raised text-ink-muted',
-            ]}
-            aria-pressed={isFollowing}
-            title="Follow your character (Space)"
-            onclick={follow}
-          >
-            <LocateFixed size={12} aria-hidden="true" />Follow
-          </button>
+      <div class="grid grid-cols-[1.75rem_minmax(0,1fr)_1.75rem] grid-rows-[1fr_auto] items-end gap-x-2">
+        {#if sheet && terrain && mapOverlays.isShown('dispatchLoot')}
+          <DispatchButton
+            characterId={character.id}
+            view={sheet.dispatch}
+            class="pointer-events-auto col-start-2 row-start-1 max-w-full justify-self-center bg-surface-raised"
+          />
         {/if}
 
         {#if slotId && terrain && mapOverlays.isShown('skillDock')}
@@ -346,6 +362,23 @@
         <div
           class="pointer-events-auto col-start-3 row-span-2 row-start-1 flex flex-col gap-1 @max-[28rem]:row-span-1"
         >
+          {#if terrain && self}
+            <button
+              type="button"
+              class={[
+                'grid size-7 place-items-center rounded-md border hover:border-focus',
+                isFollowing
+                  ? 'border-focus/70 bg-[color-mix(in_srgb,var(--color-focus)_22%,var(--color-surface-raised))] text-ink'
+                  : 'border-line-strong bg-surface-raised text-ink-muted',
+              ]}
+              aria-label="Follow"
+              aria-pressed={isFollowing}
+              title="Follow your character (Space)"
+              onclick={follow}
+            >
+              <LocateFixed size={14} aria-hidden="true" />
+            </button>
+          {/if}
           <button
             type="button"
             class="grid size-7 place-items-center rounded-md border border-line-strong bg-surface-raised hover:border-focus"
