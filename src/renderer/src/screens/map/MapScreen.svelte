@@ -21,12 +21,15 @@
     VOCATION_COLORS,
   } from './drawMap';
   import { isCameraKey } from './isCameraKey';
+  import SkillModal from './skills/SkillModal.svelte';
 
   interface Props {
     character: Character;
   }
 
   let { character }: Props = $props();
+
+  let isSkillsOpen = $state(false);
 
   const ZOOM_STEP = 1.2;
   /** A press that moves less than this is a click, not a drag. */
@@ -211,7 +214,7 @@
 
   /** Space follows the player again, on the focused pane's map only. */
   function followBySpace(event: KeyboardEvent): void {
-    if (workspace.selectedSlotId !== slotId || settingsStore.isOpen) return;
+    if (workspace.selectedSlotId !== slotId || settingsStore.isOpen || isSkillsOpen) return;
     if (!isCameraKey(event)) return;
 
     // Also keeps a focused button from being pressed, and the screen from scrolling.
@@ -235,6 +238,10 @@
 </script>
 
 <svelte:window onkeydown={followBySpace} />
+
+{#if isSkillsOpen && slotId}
+  <SkillModal {slotId} characterName={character.name} onClose={() => (isSkillsOpen = false)} />
+{/if}
 
 <div class="flex min-h-0 flex-1 flex-col gap-2">
   <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
@@ -261,6 +268,13 @@
       <span class="size-3 rounded-[3px] border-2" style:border-color={FLOOR_CHANGE_EDGE_COLOR} style:background-color={FLOOR_CHANGE_COLOR}></span>
       Up or down
     </span>
+    <button
+      type="button"
+      class="ml-auto rounded-md border border-line-strong bg-surface-raised px-2.5 py-0.5 text-ink hover:border-focus"
+      onclick={() => (isSkillsOpen = true)}
+    >
+      Skills
+    </button>
   </div>
 
   <div

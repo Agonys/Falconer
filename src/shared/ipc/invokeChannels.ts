@@ -7,6 +7,13 @@ import type { RestartSettings } from '@shared/settings/restartSettings';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import type { AccountChestAction } from '@shared/views/AccountChestAction';
+import type {
+  ActionBarEdit,
+  ActionBarOrder,
+  ActionBarView,
+  ActionCatalog,
+  ActionSetClick,
+} from '@shared/views/ActionBar';
 import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
 import type { BossNoticeAnswer, BossRoomAction } from '@shared/views/DailyBosses';
@@ -184,6 +191,25 @@ export interface InvokeChannels {
   /** One `bestiary-unlock`: only on the player's click. False when nothing went out. */
   'game-views:bestiary-unlock': {
     request: { slotId: string; monsterId: string };
+    response: boolean;
+  };
+  /** The action bar of the slot's socket, for a skill window that opens. */
+  'game-views:action-bar-view': { request: { slotId: string }; response: ActionBarView | null };
+  /** The kinds of actions, read from the site's scripts; null when that fails. */
+  'game-views:action-catalog': { request: { slotId: string }; response: ActionCatalog | null };
+  /** At most one `set-action-slot`: only on the player's click in the skill window. */
+  'game-views:action-bar-edit': {
+    request: { slotId: string; edit: ActionBarEdit };
+    response: undefined;
+  };
+  /** At most one message about the action sets: only on the player's click. */
+  'game-views:action-set': {
+    request: { slotId: string; click: ActionSetClick };
+    response: undefined;
+  };
+  /** At most one `import-action-bar`: only on the player's "Save order". False: not sent. */
+  'game-views:action-bar-order': {
+    request: { slotId: string; order: ActionBarOrder };
     response: boolean;
   };
   /** The friends and ignored names of the slot's socket, for a Social screen that opens. */

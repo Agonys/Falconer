@@ -1,4 +1,5 @@
 import type { MessageHandler } from '@core/messages/defineHandler';
+import { actionBarPresets, actionBarUpdate, battleSettingsUpdate } from './actionBar';
 import { bestiaryProgress, monsterAppear } from './bestiary';
 import { bestiaryUnlock } from './bestiaryUnlock';
 import { bossAppear, bossDefeated, bossFight, bossHealth, bossRoomEntered } from './bossFight';
@@ -152,4 +153,7 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   vipStatus,
   ignoreList,
   socialRefused,
+  actionBarUpdate,
+  actionBarPresets,
+  battleSettingsUpdate,
 ];

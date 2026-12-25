@@ -1,3 +1,4 @@
+import type { ActionBar, ActionSets, BattleStance } from '@core/actionBar/ActionBar';
 import type { DailyBosses } from '@core/bosses/DailyBosses';
 import type { DailyBossInvite, DailyBossStartCall } from '@core/bosses/DailyBossNotices';
 import type {
@@ -342,6 +343,12 @@ export interface SessionState {
   isPremium: boolean | null;
   /** When premium ends, in ms since 1970 (`prey-state`); null when not said. */
   premiumEndsAt: number | null;
+  /** The action bar (`action-bar-update`); null until said. */
+  actionBar: ActionBar | null;
+  /** The active set's name (`action-bar-presets`); null until said. */
+  actionBarSets: ActionSets | null;
+  /** The combat settings (`battle-settings-update`), as a saved set holds them. */
+  battleStance: BattleStance | null;
   /** null until `player-stats` came. */
   attributes: Attributes | null;
   /** The prey slots (`prey-state`); null until said. */
@@ -676,6 +683,9 @@ export function createSessionState(): SessionState {
     huntSessionEndsAt: null,
     isPremium: null,
     premiumEndsAt: null,
+    actionBar: null,
+    actionBarSets: null,
+    battleStance: null,
     attributes: null,
     prey: null,
     preyResult: null,

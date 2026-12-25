@@ -10,6 +10,9 @@ import { MAX_LOOT_CODE_ENTRIES } from '@shared/lootCode/lootCodeFormat';
 import type { BossNoticeAnswer, BossRoomAction } from '@shared/views/DailyBosses';
 import type { DispatchDestination, SellRules } from '@shared/views/DispatchLoot';
 import { isAccountChestRequest } from './isAccountChestRequest';
+import { isActionBarEditRequest } from './isActionBarEditRequest';
+import { isActionBarOrderRequest } from './isActionBarOrderRequest';
+import { isActionSetRequest } from './isActionSetRequest';
 import { isGuildActionRequest } from './isGuildActionRequest';
 import {
   isHuntActionRequest,
@@ -46,6 +49,11 @@ interface GameViewHandlers {
   'game-views:boss-room-action': InvokeHandler<'game-views:boss-room-action'>;
   'game-views:bestiary-unlock': InvokeHandler<'game-views:bestiary-unlock'>;
   'game-views:boss-default': InvokeHandler<'game-views:boss-default'>;
+  'game-views:action-bar-view': InvokeHandler<'game-views:action-bar-view'>;
+  'game-views:action-catalog': InvokeHandler<'game-views:action-catalog'>;
+  'game-views:action-bar-edit': InvokeHandler<'game-views:action-bar-edit'>;
+  'game-views:action-bar-order': InvokeHandler<'game-views:action-bar-order'>;
+  'game-views:action-set': InvokeHandler<'game-views:action-set'>;
   'game-views:social-view': InvokeHandler<'game-views:social-view'>;
   'game-views:social-action': InvokeHandler<'game-views:social-action'>;
   'game-views:guild-view': InvokeHandler<'game-views:guild-view'>;
@@ -490,6 +498,34 @@ export function createGameViewHandlers(
     'game-views:bestiary-unlock': {
       isValidRequest: isBestiaryUnlockRequest,
       handle: ({ slotId, monsterId }) => ownConnections.unlockBestiaryStage(slotId, monsterId),
+    },
+    'game-views:action-bar-view': {
+      isValidRequest: isSlotRequest,
+      handle: ({ slotId }) => ownConnections.actionBarOf(slotId),
+    },
+    'game-views:action-catalog': {
+      isValidRequest: isSlotRequest,
+      handle: ({ slotId }) => ownConnections.actionCatalogOf(slotId),
+    },
+    'game-views:action-bar-edit': {
+      isValidRequest: isActionBarEditRequest,
+      handle: ({ slotId, edit }) => {
+        ownConnections.editActionBar(slotId, edit);
+
+        return undefined;
+      },
+    },
+    'game-views:action-bar-order': {
+      isValidRequest: isActionBarOrderRequest,
+      handle: ({ slotId, order }) => ownConnections.saveActionBarOrder(slotId, order),
+    },
+    'game-views:action-set': {
+      isValidRequest: isActionSetRequest,
+      handle: ({ slotId, click }) => {
+        ownConnections.clickActionSet(slotId, click);
+
+        return undefined;
+      },
     },
     'game-views:social-view': {
       isValidRequest: isSlotRequest,

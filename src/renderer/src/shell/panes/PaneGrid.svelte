@@ -2,6 +2,7 @@
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import Pane from './Pane.svelte';
+  import { sortForDom } from './sortForDom';
 </script>
 
 <main
@@ -12,7 +13,7 @@
   ]}
   {@attach overlayLayer.trackArea()}
 >
-  {#each workspace.mountedSlots as slot (slot.id)}
+  {#each sortForDom(workspace.mountedSlots) as slot (slot.id)}
     <div
       class={['min-h-0 min-w-0', workspace.isOnScreen(slot.id) ? 'grid' : 'hidden']}
       style:order={workspace.paneSlotIds.indexOf(slot.id)}

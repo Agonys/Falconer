@@ -1,3 +1,4 @@
+import { getActionId } from '@core/actionBar/getActionId';
 import { answerBossNotice, type BossNoticeAnswer } from '@core/bosses/answerBossNotice';
 import { type BossRoomAction, createBossRoomMessage } from '@core/bosses/createBossRoomMessage';
 import { createBossDefaultMessage } from '@core/bosstiary/createBossDefaultMessage';
@@ -33,6 +34,14 @@ import { isInTown } from '@core/training/isInTown';
 import type { DropSink } from '@main/drops/DropSink';
 import { Logger } from '@main/logging/Logger';
 import { removeUrlParameters } from '@main/logging/removeUrlParameters';
+import { isActionLocked } from '@shared/actionBar/isActionLocked';
+import type {
+  ActionBarEdit,
+  ActionBarOrder,
+  ActionBarView,
+  ActionCatalog,
+  ActionSetClick,
+} from '@shared/views/ActionBar';
 import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
 import type { DailyRewardChoice } from '@shared/views/DailyReward';
@@ -49,13 +58,17 @@ import type { PreyView } from '@shared/views/Prey';
 import type { ReferralsView } from '@shared/views/Referrals';
 import type { MapCreature, MapTerrain, SlotMap } from '@shared/views/SlotMap';
 import type { SocialView } from '@shared/views/Social';
+import { actionCatalogReader } from './ActionCatalogReader';
 import { askReferrals } from './askReferrals';
 import { CharacterReporter, type HuntReturnListener } from './CharacterReporter';
 import { cyclopediaCatalog } from './CyclopediaCatalog';
+import { createActionBarMessage } from './createActionBarMessage';
+import { createActionSetMessage } from './createActionSetMessage';
 import { createBestiaryUnlockMessage } from './createBestiaryUnlockMessage';
 import { createDailyRewardClaim } from './createDailyRewardClaim';
 import { createHuntActionMessage } from './createHuntActionMessage';
 import { createHuntFavoritesMessage } from './createHuntFavoritesMessage';
+import { createImportActionBarMessage } from './createImportActionBarMessage';
 import type { CallApi, SiteAccess, SiteResponse } from './createSiteAccess';
 import { expeditionFamiliesCatalog } from './ExpeditionFamiliesCatalog';
 import { GuildFeed } from './GuildFeed';
@@ -64,6 +77,7 @@ import { MessageRecorder } from './MessageRecorder';
 import { NeedsSiteError } from './NeedsSiteError';
 import { redactSecrets } from './redactSecrets';
 import { canPageDoBetter, isNetworkError, isSiteCheckAnswer, isTicketBusy } from './ticketAnswers';
+import { toActionBarView } from './toActionBarView';
 import { toCharacterSheet } from './toCharacterSheet';
 import { toHuntEntryView } from './toHuntEntryView';
 import { toPartyCard } from './toPartyCard';
@@ -106,6 +120,8 @@ export interface OwnConnectionEvents {
   onHuntFavorites(slotId: string, huntIds: string[] | null): void;
   /** What our socket was told of the prey, for the Prey screen; null once it closed. */
   onPrey(slotId: string, view: PreyView | null): void;
+  /** The action bar, for the skill window; null once the socket closed. */
+  onActionBar(slotId: string, view: ActionBarView | null): void;
   /** Friends, ignored names and the party, for the Social screen; null once the socket closed. */
   onSocial(slotId: string, view: SocialView | null): void;
   /** The guild, for the Guild screen; null once the socket closed. */
@@ -140,6 +156,8 @@ interface Connection {
   huntFavorites: string[] | null;
   /** The prey and gold our socket was told, while it's open. */
   prey: PreyView | null;
+  /** The action bar our socket was told, while it's open. */
+  actionBar: ActionBarView | null;
   /** Friends and ignored names our socket was told, while it's open. */
   social: SocialView | null;
   /** What it tells of the guild, while the socket is open. */
@@ -307,6 +325,68 @@ export class OwnConnections {
   /** The prey and gold our socket in the slot was told; null without it. */
   preyOf(slotId: string): PreyView | null {
     return this.connections.get(slotId)?.prey ?? null;
+  }
+
+  /** The action bar our socket in the slot was told; null without it. */
+  actionBarOf(slotId: string): ActionBarView | null {
+    return this.connections.get(slotId)?.actionBar ?? null;
+  }
+
+  /** The kinds of actions, from the game's scripts; null when they can't be read. */
+  async actionCatalogOf(slotId: string): Promise<ActionCatalog | null> {
+    const site = this.openSite(slotId) ?? this.lastSites.get(slotId);
+
+    return site ? actionCatalogReader.read(site.fetchText) : null;
+  }
+
+  /** The player's click in the skill window: at most one `set-action-slot`. */
+  editActionBar(slotId: string, edit: ActionBarEdit): void {
+    const bar = this.connections.get(slotId)?.session?.snapshot.actionBar ?? null;
+    const message = createActionBarMessage(bar, edit);
+    if (message) this.sendClick(slotId, message);
+    else Logger.info(`${slotId}: action slot not sent, the bar isn't as it was clicked`);
+  }
+
+  /** The player's click on an action set: at most one message. */
+  clickActionSet(slotId: string, click: ActionSetClick): void {
+    const state = this.connections.get(slotId)?.session?.snapshot;
+    const message = state
+      ? createActionSetMessage(state.actionBar, state.actionBarSets, click)
+      : null;
+    if (message) this.sendClick(slotId, message);
+    else Logger.info(`${slotId}: action set not sent, the sets aren't as they were clicked`);
+  }
+
+  /**
+   * The player's click on "Save order": at most one `import-action-bar`. Not sent while a rule
+   * of the bar isn't known to be usable: the server leaves those out of an imported set.
+   */
+  async saveActionBarOrder(slotId: string, order: ActionBarOrder): Promise<boolean> {
+    const catalog = await this.actionCatalogOf(slotId);
+    const connection = this.connections.get(slotId);
+    const state = connection?.session?.snapshot;
+    const view = connection?.actionBar;
+    const isEveryRuleUsable = view?.slots.every((rule) => {
+      if (!rule) return true;
+
+      const action = catalog?.actions.find(({ id }) => id === getActionId(rule));
+
+      return action !== undefined && !isActionLocked(action, view.player);
+    });
+    const message =
+      state && isEveryRuleUsable
+        ? createImportActionBarMessage(
+            state.actionBar,
+            state.actionBarSets?.names[state.actionBarSets.active] ?? null,
+            state.battleStance,
+            order,
+          )
+        : null;
+    if (message) return this.sendClick(slotId, message);
+
+    Logger.info(`${slotId}: action order not sent, the bar can't be saved as it was clicked`);
+
+    return false;
   }
 
   /** The friends and ignored names our socket in the slot was told; null without it. */
@@ -664,6 +744,15 @@ export class OwnConnections {
     if (this.connections.get(slotId) === connection) this.events.onPrey(slotId, connection.prey);
   }
 
+  private followActionBar(connection: Connection, state: SessionState): void {
+    const view = toActionBarView(state, connection.actionBar);
+    if (view === connection.actionBar) return;
+
+    connection.actionBar = view;
+    const { slotId } = connection.status;
+    if (this.connections.get(slotId) === connection) this.events.onActionBar(slotId, view);
+  }
+
   private followSocial(connection: Connection, state: SessionState): void {
     const { friends, ignored, refusal } = state.social;
     const sent = connection.social;
@@ -769,6 +858,7 @@ export class OwnConnections {
       huntFavorites: null,
       dailyReward: null,
       prey: null,
+      actionBar: null,
       social: null,
       guild: new GuildFeed(wanted, (view) => this.events.onGuild(slotId, view)),
       session: null,
@@ -784,6 +874,7 @@ export class OwnConnections {
     // The older one's close says nothing: its outfit must not stand for this character.
     previous?.loot.end();
     if (previous?.dailyReward) this.events.onDailyReward(slotId, null);
+    if (previous?.actionBar) this.events.onActionBar(slotId, null);
     if (previous?.social) this.events.onSocial(slotId, null);
     previous?.guild.end();
     if (previous?.sheet) this.events.onSheet(slotId, null);
@@ -937,6 +1028,8 @@ export class OwnConnections {
           this.events.onDailyReward(slotId, null);
           connection.prey = null;
           this.events.onPrey(slotId, null);
+          connection.actionBar = null;
+          this.events.onActionBar(slotId, null);
           connection.social = null;
           this.events.onSocial(slotId, null);
           connection.guild.end();
@@ -964,6 +1057,7 @@ export class OwnConnections {
         report(state);
         this.followDailyReward(connection, state);
         this.followPrey(connection, state);
+        this.followActionBar(connection, state);
         this.followSocial(connection, state);
         if (this.connections.get(slotId) === connection) connection.guild.follow(state);
         if (state.guild) expeditionFamiliesCatalog.load(site.fetchText);

@@ -123,6 +123,7 @@ describe('OwnConnections', () => {
       onHunts: (slotId, hunts) => catalogs.push(`${slotId} ${hunts.length}`),
       onHuntFavorites: (slotId, huntIds) => favorites.push(`${slotId} ${huntIds?.join()}`),
       onPrey: () => {},
+      onActionBar: () => {},
       onSocial: () => {},
       onGuild: () => {},
       onSheet: () => {},

@@ -47,6 +47,8 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `dailyReward/`: `DailyRewardOffer` (the day's training weapon, until claimed).
 - `training/`: `isInTown` (where training can start), `readSkillPercents` (how far each skill is
   into its level).
+- `actionBar/`: `ActionBar` (the bar's types), `getActionId`, `readActionCatalog` (the game's list of actions and which
+  are of which kind, from the site's scripts), `readActionTexts` (their descriptions).
 - `bosses/`: `DailyBosses` (the daily bosses), `DailyBossRoom` (their rooms, chat and refusals), `createBossRoomMessage` (a click in a room), `DailyBossNotices` (the invitation and "Everyone is ready": `followStartCall` when to ask, `answerBossNotice` a click on one), `dailyBossName`, `dailyBossSeats` and `dailyBossRoomSeats` (what the messages lack), `readRoomBossName` (a boss room's boss).
 - `bosstiary/`: `Bosstiary` (its bosses), `createBossDefaultMessage` (a boss's "Default" on the
   Bestiary screen).
@@ -74,7 +76,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `game/`: reading the game. `PageTap` (regular mode: the page's socket through the DevTools
   protocol), `OwnConnections` (minimal mode: one socket per slot), `CharacterReporter`,
   `followCharacter`, `LootFeed`, `LootSetups`, `toLootSetup` (the loot choices, both sources),
-  `toInGameCharacter`, `toCharacterSheet`, `toHuntEntryView`, `toPartyCard`, `GuildFeed` and `toGuildSummary` (the Guild screen's view), `askReferrals` (the referral window's call), `createBestiaryUnlockMessage` (the "Unlock" button's), `createHuntActionMessage`, `createHuntFavoritesMessage`, `toSheetExpeditions`, `ExpeditionFamiliesCatalog`, `createSiteAccess` (the site's API through a slot's
+  `toInGameCharacter`, `toCharacterSheet`, `toHuntEntryView`, `toPartyCard`, `GuildFeed` and `toGuildSummary` (the Guild screen's view), `askReferrals` (the referral window's call), `createBestiaryUnlockMessage` (the "Unlock" button's), `createHuntActionMessage`, `createHuntFavoritesMessage`, `createActionBarMessage` and `createActionSetMessage` (a click on the action sets), `createImportActionBarMessage` (the skill window's clicks), `toActionBarView`, `ActionCatalogReader`, `toSheetExpeditions`, `ExpeditionFamiliesCatalog`, `createSiteAccess` (the site's API through a slot's
   page), `askSiteWithoutPage` (the same once that page is closed), `NeedsSiteError` (the site wants its own page), `ticketAnswers` (reads a ticket refusal),
   `readCharacterNames` / `readLastPlayedName` (the site's character list), `MessageRecorder`, `runPageTweaks`.
 - `drops/`: `DropHistoryKeeper` (every character's loot), `DropFiles` (`drop-history.json` and
@@ -116,7 +118,7 @@ game views (`falconerGame.saveWindowSpot`, `showPortrait`); `keepTwitchPlaying.t
 ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readShellShortcut`,
 `GameViewCharacter`, `CharacterSheet`, `ItemClick`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`), `sounds/`,
 `time/` (`clockTime`: a notification's HH:MM), `twitch/`, `lootColors/` (`pickItemValue`, `getLootColorShadow`),
-`dispatchLoot/` (which items can go where, totals, the hunt's loot preset rows, `planLootCopy`),
+`actionBar/` (`isActionLocked`), `dispatchLoot/` (which items can go where, totals, the hunt's loot preset rows, `planLootCopy`),
 `huntEntry/` (`readHuntAction`: what a hunt's button does now),
 `lootCode/` (the game's loot code: `encodeLootCode`, `decodeLootCode`),
 `bestiary/` (`killsThrough`, `bestiaryUnlockCost`: the stages' kills and price).
@@ -125,16 +127,16 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
 
 `index.html` (main window), `update.html`, `overlay.html`. Under `src/`:
 
-- `shell/`: `topBar/` (tiles, a boss room's line `describeBoss`, update badge, layout picker), `rail/` (rail, party panel), `panes/` (with minimal mode's `DailyRewardDialog`, `DailyRewardButton` and `TrainingPanel`),
+- `shell/`: `topBar/` (tiles, a boss room's line `describeBoss`, update badge, layout picker), `rail/` (rail, party panel), `panes/` (with minimal mode's `DailyRewardDialog`, `DailyRewardButton` and `TrainingPanel`; `sortForDom` keeps the panes' elements from moving),
   `notices/` (minimal mode's cards at the top right)
   ([layout.md](layout.md)).
 - `screens/`: what a pane shows (`character/` with its windows, `ItemBoard` (the cells items are dragged and right-clicked in; `chooseClickAction` says what a left click does), an item's menu in `itemMenu/`, dragging in `itemDrag/`, the depot window in `depot/` (with `AccountChest`, its second tab), the static layout in `StaticWindows` with the overview's `Static*` parts, Adventures in `adventures/` (`AdventuresScreen`, its sub-tabs, `BossesView` with `BossList`, `BossDetail` and its rooms, `BossRoom` with its `BossRoom*` parts and `StartFightDialog`) with its Hunts in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,
-  `analysis/`, `detail/` and `loot/`, `map/`, `prey/`, `bestiary/` (with the Bosstiary), `social/`, `guild/` with `members/`, `offerings/` and `manage/`, `insight/` with `overview/` (party panel, cards, their models), `drops/` and `lootPresets/`, placeholders, the loading panel in `loading/`).
+  `analysis/`, `detail/` and `loot/`, `map/` (with the skill window in `map/skills/`: `allowedChecks` is what each action may check), `prey/`, `bestiary/` (with the Bosstiary), `social/`, `guild/` with `members/`, `offerings/` and `manage/`, `insight/` with `overview/` (party panel, cards, their models), `drops/` and `lootPresets/`, placeholders, the loading panel in `loading/`).
 - `overlay/`: `Overlay.svelte`, `SettingsDialog` and `settings/` pages, `ArrangeCovers`,
   `ExitDialog`.
 - `updateWindow/`: the update window.
 - `stores/`: `$state` stores (`workspace`, `arrangement`, `settings`, `gameViewAreas`,
-  `overlayLayer`, `ownConnections`, `huntLists`, `huntFavorites`, `huntEntries`, `huntSearches`, `huntPages`, `adventurePages`, `huntAnalyses`, `mapCameras`, `cyclopedia`, `preyViews`, `bestiaryPages`, `dailyRewards`, `socialViews`, `guildViews`, `characterSheets`, `lootSetups`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`; `resetScreenPages`, which the switch to minimal calls).
+  `overlayLayer`, `ownConnections`, `huntLists`, `huntFavorites`, `huntEntries`, `huntSearches`, `huntPages`, `adventurePages`, `huntAnalyses`, `mapCameras`, `cyclopedia`, `preyViews`, `bestiaryPages`, `dailyRewards`, `socialViews`, `actionBars`, `guildViews`, `characterSheets`, `lootSetups`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`; `resetScreenPages`, which the switch to minimal calls).
 - `components/` (no app state; `LoadingSpinner`, the one spinner for anything loading; `ContextMenu`, a menu at the pointer; `ChatBox`, a chat's lines and field, the guild's and a boss room's), `definitions/` (`layouts`, `views`), `types/`, `game/`
   (vocations, health colours), `library/` (icon URLs, item names and descriptions), `utils/` (`Logger`,
   `SwitchTiming`, `playSound`, `formatCompactNumber`), `assets/`.

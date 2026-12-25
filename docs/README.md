@@ -27,6 +27,8 @@ Decisions and how things work:
 - [guides/orchestrator-tools.md](guides/orchestrator-tools.md): the orchestrator's tool names and call shapes.
 - [sessions-and-modes.md](sessions-and-modes.md): sign-in, the slot lifecycle, switching modes.
 - [minimal-mode.md](minimal-mode.md): minimal mode as built: our socket, the page, the Map.
+- [skill-configurator.md](skill-configurator.md): the action bar in minimal mode (FAL-60): what is
+  built, what the messages hold, what is left.
 - [layout.md](layout.md): the window: panes, focus, tiles, rail, switching without flicker.
 - [insight.md](insight.md): Insight's pages: the Overview, kills per party, loot presets, drops.
 - [features.md](features.md): the feature module contract.

@@ -3,6 +3,7 @@
   import PaneGrid from '@renderer/shell/panes/PaneGrid.svelte';
   import Rail from '@renderer/shell/rail/Rail.svelte';
   import TileRow from '@renderer/shell/topBar/TileRow.svelte';
+  import { actionBars } from '@renderer/stores/actionBars.svelte';
   import { arrangement } from '@renderer/stores/arrangement.svelte';
   import { characterSheets } from '@renderer/stores/characterSheets.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
@@ -43,6 +44,7 @@
   $effect(() => dailyRewards.follow());
   $effect(() => preyViews.follow());
   $effect(() => socialViews.follow());
+  $effect(() => actionBars.follow());
   $effect(() => guildViews.follow());
   $effect(() => characterSheets.follow());
   $effect(() => lootSetups.follow());
