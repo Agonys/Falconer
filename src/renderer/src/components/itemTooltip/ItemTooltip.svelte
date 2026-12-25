@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { tick } from 'svelte';
+  import { claimTooltip } from './claimTooltip';
   import ItemCard from './ItemCard.svelte';
   import { placeTooltip } from './placeTooltip';
   import type { TooltipItem } from './tooltipItem';
@@ -51,6 +52,7 @@
     if (!tooltip || !button.closest('[data-screen-scroll]')) return;
 
     nowMs = Date.now();
+    claimTooltip(hide);
     anchor = button;
     tooltip.showPopover();
     await tick();
@@ -61,6 +63,21 @@
     anchor = null;
     tooltip?.hidePopover();
   }
+
+  // Focus also comes back by itself, to an item clicked before: after another window or view, or
+  // from its menu. Only the keyboard's focus shows the tooltip.
+  function showByKeyboard(event: FocusEvent): void {
+    if ((event.currentTarget as HTMLElement).matches(':focus-visible')) show(event);
+  }
+
+  // The pointer can leave with the window, without a word to the button.
+  $effect(() => {
+    if (!anchor) return;
+
+    window.addEventListener('blur', hide);
+
+    return () => window.removeEventListener('blur', hide);
+  });
 
   // The card grows when its description comes.
   $effect(() => {
@@ -97,7 +114,7 @@
   aria-describedby={tooltipId}
   onpointerenter={show}
   onpointerleave={hide}
-  onfocus={show}
+  onfocus={showByKeyboard}
   onblur={hide}
   onclick={() => {
     if (!onClick) return;

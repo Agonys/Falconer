@@ -111,6 +111,9 @@
   }
 </script>
 
+<!-- The pointer can leave with the window, without a word to the slot. -->
+<svelte:window onblur={() => (hovered = null)} />
+
 {#if bar}
   <fieldset
     aria-label="Skill dock"

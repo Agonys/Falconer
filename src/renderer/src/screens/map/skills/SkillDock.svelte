@@ -116,7 +116,10 @@
       onclick={(event) => onSelect(slot, event)}
       onpointerenter={(event) => hover(slot, event)}
       onpointerleave={() => onHover?.(null)}
-      onfocus={(event) => hover(slot, event)}
+      onfocus={(event) => {
+        // A focus that comes back by itself (a clicked slot, another window) shows nothing.
+        if (event.currentTarget.matches(':focus-visible')) hover(slot, event);
+      }}
       onblur={() => onHover?.(null)}
       ondragstart={(event) => {
         dragged = slot;

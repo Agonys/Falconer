@@ -56,3 +56,10 @@ Nothing is asked of the game for a tooltip.
 | Perfect shot                              | never seen in a message                                   |
 | Tier, imbuements, time left in lists      | a hunt's loot and a drop are a kind, not a carried item   |
 | Better or worse, unmet in lists           | away from the Character screen there is nobody to compare |
+
+## When it shows
+
+While the pointer is on the item, or the keyboard's focus (`:focus-visible`): a focus that comes
+back by itself, after a click and another window or an item's menu, shows nothing. Never two at
+once (`claimTooltip.ts`), and losing the window's focus puts it away. The skill dock's slot
+tooltip follows the same rules.
