@@ -59,6 +59,16 @@
     return !isMoved && bar.blocked.some((blocked) => blocked.slot === slot);
   }
 
+  /** A held back slot keeps its red border: hovered or selected adds a ring around it. */
+  function getBorderClasses(slot: number): string {
+    const isSelected = selected === slot;
+    if (isBlocked(slot)) {
+      return `border-2 border-loss ring-focus ${isSelected ? 'ring-2' : 'hover:ring-1'}`;
+    }
+
+    return `border hover:border-focus ${isSelected ? 'border-focus' : 'border-line-strong'}`;
+  }
+
   function getTitle(slot: number, rule: ActionRule): string {
     const { name, conditions, isOff, blockedBy } = describeSlot(bar, slot, rule, catalog, isMoved);
 
@@ -94,8 +104,8 @@
     <button
       type="button"
       class={[
-        'relative grid h-11 min-w-0 place-items-center overflow-hidden rounded-md border hover:border-focus',
-        selected === slot ? 'border-focus' : 'border-line-strong',
+        'relative grid h-11 min-w-0 place-items-center overflow-hidden rounded-md',
+        getBorderClasses(slot),
         rule ? 'bg-surface-raised' : 'bg-surface-sunken',
       ]}
       aria-label="Slot {slot + 1}{rule ? `, ${nameOf(rule)}` : ', empty'}"
@@ -135,11 +145,24 @@
         <span class="pointer-events-none absolute inset-0 bg-off-stripe" aria-hidden="true"></span>
       {/if}
       <span class="absolute top-0 left-0.5 text-[9px] text-ink-muted">{slot + 1}</span>
-      {#if isBlocked(slot)}
-        <span class="absolute right-0.5 bottom-0.5 size-1.5 rounded-full bg-gold"></span>
-      {/if}
       {#if cooldowns?.[slot]}
         <SkillCooldown cooldown={cooldowns[slot]} />
+      {/if}
+      {#if isBlocked(slot)}
+        <!-- Last, so it stays over the cooldown shade, the off stripe and the dimmed icon. -->
+        <svg
+          class="pointer-events-none absolute right-px bottom-px h-3.5 w-[15px]"
+          viewBox="0 0 15 14"
+          aria-hidden="true"
+        >
+          <path
+            class="fill-loss stroke-surface-sunken"
+            d="M7.5 1 14 13H1Z"
+            stroke-width="1.25"
+            stroke-linejoin="round"
+          />
+          <path class="fill-white" d="M6.6 4.8h1.8v4.4H6.6zM6.6 10h1.8v1.8H6.6z" />
+        </svg>
       {/if}
     </button>
   {/each}
