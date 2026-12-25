@@ -31,7 +31,7 @@
     untrack(() => actionBars.load(id));
   });
 
-  const TICK_MS = 100;
+  const TICK_MS = 33;
   const cooldowns = $derived(actionBars.cooldownsOf(slotId));
   let now = $state(Date.now());
 
