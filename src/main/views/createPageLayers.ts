@@ -18,7 +18,6 @@ import type { Settings } from '@main/settings/Settings';
 import { type NotificationEventId, soundVolume } from '@shared/settings/notificationSettings';
 import type { RestartSettings } from '@shared/settings/restartSettings';
 import { clockTime } from '@shared/time/clockTime';
-import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import type { BrowserWindow } from 'electron';
 import { askBeforeClosing } from './askBeforeClosing';
@@ -27,6 +26,8 @@ import { createOverlayView } from './createOverlayView';
 import { createPaneCovers } from './createPaneCovers';
 import { GameViews } from './GameViews';
 import { Overlay } from './Overlay';
+import { restartCrashedPage } from './restartCrashedPage';
+import { SlotSummaries } from './SlotSummaries';
 import { TwitchPlayers } from './TwitchPlayers';
 
 /** "Alt down", "full-size 2", "back-to-layout". */
@@ -44,6 +45,7 @@ export interface PageLayers {
   ownConnections: OwnConnections;
   twitchPlayers: TwitchPlayers;
   lootSetups: LootSetups;
+  slotSummaries: SlotSummaries;
 }
 
 /**
@@ -129,15 +131,12 @@ export function createPageLayers(
     });
   };
   void customSounds.prune(settings.current);
-  // Each slot's character, as its page's socket and our own (minimal mode) tell it.
-  // Ours wins while it's in the game: it has just taken the character over from the page.
-  const pageCharacters = new Map<string, InGameCharacter | null>();
-  const ownCharacters = new Map<string, InGameCharacter | null>();
-  const showCharacter = (slotId: string): void =>
-    send('game-views:character', {
-      slotId,
-      character: ownCharacters.get(slotId) ?? pageCharacters.get(slotId) ?? null,
-    });
+  // Each slot's account, character and portrait, from both modes.
+  const slotSummaries = new SlotSummaries({
+    onAccount: (slotId, account) => send('game-views:account', { slotId, account }),
+    onCharacter: (slotId, character) => send('game-views:character', { slotId, character }),
+    onPortrait: (slotId, portrait) => send('game-views:portrait', { slotId, portrait }),
+  });
   // Each slot's loot choices, from the same two sources.
   const lootSetups = new LootSetups({
     onSetup: (slotId, setup) => send('game-views:loot-setup', { slotId, setup }),
@@ -161,14 +160,11 @@ export function createPageLayers(
       const view = createGameView(window, slotId, isPackaged, {
         onClick: () => send('game-views:focused', { slotId }),
         onKey: forwardKey(`game view ${slotId}`),
-        onCharacter: (character) => {
-          pageCharacters.set(slotId, character);
-          showCharacter(slotId);
-        },
+        onCharacter: (character) => slotSummaries.setPageCharacter(slotId, character),
         loot: lootEvents(slotId, 'page'),
         drops,
-        onAccount: (account) => send('game-views:account', { slotId, account }),
-        onPortrait: (portrait) => send('game-views:portrait', { slotId, portrait }),
+        onAccount: (account) => slotSummaries.setAccount(slotId, account),
+        onPortrait: (portrait) => slotSummaries.setPortrait(slotId, portrait),
         onHuntReturn: (line, characterName) => huntReturnNotices.add(slotId, characterName, line),
         onDailyReward: (characterName) => dailyRewardNotices.add(slotId, characterName),
         libraryPathOf: (url) => library.pathOf(url),
@@ -203,10 +199,7 @@ export function createPageLayers(
   cyclopediaCatalog.onChange((cyclopedia) => send('game-views:cyclopedia', { cyclopedia }));
   const ownConnections = new OwnConnections(() => gameViews.sites(), {
     onStatus: (status) => send('game-views:own-status', status),
-    onCharacter: (slotId, character) => {
-      ownCharacters.set(slotId, character);
-      showCharacter(slotId);
-    },
+    onCharacter: (slotId, character) => slotSummaries.setOwnCharacter(slotId, character),
     onHuntReturn: (slotId, line, characterName) =>
       huntReturnNotices.add(slotId, characterName, line),
     onDailyRewardOffered: (slotId, characterName) => dailyRewardNotices.add(slotId, characterName),
@@ -248,6 +241,18 @@ export function createPageLayers(
     ),
   );
 
+  restartCrashedPage(overlayView.page, 'overlay', overlayView.load, {
+    onGone: () => overlay.pageGone(),
+    onBack: () => {
+      if (!window.isDestroyed()) overlay.pageBack();
+    },
+    onGiveUp: () => {
+      overlay.pageLost();
+      // Settings can't be closed from a dead page, and the window holds its shortcuts meanwhile.
+      send('shell:settings-closed', null);
+    },
+  });
+
   settings.onChange((changed) => {
     gameViews.applySettings(changed.gameViews);
     send('shell:loot-colors-changed', changed.gameViews.lootColors);
@@ -270,5 +275,5 @@ export function createPageLayers(
     gameViews.closeAll();
   });
 
-  return { gameViews, overlay, ownConnections, twitchPlayers, lootSetups };
+  return { gameViews, overlay, ownConnections, twitchPlayers, lootSetups, slotSummaries };
 }

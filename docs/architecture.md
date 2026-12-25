@@ -77,3 +77,19 @@ the Svelte UI can overlap it: menus, tooltips, toasts and modals included. So:
   page are drawn in the overlay: one transparent `WebContentsView` (`overlay.html`) kept above
   the game views, sized by main to what it shows. The games keep running under it.
 - Side panels in regular mode (stats, drops) shrink the game view instead of floating over it.
+
+## When a page crashes
+
+Every page whose process dies is loaded again (`restartCrashedPage`): at most 3 times in
+10 minutes, then it's left dead. Loading again never enters a character or connects a socket of
+ours; that stays the player's click.
+
+- **Game page:** back to the site's character list, where the player enters again.
+- **Window:** what it had put over the game views (Settings, the Alt covers) goes. The new one gets
+  back the remembered layout, minimal mode's connections as main holds them (`own-statuses`; no
+  page is placed before that answer) and each slot's account, character and portrait
+  (`replay-slots`). The game views and our sockets live in main and carry on. Which pane was
+  focused or full size and what each minimal screen had open are lost.
+- **Overlay:** hidden while dead, then shows again what it was showing, "Close the app?" included.
+  Once given up, the window closes without asking: nobody could answer.
+- **Covers:** hidden, then loaded again. **Twitch players:** `TwitchPlayers` checks its own.

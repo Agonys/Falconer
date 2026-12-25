@@ -21,6 +21,7 @@ async function setUp(askBeforeClosingSetting = true) {
   const window = Object.assign(new EventEmitter(), { close: vi.fn(close) });
   let state: OverlayState = { kind: 'settings' };
   const overlay = {
+    canAsk: true,
     get currentState() {
       return state;
     },
@@ -46,6 +47,14 @@ async function setUp(askBeforeClosingSetting = true) {
 }
 
 describe('askBeforeClosing', () => {
+  it('lets the close go through when the overlay is gone for good', async () => {
+    const { close, overlay } = await setUp();
+    overlay.canAsk = false;
+
+    expect(close().preventDefault).not.toHaveBeenCalled();
+    expect(overlay.askToClose).not.toHaveBeenCalled();
+  });
+
   it('stops the close and asks, then stops asking on Cancel', async () => {
     const { overlay, question, close, window } = await setUp();
 

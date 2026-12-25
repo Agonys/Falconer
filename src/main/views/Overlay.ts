@@ -33,6 +33,12 @@ export class Overlay {
 
   private isAskingToClose = false;
 
+  /** Its process is gone: the view is hidden, and what it should show waits. */
+  private isPageGone = false;
+
+  /** Gone for good: nothing can be asked in it any more. */
+  private isPageLost = false;
+
   constructor(
     private readonly page: OverlayPage,
     private readonly host: OverlayHost,
@@ -40,6 +46,29 @@ export class Overlay {
 
   get currentState(): OverlayState {
     return this.state;
+  }
+
+  /** Whether a question put in it can still be seen, now or once it has loaded again. */
+  get canAsk(): boolean {
+    return !this.isPageLost;
+  }
+
+  /** Its process died: a dead view must not stay over the window, taking the mouse. */
+  pageGone(): void {
+    this.isPageGone = true;
+    if (this.page.isFocused()) this.host.restoreKeyboard();
+    this.page.setVisible(false);
+  }
+
+  /** Loaded again: back to what it was showing. */
+  pageBack(): void {
+    this.isPageGone = false;
+    this.apply(this.state);
+  }
+
+  /** It isn't coming back. */
+  pageLost(): void {
+    this.isPageLost = true;
   }
 
   /**
@@ -70,6 +99,8 @@ export class Overlay {
       (isArranging ? Logger.debug : Logger.info)(`overlay: ${this.state.kind} → ${state.kind}`);
     }
     this.state = state;
+    if (this.isPageGone) return;
+
     this.page.showState(state);
 
     switch (state.kind) {
@@ -95,6 +126,6 @@ export class Overlay {
   /** The window changed size: a modal keeps covering all of it. */
   fitWindow(): void {
     const isModal = this.state.kind === 'settings' || this.state.kind === 'exit';
-    if (isModal) this.page.setBounds(this.host.getWindowBounds());
+    if (isModal && !this.isPageGone) this.page.setBounds(this.host.getWindowBounds());
   }
 }

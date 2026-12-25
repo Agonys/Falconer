@@ -21,7 +21,7 @@ export interface ExitQuestion {
 /**
  * Asks "Close the app?" in the overlay before the window closes, as Multiview does: closing ends
  * every game view, and free accounts stop playing with it. Off once "Don't ask again" was ticked
- * (Settings → General brings it back).
+ * (Settings → General brings it back), and when the overlay crashed for good: nobody could answer.
  */
 export function askBeforeClosing(
   window: BrowserWindow,
@@ -33,7 +33,8 @@ export function askBeforeClosing(
   let isRestartAsked = false;
 
   window.on('close', (event) => {
-    if (isQuitConfirmed || !settings.current.general.askBeforeClosing) {
+    const isAsking = settings.current.general.askBeforeClosing && overlay.canAsk;
+    if (isQuitConfirmed || !isAsking) {
       if (isRestartAsked) {
         Logger.info('restarting: the app opens again once closed');
         relaunch();

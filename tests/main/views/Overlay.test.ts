@@ -64,4 +64,27 @@ describe('Overlay', () => {
     overlay.fitWindow();
     expect(page.setBounds).toHaveBeenCalledTimes(1);
   });
+
+  it('hides a dead page, keeps what it should show, and shows it once loaded again', () => {
+    const { overlay, page } = createOverlay();
+    overlay.show({ kind: 'settings' });
+    overlay.pageGone();
+    expect(page.setVisible).toHaveBeenLastCalledWith(false);
+
+    overlay.askToClose();
+    expect(page.setVisible).toHaveBeenLastCalledWith(false);
+    expect(overlay.canAsk).toBe(true);
+
+    overlay.pageBack();
+    expect(page.showState).toHaveBeenLastCalledWith({ kind: 'exit', isRestart: false });
+    expect(page.setVisible).toHaveBeenLastCalledWith(true);
+  });
+
+  it('can no longer ask once its page is gone for good', () => {
+    const { overlay } = createOverlay();
+    overlay.pageGone();
+    overlay.pageLost();
+
+    expect(overlay.canAsk).toBe(false);
+  });
 });

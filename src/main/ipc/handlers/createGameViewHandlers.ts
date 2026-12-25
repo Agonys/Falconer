@@ -4,6 +4,7 @@ import type { OwnConnections } from '@main/game/OwnConnections';
 import type { InvokeHandler } from '@main/ipc/InvokeHandler';
 import type { GameViews } from '@main/views/GameViews';
 import { isGameViewPlacements } from '@main/views/isGameViewPlacements';
+import type { SlotSummaries } from '@main/views/SlotSummaries';
 import { DISPATCH_DESTINATIONS } from '@shared/dispatchLoot/buildDispatchRows';
 import type { LootCodeEntry } from '@shared/lootCode/LootCodeEntry';
 import { MAX_LOOT_CODE_ENTRIES } from '@shared/lootCode/lootCodeFormat';
@@ -76,6 +77,7 @@ interface GameViewHandlers {
   'game-views:own-connect': InvokeHandler<'game-views:own-connect'>;
   'game-views:own-hand-back': InvokeHandler<'game-views:own-hand-back'>;
   'game-views:own-statuses': InvokeHandler<'game-views:own-statuses'>;
+  'game-views:replay-slots': InvokeHandler<'game-views:replay-slots'>;
   'game-views:own-twitch': InvokeHandler<'game-views:own-twitch'>;
   'game-views:twitch-open': InvokeHandler<'game-views:twitch-open'>;
   'game-views:twitch-broadcast': InvokeHandler<'game-views:twitch-broadcast'>;
@@ -315,6 +317,7 @@ export function createGameViewHandlers(
   gameViews: GameViews,
   ownConnections: OwnConnections,
   lootSetups: LootSetups,
+  slotSummaries: SlotSummaries,
 ): GameViewHandlers {
   // Our socket when the slot's character plays on it, else its game page (regular mode).
   const clickLoot = (slotId: string, click: LootClick): boolean | Promise<boolean> =>
@@ -686,6 +689,14 @@ export function createGameViewHandlers(
     'game-views:own-statuses': {
       isValidRequest: (request): request is null => request === null,
       handle: () => ownConnections.statuses,
+    },
+    'game-views:replay-slots': {
+      isValidRequest: (request): request is null => request === null,
+      handle: () => {
+        slotSummaries.replay();
+
+        return undefined;
+      },
     },
   };
 }

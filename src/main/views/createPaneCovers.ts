@@ -1,6 +1,7 @@
 import { namePage } from '@main/logging/pageNames';
 import { type BrowserWindow, WebContentsView } from 'electron';
 import type { Covers } from './GameViews';
+import { restartCrashedPage } from './restartCrashedPage';
 
 const TRANSPARENT = '#00000000';
 /** The app's background (`--color-surface`), also what a game page shows before it has drawn. */
@@ -94,9 +95,10 @@ export function createPaneCovers(window: BrowserWindow): PaneCovers {
   view.setBackgroundColor(TRANSPARENT);
   view.setVisible(false);
   window.contentView.addChildView(view);
-  webContents
-    .loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(COVERS_PAGE)}`)
-    .catch(() => undefined);
+  const load = (): Promise<void> =>
+    webContents.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(COVERS_PAGE)}`);
+  load().catch(() => undefined);
+  restartCrashedPage(webContents, 'covers', load, { onGone: () => view.setVisible(false) });
 
   return {
     show(covers) {

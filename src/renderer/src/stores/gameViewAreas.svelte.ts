@@ -62,6 +62,9 @@ class GameViewAreas {
    * from an effect: it reads everything that moves an area.
    */
   sync(): void {
+    // A window that loaded again would open pages minimal mode had closed.
+    if (!ownConnections.isRead) return;
+
     void this.sizeChanges;
     void workspace.paneSlotIds;
     void workspace.isRailCollapsed;

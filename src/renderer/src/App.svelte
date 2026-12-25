@@ -102,6 +102,11 @@
       Logger.debug(`Alt ${pressed.isDown ? 'held' : 'let go'} in a game page`);
     });
 
+    // A window that loaded again (after a crash) hears of its slots anew.
+    window.falconer
+      .invoke('game-views:replay-slots', null)
+      .catch((error: unknown) => Logger.error('the slots could not be asked for again', error));
+
     return () => {
       stopFocus();
       stopCharacters();

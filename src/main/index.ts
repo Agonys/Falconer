@@ -19,6 +19,7 @@ import { checkForUpdateOnStart } from './updates/checkForUpdateOnStart';
 import { createBackgroundUpdates } from './updates/createBackgroundUpdates';
 import { offerRestartToUpdate } from './updates/offerRestartToUpdate';
 import { createPageLayers } from './views/createPageLayers';
+import { restartCrashedPage } from './views/restartCrashedPage';
 
 const WINDOW_WIDTH_PX = 1440;
 const WINDOW_HEIGHT_PX = 900;
@@ -118,11 +119,16 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
   });
 
   const devServerUrl = process.env.ELECTRON_RENDERER_URL;
-  const loading = devServerUrl
-    ? window.loadURL(devServerUrl)
-    : window.loadFile(join(__dirname, '../renderer/index.html'));
+  const load = (): Promise<void> =>
+    devServerUrl
+      ? window.loadURL(devServerUrl)
+      : window.loadFile(join(__dirname, '../renderer/index.html'));
   // The page's own failure is logged by did-fail-load; this only keeps the rejection handled.
-  loading.catch(() => undefined);
+  load().catch(() => undefined);
+  restartCrashedPage(window.webContents, 'window', load, {
+    // What the dead page had put over the game views goes: the new one starts with nothing open.
+    onGone: () => pageLayers.overlay.show({ kind: 'none' }),
+  });
 
   Logger.info('window created', { widthPx: WINDOW_WIDTH_PX, heightPx: WINDOW_HEIGHT_PX });
 

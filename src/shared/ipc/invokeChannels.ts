@@ -84,6 +84,8 @@ export interface InvokeChannels {
 
   /** Every slot's own connection, when the window loads. */
   'game-views:own-statuses': { request: null; response: OwnConnectionStatus[] };
+  /** A window that loaded again: every slot's account, character and portrait are sent anew. */
+  'game-views:replay-slots': { request: null; response: undefined };
 
   /** Minimal mode's open Twitch players; changes come as `twitch-player:state-changed`. */
   'twitch-player:states': { request: null; response: TwitchPlayerState[] };

@@ -38,6 +38,8 @@ export function isOwnConnectionOpen(status: OwnConnectionStatus | undefined): bo
  */
 class OwnConnectionsStore {
   statuses = $state<Record<string, OwnConnectionStatus>>({});
+  /** Main has said which connections it already has: before, no slot's page is asked for. */
+  isRead = $state(false);
 
   show(status: OwnConnectionStatus): void {
     const previous = this.statuses[status.slotId];
@@ -139,7 +141,10 @@ class OwnConnectionsStore {
           }
         }
       })
-      .catch((error: unknown) => Logger.error('own connections not read', error));
+      .catch((error: unknown) => Logger.error('own connections not read', error))
+      .finally(() => {
+        this.isRead = true;
+      });
 
     return stop;
   }

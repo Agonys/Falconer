@@ -27,29 +27,51 @@ export class RestartBudget {
   }
 }
 
+/** What the page's owner hears of a crash. */
+export interface RestartEvents {
+  /** The page's process is gone. */
+  onGone?(): void;
+  /** Loaded again after a crash. */
+  onBack?(): void;
+  /** Left dead: it crashed too often, or couldn't load again. */
+  onGiveUp?(): void;
+}
+
 /**
- * A game page whose process died (a crash, out of memory, killed) loads the site again, as at
- * start: its character list, where the player enters again (Chromium otherwise leaves the view
- * blank for good). A page crashing over and over is left as it is. Logging the crash itself is
+ * A page whose process died (a crash, out of memory, killed) loads again with `load`: Chromium
+ * otherwise leaves it blank for good. A game page goes back to the site's character list, where the
+ * player enters again. A page crashing over and over is left as it is. Logging the crash itself is
  * `logPageFailures`'s.
  */
-export function restartCrashedPage(page: WebContents, name: string, url: string): void {
+export function restartCrashedPage(
+  page: WebContents,
+  name: string,
+  load: () => Promise<unknown>,
+  events: RestartEvents = {},
+): void {
   const budget = new RestartBudget();
 
   page.on('render-process-gone', (_event, { reason }) => {
     if (reason === 'clean-exit') return;
+
+    events.onGone?.();
     if (!budget.take(Date.now())) {
       Logger.error(
         `${name}: crashed ${MAX_RESTARTS + 1} times in ${RESTART_WINDOW_MS / 60_000} minutes, not restarted`,
       );
+      events.onGiveUp?.();
       return;
     }
 
-    Logger.warn(`${name}: restarting in ${RESTART_DELAY_MS / 1000} s, back to ${url}`);
+    Logger.warn(`${name}: restarting in ${RESTART_DELAY_MS / 1000} s`);
     setTimeout(() => {
       if (page.isDestroyed()) return;
-      // A failure shows in did-fail-load (logPageFailures); this only keeps it handled.
-      page.loadURL(url).catch(() => undefined);
+
+      load().then(
+        () => events.onBack?.(),
+        // The failure itself shows in did-fail-load (logPageFailures).
+        () => events.onGiveUp?.(),
+      );
     }, RESTART_DELAY_MS);
   });
 }

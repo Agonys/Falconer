@@ -197,7 +197,7 @@ export function createGameView(
     zoom,
   }));
   if (!isPackaged) addDevToolsHotkey(webContents);
-  restartCrashedPage(webContents, `game view ${slotId}`, SITE_URL);
+  restartCrashedPage(webContents, `game view ${slotId}`, () => webContents.loadURL(SITE_URL));
 
   // The page's own failure is logged by did-fail-load; this only keeps the rejection handled.
   webContents.loadURL(SITE_URL).catch(() => undefined);

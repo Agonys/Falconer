@@ -41,7 +41,7 @@ export type InvokeHandlers<Channel extends InvokeChannel> = {
 export function createInvokeHandlers(
   stores: Stores,
   updates: AppUpdateControls,
-  { gameViews, overlay, ownConnections, twitchPlayers, lootSetups }: PageLayers,
+  { gameViews, overlay, ownConnections, twitchPlayers, lootSetups, slotSummaries }: PageLayers,
   library: GameLibrary,
   settings: Settings,
   drops: DropHistoryKeeper,
@@ -51,7 +51,7 @@ export function createInvokeHandlers(
     ...createWorkspaceHandlers(stores),
     ...createAppUpdateHandlers(updates),
     ...createSavedActionHandlers(new SavedActions(stores.savedActions)),
-    ...createGameViewHandlers(gameViews, ownConnections, lootSetups),
+    ...createGameViewHandlers(gameViews, ownConnections, lootSetups, slotSummaries),
     'drops:view': {
       isValidRequest: (request): request is null => request === null,
       handle: () => drops.view(),
