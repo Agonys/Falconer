@@ -228,6 +228,75 @@ describe('OwnConnections', () => {
     expect(connections.statuses).toHaveLength(1);
   });
 
+  describe('a connection replaced by a newer one', () => {
+    const PREY_STATE: GameMessage = {
+      type: 'prey-state',
+      slots: [],
+      wildcards: 0,
+      wildcardMax: 50,
+      rerollPrice: 0,
+      bonusRerollCost: 1,
+      selectCost: 5,
+    };
+    let characters: Array<string | null>;
+    let preys: unknown[];
+    let terrains: unknown[];
+
+    beforeEach(() => {
+      characters = [];
+      preys = [];
+      terrains = [];
+      events.onCharacter = (_slotId, character) => characters.push(character?.name ?? null);
+      events.onPrey = (_slotId, view) => preys.push(view);
+      events.onMapTerrain = (_slotId, terrain) => terrains.push(terrain);
+    });
+
+    /** In the game, with a character, a map and prey heard. */
+    async function enterWithState(): Promise<FakeSocket | null> {
+      await connections.connect('slot-1', 'Sekional');
+      const socket = FakeSocket.last;
+      socket?.enterGame();
+      const tiles = [{ position: { x: 0, y: 0, z: 7 } }];
+      socket?.receive({ type: 'scenario-terrain', terrainId: 'rats', tiles });
+      socket?.receive({ type: 'instance-enter', scenarioId: 'rat-hunt', terrainId: 'rats' });
+      socket?.receive({
+        type: 'creature-appear',
+        creature: { id: 7, name: 'Sekional', outfitColors: {}, outfitAddons: 0, mountId: null },
+      });
+      socket?.receive(PREY_STATE);
+
+      return socket;
+    }
+
+    it('leaves no character, prey or map behind', async () => {
+      await enterWithState();
+      expect(characters.at(-1)).toBe('Sekional');
+      expect(preys.at(-1)).toMatchObject({ prey: { slots: [] } });
+      expect(terrains.at(-1)).toMatchObject({ terrainId: 'rats' });
+
+      await connections.connect('slot-1', 'Sekional');
+
+      expect(characters.at(-1)).toBeNull();
+      expect(preys.at(-1)).toBeNull();
+      expect(terrains.at(-1)).toBeNull();
+      expect(connections.preyOf('slot-1')).toBeNull();
+    });
+
+    it('is not heard while its socket is still closing', async () => {
+      const first = await enterWithState();
+      // As a real socket: `close` only starts the handshake, and messages may still arrive.
+      if (first) first.close = () => {};
+
+      await connections.connect('slot-1', 'Sekional');
+      const counts = [characters.length, preys.length, terrains.length];
+      first?.receive({ type: 'scenario-terrain', terrainId: 'demons', tiles: [] });
+      first?.receive({ type: 'instance-enter', scenarioId: 'demon-hunt', terrainId: 'demons' });
+      first?.receive({ ...PREY_STATE, wildcards: 1 });
+
+      expect([characters.length, preys.length, terrains.length]).toEqual(counts);
+    });
+  });
+
   describe('a move to another world', () => {
     afterEach(() => vi.useRealTimers());
 

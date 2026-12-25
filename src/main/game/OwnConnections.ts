@@ -172,6 +172,8 @@ interface Connection {
   social: SocialView | null;
   /** What it tells of the guild, while the socket is open. */
   guild: GuildFeed;
+  /** What tells the window of its character; none before its socket. */
+  reporter: CharacterReporter | null;
   /** What the socket was told so far. */
   session: GameSession | null;
   /** What the Character screen shows of it, while the socket is open. */
@@ -903,6 +905,7 @@ export class OwnConnections {
       cooldowns: null,
       social: null,
       guild: new GuildFeed(wanted, (view) => this.events.onGuild(slotId, view)),
+      reporter: null,
       session: null,
       sheet: null,
       sheetTimer: undefined,
@@ -914,16 +917,8 @@ export class OwnConnections {
       attempt: (previous?.attempt ?? 0) + 1,
     };
     this.connections.set(slotId, connection);
-    // The older one's close says nothing: its outfit must not stand for this character.
-    previous?.loot.end();
-    if (previous?.dailyReward) this.events.onDailyReward(slotId, null);
-    if (previous?.actionBar) this.events.onActionBar(slotId, null);
-    if (previous?.cooldowns) this.events.onCooldowns(slotId, null);
-    if (previous?.social) this.events.onSocial(slotId, null);
-    previous?.guild.end();
-    if (previous?.sheet) this.events.onSheet(slotId, null);
-    if (previous?.huntEntry) this.events.onHuntEntry(slotId, null);
-    if (previous?.huntFavorites) this.events.onHuntFavorites(slotId, null);
+    // The older one's close says nothing: none of it must stand for this connection.
+    if (previous) this.clearViews(previous);
     // After the newer one is in: the older one's close says nothing. Its player closes now: the
     // newer one opens it again once in the game.
     if (previous?.isTwitchWanted) this.events.onTwitchWanted(slotId, false);
@@ -1053,7 +1048,6 @@ export class OwnConnections {
             this.lastSites.delete(slotId);
             Logger.warn(`${name}: closed before the game, the next ticket is through the page`);
           }
-          connection.map = null;
           clearTimeout(creaturesTimer);
           this.cancelSheetCheck(connection);
           // Nothing more to tell the game: the socket is gone.
@@ -1066,27 +1060,7 @@ export class OwnConnections {
             `${name}: ${detail}, ${connection.status.pongs} pongs`,
           );
           if (this.connections.get(slotId) !== connection) return;
-          reporter.leave();
-          this.events.onMapTerrain(slotId, null);
-          this.events.onMapCreatures(slotId, []);
-          connection.dailyReward = null;
-          this.events.onDailyReward(slotId, null);
-          connection.prey = null;
-          this.events.onPrey(slotId, null);
-          connection.actionBar = null;
-          this.events.onActionBar(slotId, null);
-          connection.cooldowns = null;
-          this.events.onCooldowns(slotId, null);
-          connection.social = null;
-          this.events.onSocial(slotId, null);
-          connection.guild.end();
-          connection.sheet = null;
-          this.events.onSheet(slotId, null);
-          connection.huntEntry = null;
-          this.events.onHuntEntry(slotId, null);
-          connection.huntFavorites = null;
-          this.events.onHuntFavorites(slotId, null);
-          connection.loot.end();
+          this.clearViews(connection);
           const isOurDoing = isOurs || connection.isHandedBack;
           if (connection.isTransferring && !isOurDoing && !isTakenOver)
             this.reconnectAfterTransfer(connection);
@@ -1101,13 +1075,16 @@ export class OwnConnections {
       // The same handlers as the page's socket: the tile follows the character from ours.
       const report = reporter.followSession();
       connection.session = new GameSession(socket, (state) => {
+        // A replaced connection's socket is heard until it has closed.
+        if (this.connections.get(slotId) !== connection) return;
+
         report(state);
         this.followDailyReward(connection, state);
         this.followPrey(connection, state);
         this.followActionBar(connection, state);
         this.followCooldowns(connection, state);
         this.followSocial(connection, state);
-        if (this.connections.get(slotId) === connection) connection.guild.follow(state);
+        connection.guild.follow(state);
         if (state.guild) expeditionFamiliesCatalog.load(site.fetchText);
         this.followLoot(connection, state);
         this.followSheetSoon(connection, state);
@@ -1116,9 +1093,10 @@ export class OwnConnections {
         if (!state.hunts || state.hunts === connection.hunts) return;
 
         connection.hunts = state.hunts;
-        if (this.connections.get(slotId) === connection) this.events.onHunts(slotId, state.hunts);
+        this.events.onHunts(slotId, state.hunts);
       });
       connection.socket = socket;
+      connection.reporter = reporter;
       connection.map = map;
       // As the game's own Twitch window: only while the player plays (`TwitchPlayers`).
       connection.twitch = new TwitchWatching((on) => {
@@ -1128,6 +1106,8 @@ export class OwnConnections {
       });
       const bossLeaving = new BossLeaving();
       socket.onMessage((message) => {
+        if (this.connections.get(slotId) !== connection) return;
+
         if (message.type === 'hunt-leave-pending') reporter.leavePending();
         if (message.type === 'transfer-begin') connection.isTransferring = true;
         // Sent without a click, unless the slot's page is taking the character back.
@@ -1153,6 +1133,38 @@ export class OwnConnections {
       this.setState(connection, 'failed');
       Logger.warn(`${name}: failed`, connection.status.detail);
     }
+  }
+
+  /**
+   * Forgets what the slot's connection told the window, once its socket closed or a newer one
+   * replaces it: everything but the hunt catalog, which is kept. A new view of a connection is
+   * cleared here.
+   */
+  private clearViews(connection: Connection): void {
+    const { slotId } = connection.status;
+    this.cancelSheetCheck(connection);
+    connection.reporter?.leave();
+    connection.map = null;
+    this.events.onMapTerrain(slotId, null);
+    this.events.onMapCreatures(slotId, []);
+    connection.dailyReward = null;
+    this.events.onDailyReward(slotId, null);
+    connection.prey = null;
+    this.events.onPrey(slotId, null);
+    connection.actionBar = null;
+    this.events.onActionBar(slotId, null);
+    connection.cooldowns = null;
+    this.events.onCooldowns(slotId, null);
+    connection.social = null;
+    this.events.onSocial(slotId, null);
+    connection.guild.end();
+    connection.sheet = null;
+    this.events.onSheet(slotId, null);
+    connection.huntEntry = null;
+    this.events.onHuntEntry(slotId, null);
+    connection.huntFavorites = null;
+    this.events.onHuntFavorites(slotId, null);
+    connection.loot.end();
   }
 
   /**

@@ -27,6 +27,8 @@ export const TEST_TABLES: ProtocolTables = {
     'daily-reward-claimed': 29,
     'training-update': 44,
     'transfer-begin': 47,
+    'scenario-terrain': 48,
+    'prey-state': 49,
     pong: 40,
   },
   outgoing: {

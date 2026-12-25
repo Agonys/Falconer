@@ -24,6 +24,10 @@ notify, while the page shows "taken over". The tile takes our socket's character
 while ours is in. Until it's in the game the tile shows the socket's state (asking for a ticket,
 connecting, played elsewhere, couldn't connect), and a Reconnect button once it's closed.
 
+A connection that closes, or is replaced by a newer one in its slot, takes with it everything it
+told the window (`OwnConnections.clearViews`, the one place that lists it); only the hunt catalog
+is kept. A replaced socket is not listened to while it closes.
+
 ## Starting without the game
 
 A signed-in slot on the character list starts minimal mode from its tile, without `/game` loading

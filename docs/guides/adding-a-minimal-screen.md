@@ -21,7 +21,7 @@ first ([game-messages.md](game-messages.md)).
    something big (the Map's `WorldMap`).
 4. **To the window:** main pushes it, throttled (`OwnConnections` and its callbacks, types in
    `@shared/views/`); the window keeps it in a store (`src/renderer/src/stores/`). Big, fast data
-   goes as changes, not whole snapshots.
+   goes as changes, not whole snapshots. Forget it in `OwnConnections.clearViews`.
 5. **Screen:** `src/renderer/src/screens/<name>/<Name>Screen.svelte`; register the view in
    `definitions/views.ts` (`modes: ['minimal']`) and in `screens/ScreenView.svelte`.
    Copy `screens/map/MapScreen.svelte`.
