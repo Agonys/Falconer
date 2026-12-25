@@ -17,7 +17,8 @@ export function getActionName(actionId: string, catalog: ActionCatalog | null): 
     .join(' ');
 }
 
-function describeCondition(kind: ActionKind, condition: ActionCondition): string {
+/** One condition in words: `Your HP <= 75%`. */
+export function describeCondition(kind: ActionKind, condition: ActionCondition): string {
   const { subject, attribute, operator, value, percent, count } = condition;
   const who = getSubjectChoices(kind).find((choice) => choice.value === subject)?.label ?? subject;
   const what =
@@ -30,7 +31,7 @@ function describeCondition(kind: ActionKind, condition: ActionCondition): string
   return `${who} ${what} ${operator} ${value}${percent ? '%' : ''}${allies}`;
 }
 
-/** A slot's rule in one line, for its tooltip. */
+/** A rule in one line. */
 export function describeRule(kind: ActionKind, rule: ActionRule): string {
   if (rule.conditions.length === 0) return 'Fires whenever it can';
 

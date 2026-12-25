@@ -1,10 +1,11 @@
 <script lang="ts">
   import type { ActionBarView, ActionCatalog, ActionRule } from '@shared/views/ActionBar';
-  import { getActionKind } from './allowedChecks';
   import { toPickedAction } from './createRule';
-  import { describeRule, getActionId, getActionName } from './describeRule';
+  import { getActionId, getActionName } from './describeRule';
+  import { describeSlot } from './describeSlot';
   import type { RunningCooldown } from './findCooldown';
   import { getActionIconUrl } from './getActionIconUrl';
+  import type { HoveredSlot } from './HoveredSlot';
   import SkillCooldown from './SkillCooldown.svelte';
   import { SAVED_ACTION_DRAG_TYPE } from './savedActionDragType';
 
@@ -17,7 +18,11 @@
     catalog: ActionCatalog | null;
     /** null: no slot is marked. */
     selected: number | null;
-    onSelect: (slot: number) => void;
+    onSelect: (slot: number, event: MouseEvent) => void;
+    /** With it a filled slot has no native title: the caller shows its own tooltip. */
+    onHover?: (hovered: HoveredSlot | null) => void;
+    /** The id of that tooltip. */
+    tooltipId?: string;
     /** Without it nothing can be dragged. */
     onMove?: (from: number, to: number) => void;
     /** Without it no saved action can be dropped. */
@@ -35,6 +40,8 @@
     catalog,
     selected,
     onSelect,
+    onHover,
+    tooltipId,
     onMove,
     onDropSaved,
     isOffStriped = false,
@@ -53,17 +60,13 @@
   }
 
   function getTitle(slot: number, rule: ActionRule): string {
-    const blocker = isMoved ? undefined : bar.blocked.find((blocked) => blocked.slot === slot);
-    const blockerRule = blocker ? bar.slots[blocker.by] : null;
+    const { name, conditions, isOff, blockedBy } = describeSlot(bar, slot, rule, catalog, isMoved);
 
-    return [
-      nameOf(rule),
-      describeRule(getActionKind(rule, catalog), rule),
-      rule.enabled === false && 'Off',
-      blockerRule && `${nameOf(blockerRule)} goes first: same cooldown`,
-    ]
-      .filter(Boolean)
-      .join('\n');
+    return [name, conditions.join(', '), isOff && 'Off', blockedBy].filter(Boolean).join('\n');
+  }
+
+  function hover(slot: number, event: Event): void {
+    onHover?.(slots[slot] ? { slot, button: event.currentTarget as HTMLElement } : null);
   }
 
   function dragOver(event: DragEvent): void {
@@ -97,9 +100,14 @@
       ]}
       aria-label="Slot {slot + 1}{rule ? `, ${nameOf(rule)}` : ', empty'}"
       aria-pressed={selected === null ? undefined : selected === slot}
-      title={rule ? getTitle(slot, rule) : 'Assign action'}
+      aria-describedby={rule ? tooltipId : undefined}
+      title={rule ? (onHover ? undefined : getTitle(slot, rule)) : 'Assign action'}
       draggable={rule !== null && !bar.managed && onMove !== undefined}
-      onclick={() => onSelect(slot)}
+      onclick={(event) => onSelect(slot, event)}
+      onpointerenter={(event) => hover(slot, event)}
+      onpointerleave={() => onHover?.(null)}
+      onfocus={(event) => hover(slot, event)}
+      onblur={() => onHover?.(null)}
       ondragstart={(event) => {
         dragged = slot;
         event.dataTransfer?.setData('text/plain', String(slot));

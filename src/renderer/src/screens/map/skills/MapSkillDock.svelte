@@ -1,14 +1,20 @@
 <script lang="ts">
   import { isDragMove } from '@renderer/screens/map/isDragMove';
   import { actionBars } from '@renderer/stores/actionBars.svelte';
+  import { isActionLocked } from '@shared/actionBar/isActionLocked';
   import { untrack } from 'svelte';
+  import { toPickedAction } from './createRule';
+  import { getActionId } from './describeRule';
+  import { describeSlot } from './describeSlot';
   import { findCooldown } from './findCooldown';
+  import type { HoveredSlot } from './HoveredSlot';
   import SkillDock from './SkillDock.svelte';
+  import SlotTooltip from './SlotTooltip.svelte';
 
   interface Props {
     slotId: string;
     class?: string;
-    /** A slot clicked: opens the skills window on it. */
+    /** A slot clicked without Shift (or one Shift can't switch): opens the skills window. */
     onSelect: (slot: number) => void;
   }
 
@@ -50,6 +56,41 @@
     bar?.slots.map((rule) => rule && findCooldown(rule, actionBars.catalog, cooldowns, now)),
   );
 
+  const tooltipId = $props.id();
+  let hovered = $state.raw<HoveredSlot | null>(null);
+  const tooltip = $derived.by(() => {
+    const rule = hovered && bar?.slots[hovered.slot];
+    if (!bar || !hovered || !rule) return null;
+
+    return describeSlot(bar, hovered.slot, rule, actionBars.catalog, false);
+  });
+
+  /** Turns the slot on or off, as one message; false for a slot that can't be switched. */
+  function toggle(slot: number): boolean {
+    const rule = bar?.slots[slot];
+    if (!bar || bar.managed || !rule) return false;
+
+    const actionId = getActionId(rule);
+    const listed = actionBars.catalog?.actions.find(({ id }) => id === actionId);
+    if (listed && isActionLocked(listed, bar.player)) return false;
+
+    const change = {
+      action: toPickedAction(rule),
+      conditions: rule.conditions,
+      isEnabled: rule.enabled === false,
+    };
+    actionBars.edit(slotId, { slot, actionId, change });
+
+    return true;
+  }
+
+  function clickSlot(slot: number, event: MouseEvent): void {
+    if (event.shiftKey && toggle(slot)) return;
+
+    hovered = null;
+    onSelect(slot);
+  }
+
   let pressedAt: { x: number; y: number } | null = null;
   let isDrag = false;
 
@@ -86,7 +127,10 @@
       selected={null}
       isOffStriped
       cooldowns={running}
-      {onSelect}
+      onSelect={clickSlot}
+      onHover={(next) => (hovered = next)}
+      {tooltipId}
     />
+    <SlotTooltip id={tooltipId} anchor={hovered?.button ?? null} content={tooltip} />
   </fieldset>
 {/if}

@@ -610,9 +610,12 @@ The **skill dock** (shown by default) is the window's slot bar at the bottom of 
 loot" above it, Follow and the zoom buttons beside it; a map narrower than 28rem gives it the whole
 width, under them. It shows once the terrain and the action bar are known. A slot whose rule is off
 is dimmed, with a gray diagonal stripe across it (the window's bar only dims it). A click on a slot
-opens the skills window on it;
-a press that moves 3 px or more does nothing: the dock doesn't reorder and the map doesn't move. It
-sends nothing to the game. In a very short map the boss bar is drawn over them.
+opens the skills window on it and sends nothing to the game. **Shift + click** on an action turns it
+on or off instead, as one `set-action-slot` with the rule otherwise unchanged; on an empty slot, a
+locked action or a managed bar it is a plain click. A press that moves 3 px or more does nothing:
+the dock doesn't reorder and the map doesn't move. Hovering (or focusing) an action shows a small
+tooltip: its name, "Off", its conditions one a line, and which slot goes first when it is blocked
+(the window's bar keeps the browser's own). In a very short map the boss bar is drawn over them.
 
 A slot that is cooling down is shaded, as on the game's page: the shade is swept away clockwise
 and the time left is written on it (`1.4`, `42`, `4:05`; past an hour `1:30`, h:mm). Using one

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Switch from '@renderer/overlay/settings/Switch.svelte';
   import { savedActions } from '@renderer/stores/savedActions.svelte';
   import { isSameSavedAction } from '@shared/actionBar/isSameSavedAction';
   import type { ActionCondition, ActionRule, CatalogAction } from '@shared/views/ActionBar';
@@ -105,6 +106,17 @@
         <h5 class="text-sm font-semibold">{name}</h5>
         {#if cost}<p class="text-ink-muted">{cost}</p>{/if}
       </div>
+      <div class="ml-auto flex shrink-0 items-center gap-1.5">
+        <span aria-hidden="true">Enabled</span>
+        <Switch
+          label="Enabled"
+          isOn={isEnabled}
+          isDisabled={isReadOnly}
+          onToggle={(next) => {
+            isEnabled = next;
+          }}
+        />
+      </div>
     </div>
     {#if requirements}<p class="text-gold">Requires: {requirements}</p>{/if}
     {#if isLocked}<p class="text-loss">You can't use this yet.</p>{/if}
@@ -176,10 +188,6 @@
     >
       {isKept ? 'In Configured' : 'Add to Configured'}
     </button>
-    <label class="flex items-center gap-1.5">
-      <input type="checkbox" class="accent-focus" disabled={isReadOnly} bind:checked={isEnabled} />
-      Enabled
-    </label>
     <button
       type="button"
       class="min-h-8 rounded-md border border-focus px-4 text-xs font-semibold enabled:hover:bg-focus/15 disabled:opacity-40"

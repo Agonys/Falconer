@@ -9,7 +9,8 @@ message.
 A click on a slot of the Map's **skill dock** ([minimal-mode.md](minimal-mode.md#the-map-screen)) or
 **Set up skills…** in the Map's **Visibility** chooser opens a window over the pane, naming the
 character and the active set. From the dock it opens on the slot clicked, else on the first that
-holds an action.
+holds an action. On the dock, Shift + click switches an action on or off without the window
+([minimal-mode.md](minimal-mode.md#the-map-screen)).
 
 On the right, the [configured actions](#configured-actions) have their own sidebar.
 
@@ -27,10 +28,10 @@ the list and the editor stack and scroll above the bar.
   vocation's own actions (the game hides the others'), by level, with what can't be used yet
   greyed under "Still locked" and not pickable. Picking one puts a draft in the editor with the
   game's suggested condition. **Save** sends it.
-- The editor, like the game's dialog: icon, name, mana · cooldown (and what a potion restores),
+- The editor, like the game's dialog: icon, name (the **Enabled** switch at the top right), mana · cooldown (and what a potion restores),
   "Requires: …", the description, "Ignore monsters" (None / + Add; only attack and area spells
   and attack and area runes), then "Fires when", one row per condition (who, what, comparison,
-  value, %), "+ Add condition" up to 8, **Enabled**, **Save**, **Remove from the bar**. Options
+  value, %), "+ Add condition" up to 8, **Save**, **Remove from the bar**. Options
   the action doesn't allow are shown disabled. No bars, dots or other visualisation (decided
   2026-12-25).
 - Above the list, the game's action sets: the worn one in a picker (picking another switches),
