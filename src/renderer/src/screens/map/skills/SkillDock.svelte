@@ -3,7 +3,9 @@
   import { getActionKind } from './allowedChecks';
   import { toPickedAction } from './createRule';
   import { describeRule, getActionId, getActionName } from './describeRule';
+  import type { RunningCooldown } from './findCooldown';
   import { getActionIconUrl } from './getActionIconUrl';
+  import SkillCooldown from './SkillCooldown.svelte';
   import { SAVED_ACTION_DRAG_TYPE } from './savedActionDragType';
 
   interface Props {
@@ -22,6 +24,8 @@
     onDropSaved?: (key: string, slot: number) => void;
     /** Draws a diagonal stripe across the slots whose rule is off. */
     isOffStriped?: boolean;
+    /** By slot: what its action still waits for. */
+    cooldowns?: (RunningCooldown | null)[];
   }
 
   let {
@@ -34,6 +38,7 @@
     onMove,
     onDropSaved,
     isOffStriped = false,
+    cooldowns,
   }: Props = $props();
 
   /** The slot a drag started on; null without one, so nothing else dropped here counts. */
@@ -124,6 +129,9 @@
       <span class="absolute top-0 left-0.5 text-[9px] text-ink-muted">{slot + 1}</span>
       {#if isBlocked(slot)}
         <span class="absolute right-0.5 bottom-0.5 size-1.5 rounded-full bg-gold"></span>
+      {/if}
+      {#if cooldowns?.[slot]}
+        <SkillCooldown cooldown={cooldowns[slot]} />
       {/if}
     </button>
   {/each}

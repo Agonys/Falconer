@@ -198,6 +198,23 @@ Read from the game's client only, never seen:
 percent, count?}]`, `enabled?`, `excludedMonsters?`, `friendMode`/`friendName`,
 `healMode`/`healName`.
 
+## Cooldowns
+
+The server says them: `player-vitals` and `player-stats` carry `cooldowns {attack, heal, support,
+item, spells}`, each the ms left (`spells` by spell or rune id; a potion has none of its own). We
+only show it (`core/actionBar/readCooldowns.ts`), and time nothing by ourselves. As the game's
+page does, the whole length of a sweep is the longest time left seen since that cooldown began.
+
+Which groups an action shares is only in the game's script, whose rules are ours in
+`map/skills/getCooldownGroups.ts`:
+
+- potion: item. Rune: item, plus healing (healing rune) or attack (any other).
+- spell: support (the buffs, and the challenges, Divine Dazzle, Sap Strength, Expose Weakness),
+  else attack (the attack and area spells), else healing.
+
+A slot waits for the longest of its own cooldown and its groups'; a turned-off one shows none. The support list is read from
+the scripts like the others; if its shape changes, spells show only their own cooldown.
+
 ## What is left
 
 - The heal target, `action-fired` flashing its slot.

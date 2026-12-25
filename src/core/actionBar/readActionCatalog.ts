@@ -31,6 +31,12 @@ const RANGE_PATTERN = /"([a-z-]+-potion)":\{kind:"range",min:(\d+),max:(\d+)\}/g
 /** In the chunk that holds the lists, and quick to look for. */
 const LISTS_MARKER = '"mass-healing"';
 
+/**
+ * The game's function that says which cooldown groups an action is in, in a chunk of its own:
+ * `has(id)||has(id)?["support"]`, the first set being a list of its own in that chunk.
+ */
+const SUPPORT_PATTERN = /([\w$]+)\.has\([\w$]+\)\|\|[\w$]+\.has\([\w$]+\)\?\["support"\]/;
+
 /** A list's members: its quoted ids, and those of the sets it spreads. */
 function readMembers(list: string, sets: Map<string, string[]>): string[] {
   return list.split(',').flatMap((entry) => {
@@ -79,6 +85,17 @@ function readRequirements(source: string): Map<string, Requirement> {
   }
 
   return requirements;
+}
+
+/** The support spells the grouping function lists itself; null in any other chunk. */
+export function parseExtraSupportIds(source: string): string[] | null {
+  const name = source.match(SUPPORT_PATTERN)?.[1];
+  if (!name) return null;
+
+  const escaped = name.replace(/\$/g, '\\$');
+  const list = source.match(new RegExp(`(?<![\\w$])${escaped}=new Set\\(\\[([^\\]]*)\\]\\)`))?.[1];
+
+  return list ? readMembers(list, new Map()) : null;
 }
 
 type SpellCost = Required<Pick<CatalogAction, 'mana' | 'cooldownMs'>>;
@@ -167,8 +184,12 @@ export function parseActionCatalog(source: string): ActionCatalog | null {
       ...(effects.has(id) && { effect: effects.get(id) }),
     }));
 
+  // The rest of the support group; left out, not required: only the cooldowns need it.
+  const buffSpellIds = smallestWith('haste', 'magic-shield');
+
   return {
     ...(lists as Omit<ActionCatalog, 'itemIds' | 'actions'>),
+    ...(buffSpellIds && { supportSpellIds: buffSpellIds }),
     itemIds: {
       ...readItemIds(source, 'sudden-death-rune'),
       ...readItemIds(source, 'mana-potion'),
@@ -183,19 +204,22 @@ export function parseActionCatalog(source: string): ActionCatalog | null {
 
 /**
  * Read from the site's scripts. Throws when the lists aren't there; the spells' mana and
- * cooldown and the descriptions, in other chunks, are left out when those changed shape.
+ * cooldown, the descriptions and the support group, in other chunks, are left out when those
+ * changed shape.
  */
 export async function readActionCatalog(fetchText: FetchText): Promise<ActionCatalog> {
   let catalog: ActionCatalog | null = null;
   let costs = new Map<string, SpellCost>();
   let texts: ActionTexts | null = null;
+  let extraSupportIds: string[] | null = null;
   const isComplete = (text: string): boolean => {
     if (!catalog && text.includes(LISTS_MARKER)) catalog = parseActionCatalog(text);
     if (costs.size === 0) costs = parseSpellCosts(text);
 
     texts ??= parseActionTexts(text);
+    extraSupportIds ??= parseExtraSupportIds(text);
 
-    return catalog !== null && costs.size > 0 && texts !== null;
+    return catalog !== null && costs.size > 0 && texts !== null && extraSupportIds !== null;
   };
   try {
     await findSiteChunk(fetchText, isComplete, 'the action lists');
@@ -211,8 +235,13 @@ export async function readActionCatalog(fetchText: FetchText): Promise<ActionCat
     return { ...action, ...costs.get(action.id), ...(description && { description }) };
   };
 
+  const extra = extraSupportIds as string[] | null;
+  const { supportSpellIds: buffSpellIds, ...rest } = found;
+
   return {
-    ...found,
+    ...rest,
+    // Half the group would put the rest of it in the healing one.
+    ...(buffSpellIds && extra && { supportSpellIds: [...buffSpellIds, ...extra] }),
     actions: found.actions.map(complete),
   };
 }

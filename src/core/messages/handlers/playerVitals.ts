@@ -1,3 +1,4 @@
+import { readCooldowns } from '@core/actionBar/readCooldowns';
 import { defineHandler } from '@core/messages/defineHandler';
 import type { GameMessage } from '@core/protocol/messageTypes';
 import type { SessionState } from '@core/session/SessionState';
@@ -14,10 +15,11 @@ function readStatusIds(statuses: unknown, state: SessionState): void {
 
 /**
  * Both `player-vitals` and `player-stats` carry the current health, mana and magic shield, and
- * the effects on the player.
+ * the effects on the player and what is cooling down.
  */
 export function readVitals(message: GameMessage, state: SessionState): void {
   readStatusIds(message.statuses, state);
+  state.cooldowns = readCooldowns(state.cooldowns, message.cooldowns, Date.now());
 
   const { health, maxHealth, mana, maxMana, manaShield, manaShieldMax, manaShieldMs } = message;
   const isComplete = [health, maxHealth, mana, maxMana].every(isFiniteNumber);

@@ -5,17 +5,23 @@ import type {
   ActionBarView,
   ActionCatalog,
   ActionSetClick,
+  Cooldowns,
 } from '@shared/views/ActionBar';
 
 /** The action bar each slot's own socket was told, and the skill window's clicks. */
 class ActionBars {
   // Whole values, replaced on each update: no deep proxies.
   private views = $state.raw<Record<string, ActionBarView | null>>({});
+  private cooling = $state.raw<Record<string, Cooldowns | null>>({});
   private catalogRead = $state.raw<ActionCatalog | null>(null);
   private isAskingCatalog = $state(false);
 
   get(slotId: string): ActionBarView | null {
     return this.views[slotId] ?? null;
+  }
+
+  cooldownsOf(slotId: string): Cooldowns | null {
+    return this.cooling[slotId] ?? null;
   }
 
   /** null until read, or when it can't be. */
@@ -28,9 +34,20 @@ class ActionBars {
   }
 
   follow(): () => void {
-    return window.falconer.subscribe('game-views:action-bar', ({ slotId, view }) =>
+    const stopBar = window.falconer.subscribe('game-views:action-bar', ({ slotId, view }) =>
       this.set(slotId, view),
     );
+    const stopCooldowns = window.falconer.subscribe(
+      'game-views:cooldowns',
+      ({ slotId, cooldowns }) => {
+        this.cooling = { ...this.cooling, [slotId]: cooldowns };
+      },
+    );
+
+    return () => {
+      stopBar();
+      stopCooldowns();
+    };
   }
 
   /** For a skill window that opens: what main has, and the game's lists. */

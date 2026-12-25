@@ -217,6 +217,7 @@ export function createPageLayers(
     onHuntFavorites: (slotId, huntIds) => send('game-views:hunt-favorites', { slotId, huntIds }),
     onPrey: (slotId, view) => send('game-views:prey', { slotId, view }),
     onActionBar: (slotId, view) => send('game-views:action-bar', { slotId, view }),
+    onCooldowns: (slotId, cooldowns) => send('game-views:cooldowns', { slotId, cooldowns }),
     onSocial: (slotId, view) => send('game-views:social', { slotId, view }),
     onGuild: (slotId, view) => send('game-views:guild', { slotId, view }),
     onSheet: (slotId, sheet) => send('game-views:character-sheet', { slotId, sheet }),

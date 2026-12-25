@@ -2,6 +2,7 @@
   import { isDragMove } from '@renderer/screens/map/isDragMove';
   import { actionBars } from '@renderer/stores/actionBars.svelte';
   import { untrack } from 'svelte';
+  import { findCooldown } from './findCooldown';
   import SkillDock from './SkillDock.svelte';
 
   interface Props {
@@ -23,6 +24,31 @@
     const id = slotId;
     untrack(() => actionBars.load(id));
   });
+
+  const TICK_MS = 100;
+  const cooldowns = $derived(actionBars.cooldownsOf(slotId));
+  let now = $state(Date.now());
+
+  // Ticks only while something is cooling down.
+  $effect(() => {
+    if (!cooldowns) return;
+
+    const all = [...Object.values(cooldowns.groups), ...Object.values(cooldowns.actions)];
+    const lastEndsAt = Math.max(0, ...all.map((cooldown) => cooldown.endsAt));
+    now = Date.now();
+    if (lastEndsAt <= Date.now()) return;
+
+    const timer = setInterval(() => {
+      now = Date.now();
+      if (now >= lastEndsAt) clearInterval(timer);
+    }, TICK_MS);
+
+    return () => clearInterval(timer);
+  });
+
+  const running = $derived(
+    bar?.slots.map((rule) => rule && findCooldown(rule, actionBars.catalog, cooldowns, now)),
+  );
 
   let pressedAt: { x: number; y: number } | null = null;
   let isDrag = false;
@@ -59,6 +85,7 @@
       catalog={actionBars.catalog}
       selected={null}
       isOffStriped
+      cooldowns={running}
       {onSelect}
     />
   </fieldset>

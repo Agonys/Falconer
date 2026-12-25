@@ -38,6 +38,9 @@
   --color-gain: #4cc771;
   /** Gold pieces earned, as the game colours them. */
   --color-gold: #e5b25a;
+  /* A cooling down slot of the skill dock, and the edge of its time: the game's own. */
+  --color-cooldown: rgb(5 7 12 / 78%);
+  --text-shadow-cooldown: 0 1px 2px #000, 0 0 4px #000;
   /* Experience towards the next level, and stamina: their bars. */
   --color-rarity-common: #8a929e;
   --color-rarity-uncommon: #4cc771;

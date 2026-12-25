@@ -3,7 +3,7 @@ import type { LootColorSettings } from '@shared/settings/lootColors';
 import type { PlaySoundRequest } from '@shared/sounds/PlaySoundRequest';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
-import type { ActionBarView } from '@shared/views/ActionBar';
+import type { ActionBarView, Cooldowns } from '@shared/views/ActionBar';
 import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { Cyclopedia } from '@shared/views/Cyclopedia';
 import type { DailyRewardChoice } from '@shared/views/DailyReward';
@@ -55,6 +55,7 @@ export interface EventChannels {
   'game-views:prey': { slotId: string; view: PreyView | null };
   /** The friends and ignored names our own socket was told; null once it closed. */
   'game-views:action-bar': { slotId: string; view: ActionBarView | null };
+  'game-views:cooldowns': { slotId: string; cooldowns: Cooldowns | null };
   'game-views:social': { slotId: string; view: SocialView | null };
   /** The guild our own socket was told; null until told, and once it closed. */
   'game-views:guild': { slotId: string; view: GuildView | null };

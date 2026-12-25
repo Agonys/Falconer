@@ -1,4 +1,4 @@
-import type { ActionBar, ActionSets, BattleStance } from '@core/actionBar/ActionBar';
+import type { ActionBar, ActionSets, BattleStance, Cooldowns } from '@core/actionBar/ActionBar';
 import type { DailyBosses } from '@core/bosses/DailyBosses';
 import type { DailyBossInvite, DailyBossStartCall } from '@core/bosses/DailyBossNotices';
 import type {
@@ -345,6 +345,8 @@ export interface SessionState {
   premiumEndsAt: number | null;
   /** The action bar (`action-bar-update`); null until said. */
   actionBar: ActionBar | null;
+  /** What is cooling down (`player-vitals`, `player-stats`). */
+  cooldowns: Cooldowns;
   /** The active set's name (`action-bar-presets`); null until said. */
   actionBarSets: ActionSets | null;
   /** The combat settings (`battle-settings-update`), as a saved set holds them. */
@@ -684,6 +686,7 @@ export function createSessionState(): SessionState {
     isPremium: null,
     premiumEndsAt: null,
     actionBar: null,
+    cooldowns: { groups: {}, actions: {} },
     actionBarSets: null,
     battleStance: null,
     attributes: null,

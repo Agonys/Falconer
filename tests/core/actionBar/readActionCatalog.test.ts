@@ -1,4 +1,8 @@
-import { parseActionCatalog, parseSpellCosts } from '@core/actionBar/readActionCatalog';
+import {
+  parseActionCatalog,
+  parseExtraSupportIds,
+  parseSpellCosts,
+} from '@core/actionBar/readActionCatalog';
 import { describe, expect, it } from 'vitest';
 
 /** The shapes read from the game's chunk, with made-up names and mostly made-up ids. */
@@ -71,5 +75,19 @@ describe('parseActionCatalog', () => {
 
   it('is null when a list is missing', () => {
     expect(parseActionCatalog(SOURCE.replace('mass-healing', 'renamed'))).toBeNull();
+  });
+});
+
+describe('parseExtraSupportIds', () => {
+  const source =
+    'var T=new Set(["test-shout","test-curse"]);function v(e){let t=e.spellId;' +
+    'return T.has(t)||_.has(t)?["support"]:s.has(t)?["attack"]:["heal"]}';
+
+  it('reads the list the grouping function keeps itself', () => {
+    expect(parseExtraSupportIds(source)).toEqual(['test-shout', 'test-curse']);
+  });
+
+  it('is null in a chunk without that function', () => {
+    expect(parseExtraSupportIds('var T=new Set(["test-shout"])')).toBeNull();
   });
 });

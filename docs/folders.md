@@ -47,7 +47,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `dailyReward/`: `DailyRewardOffer` (the day's training weapon, until claimed).
 - `training/`: `isInTown` (where training can start), `readSkillPercents` (how far each skill is
   into its level).
-- `actionBar/`: `ActionBar` (the bar's types), `getActionId`, `readActionCatalog` (the game's list of actions and which
+- `actionBar/`: `ActionBar` (the bar's and the cooldowns' types), `getActionId`, `readCooldowns` (what a message says is cooling down), `readActionCatalog` (the game's list of actions and which
   are of which kind, from the site's scripts), `readActionTexts` (their descriptions).
 - `bosses/`: `DailyBosses` (the daily bosses), `DailyBossRoom` (their rooms, chat and refusals), `createBossRoomMessage` (a click in a room), `DailyBossNotices` (the invitation and "Everyone is ready": `followStartCall` when to ask, `answerBossNotice` a click on one), `dailyBossName`, `dailyBossSeats` and `dailyBossRoomSeats` (what the messages lack), `readRoomBossName` (a boss room's boss).
 - `bosstiary/`: `Bosstiary` (its bosses), `createBossDefaultMessage` (a boss's "Default" on the
@@ -133,7 +133,7 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
   `notices/` (minimal mode's cards at the top right)
   ([layout.md](layout.md)).
 - `screens/`: what a pane shows (`character/` with its windows, `ItemBoard` (the cells items are dragged and right-clicked in; `chooseClickAction` says what a left click does), an item's menu in `itemMenu/`, dragging in `itemDrag/`, the depot window in `depot/` (with `AccountChest`, its second tab), the static layout in `StaticWindows` with the overview's `Static*` parts, Adventures in `adventures/` (`AdventuresScreen`, its sub-tabs, `BossesView` with `BossList`, `BossDetail` and its rooms, `BossRoom` with its `BossRoom*` parts and `StartFightDialog`) with its Hunts in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,
-  `analysis/`, `detail/` and `loot/`, `map/` (with the skill window in `map/skills/`: `allowedChecks` is what each action may check), `prey/`, `bestiary/` (with the Bosstiary), `social/`, `guild/` with `members/`, `offerings/` and `manage/`, `insight/` with `overview/` (party panel, cards, their models), `drops/` and `lootPresets/`, placeholders, the loading panel in `loading/`).
+  `analysis/`, `detail/` and `loot/`, `map/` (with the skill window in `map/skills/`: `allowedChecks` is what each action may check, `getCooldownGroups`, `findCooldown` and `SkillCooldown` the dock's cooldowns), `prey/`, `bestiary/` (with the Bosstiary), `social/`, `guild/` with `members/`, `offerings/` and `manage/`, `insight/` with `overview/` (party panel, cards, their models), `drops/` and `lootPresets/`, placeholders, the loading panel in `loading/`).
 - `overlay/`: `Overlay.svelte`, `SettingsDialog` and `settings/` pages, `ArrangeCovers`,
   `ExitDialog`.
 - `updateWindow/`: the update window.

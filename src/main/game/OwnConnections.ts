@@ -41,6 +41,7 @@ import type {
   ActionBarView,
   ActionCatalog,
   ActionSetClick,
+  Cooldowns,
 } from '@shared/views/ActionBar';
 import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
@@ -122,6 +123,8 @@ export interface OwnConnectionEvents {
   onPrey(slotId: string, view: PreyView | null): void;
   /** The action bar, for the skill window; null once the socket closed. */
   onActionBar(slotId: string, view: ActionBarView | null): void;
+  /** What is cooling down, for the Map's skill dock; null once the socket closed. */
+  onCooldowns(slotId: string, cooldowns: Cooldowns | null): void;
   /** Friends, ignored names and the party, for the Social screen; null once the socket closed. */
   onSocial(slotId: string, view: SocialView | null): void;
   /** The guild, for the Guild screen; null once the socket closed. */
@@ -158,6 +161,7 @@ interface Connection {
   prey: PreyView | null;
   /** The action bar our socket was told, while it's open. */
   actionBar: ActionBarView | null;
+  cooldowns: Cooldowns | null;
   /** Friends and ignored names our socket was told, while it's open. */
   social: SocialView | null;
   /** What it tells of the guild, while the socket is open. */
@@ -753,6 +757,16 @@ export class OwnConnections {
     if (this.connections.get(slotId) === connection) this.events.onActionBar(slotId, view);
   }
 
+  private followCooldowns(connection: Connection, state: SessionState): void {
+    const { cooldowns } = state;
+    const isNothingYet = !connection.cooldowns && Object.keys(cooldowns.groups).length === 0;
+    if (cooldowns === connection.cooldowns || isNothingYet) return;
+
+    connection.cooldowns = cooldowns;
+    const { slotId } = connection.status;
+    if (this.connections.get(slotId) === connection) this.events.onCooldowns(slotId, cooldowns);
+  }
+
   private followSocial(connection: Connection, state: SessionState): void {
     const { friends, ignored, refusal } = state.social;
     const sent = connection.social;
@@ -859,6 +873,7 @@ export class OwnConnections {
       dailyReward: null,
       prey: null,
       actionBar: null,
+      cooldowns: null,
       social: null,
       guild: new GuildFeed(wanted, (view) => this.events.onGuild(slotId, view)),
       session: null,
@@ -875,6 +890,7 @@ export class OwnConnections {
     previous?.loot.end();
     if (previous?.dailyReward) this.events.onDailyReward(slotId, null);
     if (previous?.actionBar) this.events.onActionBar(slotId, null);
+    if (previous?.cooldowns) this.events.onCooldowns(slotId, null);
     if (previous?.social) this.events.onSocial(slotId, null);
     previous?.guild.end();
     if (previous?.sheet) this.events.onSheet(slotId, null);
@@ -1030,6 +1046,8 @@ export class OwnConnections {
           this.events.onPrey(slotId, null);
           connection.actionBar = null;
           this.events.onActionBar(slotId, null);
+          connection.cooldowns = null;
+          this.events.onCooldowns(slotId, null);
           connection.social = null;
           this.events.onSocial(slotId, null);
           connection.guild.end();
@@ -1058,6 +1076,7 @@ export class OwnConnections {
         this.followDailyReward(connection, state);
         this.followPrey(connection, state);
         this.followActionBar(connection, state);
+        this.followCooldowns(connection, state);
         this.followSocial(connection, state);
         if (this.connections.get(slotId) === connection) connection.guild.follow(state);
         if (state.guild) expeditionFamiliesCatalog.load(site.fetchText);

@@ -58,3 +58,13 @@ describe('action bar messages', () => {
     expect(session.snapshot.actionBarSets).toEqual({ names: ['Default', 'Party'], active: 1 });
   });
 });
+
+describe('cooldown messages', () => {
+  it('keeps what player-vitals says is cooling down', () => {
+    const { session, receive } = startSession();
+    receive({ type: 'player-vitals', cooldowns: { attack: 2000, spells: { 'test-wave': 4000 } } });
+
+    expect(Object.keys(session.snapshot.cooldowns.groups)).toEqual(['attack']);
+    expect(Object.keys(session.snapshot.cooldowns.actions)).toEqual(['test-wave']);
+  });
+});

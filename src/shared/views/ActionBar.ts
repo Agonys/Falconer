@@ -146,6 +146,8 @@ export interface ActionCatalog {
   healFriendSpellIds: string[];
   massHealSpellIds: string[];
   healingSpellIds: string[];
+  /** Spells of the game's support cooldown group; absent when its script changed shape. */
+  supportSpellIds?: string[];
   /** Potions that give health back (and mana too, the spirit ones). */
   healthPotionIds: string[];
   healingRuneIds: string[];
@@ -154,4 +156,19 @@ export interface ActionCatalog {
   itemIds: Record<string, number>;
   /** Every spell, rune and potion. */
   actions: CatalogAction[];
+}
+
+/** A cooldown running or just ended. */
+export interface Cooldown {
+  /** In ms since 1970. */
+  endsAt: number;
+  totalMs: number;
+}
+
+/** What the server said is cooling down. */
+export interface Cooldowns {
+  /** By group: `attack`, `heal`, `support`, `item`. */
+  groups: Record<string, Cooldown>;
+  /** By spell or rune id. */
+  actions: Record<string, Cooldown>;
 }

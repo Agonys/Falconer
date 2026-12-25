@@ -614,6 +614,13 @@ opens the skills window on it;
 a press that moves 3 px or more does nothing: the dock doesn't reorder and the map doesn't move. It
 sends nothing to the game. In a very short map the boss bar is drawn over them.
 
+A slot that is cooling down is shaded, as on the game's page: the shade is swept away clockwise
+and the time left is written on it (`1.4`, `42`, `4:05`; past an hour `1:30`, h:mm). Using one
+action shades every slot of the groups it shares
+([skill-configurator.md](skill-configurator.md#cooldowns)). Only the dock shows it, not the skills
+window.
+A turned-off slot shows no cooldown (decided 2026-12-25; the game's page shades it too).
+
 ### A hunt's details
 
 `huntPages.open(characterId, slotId, huntId)` opens them (from a tile, or from Analysis) and `screens/hunt/detail/HuntDetail.svelte` draws them, from the top: a

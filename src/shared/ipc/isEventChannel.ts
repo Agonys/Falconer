@@ -17,6 +17,7 @@ const EVENT_CHANNEL_NAMES: Record<EventChannel, true> = {
   'game-views:hunt-entry': true,
   'game-views:prey': true,
   'game-views:action-bar': true,
+  'game-views:cooldowns': true,
   'game-views:social': true,
   'game-views:guild': true,
   'game-views:character-sheet': true,
