@@ -91,6 +91,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   `createOverlayView`, `createPaneCovers`, `shellKeys` (F1–F4, Ctrl+1–4, Ctrl+`/ Ctrl+0, Alt to
   the window), `TwitchPlayers`(minimal mode's players),`askBeforeClosing`,
   `restartCrashedPage`, `SlotSummaries` (what the window is told of each slot, again after a reload).
+- `quitOnSignals` (beside `index.ts`): a Linux signal quits without asking.
 - `library/`: `GameLibrary`, built on the player's machine ([library.md](library.md)).
 - `notifications/`: hunt return notices, `DailyRewardNotices`, `showAppNotification` (the system's
   notification) and custom sounds ([hunt-return-notifications.md](hunt-return-notifications.md)).

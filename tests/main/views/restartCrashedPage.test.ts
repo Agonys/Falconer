@@ -8,7 +8,12 @@ import {
 import type { WebContents } from 'electron';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@main/logging/Logger', () => ({ Logger: { warn: () => {}, error: () => {} } }));
+const logger = vi.hoisted(() => ({
+  isEndingFromOutside: false,
+  warn: () => {},
+  error: () => {},
+}));
+vi.mock('@main/logging/Logger', () => ({ Logger: logger }));
 
 describe('RestartBudget', () => {
   it('allows a few restarts, then none until the oldest is old enough', () => {
@@ -62,6 +67,19 @@ describe('restartCrashedPage', () => {
     load.mockImplementationOnce(() => Promise.reject(new Error('gone')));
     await crash();
     expect(events.onGiveUp).toHaveBeenCalledOnce();
+    vi.useRealTimers();
+  });
+
+  it('loads nothing while a signal is ending the app, even for a death just before it', async () => {
+    const { load, events, crash } = setUp();
+    const beforeTheSignal = crash('killed');
+    logger.isEndingFromOutside = true;
+    await beforeTheSignal;
+    await crash('killed');
+
+    expect(load).not.toHaveBeenCalled();
+    expect(events.onGone).toHaveBeenCalledOnce();
+    logger.isEndingFromOutside = false;
     vi.useRealTimers();
   });
 });

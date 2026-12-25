@@ -7,10 +7,23 @@ const NAVIGATION_ABORTED = -3;
 
 /** What goes wrong in a page: its process dies or hangs, its preload throws, it fails to load. */
 export function logPageFailures(contents: WebContents): void {
+  // Kept from while it lived: a dead page has no process number, and a core dump is named by it.
+  let processId = 0;
+  contents.on('dom-ready', () => {
+    const current = contents.getOSProcessId();
+    if (current === processId) return;
+
+    processId = current;
+    Logger.info(`${getPageName(contents)}: the page runs in process ${processId}`);
+  });
+
   contents.on('render-process-gone', (_event, { reason, exitCode }) => {
     if (reason === 'clean-exit') return;
 
-    Logger.crash(`${getPageName(contents)}: the page's process is gone`, { reason, exitCode });
+    Logger.processGone(`${getPageName(contents)}: the page's process ${processId} is gone`, {
+      reason,
+      exitCode,
+    });
   });
 
   contents.on('unresponsive', () => Logger.warn(`${getPageName(contents)} does not respond`));

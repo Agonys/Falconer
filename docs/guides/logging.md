@@ -3,8 +3,22 @@
 Everything that happens goes to `logs/recent.log`, so a problem can be followed from the
 log alone. In development it's in the project folder and the terminal shows it too, in colour
 (`colorLogLine`; `NO_COLOR` turns it off); a packaged app keeps it in the data folder
-(`~/.config/falconer/logs/` on Linux). A session that didn't end cleanly is kept as
-`crash-<time>.log` on the next start; the last 10 stay.
+(`~/.config/falconer/logs/` on Linux).
+
+On the next start, the previous session's log is:
+
+- kept as `crash-<time>.log` when something crashed in it (`Logger.crash`: an uncaught error in
+  main, a page's or helper's process gone), whether or not it closed afterwards; the last 10 stay.
+  The `recent.crashed` file beside the log says so, since the crash line itself can be trimmed.
+- kept as `ended-<time>.log` when it only stopped without a "session ended" line (a forced kill,
+  a power cut, a native crash of main, which runs none of our code); the last 5 stay.
+- cleared when it ended cleanly.
+
+Ctrl+C, `kill` and a logout or shutdown (SIGINT, SIGTERM, SIGHUP) end cleanly: the app quits
+without "Close the app?", after writing the drops and the recording (`main/quitOnSignals.ts`).
+Helper processes killed along with it don't count as crashes.
+
+Each page's process number is logged when it loads, to match a core dump to its page.
 
 Each runtime has one `Logger`, a class of static methods: `Logger.debug / info / warn / error`.
 It's always called by that name, imported where it's used; never passed in or renamed (`log`,

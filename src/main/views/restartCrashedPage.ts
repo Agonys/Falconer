@@ -53,6 +53,8 @@ export function restartCrashedPage(
 
   page.on('render-process-gone', (_event, { reason }) => {
     if (reason === 'clean-exit') return;
+    // A signal quit takes the pages down with it.
+    if (Logger.isEndingFromOutside) return;
 
     events.onGone?.();
     if (!budget.take(Date.now())) {
@@ -65,7 +67,8 @@ export function restartCrashedPage(
 
     Logger.warn(`${name}: restarting in ${RESTART_DELAY_MS / 1000} s`);
     setTimeout(() => {
-      if (page.isDestroyed()) return;
+      // The signal can come after the page's death: a logout tells every process at once.
+      if (page.isDestroyed() || Logger.isEndingFromOutside) return;
 
       load().then(
         () => events.onBack?.(),

@@ -1,5 +1,6 @@
 import { createWriteStream, mkdirSync, type WriteStream } from 'node:fs';
 import { join } from 'node:path';
+import { finished } from 'node:stream';
 import type { GameMessage } from '@core/protocol/messageTypes';
 import { Logger } from '@main/logging/Logger';
 import { redactSecrets } from './redactSecrets';
@@ -54,6 +55,15 @@ export class MessageRecorder {
     MessageRecorder.isOn = isOn;
     if (!isOn) MessageRecorder.stop();
     else Logger.info('recording game messages (Dev mode)', MessageRecorder.folder);
+  }
+
+  /** Stops recording; done once the file has all that was recorded: the app is closing. */
+  static close(): Promise<void> {
+    const { output } = MessageRecorder;
+    MessageRecorder.turn(false);
+    if (!output) return Promise.resolve();
+
+    return new Promise((resolve) => finished(output, () => resolve()));
   }
 
   static record(view: string, dir: MessageDirection, message: GameMessage): void {

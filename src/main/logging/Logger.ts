@@ -21,6 +21,8 @@ export class Logger {
   private static logFile: LogFile | null = null;
   /** Settings → Dev mode → Debug log: `debug` lines in the packaged app too. */
   private static isDebugOn = false;
+  /** The app was told from outside to end: its helper processes are told too. */
+  private static hasBeenToldToEnd = false;
 
   static open(folder: string): void {
     Logger.logFile = new LogFile(folder);
@@ -58,6 +60,27 @@ export class Logger {
   static crash(...details: unknown[]): void {
     Logger.logFile?.markCrashed();
     Logger.write('error', APP_SOURCE, details);
+  }
+
+  static expectProcessesToDie(): void {
+    Logger.hasBeenToldToEnd = true;
+  }
+
+  /** Whether the app is being ended from outside: nothing that died is to be brought back. */
+  static get isEndingFromOutside(): boolean {
+    return Logger.hasBeenToldToEnd;
+  }
+
+  /**
+   * A page's or helper's process is gone: a crash, unless it was killed (or couldn't start
+   * again) while the app was being ended from outside.
+   */
+  static processGone(message: string, details: { reason: string; exitCode: number }): void {
+    const isExpected =
+      Logger.isEndingFromOutside && ['killed', 'launch-failed'].includes(details.reason);
+
+    if (isExpected) Logger.info(message, details);
+    else Logger.crash(message, details);
   }
 
   /** A message from a page (the window, the overlay, a game view), under the page's name. */

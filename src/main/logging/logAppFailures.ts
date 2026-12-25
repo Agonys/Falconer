@@ -16,6 +16,6 @@ export function logAppFailures(): void {
   app.on('child-process-gone', (_event, { type, reason, exitCode, name }) => {
     if (reason === 'clean-exit') return;
 
-    Logger.crash(`${name ?? type} process is gone`, { reason, exitCode });
+    Logger.processGone(`${name ?? type} process is gone`, { reason, exitCode });
   });
 }

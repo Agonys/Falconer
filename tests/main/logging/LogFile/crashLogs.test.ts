@@ -14,9 +14,12 @@ afterEach(() => {
   rmSync(folder, { recursive: true, force: true });
 });
 
-function crashLogs(): string[] {
-  return readdirSync(folder).filter((name) => name.startsWith('crash-'));
+function logsNamed(prefix: string): string[] {
+  return readdirSync(folder).filter((name) => name.startsWith(prefix));
 }
+
+const crashLogs = (): string[] => logsNamed('crash-');
+const endedLogs = (): string[] => logsNamed('ended-');
 
 function runSession(write: (logFile: LogFile) => void): void {
   const logFile = new LogFile(folder);
@@ -37,13 +40,43 @@ describe('on the next start', () => {
     expect(readFileSync(join(folder, 'recent.log'), 'utf8')).toBe('');
   });
 
-  it('keeps a session that never ended as a crash log', () => {
+  it('keeps a session that stopped without a crash as an ended log', () => {
     runSession((logFile) => logFile.write('info', 'app', 'last words'));
 
     runSession(() => {});
 
-    const [crashLog] = crashLogs();
-    expect(readFileSync(join(folder, crashLog), 'utf8')).toContain('last words');
+    const [endedLog] = endedLogs();
+    expect(readFileSync(join(folder, endedLog), 'utf8')).toContain('last words');
+    expect(crashLogs()).toEqual([]);
+  });
+
+  it('keeps a session that crashed and then stopped as a crash log', () => {
+    runSession((logFile) => {
+      logFile.write('error', 'app', 'a page died');
+      logFile.markCrashed();
+    });
+
+    runSession(() => {});
+
+    expect(crashLogs()).toHaveLength(1);
+    expect(endedLogs()).toEqual([]);
+  });
+
+  it('does not carry a crash over to the session after', () => {
+    runSession((logFile) => {
+      logFile.markCrashed();
+      logFile.close();
+    });
+    runSession((logFile) => {
+      logFile.write('info', 'app', 'session started');
+      logFile.close();
+      logFile.markCrashed();
+    });
+
+    runSession(() => {});
+
+    expect(crashLogs()).toHaveLength(1);
+    expect(endedLogs()).toEqual([]);
   });
 
   it('keeps a session marked as crashed, even though it was closed', () => {
@@ -64,7 +97,7 @@ describe('on the next start', () => {
 
     runSession(() => {});
 
-    expect(crashLogs()).toHaveLength(1);
+    expect(endedLogs()).toHaveLength(1);
   });
 
   it('keeps only the ten newest crash logs', () => {
@@ -76,5 +109,18 @@ describe('on the next start', () => {
 
     expect(crashLogs()).toHaveLength(10);
     expect(existsSync(join(folder, 'crash-2026-12-10_10-00-00-000.log'))).toBe(false);
+  });
+
+  it('keeps only the five newest ended logs, and no crash log goes for them', () => {
+    for (let day = 10; day < 20; day++) {
+      writeFileSync(join(folder, `ended-2026-12-${day}_10-00-00-000.log`), 'old');
+      writeFileSync(join(folder, `crash-2026-12-${day}_10-00-00-000.log`), 'old');
+    }
+
+    runSession(() => {});
+
+    expect(endedLogs()).toHaveLength(5);
+    expect(existsSync(join(folder, 'ended-2026-12-19_10-00-00-000.log'))).toBe(true);
+    expect(crashLogs()).toHaveLength(10);
   });
 });

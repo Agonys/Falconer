@@ -12,6 +12,7 @@ import { Logger } from './logging/Logger';
 import { namePage } from './logging/pageNames';
 import { startLogging } from './logging/startLogging';
 import { CustomSounds } from './notifications/CustomSounds';
+import { quitOnSignals } from './quitOnSignals';
 import { Settings } from './settings/Settings';
 import { createStores } from './stores/createStores';
 import type { BackgroundUpdates } from './updates/BackgroundUpdates';
@@ -76,6 +77,11 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
   serveLibrary(library);
   const drops = new DropHistoryKeeper(stores.drops);
   window.on('closed', () => drops.flush());
+  quitOnSignals(() => {
+    drops.flush();
+
+    return MessageRecorder.close();
+  });
   const pageLayers = createPageLayers(
     window,
     app.isPackaged,
