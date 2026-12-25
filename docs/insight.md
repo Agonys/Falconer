@@ -126,7 +126,8 @@ come as `loot-drop` items (gold 3031, platinum 3035 = 100, crystal 3043 = 10,000
   drop (two connections of a character). The game reuses a `uid` only long after.
 - A drop while Falconer isn't connected to the character is never heard.
 
-**What is kept** (data folder), written 15 s after a change and when the window closes, so a crash
+**What is kept** (data folder), written 15 s after a change and when the window closes (a save that
+fails is tried again a minute later, and at close), so a crash
 loses at most that:
 
 - `drop-history.json`: only the totals, character name → item ID → count.
@@ -141,9 +142,8 @@ them, otherwise name and price.
 
 Current sessions and "Latest drops" are memory only: a restart starts them again.
 
-**Never lost** (`main/stores/BackedUpJsonFile`): each file has a `.bak` copy. One that can't be
-read whole is renamed to `….unreadable-<time>` and the copy is used; with neither, it starts empty.
-A missing file is also taken from its copy, so starting over means deleting both.
+**Never lost**: each file has a `.bak` copy and an unreadable one is set aside
+([stored-data.md](stored-data.md#never-written-over)).
 
 **The first shape** of `drop-history.json` (one file with a `characters` list) is converted at
 start: rarities are summed per item, and the old file is copied to

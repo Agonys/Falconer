@@ -9,6 +9,7 @@ Entry format, one line per task, so a new area is added the same way: **Task** �
 
 - **Moving a feature into its own folder** → [features.md](features.md), the feature's README · `src/features/<name>/` (the pilot: `windowPositions`)
 - **A game-page tweak (regular mode)** → [guides/adding-a-page-tweak.md](guides/adding-a-page-tweak.md), [page-tweaks.md](page-tweaks.md) · `src/features/<name>/`
+- **A stored file, renaming a key, lost data** → [stored-data.md](stored-data.md) · `src/main/stores/`
 - **A setting** → [guides/adding-a-setting.md](guides/adding-a-setting.md) · `src/shared/settings/` · `src/main/settings/` · `src/renderer/src/overlay/settings/`
 - **A game message, handler or minimal-mode screen** → [guides/game-messages.md](guides/game-messages.md), [guides/adding-a-minimal-screen.md](guides/adding-a-minimal-screen.md) · `src/core/messages/handlers/`
 - **A main-only feature (no screen)** → [guides/adding-a-main-feature.md](guides/adding-a-main-feature.md) · `src/main/`

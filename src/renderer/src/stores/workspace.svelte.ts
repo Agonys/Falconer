@@ -12,7 +12,11 @@ import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { LootRarity } from '@shared/views/HuntSummary';
 import type { CharacterLayouts, WindowPlace } from '@shared/workspace/CharacterLayouts';
 import type { LayoutId } from '@shared/workspace/layoutIds';
-import { MAX_TRACKED_MONSTERS, type TrackedMonsters } from '@shared/workspace/TrackedMonsters';
+import {
+  MAX_TRACKED_MONSTERS,
+  slotListKey,
+  type TrackedMonsters,
+} from '@shared/workspace/TrackedMonsters';
 import { SLOT_IDS } from '@shared/workspace/tileOrder';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
 import { resetScreenPages } from './resetScreenPages';
@@ -458,6 +462,7 @@ export class Workspace {
     const { character } = slot;
 
     character.name = inGame.name;
+    this.adoptSlotList(slotId, inGame.name);
     character.level = inGame.level ?? character.level;
     character.vocation = readGameVocation(inGame.vocation, character.level);
     character.isPartyLeader = inGame.isPartyLeader;
@@ -498,6 +503,7 @@ export class Workspace {
     character.viewId = getViewAfterModeSwitch(character.viewId, 'minimal');
     slot.character = character;
     slot.rememberedName = name;
+    this.adoptSlotList(slotId, name);
     Logger.info(`${name}: minimal mode, straight from the character list`);
 
     return true;
@@ -563,27 +569,40 @@ export class Workspace {
   }
 
   /** Adds nothing past the limit, or a monster the character already tracks. */
-  trackMonster(characterId: string, monster: SheetMonster): void {
-    const tracked = this.trackedMonsters[characterId] ?? [];
+  trackMonster(characterName: string, monster: SheetMonster): void {
+    const tracked = this.trackedMonsters[characterName] ?? [];
     if (tracked.length >= MAX_TRACKED_MONSTERS) return;
     if (tracked.some(({ id }) => id === monster.id)) return;
 
     const added = { ...monster, isFavourite: false };
-    this.trackedMonsters = { ...this.trackedMonsters, [characterId]: [...tracked, added] };
+    this.trackedMonsters = { ...this.trackedMonsters, [characterName]: [...tracked, added] };
   }
 
-  untrackMonster(characterId: string, monsterId: string): void {
-    const tracked = this.trackedMonsters[characterId] ?? [];
+  untrackMonster(characterName: string, monsterId: string): void {
+    const tracked = this.trackedMonsters[characterName] ?? [];
     const kept = tracked.filter(({ id }) => id !== monsterId);
-    this.trackedMonsters = { ...this.trackedMonsters, [characterId]: kept };
+    this.trackedMonsters = { ...this.trackedMonsters, [characterName]: kept };
   }
 
-  toggleFavouriteMonster(characterId: string, monsterId: string): void {
-    const tracked = this.trackedMonsters[characterId] ?? [];
+  toggleFavouriteMonster(characterName: string, monsterId: string): void {
+    const tracked = this.trackedMonsters[characterName] ?? [];
     const changed = tracked.map((monster) =>
       monster.id === monsterId ? { ...monster, isFavourite: !monster.isFavourite } : monster,
     );
-    this.trackedMonsters = { ...this.trackedMonsters, [characterId]: changed };
+    this.trackedMonsters = { ...this.trackedMonsters, [characterName]: changed };
+  }
+
+  /**
+   * A list kept by slot, from before they were kept by name, goes to the first character seen in
+   * that slot that has none of its own; until then it stays as it is.
+   */
+  private adoptSlotList(slotId: string, characterName: string): void {
+    const key = slotListKey(slotId);
+    const { [key]: list, ...others } = this.trackedMonsters;
+    if (!list || others[characterName]) return;
+
+    this.trackedMonsters = { ...others, [characterName]: list };
+    Logger.info(`${characterName}: takes the monsters tracked in ${slotId}`);
   }
 
   toggleEquipmentSideBySide(): void {

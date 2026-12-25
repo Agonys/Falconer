@@ -25,6 +25,7 @@ Decisions and how things work:
 - [folders.md](folders.md): where everything is in the code.
 - [guides/orchestrator.md](guides/orchestrator.md): the daily orchestrator, workers, Linear, models.
 - [guides/orchestrator-tools.md](guides/orchestrator-tools.md): the orchestrator's tool names and call shapes.
+- [stored-data.md](stored-data.md): the files in the data folder, versions, what is never lost.
 - [sessions-and-modes.md](sessions-and-modes.md): sign-in, the slot lifecycle, switching modes.
 - [minimal-mode.md](minimal-mode.md): minimal mode as built: our socket, the page, the Map.
 - [skill-configurator.md](skill-configurator.md): the action bar in minimal mode (FAL-60): what is

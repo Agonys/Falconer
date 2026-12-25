@@ -9,6 +9,7 @@ import type { SavedAction } from '@shared/views/ActionBar';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
 import { BackedUpJsonFile } from './BackedUpJsonFile';
 import { JsonFileStore } from './JsonFileStore';
+import { SETTINGS_MIGRATIONS, WORKSPACE_MIGRATIONS } from './migrations';
 import { sanitizeWorkspacePreferences } from './sanitizeWorkspacePreferences';
 
 export interface Stores {
@@ -22,8 +23,16 @@ export interface Stores {
 /** Every file the app keeps in its data folder. */
 export function createStores(dataFolder: string): Stores {
   return {
-    workspace: new JsonFileStore(join(dataFolder, 'workspace.json'), sanitizeWorkspacePreferences),
-    settings: new JsonFileStore(join(dataFolder, 'settings.json'), sanitizeAppSettings),
+    workspace: new JsonFileStore(
+      join(dataFolder, 'workspace.json'),
+      sanitizeWorkspacePreferences,
+      WORKSPACE_MIGRATIONS,
+    ),
+    settings: new JsonFileStore(
+      join(dataFolder, 'settings.json'),
+      sanitizeAppSettings,
+      SETTINGS_MIGRATIONS,
+    ),
     windowSpots: new JsonFileStore(join(dataFolder, 'window-spots.json'), sanitizeWindowSpots),
     savedActions: new BackedUpJsonFile(
       join(dataFolder, 'saved-actions.json'),

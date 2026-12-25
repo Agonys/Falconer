@@ -11,7 +11,10 @@ export interface TrackedMonster {
   isFavourite: boolean;
 }
 
-/** Each character's tracked monsters, by character id, in the order they were added. */
+/**
+ * Each character's tracked monsters, by character name, in the order they were added. A key
+ * `character-<slot>` is a list from before that, waiting for the next character in that slot.
+ */
 export type TrackedMonsters = Record<string, TrackedMonster[]>;
 
 function isColors(value: unknown): value is TrackedMonster['outfitColors'] {
@@ -45,5 +48,23 @@ export function isTrackedMonsters(value: unknown): value is TrackedMonsters {
       Array.isArray(monsters) &&
       monsters.length <= MAX_TRACKED_MONSTERS &&
       monsters.every(isTrackedMonster),
+  );
+}
+
+/** The key a slot's list had before lists were kept by character name. */
+export function slotListKey(slotId: string): string {
+  return `character-${slotId}`;
+}
+
+/** The valid entries of every list: a bad one is left out alone. */
+export function sanitizeTrackedMonsters(value: unknown): TrackedMonsters {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return {};
+
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([name, monsters]) =>
+      Array.isArray(monsters)
+        ? [[name, monsters.filter(isTrackedMonster).slice(0, MAX_TRACKED_MONSTERS)]]
+        : [],
+    ),
   );
 }

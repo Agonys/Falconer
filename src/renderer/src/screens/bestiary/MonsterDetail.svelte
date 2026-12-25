@@ -23,12 +23,13 @@
 
   interface Props {
     characterId: string;
+    characterName: string;
     slotId: string;
     monster: BestiaryMonster;
     onBack: () => void;
   }
 
-  let { characterId, slotId, monster, onBack }: Props = $props();
+  let { characterId, characterName, slotId, monster, onBack }: Props = $props();
 
   const BUTTON_CLASS =
     'flex h-8 items-center gap-1.5 rounded-md border border-line-strong px-2.5 text-xs hover:border-focus disabled:opacity-50';
@@ -36,7 +37,7 @@
 
   const { stats, entry } = $derived(monster);
   const stages = $derived(listBestiaryStages(entry, stats.killsRequired));
-  const tracked = $derived(workspace.trackedMonsters[characterId] ?? []);
+  const tracked = $derived(workspace.trackedMonsters[characterName] ?? []);
   const isTracked = $derived(tracked.some(({ id }) => id === monster.id));
   const isFull = $derived(!isTracked && tracked.length >= MAX_TRACKED_MONSTERS);
   const killsLeft = $derived(entry.size - entry.progress);
@@ -63,12 +64,12 @@
   // Only ours, as the Character screen's Bestiary window: nothing is sent to the game.
   function toggleTracked(): void {
     if (isTracked) {
-      workspace.untrackMonster(characterId, monster.id);
+      workspace.untrackMonster(characterName, monster.id);
       return;
     }
 
     const { name, outfitId, outfitColors } = stats;
-    workspace.trackMonster(characterId, { id: monster.id, name, outfitId, outfitColors });
+    workspace.trackMonster(characterName, { id: monster.id, name, outfitId, outfitColors });
   }
 </script>
 

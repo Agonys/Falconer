@@ -39,14 +39,17 @@ function configureDebugging(): void {
  * settings.json is read here on its own. Anything wrong with it gives the defaults.
  */
 function readRestartSettings(): RestartSettings {
-  let stored: unknown;
-  try {
-    stored = JSON.parse(readFileSync(join(app.getPath('userData'), 'settings.json'), 'utf8'));
-  } catch {
-    stored = undefined;
-  }
+  const file = join(app.getPath('userData'), 'settings.json');
 
-  return toRestartSettings(sanitizeAppSettings(stored));
+  return toRestartSettings(sanitizeAppSettings(readJson(file) ?? readJson(`${file}.bak`)));
+}
+
+function readJson(file: string): unknown {
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'));
+  } catch {
+    return undefined;
+  }
 }
 
 /**

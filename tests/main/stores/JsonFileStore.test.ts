@@ -1,8 +1,9 @@
-import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Logger } from '@main/logging/Logger';
 import { JsonFileStore } from '@main/stores/JsonFileStore';
+import type { Migration } from '@main/stores/Migration';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 interface Counter {
@@ -45,7 +46,7 @@ describe('JsonFileStore', () => {
       const store = new JsonFileStore(file, sanitizeCounter);
 
       expect(store.load()).toEqual(DEFAULT_COUNTER);
-      expect(warn).toHaveBeenCalledOnce();
+      expect(warn).toHaveBeenCalled();
     });
 
     it('gives back what was saved', () => {
@@ -64,7 +65,101 @@ describe('JsonFileStore', () => {
 
     it('leaves no temporary file behind', () => {
       new JsonFileStore(join(dataFolder, 'counter.json'), sanitizeCounter).save({ count: 1 });
-      expect(readdirSync(dataFolder)).toEqual(['counter.json']);
+      expect(readdirSync(dataFolder).sort()).toEqual(['counter.json', 'counter.json.bak']);
     });
+  });
+});
+
+describe('JsonFileStore: what the file held is never lost', () => {
+  const open = (migrations?: Migration[]) =>
+    new JsonFileStore(join(dataFolder, 'counter.json'), sanitizeCounter, migrations);
+  const write = (text: string, name = 'counter.json') =>
+    writeFileSync(join(dataFolder, name), text);
+  const read = (name: string) => readFileSync(join(dataFolder, name), 'utf8');
+  const namesWith = (part: string) => readdirSync(dataFolder).filter((name) => name.includes(part));
+
+  it.each(['{ "count": 3', '', '[3]', 'null'])('sets the damaged file %j aside', (text) => {
+    write(text);
+
+    const store = open();
+    expect(store.load()).toEqual(DEFAULT_COUNTER);
+    store.save({ count: 1 });
+
+    expect(namesWith('.unreadable-').map(read)).toEqual([text]);
+  });
+
+  it('uses the copy of the version before when the file is damaged', () => {
+    open().save({ count: 1 });
+    open().save({ count: 2 });
+    write('{ "cou');
+
+    expect(open().load()).toEqual({ count: 1 });
+  });
+
+  it('keeps the copy when the next save comes after a damaged file', () => {
+    write('{ "count": 5 }', 'counter.json.bak');
+    write('{ "cou');
+    const store = open();
+    store.load();
+
+    store.save({ count: 6 });
+
+    expect(JSON.parse(read('counter.json.bak'))).toEqual({ count: 5 });
+  });
+
+  it('sets aside a file damaged while the app runs, before writing over it', () => {
+    const store = open();
+    store.save({ count: 1 });
+    write('{ "cou');
+
+    store.save({ count: 2 });
+
+    expect(namesWith('.unreadable-').map(read)).toEqual(['{ "cou']);
+  });
+
+  it('leaves both files alone when nothing changed', () => {
+    open().save({ count: 1 });
+    open().save({ count: 2 });
+
+    open().save({ count: 2 });
+
+    expect(JSON.parse(read('counter.json.bak'))).toEqual({ count: 1 });
+  });
+
+  it('copies a file that loses a value, once', () => {
+    write('{ "count": "seven" }');
+
+    open().load();
+    open().load();
+
+    expect(namesWith('.original-').map((name) => JSON.parse(read(name)))).toEqual([
+      { count: 'seven' },
+    ]);
+  });
+
+  it('makes no copy of a file read whole', () => {
+    write('{ "count": 3 }');
+
+    open().load();
+
+    expect(namesWith('.original-')).toEqual([]);
+  });
+
+  it('runs the migrations a file has not had, keeping the original', () => {
+    const migrations: Migration[] = [
+      (stored) => stored,
+      ({ total, ...others }) => ({ ...others, count: total }),
+    ];
+    write('{ "version": 1, "total": 4 }');
+
+    const store = open(migrations);
+    expect(store.load()).toEqual({ count: 4 });
+    store.save({ count: 4 });
+
+    expect(JSON.parse(read('counter.json'))).toEqual({ version: 2, count: 4 });
+    expect(namesWith('.original-').map((name) => JSON.parse(read(name)))).toEqual([
+      { version: 1, total: 4 },
+    ]);
+    expect(open(migrations).load()).toEqual({ count: 4 });
   });
 });

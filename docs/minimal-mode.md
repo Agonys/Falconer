@@ -398,8 +398,8 @@ have reached (`bestiaryStage.ts`, counted as the game's own tracker does: the fi
 counts, unlocked stages and `killsRequired` come by themselves in `bestiary-progress`, all through
 `game-views:character-sheet`. While a hunt runs, a monster killed in it also shows about how long until its stage is filled:
 the hunt tally's kills of it over the time counted (`estimateFillMs.ts`, after a minute of
-counting). **The tracked list is ours**, per character, in `workspace.json`
-(`trackedMonsters`), with favourites (first in the list; the game has none). The game keeps its own
+counting). **The tracked list is ours**, per character name, in `workspace.json`
+(`trackedMonsters`, [stored-data.md](stored-data.md#tracked-monsters)), with favourites (first in the list; the game has none). The game keeps its own
 list in `window-layout.windows.bestiary.picks`; we don't read it, and writing it would take a
 `set-window-layout`. "Add monster" searches the Cyclopedia's monsters: while the app has none, that
 click sends one `cyclopedia-request`, as opening a hunt does. A monster's picture and name, hunting

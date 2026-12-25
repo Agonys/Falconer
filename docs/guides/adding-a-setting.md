@@ -23,6 +23,9 @@ value is checked and falls back to its default.
    "Restart required".
 6. The owning feature's README lists it under `## Owns`.
 
+Renaming or moving a key needs a migration ([stored-data.md](../stored-data.md#versions)), or it
+becomes its default.
+
 ## Test
 
 - `tests/main/settings/isAppSettings.test.ts` and `sanitizeAppSettings.test.ts`: a valid value, an

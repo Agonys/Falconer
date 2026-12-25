@@ -1,49 +1,82 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { basename, dirname } from 'node:path';
+import { createHash } from 'node:crypto';
+import { basename } from 'node:path';
 import { Logger } from '@main/logging/Logger';
+import { BackedUpJsonFile } from './BackedUpJsonFile';
+import { isEverythingKept } from './isEverythingKept';
+import type { Migration } from './Migration';
+import { writeDurably } from './writeDurably';
+
+type StoredObject = Record<string, unknown>;
+
+function toStoredObject(stored: unknown): StoredObject | null {
+  const isObject = typeof stored === 'object' && stored !== null && !Array.isArray(stored);
+
+  return isObject ? (stored as StoredObject) : null;
+}
 
 /**
- * One JSON file in the data folder. Whatever is read goes through `sanitize`, which turns
- * anything (an old version, a hand edit, nothing at all) into a valid value with defaults.
+ * One JSON file in the data folder. Whatever is read goes through the migrations and then
+ * `sanitize`, which turns anything (an old version, a hand edit, nothing at all) into a valid value
+ * with defaults. What the file held is never lost to that: a file that can't be read is renamed
+ * aside and its `.bak` used, and one that is converted or loses a value is copied first.
  */
-export class JsonFileStore<Value> {
+export class JsonFileStore<Value extends object> {
+  private readonly file: BackedUpJsonFile<StoredObject | undefined>;
+  /** The copy of the original couldn't be written: saving would destroy it. */
+  private isBlocked = false;
+
   constructor(
-    private readonly file: string,
+    private readonly path: string,
     private readonly sanitize: (stored: unknown) => Value,
-    /** For a big file saved often: what the log says of it, with its saves at debug level. */
-    private readonly summarize?: (value: Value) => unknown,
-  ) {}
-
-  /** The stored value; the defaults on a first start or when the file can't be read. */
-  load(): Value {
-    const name = basename(this.file);
-
-    try {
-      const value = this.sanitize(JSON.parse(readFileSync(this.file, 'utf8')));
-      Logger.info(`${name} loaded`, this.summarize ? this.summarize(value) : value);
-
-      return value;
-    } catch (error) {
-      const isFirstStart = (error as NodeJS.ErrnoException).code === 'ENOENT';
-      if (isFirstStart) Logger.info(`${name} not there yet: using the defaults`);
-      else Logger.warn(`${name} unreadable: using the defaults`, error);
-
-      return this.sanitize(undefined);
-    }
+    /** The one at index N turns version N into N + 1. A file without a version is version 0. */
+    private readonly migrations: readonly Migration[] = [],
+  ) {
+    this.file = new BackedUpJsonFile<StoredObject | undefined>(
+      path,
+      toStoredObject,
+      () => undefined,
+    );
   }
 
-  /**
-   * Writes a temporary file and renames it, so a crash mid-write never leaves half a file. A
-   * failure throws: the caller (an IPC handler) logs it and tells the window.
-   */
-  save(value: Value): void {
-    const temporaryFile = `${this.file}.tmp`;
+  /** The stored value; the defaults on a first start or when neither file can be read. */
+  load(): Value {
+    const stored = this.file.load();
+    if (!stored) return this.sanitize(undefined);
 
-    mkdirSync(dirname(this.file), { recursive: true });
-    writeFileSync(temporaryFile, JSON.stringify(value, null, 2));
-    renameSync(temporaryFile, this.file);
-    const saved = `${basename(this.file)} saved`;
-    if (this.summarize) Logger.debug(saved, this.summarize(value));
-    else Logger.info(saved, value);
+    const version = typeof stored.version === 'number' ? stored.version : 0;
+    const migrated = this.migrations
+      .slice(version)
+      .reduce((next, migrate) => migrate(next), stored);
+    const value = this.sanitize(migrated);
+    const isConverted = version !== this.migrations.length;
+    const { version: _version, ...fields } = migrated;
+    if (isConverted || !isEverythingKept(fields, value)) this.keepOriginal(stored);
+    Logger.info(`${basename(this.path)} holds`, value);
+
+    return value;
+  }
+
+  /** A failure throws: the caller (an IPC handler) logs it and tells the window. */
+  save(value: Value): void {
+    const name = basename(this.path);
+    if (this.isBlocked) throw new Error(`${name} has no copy of its original: left as it is`);
+
+    const version = this.migrations.length;
+    const stored: StoredObject = { ...(version > 0 && { version }), ...value };
+    if (this.file.save(stored)) Logger.info(`${name} saved`, value);
+  }
+
+  /** Named after what it holds, so the same original is copied once, however often it is read. */
+  private keepOriginal(stored: StoredObject): void {
+    const text = JSON.stringify(stored, null, 2);
+    const hash = createHash('sha256').update(text).digest('hex').slice(0, 8);
+    const copy = `${this.path}.original-${hash}`;
+    try {
+      writeDurably(copy, text);
+      Logger.info(`${basename(this.path)}: the original is kept as ${basename(copy)}`);
+    } catch (error) {
+      this.isBlocked = true;
+      Logger.error(`${basename(copy)} not written: nothing will be saved`, error);
+    }
   }
 }

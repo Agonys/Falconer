@@ -2,7 +2,7 @@ import { toLootRarity } from '@core/messages/toLootRarity';
 import { isCharacterLayouts } from '@shared/workspace/CharacterLayouts';
 import { isStringList } from '@shared/workspace/isStringList';
 import { isLayoutId } from '@shared/workspace/layoutIds';
-import { isTrackedMonsters } from '@shared/workspace/TrackedMonsters';
+import { sanitizeTrackedMonsters } from '@shared/workspace/TrackedMonsters';
 import { isTileOrder } from '@shared/workspace/tileOrder';
 import {
   DEFAULT_WORKSPACE_PREFERENCES,
@@ -30,7 +30,7 @@ export function sanitizeWorkspacePreferences(stored: unknown): WorkspacePreferen
     staticLayoutCharacterIds: isStringList(staticLayoutCharacterIds)
       ? [...staticLayoutCharacterIds]
       : [],
-    trackedMonsters: isTrackedMonsters(trackedMonsters) ? trackedMonsters : {},
+    trackedMonsters: sanitizeTrackedMonsters(trackedMonsters),
     notableRarity: toLootRarity(notableRarity) ?? DEFAULT_WORKSPACE_PREFERENCES.notableRarity,
   };
 }

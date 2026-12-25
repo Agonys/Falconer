@@ -24,6 +24,8 @@ const REPEAT_WINDOW_MS = 10 * 60_000;
 const MAX_REMEMBERED = 2000;
 /** A change is written this long after, with all that came meanwhile. */
 export const SAVE_DELAY_MS = 15_000;
+/** A save that failed is tried again this long after. */
+export const SAVE_RETRY_MS = 60_000;
 /** The window hears of changes at most this often. */
 export const NOTIFY_DELAY_MS = 1000;
 
@@ -133,9 +135,7 @@ export class DropHistoryKeeper implements DropSink {
 
   /** Writes what is waiting, now: the app is closing. */
   flush(): void {
-    if (!this.saveTimer) return;
-
-    clearTimeout(this.saveTimer);
+    if (this.saveTimer) clearTimeout(this.saveTimer);
     this.save();
   }
 
@@ -238,6 +238,7 @@ export class DropHistoryKeeper implements DropSink {
       }
     } catch (error) {
       Logger.error('drop history not saved', error);
+      this.saveTimer = setTimeout(() => this.save(), SAVE_RETRY_MS);
     }
   }
 }

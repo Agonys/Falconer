@@ -9,6 +9,7 @@ import {
   MAX_GAP_MS,
   NOTIFY_DELAY_MS,
   SAVE_DELAY_MS,
+  SAVE_RETRY_MS,
 } from '@main/drops/DropHistoryKeeper';
 import { CharacterReporter } from '@main/game/CharacterReporter';
 import { HEARD_STEP_MS, RECENT_DROPS_MS } from '@shared/views/DropHistory';
@@ -182,5 +183,37 @@ describe('DropHistoryKeeper', () => {
     expect(counted()).toBe(2 * HEARD_STEP_MS + 3000);
     hear(HEARD_STEP_MS);
     expect(counted()).toBe(2 * HEARD_STEP_MS + 3000);
+  });
+});
+
+describe('DropHistoryKeeper when a save fails', () => {
+  const failingOnce = () => {
+    const files = new DropFiles(folder);
+    vi.spyOn(files, 'saveCounts').mockImplementationOnce(() => {
+      throw new Error('disk full');
+    });
+
+    return new DropHistoryKeeper(files);
+  };
+
+  it('tries again later', () => {
+    const keeper = failingOnce();
+    connect(keeper, 'Aldric')(drop(1, 3));
+    vi.advanceTimersByTime(SAVE_DELAY_MS);
+    expect(existsSync(join(folder, 'drop-history.json'))).toBe(false);
+
+    vi.advanceTimersByTime(SAVE_RETRY_MS);
+
+    expect(openKeeper().view().characters[0]?.allTime[0]?.count).toBe(3);
+  });
+
+  it('writes what is unsaved on closing', () => {
+    const keeper = failingOnce();
+    connect(keeper, 'Aldric')(drop(1, 3));
+    vi.advanceTimersByTime(SAVE_DELAY_MS);
+
+    keeper.flush();
+
+    expect(openKeeper().view().characters[0]?.allTime[0]?.count).toBe(3);
   });
 });

@@ -32,7 +32,7 @@
   const sheet = $derived(slotId ? characterSheets.get(slotId) : null);
   const hunt = $derived(sheet?.hunt ?? null);
   const isStatic = $derived(workspace.staticLayoutCharacterIds.includes(character.id));
-  const tracked = $derived(workspace.trackedMonsters[character.id] ?? []);
+  const tracked = $derived(workspace.trackedMonsters[character.name] ?? []);
   // Favourites first; each group as added.
   const sortedTracked = $derived(
     [...tracked].sort((first, second) => Number(second.isFavourite) - Number(first.isFavourite)),
@@ -124,7 +124,7 @@
               aria-label="Favourite {monster.name}"
               aria-pressed={monster.isFavourite}
               title={monster.isFavourite ? 'Remove from favourites' : 'Mark as favourite'}
-              onclick={() => workspace.toggleFavouriteMonster(character.id, monster.id)}
+              onclick={() => workspace.toggleFavouriteMonster(character.name, monster.id)}
             >
               <Star
                 size={13}
@@ -137,7 +137,7 @@
               class="flex size-6 items-center justify-center rounded text-ink-muted hover:text-ink"
               aria-label="Stop tracking {monster.name}"
               title="Stop tracking"
-              onclick={() => workspace.untrackMonster(character.id, monster.id)}
+              onclick={() => workspace.untrackMonster(character.name, monster.id)}
             >
               <X size={13} aria-hidden="true" />
             </button>
@@ -161,7 +161,7 @@
     <BestiaryPicker
       {slotId}
       {trackedIds}
-      onPick={(monster) => workspace.trackMonster(character.id, monster)}
+      onPick={(monster) => workspace.trackMonster(character.name, monster)}
     />
   {/if}
 </section>

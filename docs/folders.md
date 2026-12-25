@@ -94,8 +94,9 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `notifications/`: hunt return notices, `DailyRewardNotices`, `showAppNotification` (the system's
   notification) and custom sounds ([hunt-return-notifications.md](hunt-return-notifications.md)).
 - `logging/`: `LogFile`, `Logger`, failure and console hooks, `startLogging`.
-- `stores/`: `JsonFileStore` (atomic write, sanitised read), `BackedUpJsonFile` (with a copy, for
-  what can't be had again), `createStores`: `workspace.json`,
+- `stores/` ([stored-data.md](stored-data.md)): `JsonFileStore` (versioned, sanitised read),
+  `BackedUpJsonFile` (with a copy), `writeDurably`, `isEverythingKept`, `migrations` (`Migration`),
+  `createStores`: `workspace.json`,
   `settings.json`, `drop-history.json`, `item-catalog.json`, `saved-actions.json`, `window-spots.json` (its code: `src/features/windowPositions/`).
 - `settings/`: `Settings` (applied, then saved), `sanitizeAppSettings`, `isAppSettings`.
 - `updates/`: start-up update window and background updates ([updates.md](updates.md)).

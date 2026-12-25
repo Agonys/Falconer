@@ -1,34 +1,10 @@
 import { Workspace } from '@renderer/stores/workspace.svelte';
-import type { InGameCharacter } from '@shared/views/GameViewCharacter';
+import { buildInGameCharacter } from '@tests/renderer/support/buildInGameCharacter';
 import { buildSlot } from '@tests/renderer/support/buildSlot';
 import { createTestWorkspace } from '@tests/renderer/support/createTestWorkspace';
 import { describe, expect, it } from 'vitest';
 
-function inGame(overrides: Partial<InGameCharacter> = {}): InGameCharacter {
-  return {
-    playerId: 2,
-    name: 'Sekional',
-    level: 226,
-    vocation: 'sorcerer',
-    healthPercent: 80,
-    manaPercent: 35,
-    stats: null,
-    manaShield: null,
-    huntName: null,
-    boss: null,
-    isInCity: true,
-    isInTown: true,
-    training: null,
-    party: null,
-    partyLeaderId: null,
-    isPartyLeader: false,
-    huntSessionEndsAt: null,
-    isPremium: null,
-    hunt: null,
-    ammoItemIds: [],
-    ...overrides,
-  };
-}
+const inGame = buildInGameCharacter;
 
 const PARTY = [
   {

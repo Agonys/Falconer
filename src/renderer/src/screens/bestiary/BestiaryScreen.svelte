@@ -45,6 +45,7 @@
   {#key openMonster.id}
     <MonsterDetail
       characterId={character.id}
+      characterName={character.name}
       {slotId}
       monster={openMonster}
       onBack={() => bestiaryPages.change(character.id, { monsterId: null })}
