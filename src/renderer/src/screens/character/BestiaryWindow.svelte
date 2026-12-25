@@ -1,6 +1,7 @@
 <script lang="ts">
   import Star from '@lucide/svelte/icons/star';
   import X from '@lucide/svelte/icons/x';
+  import { monsterEntryOpener } from '@renderer/screens/bestiary/monsterEntryOpener';
   import { formatFreeIn } from '@renderer/screens/prey/formatPreyTime';
   import { characterSheets } from '@renderer/stores/characterSheets.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
@@ -70,6 +71,10 @@
     return bestiaryStage(kills, killsRequired, bestiary.stages[monsterId] ?? 0);
   }
 
+  function bestiaryOpener(monsterId: string): (() => void) | null {
+    return slotId ? monsterEntryOpener(character.id, slotId, monsterId) : null;
+  }
+
   // The click may send the game its one `cyclopedia-request`, only while the app has no list.
   function toggleAdding(): void {
     isAdding = !isAdding;
@@ -88,7 +93,12 @@
     </h5>
     <ul class="flex flex-col gap-2">
       {#each hunt?.monsters ?? [] as monster (monster.id)}
-        <BestiaryRow {monster} stage={stageOf(monster.id)} fillsIn={fillsInOf(monster.id)} />
+        <BestiaryRow
+          {monster}
+          stage={stageOf(monster.id)}
+          fillsIn={fillsInOf(monster.id)}
+          onOpenBestiary={bestiaryOpener(monster.id)}
+        />
       {/each}
     </ul>
   </section>
@@ -100,7 +110,12 @@
   </h5>
   <ul class="flex flex-col gap-2">
     {#each sortedTracked as monster (monster.id)}
-      <BestiaryRow {monster} stage={stageOf(monster.id)} fillsIn={fillsInOf(monster.id)}>
+      <BestiaryRow
+        {monster}
+        stage={stageOf(monster.id)}
+        fillsIn={fillsInOf(monster.id)}
+        onOpenBestiary={bestiaryOpener(monster.id)}
+      >
         {#snippet actions()}
           <div class="flex flex-none flex-col">
             <button

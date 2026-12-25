@@ -1,6 +1,6 @@
 <script lang="ts">
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
-  import { showMonsterEntry } from '@renderer/screens/bestiary/showMonsterEntry';
+  import { monsterEntryOpener } from '@renderer/screens/bestiary/monsterEntryOpener';
   import LootPreset from '@renderer/screens/hunt/loot/LootPreset.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
   import type { HuntSummary } from '@shared/views/HuntSummary';
@@ -25,13 +25,6 @@
   let resistanceSort = $state<ResistanceSort>('vulnerable-first');
   const tier = $derived(hunt.tiers[chosenTier] ?? hunt.tiers[0]);
   const loot = $derived(tier?.loot ?? hunt.loot);
-
-  /** null: no bestiary entry. Until the Cyclopedia comes, any monster with an id may have one. */
-  function bestiaryOpener(monsterId: string | null): (() => void) | null {
-    if (!monsterId || (cyclopedia.all && !cyclopedia.all.monsters[monsterId])) return null;
-
-    return () => showMonsterEntry(characterId, slotId, monsterId);
-  }
 
   // Opens at its top, whatever the list was scrolled to.
   function scrollToTop(node: HTMLElement): void {
@@ -97,7 +90,7 @@
           absentFrom={tier && !tier.monsterIndexes.includes(index) ? tier.name : null}
           {resistanceSort}
           onSortResistances={() => (resistanceSort = NEXT_RESISTANCE_SORT[resistanceSort])}
-          onOpenBestiary={bestiaryOpener(monster.bestiaryId)}
+          onOpenBestiary={monsterEntryOpener(characterId, slotId, monster.bestiaryId)}
         />
       {/each}
     </ul>

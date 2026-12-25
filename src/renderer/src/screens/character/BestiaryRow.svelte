@@ -13,11 +13,15 @@
     stage: BestiaryStage | null;
     /** How long until the stage is filled at the current hunt's rate; null: no rate. */
     fillsIn: string | null;
+    /** null: no bestiary entry, the picture and name are not buttons. */
+    onOpenBestiary: (() => void) | null;
     /** Buttons at the right end. */
     actions?: Snippet;
   }
 
-  let { monster, stage, fillsIn, actions }: Props = $props();
+  let { monster, stage, fillsIn, onOpenBestiary, actions }: Props = $props();
+
+  const bestiaryTitle = $derived(`Open ${monster.name} in the Bestiary`);
 
   const percent = $derived(
     stage && stage.size > 0 ? Math.min(100, (stage.progress / stage.size) * 100) : 0,
@@ -25,14 +29,40 @@
 </script>
 
 <li class="flex items-center gap-2">
-  <GameIcon
-    src={outfitIconUrl(monster.outfitId, monster.outfitColors ?? undefined)}
-    fallback={Skull}
-    size={48}
-  />
+  {#snippet picture()}
+    <GameIcon
+      src={outfitIconUrl(monster.outfitId, monster.outfitColors ?? undefined)}
+      fallback={Skull}
+      size={48}
+    />
+  {/snippet}
+  {#if onOpenBestiary}
+    <button
+      type="button"
+      class="flex-none cursor-pointer rounded-md hover:bg-line"
+      aria-label={bestiaryTitle}
+      title={bestiaryTitle}
+      onclick={onOpenBestiary}
+    >
+      {@render picture()}
+    </button>
+  {:else}
+    {@render picture()}
+  {/if}
   <div class="flex min-w-0 flex-1 flex-col gap-0.5">
     <div class="flex items-baseline justify-between gap-2 text-xs">
-      <span class="truncate font-bold" title={monster.name}>{monster.name}</span>
+      {#if onOpenBestiary}
+        <button
+          type="button"
+          class="cursor-pointer truncate font-bold hover:text-focus hover:underline"
+          title={bestiaryTitle}
+          onclick={onOpenBestiary}
+        >
+          {monster.name}
+        </button>
+      {:else}
+        <span class="truncate font-bold" title={monster.name}>{monster.name}</span>
+      {/if}
       <span
         class={['flex flex-none items-center gap-0.5', stage?.tier ? 'text-focus' : 'text-ink-muted']}
         title={stage ? `Tier ${stage.tier}` : undefined}

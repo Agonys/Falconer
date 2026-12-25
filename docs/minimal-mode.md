@@ -400,7 +400,12 @@ counting). **The tracked list is ours**, per character, in `workspace.json`
 (`trackedMonsters`), with favourites (first in the list; the game has none). The game keeps its own
 list in `window-layout.windows.bestiary.picks`; we don't read it, and writing it would take a
 `set-window-layout`. "Add monster" searches the Cyclopedia's monsters: while the app has none, that
-click sends one `cyclopedia-request`, as opening a hunt does.
+click sends one `cyclopedia-request`, as opening a hunt does. A monster's picture and name, hunting
+or tracked, open its details on the Bestiary screen, as on a hunt's
+[monster card](#a-hunts-details) (`screens/bestiary/monsterEntryOpener.ts`): at most one
+`cyclopedia-request`, and a monster the Cyclopedia lacks has neither as a button. While the app has
+no Cyclopedia, both are buttons: the screen waits for the answer, then shows the monster (the list,
+if it has no entry).
 
 ## The Adventures screen
 
@@ -618,7 +623,7 @@ hunt's loot preset ([below](#loot-preset)).
 A monster is one compact card: its picture, core stats (HP, experience, melee, speed) and
 resistances side by side, then its loot table in two columns of rarities (an odd last one takes
 the whole width). The picture and the name open the monster's details on the Bestiary screen
-(`screens/bestiary/showMonsterEntry.ts`); a monster with no bestiary entry (no `bestiaryId`, or
+(`screens/bestiary/showMonsterEntry.ts`, through `monsterEntryOpener.ts`); a monster with no bestiary entry (no `bestiaryId`, or
 one the Cyclopedia lacks) has neither as a button. At most five cards sit in a row, each one column
 wide. Resistances are text:
 green "+75%" takes 25% of that damage, red "-5%" takes 105%, grey "0%" the normal amount; a button
