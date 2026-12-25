@@ -312,6 +312,8 @@ export interface InvokeChannels {
   /** What the overlay shows above the game views: Settings, the Alt covers or nothing. */
   /** Settings → Loot, for the Character screen's item cells: as the window loads. */
   'shell:loot-colors': { request: null; response: LootColorSettings };
+  /** Settings → Frame rate counter, for minimal mode's panes: as the window loads. */
+  'shell:show-frame-rate': { request: null; response: boolean };
   /** Minimal mode's Map "Visibility": read by the Map, saved on each of its clicks. */
   'shell:map-overlays': { request: null; response: MapOverlaySettings };
   'shell:save-map-overlays': { request: MapOverlaySettings; response: undefined };

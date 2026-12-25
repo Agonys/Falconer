@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { shownFrameRate } from '@features/frameRate/renderer';
   import InsightPage from '@renderer/screens/insight/InsightPage.svelte';
   import PaneGrid from '@renderer/shell/panes/PaneGrid.svelte';
   import Rail from '@renderer/shell/rail/Rail.svelte';
@@ -50,6 +51,7 @@
   $effect(() => characterSheets.follow());
   $effect(() => lootSetups.follow());
   $effect(() => lootColors.follow());
+  $effect(() => shownFrameRate.follow());
   $effect(() => mapOverlays.load());
   $effect(() => cyclopedia.follow());
   // Minimal mode's Twitch players, off screen: whether each plays.

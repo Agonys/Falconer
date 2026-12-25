@@ -125,3 +125,5 @@ and a page under `src/renderer/src/overlay/settings/`. A feature that owns one l
 
 Every `renderer/` screen is shown in a pane that can be a quarter of the window (~640×360 on
 1440p). Size it with container queries on the pane, never on the window ([layout.md](layout.md)).
+Tailwind reads `src/features/` through the `@source` line in `src/renderer/src/app.css`: without it
+a class used only there is never built.

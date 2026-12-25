@@ -61,6 +61,10 @@ export function createInvokeHandlers(
       isValidRequest: (request): request is null => request === null,
       handle: () => settings.current.gameViews.lootColors,
     },
+    'shell:show-frame-rate': {
+      isValidRequest: (request): request is null => request === null,
+      handle: () => settings.current.gameViews.showFrameRate,
+    },
     'shell:map-overlays': {
       isValidRequest: (request): request is null => request === null,
       handle: () => settings.current.mapOverlays,

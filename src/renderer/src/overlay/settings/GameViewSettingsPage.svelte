@@ -93,7 +93,7 @@
   />
   <ToggleSetting
     title="Frame rate counter"
-    description="Frames per second in the bottom left corner of every game view."
+    description="Frames per second in the bottom left corner of every game view and minimal mode screen. A game view counts the frames the game draws; minimal mode, the app window's animation frames."
     isOn={settings.showFrameRate}
     onToggle={(showFrameRate) => onChange({ showFrameRate })}
   />

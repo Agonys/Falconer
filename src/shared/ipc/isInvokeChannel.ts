@@ -67,6 +67,7 @@ const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
   'library:item-names': true,
   'library:item-descriptions': true,
   'shell:loot-colors': true,
+  'shell:show-frame-rate': true,
   'shell:map-overlays': true,
   'shell:save-map-overlays': true,
   'shell:saved-actions': true,

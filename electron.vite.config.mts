@@ -107,7 +107,13 @@ export default defineConfig({
   },
   renderer: {
     root: resolve('src/renderer'),
-    resolve: { alias: { ...SHARED_ALIAS, '@renderer': resolve('src/renderer/src') } },
+    resolve: {
+      alias: {
+        ...SHARED_ALIAS,
+        '@renderer': resolve('src/renderer/src'),
+        '@features': resolve('src/features'),
+      },
+    },
     build: {
       minify: true,
       rollupOptions: {

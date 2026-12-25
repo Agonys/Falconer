@@ -84,6 +84,9 @@ export interface EventChannels {
   /** To the window: a setting changed; these are Settings → Loot's now. */
   'shell:loot-colors-changed': LootColorSettings;
 
+  /** To the window: a setting changed; whether the frame rate counter is on now. */
+  'shell:show-frame-rate-changed': boolean;
+
   /** To the window: Settings was closed in the overlay. */
   'shell:settings-closed': null;
 

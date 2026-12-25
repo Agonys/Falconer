@@ -261,6 +261,7 @@ export function createPageLayers(
   settings.onChange((changed) => {
     gameViews.applySettings(changed.gameViews);
     send('shell:loot-colors-changed', changed.gameViews.lootColors);
+    send('shell:show-frame-rate-changed', changed.gameViews.showFrameRate);
     void customSounds.prune(changed);
   });
   windowSpots.onChange((spots) => gameViews.applyWindowSpots(spots));

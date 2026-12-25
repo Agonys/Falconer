@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { FrameRateCounter, shownFrameRate } from '@features/frameRate/renderer';
   import { ownConnections } from '@renderer/stores/ownConnections.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
@@ -28,6 +29,10 @@
   const DATA_VIEW_IDS = ['character', 'hunt', 'map', 'prey', 'guild', 'bestiary', 'social'];
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
+  /** Not on a hidden pane: a counter there would keep the frame loop running. */
+  const isFrameRateShown = $derived(
+    shownFrameRate.isOn && slotId !== undefined && workspace.isOnScreen(slotId),
+  );
   const isWaiting = $derived(
     DATA_VIEW_IDS.includes(view.id) &&
       !isCharacterLoaded(
@@ -96,4 +101,8 @@
       />
     {/if}
   </div>
+
+  {#if isFrameRateShown}
+    <FrameRateCounter />
+  {/if}
 </div>

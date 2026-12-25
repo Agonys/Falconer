@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source "../../features";
 
 /*
  * Design tokens. Colours become utilities (`bg-surface`, `text-ink-muted`, `border-line`), sizes
