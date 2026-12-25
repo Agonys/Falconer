@@ -71,6 +71,7 @@ export class CharacterReporter {
     let lastCyclopedia: SessionState['cyclopedia'] = null;
     let lastNpc: SessionState['itemValues']['npc'] | null = null;
     let lastAuction: SessionState['itemValues']['auction'] | null = null;
+    let lastRequirements: SessionState['itemRequirements'] | null = null;
 
     const followDrops = this.followDrops();
     let hasToldOfReward = false;
@@ -83,7 +84,10 @@ export class CharacterReporter {
         hasToldOfReward = true;
         this.onDailyReward?.(state.player.name);
       }
-      cyclopediaCatalog.keepRequirements(state.itemRequirements);
+      if (state.itemRequirements !== lastRequirements) {
+        lastRequirements = state.itemRequirements;
+        cyclopediaCatalog.keepRequirements(lastRequirements);
+      }
       if (state.cyclopedia && state.cyclopedia !== lastCyclopedia) {
         lastCyclopedia = state.cyclopedia;
         cyclopediaCatalog.keep(lastCyclopedia);

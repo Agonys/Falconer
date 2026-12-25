@@ -4,6 +4,7 @@ import type { GameMessage } from '@core/protocol/messageTypes';
 import { cyclopediaCatalog } from '@main/game/CyclopediaCatalog';
 import type { SiteAccess, SiteResponse } from '@main/game/createSiteAccess';
 import { type OwnConnectionEvents, OwnConnections } from '@main/game/OwnConnections';
+import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createServerFrame, TEST_TABLES } from '../../core/protocol/createServerFrame';
@@ -744,6 +745,83 @@ describe('OwnConnections', () => {
 
       expect(site.callApi).not.toHaveBeenCalled();
       expect(last()).toMatchObject({ state: 'closed', needsPage: false });
+    });
+  });
+
+  describe('the Character screen’s sheet', () => {
+    const SELF = { id: 7, name: 'Sekional', outfitColors: {}, outfitAddons: 0, mountId: null };
+    const appear = (outfitId: number): GameMessage => ({
+      type: 'creature-appear',
+      creature: { ...SELF, outfitId },
+    });
+    const sentOutfits = (): unknown[] => sheets.map((sheet) => sheet?.outfit?.outfitId ?? null);
+    let sheets: Array<CharacterSheet | null>;
+    let socket: FakeSocket | null;
+    let setups: number;
+
+    beforeEach(async () => {
+      sheets = [];
+      setups = 0;
+      events.lootEvents = () => ({ onSetup: () => (setups += 1), onHunts: () => {} });
+      events.onSheet = (_slotId, sheet) => sheets.push(sheet);
+      await connections.connect('slot-1', 'Sekional');
+      socket = FakeSocket.last;
+      vi.useFakeTimers();
+      socket?.enterGame();
+      vi.advanceTimersByTime(100);
+      sheets.length = 0;
+      setups = 0;
+    });
+
+    afterEach(() => vi.useRealTimers());
+
+    it('is checked once for a burst of messages, with what the last one said', () => {
+      socket?.receive(appear(128));
+      socket?.receive(appear(129));
+      vi.advanceTimersByTime(99);
+      expect(sheets).toEqual([]);
+
+      socket?.receive(appear(130));
+      vi.advanceTimersByTime(1);
+      expect(sentOutfits()).toEqual([130]);
+
+      socket?.receive(appear(131));
+      vi.advanceTimersByTime(100);
+      expect(sentOutfits()).toEqual([130, 131]);
+    });
+
+    it('is still checked when the last message changes the map', () => {
+      socket?.receive(appear(128));
+      socket?.receive({ type: 'instance-enter', scenarioId: 'rat-hunt', terrainId: 'rats' });
+      vi.advanceTimersByTime(100);
+
+      expect(sentOutfits()).toEqual([128]);
+    });
+
+    it('follows the player’s own click at once', () => {
+      socket?.receive({ type: 'instance-enter', scenarioId: 'main-city' });
+      socket?.receive(appear(128));
+      vi.advanceTimersByTime(100);
+      sheets.length = 0;
+
+      connections.openDepot('slot-1');
+      expect(sheets).toHaveLength(1);
+    });
+
+    it('is not told after the socket closed', () => {
+      socket?.receive(appear(128));
+      connections.disconnect('slot-1');
+      vi.advanceTimersByTime(500);
+
+      expect(sheets).toEqual([null]);
+      expect(connections.sheetOf('slot-1')).toBeNull();
+    });
+
+    it('leaves the loot choices to follow every message', () => {
+      socket?.receive({ type: 'instance-enter', scenarioId: 'rat-hunt' });
+
+      expect(setups).toBeGreaterThan(0);
+      expect(sheets).toEqual([]);
     });
   });
 });

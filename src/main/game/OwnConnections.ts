@@ -94,6 +94,11 @@ const TICKET_BUSY_TRIES = 40;
 const TRANSFER_RECONNECT_DELAY_MS = 2_500;
 /** Steps take 100–350 ms: the Map screen gets the creatures at most this often. */
 const CREATURES_INTERVAL_MS = 40;
+/**
+ * The Character screen's sheet is built and compared at most this often: doing it for every
+ * message of a fight blocks the main process. See docs/minimal-mode.md.
+ */
+const SHEET_CHECK_INTERVAL_MS = 100;
 /** The game's appearances are read this long after the character is in: not while it loads. */
 const FLOOR_CHANGES_DELAY_MS = 3_000;
 
@@ -170,6 +175,8 @@ interface Connection {
   session: GameSession | null;
   /** What the Character screen shows of it, while the socket is open. */
   sheet: CharacterSheet | null;
+  /** The sheet's check still to come; none while nothing was heard since the last one. */
+  sheetTimer: NodeJS.Timeout | undefined;
   /** What it tells of the loot choices, while the socket is open. */
   loot: LootFeed;
   /** The hunt about to start and its questions, while the socket is open. */
@@ -790,7 +797,25 @@ export class OwnConnections {
       connection.loot.follow(state);
   }
 
+  /**
+   * A server message may have changed the sheet: checked `SHEET_CHECK_INTERVAL_MS` after the first
+   * one not checked yet, with everything heard until then.
+   */
+  private followSheetSoon(connection: Connection, state: SessionState): void {
+    connection.sheetTimer ??= setTimeout(
+      () => this.followSheet(connection, state),
+      SHEET_CHECK_INTERVAL_MS,
+    );
+  }
+
+  private cancelSheetCheck(connection: Connection): void {
+    clearTimeout(connection.sheetTimer);
+    connection.sheetTimer = undefined;
+  }
+
+  /** The sheet now: at once after the player's own click, else through `followSheetSoon`. */
   private followSheet(connection: Connection, state: SessionState): void {
+    this.cancelSheetCheck(connection);
     this.followLoot(connection, state);
     const sheet = toCharacterSheet(state, connection.sheet, expeditionFamiliesCatalog.get());
     if (sheet === connection.sheet) return;
@@ -878,6 +903,7 @@ export class OwnConnections {
       guild: new GuildFeed(wanted, (view) => this.events.onGuild(slotId, view)),
       session: null,
       sheet: null,
+      sheetTimer: undefined,
       loot: new LootFeed(this.events.lootEvents(slotId)),
       huntEntry: null,
       twitch: null,
@@ -1027,6 +1053,7 @@ export class OwnConnections {
           }
           connection.map = null;
           clearTimeout(creaturesTimer);
+          this.cancelSheetCheck(connection);
           // Nothing more to tell the game: the socket is gone.
           connection.twitch?.stop();
           connection.status.isWatchingTwitch = false;
@@ -1080,10 +1107,10 @@ export class OwnConnections {
         this.followSocial(connection, state);
         if (this.connections.get(slotId) === connection) connection.guild.follow(state);
         if (state.guild) expeditionFamiliesCatalog.load(site.fetchText);
-        this.followSheet(connection, state);
+        this.followLoot(connection, state);
+        this.followSheetSoon(connection, state);
         this.followHuntEntry(connection, state);
         this.followHuntFavorites(connection, state);
-        this.followLoot(connection, state);
         if (!state.hunts || state.hunts === connection.hunts) return;
 
         connection.hunts = state.hunts;
@@ -1174,6 +1201,7 @@ export class OwnConnections {
     if (!connection) return;
 
     connection.attempt += 1;
+    this.cancelSheetCheck(connection);
     if (connection.socket) connection.socket.close();
     else if (isOpen(connection.status.state)) {
       connection.status.detail = why;

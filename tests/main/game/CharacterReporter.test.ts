@@ -1,5 +1,6 @@
 import { createSessionState, type SessionState } from '@core/session/SessionState';
 import { CharacterReporter } from '@main/game/CharacterReporter';
+import { cyclopediaCatalog } from '@main/game/CyclopediaCatalog';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -118,5 +119,19 @@ describe('CharacterReporter', () => {
     reporter.leavePending();
 
     expect(returns).toEqual([]);
+  });
+
+  it('keeps the item requirements only when the list changes', () => {
+    const keep = vi.spyOn(cyclopediaCatalog, 'keepRequirements');
+    const follow = reporter.followSession();
+    const state = playing(90);
+    follow(state);
+    follow(state);
+    state.itemRequirements = {};
+    follow(state);
+    follow(state);
+
+    expect(keep).toHaveBeenCalledTimes(2);
+    keep.mockRestore();
   });
 });

@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { dailyBossName } from '@core/bosses/dailyBossName';
 import type { AccountChestState } from '@core/depot/AccountChestState';
 import {
@@ -258,5 +259,6 @@ export function toCharacterSheet(
     expeditions: toSheetExpeditions(state, families),
   };
 
-  return sent && JSON.stringify(sent) === JSON.stringify(sheet) ? sent : sheet;
+  // Many times faster than comparing two JSON texts of a sheet this large.
+  return sent && isDeepStrictEqual(sent, sheet) ? sent : sheet;
 }

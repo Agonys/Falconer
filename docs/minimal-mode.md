@@ -301,6 +301,8 @@ on the mount. The outfit, addons, colours and mount come from the player's own `
 and `creature-outfit`; the items from `player-inventory` and `inventory-delta`. Both, with the
 gold and Twitch bonuses, go to the window as `game-views:character-sheet`
 (`stores/characterSheets`); the rest is the tile's own numbers.
+The sheet is large (mostly the inventory), so main builds and compares it at most once every 100 ms
+per character (`OwnConnections`), and at once after the player's own click.
 
 The top bar tile and the Overview card of a minimal character show the same outfit in place of the
 game page's portrait, still, on foot and framed like it (`core/library/framePortrait.ts`: the game's
