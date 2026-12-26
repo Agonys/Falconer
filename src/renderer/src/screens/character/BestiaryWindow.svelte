@@ -3,6 +3,7 @@
   import X from '@lucide/svelte/icons/x';
   import { monsterEntryOpener } from '@renderer/screens/bestiary/monsterEntryOpener';
   import { formatFreeIn } from '@renderer/screens/prey/formatPreyTime';
+  import { characterWindows } from '@renderer/stores/characterWindows.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
   import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
@@ -13,6 +14,7 @@
   import BestiaryRow from './BestiaryRow.svelte';
   import { type BestiaryStage, bestiaryStage } from './bestiaryStage';
   import { estimateFillMs } from './estimateFillMs';
+  import RouteBestiary from './RouteBestiary.svelte';
 
   interface Props {
     character: Character;
@@ -102,6 +104,17 @@
       {/each}
     </ul>
   </section>
+{/if}
+
+{#if sheet?.routeMonsters.length}
+  <RouteBestiary
+    monsters={sheet.routeMonsters}
+    isOpen={characterWindows.isOpen(character.id, 'routeBestiary')}
+    onToggle={() => characterWindows.toggle(character.id, 'routeBestiary')}
+    isHeightCapped={isStatic}
+    {stageOf}
+    openerOf={bestiaryOpener}
+  />
 {/if}
 
 <section class="flex flex-col gap-2" aria-label="Tracked monsters">

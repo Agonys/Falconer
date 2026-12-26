@@ -81,7 +81,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   `listenToGamePages` for the game pages' one message; `sendEvent`, the one way to push a message to
   a window.
 - `game/`: reading the game. `PageTap` (regular mode: the page's socket through the DevTools
-  protocol), `CharacterReporter`, `followCharacter`, `toInGameCharacter`, `toCharacterSheet`, `toSheetExpeditions`,
+  protocol), `CharacterReporter`, `followCharacter`, `toInGameCharacter`, `toCharacterSheet`, `toSheetExpeditions`, `toSheetMonsters`, `toSheetRouteMonsters`,
   `ExpeditionFamiliesCatalog`, `CyclopediaCatalog`, `createSiteAccess` (the site's API through a
   slot's page), `askSiteWithoutPage` (the same once that page is closed), `NeedsSiteError` (the
   site wants its own page), `ticketAnswers` (reads a ticket refusal), `readCharacterNames` /

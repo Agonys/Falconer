@@ -420,6 +420,7 @@ whole, as the game marks it), what it gives on hover; an empty one as a dashed s
 Carried items that aren't worn are not listed.
 
 **Bestiary** (`BestiaryWindow.svelte`): on a hunt, its monsters (`hunt-catalog` and the scenario);
+running a hunt route, the [route bestiary](#route-bestiary) under them;
 always, up to 10 tracked ones, each with its picture, tier and the progress of the stage its kills
 have reached (`bestiaryStage.ts`, counted as the game's own tracker does: the first stage is
 `killsRequired` kills, each next one twice as long, and the tier only counts stages unlocked). The
@@ -436,6 +437,16 @@ or tracked, open its details on the Bestiary screen, as on a hunt's
 `cyclopedia-request`, and a monster the Cyclopedia lacks has neither as a button. While the app has
 no Cyclopedia, both are buttons: the screen waits for the answer, then shows the monster (the list,
 if it has no entry).
+
+#### Route bestiary
+
+While a hunt route runs (`hunt-route-run`, sent by itself), a foldable section under the hunt's
+monsters (`RouteBestiary.svelte`), as in the game's tracker: the monsters of the route's **other**
+hunts, from the next stop on, each once and none of the hunt the character is in
+(`main/game/toSheetRouteMonsters.ts`). Every monster of a stop's hunt, whatever the difficulty.
+Rows as above without the time left; the header counts those with a stage unlocked. No route: no
+section. Folding is kept per character for this run (the game keeps it in its window layout).
+Opening the window or the section sends nothing.
 
 ## The Adventures screen
 

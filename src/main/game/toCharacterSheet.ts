@@ -14,6 +14,8 @@ import { isInTown } from '@core/training/isInTown';
 import type { CharacterSheet, SheetChest, SheetItem } from '@shared/views/CharacterSheet';
 import { findMaterial } from '@shared/views/findMaterial';
 import { toSheetExpeditions } from './toSheetExpeditions';
+import { toSheetMonsters } from './toSheetMonsters';
+import { toSheetRouteMonsters } from './toSheetRouteMonsters';
 
 type ItemState = Pick<
   SessionState,
@@ -215,9 +217,7 @@ function toSheetHunt({ scenarioId, hunts, hunt: counted }: SessionState): Charac
   const hunt = hunts?.find(({ id }) => id === scenarioId);
   if (!hunt) return null;
 
-  const monsters = hunt.monsters.flatMap(({ bestiaryId, name, outfitId, outfitColors }) =>
-    bestiaryId ? [{ id: bestiaryId, name, outfitId, outfitColors }] : [],
-  );
+  const monsters = toSheetMonsters(hunt.monsters);
 
   const tally =
     counted && counted.endedAt === null
@@ -256,6 +256,7 @@ export function toCharacterSheet(
     dailyBosses: toSheetDailyBosses(state),
     bossEntry: toSheetBossEntry(state),
     hunt: toSheetHunt(state),
+    routeMonsters: toSheetRouteMonsters(state),
     expeditions: toSheetExpeditions(state, families),
   };
 

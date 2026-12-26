@@ -399,6 +399,8 @@ export interface SessionState {
   party: Party | null;
   /** Where the player is: `main-city`, or a hunt's id (`rat-hunt`). */
   scenarioId: string | null;
+  /** The hunt route being run; null without one. `current` is the stop the run is at. */
+  huntRouteRun: { huntIds: string[]; current: number } | null;
   /** The boss room the character is in; null anywhere else. */
   boss: BossFight | null;
   /** Hunt id → its name, from the game's hunt catalog. */
@@ -709,6 +711,7 @@ export function createSessionState(): SessionState {
     lastDrop: null,
     party: null,
     scenarioId: null,
+    huntRouteRun: null,
     boss: null,
     huntNames: {},
     hunts: null,

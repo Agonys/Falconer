@@ -1,4 +1,7 @@
-/** Which of the Character screen's windows each character has closed, for this run only. */
+/**
+ * Which of the Character screen's windows, and foldable sections in them, each character has
+ * closed, for this run only.
+ */
 class CharacterWindows {
   private closed = $state.raw<Record<string, ReadonlySet<string>>>({});
 

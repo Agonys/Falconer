@@ -182,6 +182,8 @@ export interface CharacterSheet {
     /** Kills of each species since `countingSince` (ms since 1970); null once it ended. */
     tally: { kills: Record<string, number>; countingSince: number } | null;
   } | null;
+  /** The monsters of the route's other hunts; empty without a route. */
+  routeMonsters: SheetMonster[];
   /** null without a guild, or until the game said. */
   expeditions: GuildExpeditionsView | null;
 }
