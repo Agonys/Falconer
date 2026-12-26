@@ -26,6 +26,10 @@ name comes from the content, so the same original is copied once. Nothing delete
 rename or move a key, add a step to that file's list in `migrations.ts`: it runs before the
 sanitiser. `window-spots.json` has no list, so no field.
 
+A default that changes for new installs only needs both: a migration for the files there are, and
+`writeFirstSettings` for players with none (it saves `settings.json` on the first start without
+one, from `workspace.json` telling whether the app ran before).
+
 The sanitiser drops only what is wrong where it can: one bad tracked monster goes alone.
 
 ## Tracked monsters

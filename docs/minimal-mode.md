@@ -123,7 +123,9 @@ claim it refuses.
 
 The notification ("Daily reward", Settings → Notifications) comes from either mode's socket, once
 a day for each character per run of the app (`main/notifications/DailyRewardNotices.ts`), since the
-offer repeats on every entry. Its body ends with the time it was raised.
+offer repeats on every entry. Its body ends with the time it was raised. Off by default; installs
+from before that keep it on unless turned off (`SETTINGS_MIGRATIONS` for a settings.json,
+`stores/writeFirstSettings` for a player who had none: workspace.json shows the app ran before).
 
 ## Training
 

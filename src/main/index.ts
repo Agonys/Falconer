@@ -15,6 +15,7 @@ import { CustomSounds } from './notifications/CustomSounds';
 import { quitOnSignals } from './quitOnSignals';
 import { Settings } from './settings/Settings';
 import { createStores } from './stores/createStores';
+import { writeFirstSettings } from './stores/writeFirstSettings';
 import type { BackgroundUpdates } from './updates/BackgroundUpdates';
 import { checkForUpdateOnStart } from './updates/checkForUpdateOnStart';
 import { createBackgroundUpdates } from './updates/createBackgroundUpdates';
@@ -62,6 +63,7 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
   logWindowLife(window);
 
   const stores = createStores(app.getPath('userData'));
+  writeFirstSettings(app.getPath('userData'), stores.settings);
   const settings = new Settings(stores.settings);
   Logger.keepDebugLines(settings.current.devMode.debugLog);
   MessageRecorder.turn(settings.current.devMode.recordMessages);

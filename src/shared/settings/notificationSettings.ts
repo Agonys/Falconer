@@ -75,7 +75,7 @@ export const NOTIFICATION_EVENTS = [
     reason: 'dailyReward',
     label: 'Daily reward',
     description: 'A character has a training weapon to claim. Once a day for each character.',
-    isOnByDefault: true,
+    isOnByDefault: false,
   },
 ] as const;
 

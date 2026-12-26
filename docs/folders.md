@@ -128,7 +128,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `stores/` ([stored-data.md](stored-data.md)): `JsonFileStore` (versioned, sanitised read),
   `BackedUpJsonFile` (with a copy), `writeDurably`, `isEverythingKept`, `migrations` (`Migration`),
   `createStores`: `workspace.json`,
-  `settings.json`, `drop-history.json`, `item-catalog.json`, `saved-actions.json`, `window-spots.json` (its code: `src/features/windowPositions/`).
+  `settings.json`, `drop-history.json`, `item-catalog.json`, `saved-actions.json`, `window-spots.json` (its code: `src/features/windowPositions/`); `writeFirstSettings` (the first `settings.json`).
 - `settings/`: `Settings` (applied, then saved), `sanitizeAppSettings`, `isAppSettings`.
 - `updates/`: start-up update window and background updates ([updates.md](updates.md)).
 

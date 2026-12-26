@@ -44,8 +44,9 @@ notification ends its body with the time it was raised (HH:MM, local, 24 h; `sha
   `notifications`): one event per reason (`NOTIFICATION_EVENTS`, each with its `reason`): Out
   of capacity, Death, Gold nearly out, Out of stamina, Left the world, Removed from the party, Hunt
   route ended, You left the hunt (`youLeft`) and Party left the hunt (`left`, id
-  `partyMemberLeft`). On by default: capacity, death, party left, the three there were before;
-  the rest start off. Each event has a switch, its own volume, a preview
+  `partyMemberLeft`), and the daily reward (`dailyReward`). On by default: capacity, death, party left;
+  the rest start off (the daily reward only for new installs: an older one keeps it on, see
+  [minimal-mode.md](minimal-mode.md#the-daily-reward)). Each event has a switch, its own volume, a preview
   and its sound; a master volume multiplies them all (`soundVolume`: master × own, linear).
 - **Sounds:** the app's (`information-block.ogg`, "Information_Block" from akx/Notifications,
   CC0 or CC BY 3.0, credited in `renderer/src/assets/sounds/CREDITS.md`) or the player's own: the

@@ -60,13 +60,8 @@ describe('soundName', () => {
 });
 
 describe('DEFAULT_NOTIFICATIONS', () => {
-  it('turns on the daily reward, and of the returns only those on before each had its own switch', () => {
+  it('turns on only the returns that were on before each had its own switch', () => {
     const on = Object.entries(DEFAULT_NOTIFICATIONS.events).filter(([, event]) => event.isOn);
-    expect(on.map(([id]) => id).sort()).toEqual([
-      'capacity',
-      'dailyReward',
-      'died',
-      'partyMemberLeft',
-    ]);
+    expect(on.map(([id]) => id).sort()).toEqual(['capacity', 'died', 'partyMemberLeft']);
   });
 });
