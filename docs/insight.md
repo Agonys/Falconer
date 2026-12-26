@@ -31,7 +31,14 @@ party's kills (`screens/insight/overview/`).
   came, kept as `SessionState.huntSessionEndsAt`. The game sends a number to free accounts while they hunt and null to premium ones
   (its tooltip: "Free hunt session: … left"; "premium hunts have no session limit"). The tooltip
   says free or premium from `prey-state.premium`, which comes right after `welcome` (kept as
-  `SessionState.isPremium`; only free accounts were in the recordings, so `true` is unseen). Only our own characters have it, not strangers in the party.
+  `SessionState.isPremium`: `false`, then `true` once Premium is bought, without a new
+  connection). Only our own characters have it, not strangers in the party.
+- **Hunt clock:** what starts a character's counts, and "current session" on Drops. A free account
+  gets `hunt-analyzer-session` on entering a hunt; a premium one gets `hunt-analyzer-update` every
+  second or two instead, never the session (seen 2026-12-26). Both carry `startedAt` and
+  `durationMs`, and a new `startedAt` starts the counts again. The update's totals (XP, loot, waste,
+  supplies, damage taken) aren't read: the counting is our own for both. An update that comes in
+  the city doesn't bring the hunt back.
 
 ## Kills per party
 

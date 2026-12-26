@@ -48,6 +48,48 @@ describe('hunt tally', () => {
     });
   });
 
+  it('follows a premium account by its analyzer updates, as by the session', () => {
+    const { session, send } = startSession();
+    const update = (startedAt: number, durationMs: number) =>
+      send({ type: 'hunt-analyzer-update', startedAt, durationMs, kills: 9, experience: 999 });
+    send({ type: 'welcome', playerId: 5 });
+    send({ type: 'instance-enter', scenarioId: 'rat-hunt' });
+    update(1, 30_000);
+    send({ type: 'experience-gain', playerId: 5, value: 10 });
+    vi.setSystemTime(101_000);
+    update(1, 31_000);
+
+    expect(session.snapshot.hunt).toMatchObject({
+      serverStartedAt: 1,
+      startedAt: 70_000,
+      countingSince: 100_000,
+      experienceByPlayer: { 5: 10 },
+    });
+
+    update(2, 0);
+    expect(session.snapshot.hunt).toMatchObject({ startedAt: 101_000, experienceByPlayer: {} });
+  });
+
+  it('does not bring a hunt back from an update that comes in the city', () => {
+    const { session, send } = startSession();
+    const update = () => send({ type: 'hunt-analyzer-update', startedAt: 1, durationMs: 0 });
+    send({ type: 'welcome', playerId: 5 });
+    send({ type: 'instance-enter', scenarioId: 'main-city' });
+    update();
+    expect(session.snapshot.hunt).toBeNull();
+
+    send({ type: 'instance-enter', scenarioId: 'rat-hunt' });
+    update();
+    vi.setSystemTime(160_000);
+    send({ type: 'instance-enter', scenarioId: 'main-city' });
+    update();
+    expect(session.snapshot.hunt).toMatchObject({ endedAt: 160_000 });
+
+    send({ type: 'instance-enter', scenarioId: 'rat-hunt' });
+    update();
+    expect(session.snapshot.hunt).toMatchObject({ endedAt: null });
+  });
+
   it('stops in the city, goes on in the same hunt, and starts over in a new one', () => {
     const { session, send } = startSession();
     send({ type: 'welcome', playerId: 5 });

@@ -1,5 +1,6 @@
 import { defineHandler } from '@core/messages/defineHandler';
 import { toItemStats } from '@core/messages/toItemStats';
+import type { GameMessage } from '@core/protocol/messageTypes';
 import type { HuntTally, PendingBatch, SessionState } from '@core/session/SessionState';
 import { isFiniteNumber, isRecord, isString } from '@core/utils/validators';
 
@@ -89,10 +90,10 @@ function batchFor(state: SessionState): PendingBatch | null {
 }
 
 /**
- * The game's hunt clock: sent on entering a hunt (and on coming back into one), with how long
- * it has run. A new start is a new hunt: the counts begin again.
+ * A hunt the server says is running, by its start and how long it has run. A new start is a new
+ * hunt: the counts begin again. The same one again goes on, also after it had ended.
  */
-export const huntAnalyzerSession = defineHandler('hunt-analyzer-session', (message, state) => {
+function followHunt(state: SessionState, message: GameMessage): false | undefined {
   const { startedAt, durationMs } = message;
   if (!isFiniteNumber(startedAt) || !isFiniteNumber(durationMs)) return false;
 
@@ -119,6 +120,22 @@ export const huntAnalyzerSession = defineHandler('hunt-analyzer-session', (messa
     killsBySpecies: {},
     batch: null,
   };
+}
+
+/** A free account's hunt clock: sent on entering a hunt, and on coming back into one. */
+export const huntAnalyzerSession = defineHandler('hunt-analyzer-session', (message, state) =>
+  followHunt(state, message),
+);
+
+/**
+ * A premium account's analyzer, sent every second or two instead of the session. Only its clock
+ * is read: the counting stays our own. One that comes after the return to the city is the hunt
+ * just left.
+ */
+export const huntAnalyzerUpdate = defineHandler('hunt-analyzer-update', (message, state) => {
+  if (state.scenarioId === CITY_SCENARIO) return;
+
+  return followHunt(state, message);
 });
 
 /** Back in the city: the hunt's clock stops, its counts stay until the next one. */
