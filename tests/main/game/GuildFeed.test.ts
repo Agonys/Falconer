@@ -35,6 +35,26 @@ describe('GuildFeed', () => {
     expect(views[2]).toBeNull();
   });
 
+  it('builds a view that threw again at the next message', () => {
+    const { feed, views } = startFeed();
+    const state = createSessionState();
+    state.isGuildKnown = true;
+    state.guild = { expeditions: null, details: createGuild() };
+    feed.follow(state);
+
+    // A newer guild that can't be built until it is mended, in the same object.
+    const details = createGuild();
+    const { members } = details;
+    Object.assign(details, { members: null });
+    state.guild = { expeditions: null, details };
+    expect(() => feed.follow(state)).toThrow();
+
+    Object.assign(details, { members });
+    feed.follow(state);
+
+    expect(views).toHaveLength(2);
+  });
+
   it('shows what the rank lets the character do', () => {
     const viewFor = (rankLevel: number, ownName: string) => {
       const { feed } = startFeed(ownName);

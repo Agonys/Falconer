@@ -19,6 +19,29 @@ describe('LootFeed', () => {
     expect(events.onSetup).toHaveBeenLastCalledWith(null);
     expect(events.onHunts).not.toHaveBeenCalled();
   });
+
+  it('builds a setup that threw again at the next message', () => {
+    const events = { onSetup: vi.fn(), onHunts: vi.fn() };
+    const feed = new LootFeed(events);
+    const state = createSessionState();
+    // Breaks the build once, every part of the state staying the same one.
+    const { dispatch } = state;
+    const { disabledLootIds } = dispatch;
+    let isBroken = true;
+    Object.defineProperty(dispatch, 'disabledLootIds', {
+      enumerable: true,
+      get: () => {
+        if (!isBroken) return disabledLootIds;
+        throw new Error('broken');
+      },
+    });
+    expect(() => feed.follow(state)).toThrow();
+
+    isBroken = false;
+    feed.follow(state);
+
+    expect(events.onSetup).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('LootSetups', () => {

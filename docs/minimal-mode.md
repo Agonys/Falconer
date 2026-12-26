@@ -26,7 +26,12 @@ connecting, played elsewhere, couldn't connect), and a Reconnect button once it'
 
 A connection that closes, or is replaced by a newer one in its slot, takes with it everything it
 told the window (`OwnConnections.clearViews`, the one place that lists it); only the hunt catalog
-is kept. A replaced socket is not listened to while it closes.
+is kept. A replaced socket is not listened to while it closes. A click then, or after switching back,
+changes nothing and tells the window nothing (`OwnConnections.playing`); only `cyclopedia-request`
+still goes out while switched back.
+
+Each screen is told on its own: one that throws is logged as `view <name>: handling failed` and the
+others still are, in regular mode too.
 
 ## Starting without the game
 

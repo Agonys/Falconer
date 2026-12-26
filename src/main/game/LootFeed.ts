@@ -34,9 +34,11 @@ export class LootFeed {
     ];
     if (this.hasSetup && parts.every((part, index) => part === this.seen[index])) return;
 
+    // Built before it counts as seen: one that throws is built again at the next message.
+    const setup = toLootSetup(state);
     this.seen = parts;
     this.hasSetup = true;
-    this.events.onSetup(toLootSetup(state));
+    this.events.onSetup(setup);
   }
 
   end(): void {

@@ -194,6 +194,23 @@ interface Connection {
   isTwitchWanted: boolean;
 }
 
+/** What a click works with: its character's state, and its one message. */
+interface Playing {
+  connection: Connection;
+  state: SessionState;
+  /** False, and nothing sent, once the connection closed or was replaced, or was handed back. */
+  send(message: GameMessage): boolean;
+}
+
+/** A view that throws is logged by its name, and the others are still told. */
+function guardView(name: string, work: () => void): void {
+  messageProblems.guard(`view ${name}`, work);
+}
+
+function guardViews(views: Array<[name: string, work: () => void]>): void {
+  for (const [name, work] of views) guardView(name, work);
+}
+
 const CLOSE_REASONS: Record<OwnConnectionCloser, string> = {
   us: 'closed by us',
   'game-page': 'the game page entered again',
@@ -327,9 +344,10 @@ export class OwnConnections {
 
   /** The player's click on "Claim reward": one `claim-daily-reward`; false when nothing went out. */
   claimDailyReward(slotId: string, itemId: number): boolean {
-    const offer = this.connections.get(slotId)?.session?.snapshot.dailyReward ?? null;
+    const playing = this.playing(slotId);
+    const offer = playing?.state.dailyReward ?? null;
     const message = createDailyRewardClaim(offer, itemId, Date.now());
-    if (!offer || !message || !this.sendClick(slotId, message)) return false;
+    if (!offer || !message || !playing?.send(message)) return false;
 
     offer.claimSentAt = Date.now();
 
@@ -355,7 +373,7 @@ export class OwnConnections {
 
   /** The player's click in the skill window: at most one `set-action-slot`. */
   editActionBar(slotId: string, edit: ActionBarEdit): void {
-    const bar = this.connections.get(slotId)?.session?.snapshot.actionBar ?? null;
+    const bar = this.playing(slotId)?.state.actionBar ?? null;
     const message = createActionBarMessage(bar, edit);
     if (message) this.sendClick(slotId, message);
     else Logger.info(`${slotId}: action slot not sent, the bar isn't as it was clicked`);
@@ -363,7 +381,7 @@ export class OwnConnections {
 
   /** The player's click on an action set: at most one message. */
   clickActionSet(slotId: string, click: ActionSetClick): void {
-    const state = this.connections.get(slotId)?.session?.snapshot;
+    const state = this.playing(slotId)?.state;
     const message = state
       ? createActionSetMessage(state.actionBar, state.actionBarSets, click)
       : null;
@@ -376,10 +394,11 @@ export class OwnConnections {
    * of the bar isn't known to be usable: the server leaves those out of an imported set.
    */
   async saveActionBarOrder(slotId: string, order: ActionBarOrder): Promise<boolean> {
+    // Taken at the click: a connection replaced while the catalog is read gets nothing.
+    const playing = this.playing(slotId);
     const catalog = await this.actionCatalogOf(slotId);
-    const connection = this.connections.get(slotId);
-    const state = connection?.session?.snapshot;
-    const view = connection?.actionBar;
+    const state = playing?.state;
+    const view = playing?.connection.actionBar;
     const isEveryRuleUsable = view?.slots.every((rule) => {
       if (!rule) return true;
 
@@ -396,7 +415,7 @@ export class OwnConnections {
             order,
           )
         : null;
-    if (message) return this.sendClick(slotId, message);
+    if (playing && message) return playing.send(message);
 
     Logger.info(`${slotId}: action order not sent, the bar can't be saved as it was clicked`);
 
@@ -421,10 +440,9 @@ export class OwnConnections {
 
   /** The player's click on the Guild screen: at most one message. The server answers it. */
   actOnGuild(slotId: string, action: GuildAction): boolean {
-    const connection = this.connections.get(slotId);
-    const state = connection?.session?.snapshot;
-    const message = state && connection.guild.createMessage(state, action);
-    if (message) return this.sendClick(slotId, message);
+    const playing = this.playing(slotId);
+    const message = playing?.connection.guild.createMessage(playing.state, action);
+    if (playing && message) return playing.send(message);
 
     Logger.info(`${slotId}: ${action.type} not sent, the guild isn't as it was clicked`);
 
@@ -453,11 +471,11 @@ export class OwnConnections {
 
   /** The player's click that opens Adventures' Bosses: one `daily-boss-open`. */
   openDailyBosses(slotId: string): void {
-    const state = this.connections.get(slotId)?.session?.snapshot;
-    if (!state || !this.sendClick(slotId, { type: 'daily-boss-open', bossId: 'all' })) return;
+    const playing = this.playing(slotId);
+    if (!playing?.send({ type: 'daily-boss-open', bossId: 'all' })) return;
 
     // As the game's window does: the rooms are counted again from the answer.
-    state.dailyBossRooms = {};
+    playing.state.dailyBossRooms = {};
   }
 
   /** The player's click on "Open a room": one `daily-boss-create`. */
@@ -482,7 +500,7 @@ export class OwnConnections {
 
   /** One click in the room the character is in: at most one message. */
   askBossRoom(slotId: string, action: BossRoomAction): void {
-    const state = this.connections.get(slotId)?.session?.snapshot;
+    const state = this.playing(slotId)?.state;
     if (!state) return;
 
     const { dailyBossRoom: room, dailyBosses } = state;
@@ -493,36 +511,35 @@ export class OwnConnections {
 
   /** The player's click on a notice about a boss room: at most one message. */
   answerBossNotice(slotId: string, answer: BossNoticeAnswer): void {
-    const connection = this.connections.get(slotId);
-    const state = connection?.session?.snapshot;
-    const answered = state && answerBossNotice(state, answer);
-    if (!connection || !answered) return;
+    const playing = this.playing(slotId);
+    const answered = playing && answerBossNotice(playing.state, answer);
+    if (!playing || !answered) return;
     if (answered.message && !this.sendRoomClick(slotId, answered.message)) return;
 
-    Object.assign(state, answered.notices);
-    this.followSheet(connection, state);
+    Object.assign(playing.state, answered.notices);
+    this.followSheet(playing.connection, playing.state);
   }
 
   private sendRoomClick(slotId: string, message: GameMessage): boolean {
-    const state = this.connections.get(slotId)?.session?.snapshot;
-    if (!state || !this.sendClick(slotId, message)) return false;
+    const playing = this.playing(slotId);
+    if (!playing?.send(message)) return false;
 
     // As the game does: the last refusal goes as the next room is asked for.
-    state.dailyBossRefusal = null;
+    playing.state.dailyBossRefusal = null;
 
     return true;
   }
 
   /** The player's choice in a boss's "Default": one `bosstiary-pattern`; the server answers it. */
   setBossDefault(slotId: string, bossId: string, stars: number): void {
-    const bosstiary = this.connections.get(slotId)?.session?.snapshot.bosstiary ?? null;
+    const bosstiary = this.playing(slotId)?.state.bosstiary ?? null;
     const message = createBossDefaultMessage(bosstiary, bossId, stars);
     if (message) this.sendClick(slotId, message);
   }
 
   /** The player's click on "Unlock": one `bestiary-unlock`; false when nothing went out. */
   unlockBestiaryStage(slotId: string, monsterId: string): boolean {
-    const state = this.connections.get(slotId)?.session?.snapshot;
+    const state = this.playing(slotId)?.state;
     const stats = cyclopediaCatalog.get()?.monsters[monsterId];
     const message = state && createBestiaryUnlockMessage(state, monsterId, stats);
 
@@ -544,7 +561,7 @@ export class OwnConnections {
    * there any more. The server answers with what changed: nothing to keep here.
    */
   clickItem(slotId: string, target: ItemTarget, action: ItemAction): void {
-    const state = this.connections.get(slotId)?.session?.snapshot;
+    const state = this.playing(slotId)?.state;
     const inventory = state?.inventory;
     const lootDestination = state?.lootDestinations[this.kindAt(state, target) ?? -1];
     const containers = inventory && { ...inventory, depot: state.depot?.slots ?? undefined };
@@ -557,9 +574,8 @@ export class OwnConnections {
 
   /** The player's click on the training panel's "Cancel": one `leave-training`. */
   leaveTraining(slotId: string): void {
-    if (!this.connections.get(slotId)?.session?.snapshot.training) return;
-
-    this.sendClick(slotId, { type: 'leave-training' });
+    const playing = this.playing(slotId);
+    if (playing?.state.training) playing.send({ type: 'leave-training' });
   }
 
   /** The kind of the depot's item clicked: where hunts put it is where it is withdrawn to. */
@@ -571,44 +587,42 @@ export class OwnConnections {
 
   /** The player's click on "Depot": one `depot-open`, in the city alone. */
   openDepot(slotId: string): void {
-    const connection = this.connections.get(slotId);
-    const state = connection?.session?.snapshot;
-    if (!connection || !state) return;
+    const playing = this.playing(slotId);
+    if (!playing) return;
 
-    const message = createDepotOpenMessage(state.scenarioId);
-    if (!message || !this.sendClick(slotId, message)) return;
+    const message = createDepotOpenMessage(playing.state.scenarioId);
+    if (!message || !playing.send(message)) return;
 
-    state.depot = createDepotState();
-    this.followSheet(connection, state);
+    playing.state.depot = createDepotState();
+    this.followSheet(playing.connection, playing.state);
   }
 
   /** The player's click that closes the depot window: one `depot-close`. */
   closeDepot(slotId: string): void {
-    const connection = this.connections.get(slotId);
-    const state = connection?.session?.snapshot;
-    if (!connection || !state?.depot) return;
+    const playing = this.playing(slotId);
+    if (!playing?.state.depot) return;
 
-    this.sendClick(slotId, { type: 'depot-close' });
-    state.depot = null;
-    this.followSheet(connection, state);
+    playing.send({ type: 'depot-close' });
+    playing.state.depot = null;
+    this.followSheet(playing.connection, playing.state);
   }
 
   /** The player's click on "Apply" under the depot's sort order: one `sort-depot`. */
   sortDepot(slotId: string, categories: string[]): void {
-    const connection = this.connections.get(slotId);
-    const state = connection?.session?.snapshot;
-    if (!connection || !state?.depot) return;
+    const playing = this.playing(slotId);
+    const depot = playing?.state.depot;
+    if (!playing || !depot) return;
 
-    const message = createDepotSortMessage(state.depot, categories, Date.now());
-    if (!message || !this.sendClick(slotId, message)) return;
+    const message = createDepotSortMessage(depot, categories, Date.now());
+    if (!message || !playing.send(message)) return;
 
-    state.depot = { ...state.depot, sortReadyAt: Date.now() + DEPOT_SORT_COOLDOWN_MS };
-    this.followSheet(connection, state);
+    playing.state.depot = { ...depot, sortReadyAt: Date.now() + DEPOT_SORT_COOLDOWN_MS };
+    this.followSheet(playing.connection, playing.state);
   }
 
   /** The player's click in the depot's Account chest tab: at most one `account-chest`. */
   clickAccountChest(slotId: string, action: AccountChestAction): void {
-    const state = this.connections.get(slotId)?.session?.snapshot;
+    const state = this.playing(slotId)?.state;
     if (!state?.depot) return;
 
     const containers = state.inventory;
@@ -621,27 +635,27 @@ export class OwnConnections {
   isPlaying(slotId: string): boolean {
     const connection = this.connections.get(slotId);
 
-    return connection?.status.state === 'in-game' && !connection.isHandedBack;
+    return connection !== undefined && this.canSend(connection);
   }
 
   /** The player's click on a loot choice: at most one message. */
   clickLoot(slotId: string, click: LootClick): boolean {
-    const connection = this.connections.get(slotId);
-    const state = connection?.session?.snapshot;
-    if (!connection || !state) return false;
+    const playing = this.playing(slotId);
+    if (!playing) return false;
 
-    const message = createLootClickMessage(state.dispatch, click);
-    if (!message || !this.sendClick(slotId, message)) return false;
+    const message = createLootClickMessage(playing.state.dispatch, click);
+    if (!message || !playing.send(message)) return false;
 
     // `set-auto-loot` gets no answer: the next click builds on what was sent.
-    if (applySentLootMessage(state, message)) this.followSheet(connection, state);
+    if (applySentLootMessage(playing.state, message))
+      this.followSheet(playing.connection, playing.state);
 
     return true;
   }
 
   /** The player's click on "Dispatch": one message, none while the game wouldn't send it. */
   dispatchLoot(slotId: string): void {
-    const dispatch = this.connections.get(slotId)?.sheet?.dispatch;
+    const dispatch = this.playing(slotId)?.connection.sheet?.dispatch;
     if (!dispatch) return;
 
     const message = createDispatchMessage(dispatch.reach, dispatch.cooldownEndsAt, Date.now());
@@ -650,35 +664,33 @@ export class OwnConnections {
 
   /** The player's click on "Skip this one": the server's coming sale is off. */
   skipHuntSell(slotId: string): void {
-    if (this.connections.get(slotId)?.sheet?.dispatch.preview)
+    if (this.playing(slotId)?.connection.sheet?.dispatch.preview)
       this.sendClick(slotId, { type: 'hunt-sell-skip' });
   }
 
   /** The player's click on a "Sell on its own when…" switch: one `set-hunt-sell-rules`. */
   setSellRules(slotId: string, rules: SellRules): void {
-    if (!this.sendClick(slotId, createSellRulesMessage(rules))) return;
+    const playing = this.playing(slotId);
+    if (!playing?.send(createSellRulesMessage(rules))) return;
 
     // The game takes the choice as made; it may not send it back.
-    const connection = this.connections.get(slotId);
-    const state = connection?.session?.snapshot;
-    if (!connection || !state) return;
-
+    const { connection, state } = playing;
     state.dispatch = { ...state.dispatch, sellRules: { ...rules } };
     this.followSheet(connection, state);
   }
 
   /** The player's click on a hunt's star: one `set-hunt-favorites`. */
   setHuntFavorite(slotId: string, huntId: string, isFavorite: boolean): boolean {
-    const connection = this.connections.get(slotId);
-    const state = connection?.session?.snapshot;
-    if (!connection || !state) return false;
+    const playing = this.playing(slotId);
+    if (!playing) return false;
 
+    const { connection, state } = playing;
     const message = createHuntFavoritesMessage(state.huntFavorites, huntId, isFavorite);
-    if (!message || !this.sendClick(slotId, message)) return false;
+    if (!message || !playing.send(message)) return false;
 
     // The game takes the choice as made and may not send it back: the next click builds on it.
     state.huntFavorites = message.huntIds;
-    this.followHuntFavorites(connection, state);
+    guardView('hunt favorites', () => this.followHuntFavorites(connection, state));
     this.followLoot(connection, state);
 
     return true;
@@ -691,7 +703,7 @@ export class OwnConnections {
 
   /** The player's click on a hunt's button: one `start-hunt`, `change-hunt` or `leave-hunt`. */
   actOnHunt(slotId: string, huntId: string, tier: number, action: HuntAction): void {
-    const connection = this.connections.get(slotId);
+    const connection = this.playing(slotId)?.connection;
     const hunt = connection?.hunts?.find(({ id }) => id === huntId);
     if (!connection?.huntEntry || !hunt) return;
 
@@ -703,14 +715,14 @@ export class OwnConnections {
 
   /** The player's click on a notice about a hunt or a party: at most one message. */
   answerHuntEntry(slotId: string, answer: HuntEntryAnswer): void {
-    const connection = this.connections.get(slotId);
-    const state = connection?.session?.snapshot;
-    const answered = state && answerHuntEntry(state.huntEntry, answer);
-    if (!connection || !answered) return;
-    if (answered.message && !this.sendClick(slotId, answered.message)) return;
+    const playing = this.playing(slotId);
+    const answered = playing && answerHuntEntry(playing.state.huntEntry, answer);
+    if (!playing || !answered) return;
+    if (answered.message && !playing.send(answered.message)) return;
 
+    const { connection, state } = playing;
     state.huntEntry = answered.entry;
-    this.followHuntEntry(connection, state);
+    guardView('hunt entry', () => this.followHuntEntry(connection, state));
   }
 
   /** The player's click: one `twitch-open`, which the game answers with `twitch-state`. */
@@ -725,8 +737,32 @@ export class OwnConnections {
 
   /** One message for one click, from the slot's character in the game. */
   private sendClick(slotId: string, message: GameMessage): boolean {
+    return this.playing(slotId)?.send(message) ?? false;
+  }
+
+  /**
+   * The slot's character in the game in minimal mode, for a click: null otherwise, so a click
+   * that comes late changes nothing and tells the window nothing.
+   */
+  private playing(slotId: string): Playing | null {
     const connection = this.connections.get(slotId);
-    if (connection?.status.state !== 'in-game' || connection.isHandedBack) return false;
+    const state = connection?.session?.snapshot;
+    if (!connection || !state || !this.canSend(connection)) return null;
+
+    return { connection, state, send: (message) => this.send(connection, message) };
+  }
+
+  private canSend(connection: Connection): boolean {
+    const { slotId, state } = connection.status;
+    const isCurrent = this.connections.get(slotId) === connection;
+
+    return isCurrent && state === 'in-game' && !connection.isHandedBack;
+  }
+
+  /** One message for one click. */
+  private send(connection: Connection, message: GameMessage): boolean {
+    // Asked again: some clicks wait for something first.
+    if (!this.canSend(connection)) return false;
 
     const isSent = connection.socket?.send(message) === true;
     if (isSent)
@@ -797,7 +833,7 @@ export class OwnConnections {
 
   private followLoot(connection: Connection, state: SessionState): void {
     if (this.connections.get(connection.status.slotId) === connection)
-      connection.loot.follow(state);
+      guardView('loot', () => connection.loot.follow(state));
   }
 
   /**
@@ -821,12 +857,14 @@ export class OwnConnections {
   private followSheet(connection: Connection, state: SessionState): void {
     this.cancelSheetCheck(connection);
     this.followLoot(connection, state);
-    const sheet = toCharacterSheet(state, connection.sheet, expeditionFamiliesCatalog.get());
-    if (sheet === connection.sheet) return;
+    guardView('sheet', () => {
+      const sheet = toCharacterSheet(state, connection.sheet, expeditionFamiliesCatalog.get());
+      if (sheet === connection.sheet) return;
 
-    connection.sheet = sheet;
-    const { slotId } = connection.status;
-    if (this.connections.get(slotId) === connection) this.events.onSheet(slotId, sheet);
+      connection.sheet = sheet;
+      const { slotId } = connection.status;
+      if (this.connections.get(slotId) === connection) this.events.onSheet(slotId, sheet);
+    });
   }
 
   private followHuntFavorites(connection: Connection, state: SessionState): void {
@@ -1078,22 +1116,34 @@ export class OwnConnections {
         // A replaced connection's socket is heard until it has closed.
         if (this.connections.get(slotId) !== connection) return;
 
-        report(state);
-        this.followDailyReward(connection, state);
-        this.followPrey(connection, state);
-        this.followActionBar(connection, state);
-        this.followCooldowns(connection, state);
-        this.followSocial(connection, state);
-        connection.guild.follow(state);
-        if (state.guild) expeditionFamiliesCatalog.load(site.fetchText);
-        this.followLoot(connection, state);
-        this.followSheetSoon(connection, state);
-        this.followHuntEntry(connection, state);
-        this.followHuntFavorites(connection, state);
-        if (!state.hunts || state.hunts === connection.hunts) return;
+        guardViews([
+          ['character', () => report(state)],
+          ['daily reward', () => this.followDailyReward(connection, state)],
+          ['prey', () => this.followPrey(connection, state)],
+          ['action bar', () => this.followActionBar(connection, state)],
+          ['cooldowns', () => this.followCooldowns(connection, state)],
+          ['social', () => this.followSocial(connection, state)],
+          ['guild', () => connection.guild.follow(state)],
+          [
+            'expedition families',
+            () => {
+              if (state.guild) expeditionFamiliesCatalog.load(site.fetchText);
+            },
+          ],
+          ['loot', () => this.followLoot(connection, state)],
+          ['sheet', () => this.followSheetSoon(connection, state)],
+          ['hunt entry', () => this.followHuntEntry(connection, state)],
+          ['hunt favorites', () => this.followHuntFavorites(connection, state)],
+          [
+            'hunt catalog',
+            () => {
+              if (!state.hunts || state.hunts === connection.hunts) return;
 
-        connection.hunts = state.hunts;
-        this.events.onHunts(slotId, state.hunts);
+              connection.hunts = state.hunts;
+              this.events.onHunts(slotId, state.hunts);
+            },
+          ],
+        ]);
       });
       connection.socket = socket;
       connection.reporter = reporter;
@@ -1143,28 +1193,30 @@ export class OwnConnections {
   private clearViews(connection: Connection): void {
     const { slotId } = connection.status;
     this.cancelSheetCheck(connection);
-    connection.reporter?.leave();
     connection.map = null;
-    this.events.onMapTerrain(slotId, null);
-    this.events.onMapCreatures(slotId, []);
     connection.dailyReward = null;
-    this.events.onDailyReward(slotId, null);
     connection.prey = null;
-    this.events.onPrey(slotId, null);
     connection.actionBar = null;
-    this.events.onActionBar(slotId, null);
     connection.cooldowns = null;
-    this.events.onCooldowns(slotId, null);
     connection.social = null;
-    this.events.onSocial(slotId, null);
-    connection.guild.end();
     connection.sheet = null;
-    this.events.onSheet(slotId, null);
     connection.huntEntry = null;
-    this.events.onHuntEntry(slotId, null);
     connection.huntFavorites = null;
-    this.events.onHuntFavorites(slotId, null);
-    connection.loot.end();
+    guardViews([
+      ['character', () => connection.reporter?.leave()],
+      ['map terrain', () => this.events.onMapTerrain(slotId, null)],
+      ['map creatures', () => this.events.onMapCreatures(slotId, [])],
+      ['daily reward', () => this.events.onDailyReward(slotId, null)],
+      ['prey', () => this.events.onPrey(slotId, null)],
+      ['action bar', () => this.events.onActionBar(slotId, null)],
+      ['cooldowns', () => this.events.onCooldowns(slotId, null)],
+      ['social', () => this.events.onSocial(slotId, null)],
+      ['guild', () => connection.guild.end()],
+      ['sheet', () => this.events.onSheet(slotId, null)],
+      ['hunt entry', () => this.events.onHuntEntry(slotId, null)],
+      ['hunt favorites', () => this.events.onHuntFavorites(slotId, null)],
+      ['loot', () => connection.loot.end()],
+    ]);
   }
 
   /**

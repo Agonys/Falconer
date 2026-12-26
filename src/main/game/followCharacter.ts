@@ -1,6 +1,7 @@
 import { applySentLootMessage } from '@core/dispatch/applySentLootMessage';
 import { createLootClickMessage } from '@core/dispatch/createLootClickMessage';
 import type { LootClick } from '@core/dispatch/LootClick';
+import { messageProblems } from '@core/messages/MessageProblems';
 import { extractProtocol } from '@core/protocol/extractProtocol';
 import type { GameMessage } from '@core/protocol/messageTypes';
 import { GameSession } from '@core/session/GameSession';
@@ -70,19 +71,20 @@ export function followCharacter(
       });
       const report = reporter.followSession();
       session = new GameSession(source, (state) => {
-        report(state);
-        loot.follow(state);
+        messageProblems.guard('view character', () => report(state));
+        messageProblems.guard('view loot', () => loot.follow(state));
       });
     },
     onExit: () => {
       session = null;
-      reporter.leave();
-      loot.end();
+      messageProblems.guard('view character', () => reporter.leave());
+      messageProblems.guard('view loot', () => loot.end());
     },
     onDecoded: (isSent, message) => {
       if (isSent && message.type === 'leave-hunt') reporter.askedToLeave();
       if (isSent && session && applySentLootMessage(session.snapshot, message)) {
-        loot.follow(session.snapshot);
+        const { snapshot } = session;
+        messageProblems.guard('view loot', () => loot.follow(snapshot));
       }
       MessageRecorder.record(name, isSent ? 'sent' : 'received', message);
     },

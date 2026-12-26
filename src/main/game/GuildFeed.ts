@@ -36,15 +36,17 @@ export class GuildFeed {
 
     const { guild, guildLog, guildChat, guildNotice, guildBonusPercent } = state;
     const details = guild?.details;
-    this.sources = sources;
-    this.current = {
+    const view: GuildView = {
       isInGuild: guild !== null,
       guild: details ? toGuildSummary(details, this.ownName, guildBonusPercent) : null,
       log: guildLog?.map((entry) => ({ at: entry.at, text: describeLogEntry(entry) })) ?? null,
       chat: guildChat,
       notice: guildNotice,
     };
-    this.onView(this.current);
+    // Kept once built: one that throws is built again at the next message.
+    this.sources = sources;
+    this.current = view;
+    this.onView(view);
   }
 
   /** The message a click sends; null when the guild or the rank doesn't allow it any more. */
