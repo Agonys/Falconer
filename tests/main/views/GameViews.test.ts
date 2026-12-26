@@ -61,6 +61,7 @@ function createGameViews({ isLoading = false } = {}) {
         },
         applySettings: vi.fn(),
         applyWindowSpots: vi.fn(),
+        showNotices: vi.fn(),
         destroy: vi.fn(),
         clickLoot: vi.fn(async () => true),
         setHuntFavorite: vi.fn(async () => true),

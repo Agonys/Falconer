@@ -26,6 +26,7 @@ export interface OverlayRequests {
   /** Settings' "Restart now": closes the app, asking first if it asks before closing. */
   restart(): void;
   testNotification(): void;
+  sampleInAppNotification(): void;
 }
 
 const isNull = (request: unknown): request is null => request === null;
@@ -107,6 +108,14 @@ export function createOverlayHandlers(
       isValidRequest: isNull,
       handle: () => {
         requests.testNotification();
+
+        return undefined;
+      },
+    },
+    'overlay:sample-in-app-notification': {
+      isValidRequest: isNull,
+      handle: () => {
+        requests.sampleInAppNotification();
 
         return undefined;
       },

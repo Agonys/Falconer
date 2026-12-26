@@ -21,6 +21,12 @@
       .catch((error: unknown) => Logger.error('test notification failed', error));
   }
 
+  function sampleInAppNotification(): void {
+    window.falconer
+      .invoke('overlay:sample-in-app-notification', null)
+      .catch((error: unknown) => Logger.error('sample in-app notification failed', error));
+  }
+
   function openRecordings(): void {
     window.falconer
       .invoke('overlay:open-recordings', null)
@@ -102,6 +108,15 @@
     <button type="button" class={button} onclick={testNotification}>
       <BellRing size={14} aria-hidden="true" />
       Send
+    </button>
+  </SettingRow>
+  <SettingRow
+    title="Sample in-app notification"
+    description="A &quot;Level up&quot; card in the focused pane, seen once Settings is closed: nothing while Level up is off in Notifications."
+  >
+    <button type="button" class={button} onclick={sampleInAppNotification}>
+      <BellRing size={14} aria-hidden="true" />
+      Show
     </button>
   </SettingRow>
 </SettingsSection>

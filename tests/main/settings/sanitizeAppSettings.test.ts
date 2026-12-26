@@ -32,6 +32,7 @@ describe('sanitizeAppSettings', () => {
       },
       notifications: {
         masterVolume: 40,
+        inApp: { levelUp: false, skillUp: true },
         events: {
           ...DEFAULT_NOTIFICATIONS.events,
           died: {

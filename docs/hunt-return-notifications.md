@@ -58,3 +58,24 @@ notification ends its body with the time it was raised (HH:MM, local, 24 h; `sha
   sound's bytes with it), which plays it (`renderer/utils/playSound.ts`, a blob URL: the pages'
   CSP allows `media-src blob:`). Settings plays the preview itself, reading a custom sound through
   `overlay:read-sound`.
+
+## In-app notifications
+
+The app's own cards for what happens to a character (level up, skill up), apart from the system
+notifications above: no sound, nothing outside the window, nothing sent to the game. No game event
+raises one yet.
+
+- **Raising one:** `InAppNotices.raise(slotId, characterName, kind, text)`
+  (`main/notifications/InAppNotices.ts`, built in `createPageLayers`). `text` is one line
+  ("Advanced to level 413."). A new kind is one entry in `IN_APP_NOTIFICATION_KINDS`
+  (`shared/notifications/inAppNotifications.ts`): its switch and title come with it.
+- **The card:** title, character name and time, the line. Top right of the character's pane (off
+  screen: the pane nearest the window's top right), newest on top, at most 3, gone after 6 s or on
+  a click. The time starts once Settings, which covers the panes, is closed.
+- **Who draws it** (`renderer/stores/inAppNotices.svelte.ts`): a minimal pane, in its
+  `NoticeStack`, below the cards waiting for an answer so their buttons don't move; an Insight page
+  in its own stack. A regular pane's game page is a native view over the window, so the page draws
+  the cards ([features/inAppNotices](../src/features/inAppNotices/README.md)).
+- **Settings → Notifications → In the app:** a switch per kind (`notifications.inApp`), on by
+  default. **Settings → Dev mode → Sample in-app notification:** a "Level up" for "Test" in the
+  focused pane, following that switch.

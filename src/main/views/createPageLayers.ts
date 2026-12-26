@@ -14,6 +14,7 @@ import type { AppNotification } from '@main/notifications/AppNotification';
 import type { CustomSounds } from '@main/notifications/CustomSounds';
 import { DailyRewardNotices } from '@main/notifications/DailyRewardNotices';
 import { HUNT_RETURN_TITLE, HuntReturnNotices } from '@main/notifications/HuntReturnNotices';
+import { InAppNotices } from '@main/notifications/InAppNotices';
 import { showAppNotification } from '@main/notifications/showAppNotification';
 import type { Settings } from '@main/settings/Settings';
 import type { EventChannel, EventPayload } from '@shared/ipc/eventChannels';
@@ -22,6 +23,7 @@ import type { RestartSettings } from '@shared/settings/restartSettings';
 import { clockTime } from '@shared/time/clockTime';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import type { OwnViewEvent } from '@shared/views/OwnViews';
+import { SLOT_IDS } from '@shared/workspace/tileOrder';
 import type { BrowserWindow } from 'electron';
 import { askBeforeClosing } from './askBeforeClosing';
 import { createGameView } from './createGameView';
@@ -136,6 +138,11 @@ export function createPageLayers(
       eventId: 'capacity',
     });
   };
+  // In-app notifications: game events will raise theirs here.
+  const inAppNotices = new InAppNotices(
+    (notification) => send('shell:in-app-notification', notification),
+    (kind) => settings.current.notifications.inApp[kind],
+  );
   void customSounds.prune(settings.current);
   // Each slot's account, character and portrait, from both modes.
   const slotSummaries = new SlotSummaries({
@@ -178,6 +185,7 @@ export function createPageLayers(
         drops,
         onAccount: (account) => slotSummaries.setAccount(slotId, account),
         onPortrait: (portrait) => slotSummaries.setPortrait(slotId, portrait),
+        onNoticeDismissed: (id) => send('game-views:notice-dismissed', { id }),
         onHuntReturn: (line, characterName) => huntReturnNotices.add(slotId, characterName, line),
         onDailyReward: (characterName) => dailyRewardNotices.add(slotId, characterName),
         libraryPathOf: (url) => library.pathOf(url),
@@ -241,6 +249,13 @@ export function createPageLayers(
         answerExit: (answer) => exitQuestion.answer(answer),
         restart: () => exitQuestion.restart(),
         testNotification,
+        sampleInAppNotification: () =>
+          inAppNotices.raise(
+            gameViews.focused ?? SLOT_IDS[0],
+            'Test',
+            'levelUp',
+            'Advanced to level 413.',
+          ),
       },
       { window, customSounds },
       restartSettings,

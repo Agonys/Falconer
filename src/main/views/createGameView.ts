@@ -11,7 +11,7 @@ import { type PageTweaksState, runPageTweaks } from '@main/game/runPageTweaks';
 import { collectPageFiles } from '@main/library/collectPageFiles';
 import { Logger } from '@main/logging/Logger';
 import { namePage } from '@main/logging/pageNames';
-import { PORTRAIT_CHANNEL } from '@shared/ipc/gamePageChannels';
+import { DISMISS_NOTICE_CHANNEL, PORTRAIT_CHANNEL } from '@shared/ipc/gamePageChannels';
 import type { KeyboardBindings } from '@shared/settings/keyboardBindings';
 import type { SiteAccount } from '@shared/views/GameViewAccount';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
@@ -83,6 +83,8 @@ export interface GameViewEvents {
   onAccount(account: SiteAccount | null): void;
   /** The character's portrait, as the game drew it in its header (a PNG data URL). */
   onPortrait(portrait: string): void;
+  /** A click on an in-app notification card in the page. */
+  onNoticeDismissed(id: number): void;
   /** Where a URL the page loads belongs in the library, and keeping it (`collectPageFiles`). */
   libraryPathOf(url: string): string | null;
   keepLibraryFile(path: string, bytes: Uint8Array): void;
@@ -126,6 +128,13 @@ export function createGameView(
     }
     Logger.info(`game view ${slotId}: portrait updated`);
     events.onPortrait(portrait);
+  });
+  webContents.ipc.on(DISMISS_NOTICE_CHANNEL, (event, id: unknown) => {
+    if (event.senderFrame !== webContents.mainFrame || !Number.isInteger(id)) {
+      Logger.warn(`${DISMISS_NOTICE_CHANNEL}: refused, not a card from game view ${slotId}`);
+      return;
+    }
+    events.onNoticeDismissed(id as number);
   });
   view.setBackgroundColor(BACKGROUND_COLOR);
   view.setVisible(false);
@@ -227,6 +236,7 @@ export function createGameView(
     waitForNextFrame: (timeoutMs) => waitForSize(view, 1, timeoutMs),
     applySettings: (settings) => tweaks.applySettings(settings),
     applyWindowSpots: (spots) => tweaks.applyWindowSpots(spots),
+    showNotices: (notices) => tweaks.showNotices(notices),
     isFocused: () => webContents.isFocused(),
     focus: () => webContents.focus(),
     reload: () => {

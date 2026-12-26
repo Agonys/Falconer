@@ -1,4 +1,9 @@
-/** Settings → Notifications: what happens in the background, its sound and its volume. */
+import {
+  IN_APP_NOTIFICATION_KINDS,
+  type InAppNotificationKind,
+} from '@shared/notifications/inAppNotifications';
+
+/** Settings → Notifications: the system's, with sound and volume, and the in-app cards. */
 
 /**
  * The events, in the page's order, each with its own switch and sound: each reason a character
@@ -108,6 +113,8 @@ export interface NotificationSettings {
   /** Whole percents: every sound's volume is multiplied by it. */
   masterVolume: number;
   events: Record<NotificationEventId, NotificationEventSettings>;
+  /** Whether each kind of in-app notification shows. */
+  inApp: Record<InAppNotificationKind, boolean>;
 }
 
 export const VOLUME_MIN = 0;
@@ -117,6 +124,9 @@ export const SOUND_EXTENSIONS = ['ogg', 'mp3', 'wav', 'flac', 'opus'] as const;
 /** A notification sound is short; anything bigger is a mistake. */
 export const MAX_SOUND_BYTES = 5 * 1024 * 1024;
 
+const DEFAULT_IN_APP = Object.fromEntries(
+  IN_APP_NOTIFICATION_KINDS.map(({ id }) => [id, true]),
+) as Record<InAppNotificationKind, boolean>;
 const DEFAULT_VOLUME = 100;
 const DEFAULT_SOUND: SoundChoice = { kind: 'built-in', id: 'information-block' };
 
@@ -128,6 +138,7 @@ export const DEFAULT_NOTIFICATIONS: NotificationSettings = {
       { isOn: isOnByDefault, volume: DEFAULT_VOLUME, sound: DEFAULT_SOUND },
     ]),
   ) as Record<NotificationEventId, NotificationEventSettings>,
+  inApp: DEFAULT_IN_APP,
 };
 
 /** The names the app gives copied sounds: `capacity-1765601234567.ogg`. */
@@ -169,8 +180,11 @@ function isEventSettings(value: unknown): value is NotificationEventSettings {
 export function isNotificationSettings(value: unknown): value is NotificationSettings {
   if (typeof value !== 'object' || value === null) return false;
 
-  const { masterVolume, events } = value as Record<string, unknown>;
+  const { masterVolume, events, inApp } = value as Record<string, unknown>;
   if (!isVolume(masterVolume) || typeof events !== 'object' || events === null) return false;
+  if (!IN_APP_NOTIFICATION_KINDS.every(({ id }) => typeof Object(inApp)[id] === 'boolean')) {
+    return false;
+  }
 
   const record = events as Record<string, unknown>;
   return NOTIFICATION_EVENTS.every(({ id }) => isEventSettings(record[id]));
@@ -178,7 +192,8 @@ export function isNotificationSettings(value: unknown): value is NotificationSet
 
 /** Each wrong field gets its default, each event on its own. */
 export function sanitizeNotificationSettings(stored: unknown): NotificationSettings {
-  const { masterVolume, events } = Object(stored) as Record<string, unknown>;
+  const { masterVolume, events, inApp } = Object(stored) as Record<string, unknown>;
+  const storedInApp = Object(inApp) as Record<string, unknown>;
   const storedEvents = Object(events) as Record<string, unknown>;
   const sanitized = { ...DEFAULT_NOTIFICATIONS.events };
 
@@ -194,6 +209,13 @@ export function sanitizeNotificationSettings(stored: unknown): NotificationSetti
   return {
     masterVolume: isVolume(masterVolume) ? masterVolume : DEFAULT_NOTIFICATIONS.masterVolume,
     events: sanitized,
+    inApp: Object.fromEntries(
+      IN_APP_NOTIFICATION_KINDS.map(({ id }) => {
+        const isOn = storedInApp[id];
+
+        return [id, typeof isOn === 'boolean' ? isOn : DEFAULT_IN_APP[id]];
+      }),
+    ) as Record<InAppNotificationKind, boolean>,
   };
 }
 

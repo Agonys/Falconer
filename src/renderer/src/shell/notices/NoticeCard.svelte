@@ -16,14 +16,19 @@
     /** When it was raised, in ms since 1970. */
     raisedAt: number;
     actions?: Action[];
+    /** A card that goes on a click anywhere on it. */
+    onDismiss?: () => void;
     children: Snippet;
   }
 
-  let { title, characterName, raisedAt, actions = [], children }: Props = $props();
+  let { title, characterName, raisedAt, actions = [], onDismiss, children }: Props = $props();
 </script>
 
 <section
-  class="pointer-events-auto flex flex-col gap-2 rounded-lg border border-line-strong bg-surface-raised p-3 text-sm shadow-lg"
+  class={[
+    'pointer-events-auto relative flex shrink-0 flex-col gap-2 rounded-lg border border-line-strong bg-surface-raised p-3 text-sm shadow-lg',
+    onDismiss && 'hover:border-focus',
+  ]}
   aria-label="{title}, {characterName}"
 >
   <header class="flex items-baseline justify-between gap-3">
@@ -50,5 +55,13 @@
         </button>
       {/each}
     </div>
+  {/if}
+  {#if onDismiss}
+    <button
+      type="button"
+      class="absolute inset-0 cursor-pointer rounded-lg"
+      aria-label="Dismiss"
+      onclick={onDismiss}
+    ></button>
   {/if}
 </section>

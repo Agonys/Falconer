@@ -1,4 +1,5 @@
 import {
+  DISMISS_NOTICE_CHANNEL,
   type FalconerGameApi,
   PORTRAIT_CHANNEL,
   SAVE_WINDOW_SPOT_CHANNEL,
@@ -7,10 +8,11 @@ import { GAME_SITE_ORIGIN, TWITCH_PLAYER_ORIGIN } from '@shared/twitch/twitchOri
 import { contextBridge, ipcRenderer } from 'electron';
 import { keepTwitchPlaying } from './keepTwitchPlaying';
 
-/** Send only: the page can tell main where a window was left and how the character looks. */
+/** Send only: where a window was left, how the character looks, which card was clicked away. */
 const falconerGameApi: FalconerGameApi = {
   saveWindowSpot: (save) => ipcRenderer.send(SAVE_WINDOW_SPOT_CHANNEL, save),
   showPortrait: (portrait) => ipcRenderer.send(PORTRAIT_CHANNEL, portrait),
+  dismissNotice: (id) => ipcRenderer.send(DISMISS_NOTICE_CHANNEL, id),
 };
 
 // The preloads are type-checked without the DOM's types. This runs in every frame of a game

@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { inAppNotices } from '@renderer/stores/inAppNotices.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
+  import InAppNoticeCard from './InAppNoticeCard.svelte';
   import SlotNotices from './SlotNotices.svelte';
 
   interface Props {
@@ -21,5 +23,9 @@
     {#if character}
       <SlotNotices {slotId} characterName={character.name} isOffScreen={slotId !== ownSlotId} />
     {/if}
+  {/each}
+  <!-- Below the cards to answer: their buttons must not move when one of these comes or goes. -->
+  {#each inAppNotices.shownIn(ownSlotId) as notification (notification.id)}
+    <InAppNoticeCard {notification} />
   {/each}
 </div>

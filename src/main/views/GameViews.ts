@@ -2,6 +2,7 @@ import type { LootClick } from '@core/dispatch/LootClick';
 import type { WindowSpots } from '@features/windowPositions/shared';
 import type { SiteAccess } from '@main/game/createSiteAccess';
 import { Logger } from '@main/logging/Logger';
+import type { PageNotice } from '@shared/notifications/inAppNotifications';
 import type { GameViewSettings } from '@shared/settings/AppSettings';
 import type { GameViewPlacement, ViewBounds } from '@shared/views/GameViewPlacement';
 
@@ -31,6 +32,8 @@ export interface GameView {
   applySettings(settings: GameViewSettings): void;
   /** Passes the window spots to the page's tweaks. */
   applyWindowSpots(spots: WindowSpots): void;
+  /** Draws these in-app notification cards in the page. */
+  showNotices(notices: PageNotice[]): void;
   /** Whether the page has the keyboard. */
   isFocused(): boolean;
   /** Gives the page the keyboard. */
@@ -294,6 +297,15 @@ export class GameViews {
 
   applyWindowSpots(spots: WindowSpots): void {
     for (const { view } of this.views.values()) view.applyWindowSpots(spots);
+  }
+
+  showNotices(slotId: string, notices: PageNotice[]): void {
+    this.views.get(slotId)?.view.showNotices(notices);
+  }
+
+  /** The focused pane's slot; null before the window has said. */
+  get focused(): string | null {
+    return this.focusedSlotId;
   }
 
   /** Whether this page is one of the game views'. */

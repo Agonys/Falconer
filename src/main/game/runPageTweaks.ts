@@ -1,6 +1,7 @@
 import PAGE_SCRIPT from 'virtual:page-script';
 import type { WindowSpots } from '@features/windowPositions/shared';
 import { Logger } from '@main/logging/Logger';
+import type { PageNotice } from '@shared/notifications/inAppNotifications';
 import type { GameViewSettings } from '@shared/settings/AppSettings';
 import type { WebContents } from 'electron';
 
@@ -21,6 +22,8 @@ export interface PageTweaks {
   applyWindowSpots(spots: WindowSpots): void;
   /** Sends the view's zoom factor, after it changed. */
   applyZoom(zoom: number): void;
+  /** Draws these in-app notification cards in the page, in place of those there. */
+  showNotices(notices: PageNotice[]): void;
 }
 
 function isSitePage(url: string): boolean {
@@ -31,7 +34,7 @@ function isSitePage(url: string): boolean {
   }
 }
 
-type PageMethod = 'applySettings' | 'applyWindowSpots' | 'applyZoom';
+type PageMethod = 'applySettings' | 'applyWindowSpots' | 'applyZoom' | 'showNotices';
 
 function callPage(method: PageMethod, value: unknown): string {
   return `window.falconerPage?.${method}(${JSON.stringify(value)});`;
@@ -84,5 +87,6 @@ export function runPageTweaks(
     applySettings: (settings) => send('applySettings', settings),
     applyWindowSpots: (spots) => send('applyWindowSpots', spots),
     applyZoom: (zoom) => send('applyZoom', zoom),
+    showNotices: (notices) => send('showNotices', notices),
   };
 }

@@ -23,6 +23,7 @@ describe('sanitizeNotificationSettings', () => {
     const stored = {
       masterVolume: 'loud',
       events: { capacity: { isOn: false, volume: 300, sound: { kind: 'built-in', id: 'nope' } } },
+      inApp: { levelUp: false, skillUp: 'yes' },
     };
 
     expect(sanitizeNotificationSettings(stored)).toEqual({
@@ -31,6 +32,7 @@ describe('sanitizeNotificationSettings', () => {
         ...DEFAULT_NOTIFICATIONS.events,
         capacity: { ...DEFAULT_NOTIFICATIONS.events.capacity, isOn: false },
       },
+      inApp: { levelUp: false, skillUp: true },
     });
   });
 

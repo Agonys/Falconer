@@ -4,6 +4,7 @@
   import Upload from '@lucide/svelte/icons/upload';
   import { Logger } from '@renderer/utils/Logger';
   import { playSound } from '@renderer/utils/playSound';
+  import { IN_APP_NOTIFICATION_KINDS } from '@shared/notifications/inAppNotifications';
   import {
     DEFAULT_NOTIFICATIONS,
     NOTIFICATION_EVENTS,
@@ -18,6 +19,7 @@
   import RangeSetting from './RangeSetting.svelte';
   import SettingsSection from './SettingsSection.svelte';
   import Switch from './Switch.svelte';
+  import ToggleSetting from './ToggleSetting.svelte';
 
   interface Props {
     settings: NotificationSettings;
@@ -55,6 +57,17 @@
     if (sound) changeEvent(eventId, { sound });
   }
 </script>
+
+<SettingsSection title="In the app">
+  {#each IN_APP_NOTIFICATION_KINDS as { id, title, description } (id)}
+    <ToggleSetting
+      {title}
+      description="{description} A card at the top right of its pane, with no sound."
+      isOn={settings.inApp[id]}
+      onToggle={(isOn) => onChange({ inApp: { ...settings.inApp, [id]: isOn } })}
+    />
+  {/each}
+</SettingsSection>
 
 <SettingsSection title="Sound">
   <RangeSetting

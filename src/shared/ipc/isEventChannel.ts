@@ -25,6 +25,8 @@ const EVENT_CHANNEL_NAMES: Record<EventChannel, true> = {
   'drops:changed': true,
   'shell:panes-swapped': true,
   'shell:play-sound': true,
+  'shell:in-app-notification': true,
+  'game-views:notice-dismissed': true,
 };
 
 export function isEventChannel(name: string): name is EventChannel {

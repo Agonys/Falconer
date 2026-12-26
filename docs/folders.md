@@ -123,7 +123,8 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   `restartCrashedPage`, `SlotSummaries` (what the window is told of each slot, again after a reload).
 - `quitOnSignals` (beside `index.ts`): a Linux signal quits without asking.
 - `library/`: `GameLibrary`, built on the player's machine ([library.md](library.md)).
-- `notifications/`: hunt return notices, `DailyRewardNotices`, `showAppNotification` (the system's
+- `notifications/`: hunt return notices, `DailyRewardNotices`, `InAppNotices` (the app's own
+  cards: `raise`), `showAppNotification` (the system's
   notification) and custom sounds ([hunt-return-notifications.md](hunt-return-notifications.md)).
 - `logging/`: `LogFile`, `Logger`, failure and console hooks, `startLogging`.
 - `stores/` ([stored-data.md](stored-data.md)): `JsonFileStore` (versioned, sanitised read),
@@ -151,7 +152,7 @@ game views (`falconerGame.saveWindowSpot`, `showPortrait`); `keepTwitchPlaying.t
 
 `ipc/` (channel contract, `FalconerApi`, allowlists), `logging/`, `workspace/` (tracked monsters, string lists, layout and slot
 ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readShellShortcut`,
-`GameViewCharacter`, `CharacterSheet`, `ItemClick`, `OwnViews` and its names, `isOwnViewName`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`, `keyboardBindings`), `sounds/`,
+`GameViewCharacter`, `CharacterSheet`, `ItemClick`, `OwnViews` and its names, `isOwnViewName`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`, `keyboardBindings`), `sounds/`, `notifications/` (the in-app kinds),
 `keyboard/` (a key with its modifiers, the rebindable `shortcuts`, `checkKeyChord`, `formatKeyChord`),
 `time/` (`clockTime`: a notification's HH:MM), `twitch/`, `lootColors/` (`pickItemValue`, `getLootColorShadow`),
 `actionBar/` (`isActionLocked`, `isSameSavedAction`), `dispatchLoot/` (which items can go where, totals, the hunt's loot preset rows, `planLootCopy`),
@@ -166,7 +167,7 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
 - `navigation/`: minimal mode's Back and Forward: `ScreenHistory`, what a place is
   (`ScreenLocation`, `readScreenLocation`, `showScreenLocation`) and the steps (`navigateScreens`).
 - `shell/`: `topBar/` (tiles, a boss room's line `describeBoss`, update badge, layout picker), `rail/` (rail, party panel), `panes/` (with minimal mode's `DailyRewardDialog`, `DailyRewardButton` and `TrainingPanel`; `sortForDom` keeps the panes' elements from moving),
-  `notices/` (minimal mode's cards at the top right)
+  `notices/` (minimal mode's cards at the top right; `InAppNoticeCard`, `noticePaneFor`)
   ([layout.md](layout.md)).
 - `screens/`: what a pane shows (`character/` with its windows, `ItemBoard` (the cells items are dragged and right-clicked in; `chooseClickAction` says what a left click does), an item's menu in `itemMenu/`, dragging in `itemDrag/`, the depot window in `depot/` (with `AccountChest`, its second tab), the static layout in `StaticWindows` with the overview's `Static*` parts, Adventures in `adventures/` (`AdventuresScreen`, its sub-tabs, `BossesView` with `BossList`, `BossDetail` and its rooms, `BossRoom` with its `BossRoom*` parts and `StartFightDialog`) with its Hunts in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,
   `analysis/`, `detail/` and `loot/`, `map/` (with the skill window in `map/skills/`: `allowedChecks` is what each action may check, `getCooldownGroups`, `findCooldown` and `SkillCooldown` the dock's cooldowns), `prey/`, `bestiary/` (with the Bosstiary), `social/`, `guild/` with `members/`, `offerings/` and `manage/`, `insight/` with `overview/` (party panel, cards, their models), `drops/` and `lootPresets/`, placeholders, the loading panel in `loading/`).

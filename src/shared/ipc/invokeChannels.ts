@@ -1,4 +1,5 @@
 import type { LootCodeEntry } from '@shared/lootCode/LootCodeEntry';
+import type { PageNotice } from '@shared/notifications/inAppNotifications';
 import type { ExitAnswer, OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
 import type { AppSettings } from '@shared/settings/AppSettings';
 import type { KeyboardBindings } from '@shared/settings/keyboardBindings';
@@ -285,6 +286,12 @@ export interface InvokeChannels {
     response: undefined;
   };
 
+  /** The in-app notification cards a slot's game page shows; none removes them. */
+  'game-views:show-notices': {
+    request: { slotId: string; notices: PageNotice[] };
+    response: undefined;
+  };
+
   /** Every character's loot, for the Drops page; changes are said as `drops:changed`. */
   'drops:view': { request: null; response: DropHistory };
 
@@ -330,6 +337,9 @@ export interface InvokeChannels {
 
   /** Settings → Dev mode's test button: a sample notification with its sound. */
   'overlay:test-notification': { request: null; response: undefined };
+
+  /** Settings → Dev mode: a sample in-app notification in the focused pane. */
+  'overlay:sample-in-app-notification': { request: null; response: undefined };
 
   /** Settings → Dev mode: the system's file manager on logs/messages/. */
   'overlay:open-recordings': { request: null; response: undefined };

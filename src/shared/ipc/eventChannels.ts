@@ -1,3 +1,4 @@
+import type { InAppNotification } from '@shared/notifications/inAppNotifications';
 import type { OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
 import type { KeyboardBindings } from '@shared/settings/keyboardBindings';
 import type { LootColorSettings } from '@shared/settings/lootColors';
@@ -75,6 +76,12 @@ export interface EventChannels {
 
   /** To the window: a notification's sound, at its volume. */
   'shell:play-sound': PlaySoundRequest;
+
+  /** To the window: a card to show at the top right of a slot's pane. */
+  'shell:in-app-notification': InAppNotification;
+
+  /** A click on a card drawn in a game page. */
+  'game-views:notice-dismissed': { id: number };
 
   /** To the window: two panes were swapped under the Alt covers. */
   'shell:panes-swapped': PaneSwap;

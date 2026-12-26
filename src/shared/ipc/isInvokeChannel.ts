@@ -78,6 +78,8 @@ const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
   'overlay:choose-sound': true,
   'overlay:read-sound': true,
   'overlay:test-notification': true,
+  'overlay:sample-in-app-notification': true,
+  'game-views:show-notices': true,
   'overlay:open-recordings': true,
   'overlay:record-trace': true,
   'app:update-status': true,

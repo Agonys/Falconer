@@ -19,7 +19,7 @@ Entry format, one line per task, so a new area is added the same way: **Task** �
 - **The action bar (skill window)** → [skill-configurator.md](skill-configurator.md) · `src/renderer/src/screens/map/skills/` · `src/core/actionBar/`
 - **Insight** → [insight.md](insight.md) · `src/renderer/src/screens/insight/`
 - **The game's pictures** → [library.md](library.md) · `src/main/library/` · `src/core/library/`
-- **Hunt return notices** → [hunt-return-notifications.md](hunt-return-notifications.md) · `src/main/notifications/`
+- **Hunt return notices, in-app notifications** → [hunt-return-notifications.md](hunt-return-notifications.md) · `src/main/notifications/` · `src/features/inAppNotices/`
 - **Updates, installers, releases** → [updates.md](updates.md), [packaging.md](packaging.md) · `src/main/updates/`
 - **An IPC channel** → [guides/ipc.md](guides/ipc.md) · `src/main/ipc/`
 - **Tests** → [guides/testing.md](guides/testing.md) · `tests/`

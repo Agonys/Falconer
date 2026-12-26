@@ -3,6 +3,11 @@ import type { InvokeHandler } from '@main/ipc/InvokeHandler';
 import type { GameViews } from '@main/views/GameViews';
 import { isGameViewPlacements } from '@main/views/isGameViewPlacements';
 import type { SlotSummaries } from '@main/views/SlotSummaries';
+import {
+  isPageNotice,
+  MAX_IN_APP_NOTICES,
+  type PageNotice,
+} from '@shared/notifications/inAppNotifications';
 import { isOwnViewName } from '@shared/views/isOwnViewName';
 import type { OwnViewName } from '@shared/views/OwnViews';
 import { isSlotRequest } from './isSlotRequest';
@@ -12,6 +17,7 @@ interface GameViewHandlers {
   'game-views:focus': InvokeHandler<'game-views:focus'>;
   'game-views:reload': InvokeHandler<'game-views:reload'>;
   'game-views:map': InvokeHandler<'game-views:map'>;
+  'game-views:show-notices': InvokeHandler<'game-views:show-notices'>;
   'game-views:read-own-view': InvokeHandler<'game-views:read-own-view'>;
   'game-views:own-connect': InvokeHandler<'game-views:own-connect'>;
   'game-views:own-hand-back': InvokeHandler<'game-views:own-hand-back'>;
@@ -34,6 +40,17 @@ function isConnectRequest(request: unknown): request is { slotId: string; charac
     typeof name === 'string' &&
     name.trim().length > 0 &&
     name.length <= MAX_NAME_LENGTH
+  );
+}
+
+function isNoticesRequest(request: unknown): request is { slotId: string; notices: PageNotice[] } {
+  const notices = (Object(request) as { notices?: unknown }).notices;
+
+  return (
+    isSlotRequest(request) &&
+    Array.isArray(notices) &&
+    notices.length <= MAX_IN_APP_NOTICES &&
+    notices.every(isPageNotice)
   );
 }
 
@@ -70,6 +87,14 @@ export function createGameViewHandlers(
       isValidRequest: isSlotRequest,
       handle: ({ slotId }) => {
         gameViews.reload(slotId);
+
+        return undefined;
+      },
+    },
+    'game-views:show-notices': {
+      isValidRequest: isNoticesRequest,
+      handle: ({ slotId, notices }) => {
+        gameViews.showNotices(slotId, notices);
 
         return undefined;
       },

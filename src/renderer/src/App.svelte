@@ -10,6 +10,7 @@
   import { arrangement } from '@renderer/stores/arrangement.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
   import { gameViewAreas, syncKeyboard } from '@renderer/stores/gameViewAreas.svelte';
+  import { inAppNotices } from '@renderer/stores/inAppNotices.svelte';
   import { keyBindings } from '@renderer/stores/keyBindings.svelte';
   import { lootColors } from '@renderer/stores/lootColors.svelte';
   import { lootSetups } from '@renderer/stores/lootSetups.svelte';
@@ -46,6 +47,11 @@
   $effect(() => cyclopedia.follow());
   // Minimal mode's Twitch players, off screen: whether each plays.
   $effect(() => twitchPlayers.follow());
+
+  // The in-app notifications: gone after a while, and drawn by the game pages that cover panes.
+  $effect(() => inAppNotices.follow());
+  $effect(() => inAppNotices.countDown());
+  $effect(() => inAppNotices.sendToGamePages());
 
   // What Back and Forward step through.
   $effect(() => recordScreenLocations());
