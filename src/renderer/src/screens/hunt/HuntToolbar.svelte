@@ -5,6 +5,7 @@
   import { settingsStore } from '@renderer/stores/settings.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import HuntSwitch from './HuntSwitch.svelte';
+  import HuntFilterMenu from './list/HuntFilterMenu.svelte';
   import { isSearchKey } from './list/isSearchKey';
 
   interface Props {
@@ -71,23 +72,28 @@
       onChoose={(chosen) => huntAnalyses.change(characterId, { mode: chosen })}
     />
   {/if}
-  <div class="relative min-w-40 flex-1">
-    <input
-      type="search"
-      class="h-10 w-full rounded-lg border border-line bg-surface-raised px-3 pr-16 text-sm"
-      bind:this={searchField}
-      onkeydown={leaveByEscape}
-      placeholder="Search hunts or monsters"
-      aria-label="Search hunts or monsters"
-      spellcheck="false"
-      bind:value={
-        () => huntSearches.get(characterId), (query) => huntSearches.set(characterId, query)
-      }
-    />
-    <kbd
-      class="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded border border-line-strong px-1 text-[11px] text-ink-muted"
-    >
-      Ctrl+F
-    </kbd>
+  <div class="flex min-w-52 flex-1 gap-2">
+    <div class="relative min-w-0 flex-1">
+      <input
+        type="search"
+        class="h-10 w-full rounded-lg border border-line bg-surface-raised px-3 pr-16 text-sm"
+        bind:this={searchField}
+        onkeydown={leaveByEscape}
+        placeholder="Search hunts or monsters"
+        aria-label="Search hunts or monsters"
+        spellcheck="false"
+        bind:value={
+          () => huntSearches.get(characterId), (query) => huntSearches.set(characterId, query)
+        }
+      />
+      <kbd
+        class="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded border border-line-strong px-1 text-[11px] text-ink-muted"
+      >
+        Ctrl+F
+      </kbd>
+    </div>
+    {#if view === 'list'}
+      <HuntFilterMenu {characterId} />
+    {/if}
   </div>
 </div>

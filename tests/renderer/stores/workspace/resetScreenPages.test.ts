@@ -1,6 +1,7 @@
 import { adventurePages } from '@renderer/stores/adventurePages.svelte';
 import { bestiaryPages } from '@renderer/stores/bestiaryPages.svelte';
 import { huntAnalyses } from '@renderer/stores/huntAnalyses.svelte';
+import { huntFilters } from '@renderer/stores/huntFilters.svelte';
 import { huntPages } from '@renderer/stores/huntPages.svelte';
 import { huntSearches } from '@renderer/stores/huntSearches.svelte';
 import { mapCameras } from '@renderer/stores/mapCameras';
@@ -14,6 +15,7 @@ function browse(characterId: string): void {
   bestiaryPages.keepTileScroll(characterId, 100);
   huntAnalyses.change(characterId, { view: 'analysis' });
   huntAnalyses.keepScroll(characterId, 100);
+  huntFilters.change(characterId, { sortBy: 'profit' });
   huntPages.keepListScroll(characterId, 100);
   huntSearches.set(characterId, 'rat');
   mapCameras.get(characterId).zoom(2);
@@ -26,6 +28,7 @@ function readPages(characterId: string) {
     tileScroll: bestiaryPages.tileScroll(characterId),
     hunt: huntAnalyses.get(characterId),
     huntScroll: huntAnalyses.scroll(characterId),
+    filter: huntFilters.get(characterId),
     listScroll: huntPages.listScroll(characterId),
     search: huntSearches.get(characterId),
     cellSize: mapCameras.get(characterId).cellSize,

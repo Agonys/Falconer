@@ -1,10 +1,12 @@
 <script lang="ts">
   import { huntFavorites } from '@renderer/stores/huntFavorites.svelte';
+  import { huntFilters } from '@renderer/stores/huntFilters.svelte';
   import { huntPages } from '@renderer/stores/huntPages.svelte';
   import { huntSearches } from '@renderer/stores/huntSearches.svelte';
   import { ownConnections } from '@renderer/stores/ownConnections.svelte';
   import type { Character } from '@renderer/types/character';
   import type { HuntSummary } from '@shared/views/HuntSummary';
+  import { arrangeHunts } from './arrangeHunts';
   import { filterHunts } from './filterHunts';
   import HuntTile from './HuntTile.svelte';
   import { pickFavouriteHunts } from './pickFavouriteHunts';
@@ -17,7 +19,9 @@
 
   let { character, slotId, hunts }: Props = $props();
 
-  const matches = $derived(filterHunts(hunts, huntSearches.get(character.id)));
+  const searched = $derived(filterHunts(hunts, huntSearches.get(character.id)));
+  const filter = $derived(huntFilters.get(character.id));
+  const matches = $derived(arrangeHunts(searched, filter));
   const favoriteIds = $derived(huntFavorites.get(slotId));
   const favourites = $derived(pickFavouriteHunts(matches, favoriteIds ?? []));
   const isInGame = $derived(ownConnections.statuses[slotId]?.state === 'in-game');
@@ -68,6 +72,21 @@
     {:else}
       {@render grid('Hunts', matches)}
     {/if}
+  </div>
+{:else if searched.length > 0}
+  <!-- The search found some: it is the record filter that left none. -->
+  <div class="flex flex-col items-start gap-2">
+    <p class="text-ink-muted" role="status">
+      {searched.length < hunts.length ? 'No matching hunt has' : 'No hunt has'}
+      a {filter.records} record of yours yet.
+    </p>
+    <button
+      type="button"
+      class="rounded-md border border-line-strong px-2.5 py-1 text-sm hover:border-focus"
+      onclick={() => huntFilters.change(character.id, { isRecordedOnly: false })}
+    >
+      Clear the filter
+    </button>
   </div>
 {:else}
   <p class="text-ink-muted" role="status">No hunts match.</p>

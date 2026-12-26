@@ -538,7 +538,16 @@ not answer it, so main takes the choice as made (`createHuntFavoritesMessage`). 
 clicked until the game said the list (a list built without it would replace the favourites), nor
 outside the game. With favourites, the list starts with a **Favourites** section and goes on with
 **All hunts**, where each favourite stays in its place, its star filled. The search applies to
-both; with no favourite matching, the section is gone (`pickFavouriteHunts`). Analysis has no stars.
+both, and so do the filter and sorting; with no favourite matching, the section is gone
+(`pickFavouriteHunts`). Analysis has no stars.
+
+In the list view, a button by the search field (`HuntFilterMenu`) opens a menu, its dot and border
+showing that something is on. **Filtering**: only hunts with the character's own record.
+**Sorting**: the game's order (default), best XP per hour or best profit per hour (`arrangeHunts`);
+hunts without a record go last, in the game's order. Both read the records the menu names, solo
+(default) or party, since a tile shows both. They add to the search; when the filter alone leaves
+nothing, the list says so and offers to clear it. Each character keeps them until its next switch
+to minimal (`stores/huntFilters`), and nothing is sent to the game.
 
 Above it, while the character is in a hunt, a bar names it (`CurrentHunt`) and opens its details,
 where "Leave hunt" is.
