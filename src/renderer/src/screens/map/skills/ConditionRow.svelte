@@ -2,6 +2,9 @@
   import Minus from '@lucide/svelte/icons/minus';
   import Plus from '@lucide/svelte/icons/plus';
   import X from '@lucide/svelte/icons/x';
+  import AmountInput from '@renderer/components/amountInput/AmountInput.svelte';
+  import { groupAmount } from '@renderer/components/amountInput/groupAmount';
+  import { ungroupAmount } from '@renderer/components/amountInput/ungroupAmount';
   import type { ActionCondition } from '@shared/views/ActionBar';
   import {
     type ActionKind,
@@ -87,16 +90,16 @@
       >
         <Minus size={12} aria-hidden="true" />
       </button>
-      <input
-        class="w-12 bg-transparent text-center text-xs font-semibold"
+      <AmountInput
+        class="field-sizing-content min-w-12 bg-transparent px-1 text-center text-xs font-semibold"
         aria-label="Value"
-        inputmode="numeric"
         disabled={isReadOnly}
-        value={condition.value}
+        value={String(condition.value)}
         onchange={(event) => {
-          const value = clampValue(condition, Number(event.currentTarget.value));
+          const typed = ungroupAmount(event.currentTarget.value);
+          const value = clampValue(condition, Number(typed));
           // Shown as it is kept, also when the clamp leaves the value as it was.
-          event.currentTarget.value = String(value);
+          event.currentTarget.value = groupAmount(String(value));
           setValue(value);
         }}
       />

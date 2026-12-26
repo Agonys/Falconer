@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AmountInput from '@renderer/components/amountInput/AmountInput.svelte';
   import type { AnalyzerChoice } from '@shared/lootColors/pickItemValue';
   import type { ItemAction } from '@shared/views/ItemClick';
   import ChoiceButtons from './ChoiceButtons.svelte';
@@ -55,12 +56,11 @@
 </div>
 {#if isEditing}
   <form class="flex gap-1" onsubmit={save}>
-    <input
+    <AmountInput
       {@attach focusInput}
       bind:value={text}
       class="min-h-7 min-w-0 flex-1 rounded border border-line bg-surface-sunken px-1.5 font-mono"
-      inputmode="numeric"
-      maxlength="9"
+      maxDigits={9}
       placeholder="Gold for one"
       aria-label="Your own value of one {itemName}, in gold"
     />

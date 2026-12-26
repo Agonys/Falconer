@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AmountInput from '@renderer/components/amountInput/AmountInput.svelte';
   import { BUTTON, INPUT } from '@renderer/screens/guild/classes';
   import type { GuildRecruitment } from '@shared/views/Guild';
   import SwitchButton from './SwitchButton.svelte';
@@ -10,6 +11,8 @@
   }
 
   let { recruitment, canEdit, onSave }: Props = $props();
+
+  const levelId = $props.id();
 
   /** The game's own limits. */
   const MAX_LEVEL = 2000;
@@ -61,17 +64,17 @@
     </div>
     <form class="flex flex-col gap-2" autocomplete="off" onsubmit={save}>
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <label class="flex items-center gap-2">
+        <label class="flex items-center gap-2" for={levelId}>
           Minimum level
-          <input
-            type="number"
-            min="1"
+          <AmountInput
+            id={levelId}
+            min={1}
             max={MAX_LEVEL}
             class="w-20 {INPUT}"
-            value={rules.minLevel}
-            oninput={(event) => {
-              draft = { ...draft, minLevel: event.currentTarget.valueAsNumber || 1 };
-            }}
+            bind:value={
+              () => String(rules.minLevel),
+              (typed) => (draft = { ...draft, minLevel: Number(typed) || 1 })
+            }
           />
         </label>
         <fieldset class="flex flex-wrap gap-x-3 gap-y-1" aria-label="Vocations, none for all">

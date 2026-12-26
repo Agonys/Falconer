@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AmountInput from '@renderer/components/amountInput/AmountInput.svelte';
   import PaneWindow from '@renderer/screens/character/itemDrag/PaneWindow.svelte';
 
   interface Props {
@@ -51,11 +52,9 @@
   <h4 class="text-sm font-semibold">{title}</h4>
   <p>{hint}</p>
   {#if hasAmount}
-    <input
+    <AmountInput
       data-autofocus
-      type="text"
-      inputmode="numeric"
-      maxlength="15"
+      maxDigits={15}
       class="min-h-8 rounded-md border border-line bg-surface-sunken px-2"
       placeholder="Gold amount…"
       aria-label="Gold amount"

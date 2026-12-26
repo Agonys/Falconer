@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AmountInput from '@renderer/components/amountInput/AmountInput.svelte';
   import PaneWindow from '@renderer/screens/character/itemDrag/PaneWindow.svelte';
   import type { GuildAction } from '@shared/views/Guild';
   import { untrack } from 'svelte';
@@ -15,6 +16,8 @@
 
   /** A double click on the button that asks must not go through to the one that confirms. */
   const CONFIRM_DELAY_MS = 500;
+
+  const FIELD_CLASSES = 'min-h-8 rounded-md border border-line bg-surface-sunken px-2';
 
   const openedAt = performance.now();
   const field = $derived(prompt.field);
@@ -43,14 +46,22 @@
 <PaneWindow label={prompt.title} {onClose} onKeydown={pressKey}>
   <h4 class="text-sm font-semibold">{prompt.title}</h4>
   <p class="whitespace-pre-line text-ink-muted">{prompt.hint}</p>
-  {#if field}
+  {#if field?.isAmount}
+    <AmountInput
+      data-autofocus
+      maxDigits={field.maxLength}
+      class={FIELD_CLASSES}
+      placeholder={field.label}
+      aria-label={field.label}
+      bind:value={typed}
+    />
+  {:else if field}
     <input
       data-autofocus
       type="text"
-      inputmode={field.isAmount ? 'numeric' : 'text'}
       maxlength={field.maxLength}
       spellcheck="false"
-      class="min-h-8 rounded-md border border-line bg-surface-sunken px-2"
+      class={FIELD_CLASSES}
       placeholder={field.required ?? field.label}
       aria-label={field.label}
       bind:value={typed}

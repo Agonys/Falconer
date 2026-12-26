@@ -107,9 +107,9 @@ export function parseGold(text: string): number | null {
   return Number.isSafeInteger(gold) ? gold : Number.NaN;
 }
 
-/** 12345 → "12 345"; null → "". */
+/** 12345 → "12,345"; null → "". */
 export function formatGold(gold: number | null): string {
-  return gold === null ? '' : String(gold).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return gold === null ? '' : String(gold).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
 /** Codes start with it; another format gets another number. */

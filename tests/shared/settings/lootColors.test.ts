@@ -70,7 +70,7 @@ describe('parseGold', () => {
 
 describe('formatGold', () => {
   it('groups thousands, and shows no limit as empty', () => {
-    expect(formatGold(1_234_567)).toBe('1 234 567');
+    expect(formatGold(1_234_567)).toBe('1,234,567');
     expect(formatGold(null)).toBe('');
   });
 });

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AmountInput from '@renderer/components/amountInput/AmountInput.svelte';
   import { formatGold, parseGold } from '@shared/settings/lootColors';
 
   interface Props {
@@ -18,19 +19,17 @@
   const isUnreadable = $derived(typed !== null && Number.isNaN(parseGold(typed)));
 </script>
 
-<input
-  type="text"
-  inputmode="numeric"
+<AmountInput
+  allowsShorthand
   class={[
     'h-7 w-28 rounded-md border bg-surface-sunken px-2 text-right text-ink tabular-nums placeholder:text-ink-muted/60 focus:outline-none',
     isUnreadable || isWrong ? 'border-loss' : 'border-line-strong focus:border-focus',
   ]}
-  value={text}
+  bind:value={() => text, (next) => (typed = next)}
   {placeholder}
   aria-label={label}
   aria-invalid={isUnreadable || isWrong}
   title="Gold: 1500, 1.5k, 2kk or 3m; empty for no limit"
-  oninput={(event) => (typed = event.currentTarget.value)}
   onchange={() => {
     if (typed === null || isUnreadable) return;
 
