@@ -7,6 +7,7 @@ import { type LootChoices, type LootPages, LootService } from './dispatch/LootSe
 import { GuildService } from './guild/GuildService';
 import { type HuntPages, HuntService } from './hunt/HuntService';
 import { ItemService } from './inventory/ItemService';
+import { MarketService } from './market/MarketService';
 import type { InGameSlots } from './own/InGameSlots';
 import type { PlayingSlots } from './own/PlayingSlots';
 import type { SlotCharacters } from './own/SlotCharacters';
@@ -26,6 +27,7 @@ export interface AreaServices {
   hunts: HuntService;
   items: ItemService;
   loot: LootService;
+  market: MarketService;
   prey: PreyService;
   social: SocialService;
   twitch: TwitchService;
@@ -46,6 +48,7 @@ export function createAreaServices(
     hunts: new HuntService(connections, pages),
     items: new ItemService(connections),
     loot: new LootService(connections, pages, lootChoices),
+    market: new MarketService(connections),
     prey: new PreyService(connections),
     social: new SocialService(connections, connections),
     twitch: new TwitchService(connections),

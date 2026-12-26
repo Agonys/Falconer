@@ -6,6 +6,7 @@ import { huntFilters } from './huntFilters.svelte';
 import { huntPages } from './huntPages.svelte';
 import { huntSearches } from './huntSearches.svelte';
 import { mapCameras } from './mapCameras';
+import { marketPages } from './marketPages.svelte';
 
 /** Every minimal screen of this character opens on its main page again, as at the app's start. */
 export function resetScreenPages(characterId: string): void {
@@ -16,5 +17,6 @@ export function resetScreenPages(characterId: string): void {
   huntPages.reset(characterId);
   huntSearches.reset(characterId);
   mapCameras.reset(characterId);
+  marketPages.reset(characterId);
   screenHistory.reset(characterId);
 }

@@ -1,0 +1,74 @@
+import type { MarketOffer, MarketSummary } from '@shared/views/Market';
+
+/** The limits the game's page has built in; no message says them. */
+export const MAX_PIECE_PRICE = 999_999_999;
+const MAX_AMOUNT = 10_000;
+const MAX_AMOUNT_WITHOUT_PREMIUM = 10;
+
+type FeeRules = Pick<MarketSummary, 'feePercent' | 'feeMinimum'>;
+
+/** Not said counts as premium, as in the game's page. */
+export function findAmountLimit(isPremium: boolean | null): number {
+  return isPremium === false ? MAX_AMOUNT_WITHOUT_PREMIUM : MAX_AMOUNT;
+}
+
+export function findListingFee(total: number, { feePercent, feeMinimum }: FeeRules): number {
+  return Math.max(feeMinimum, Math.round((total * feePercent) / 100));
+}
+
+/** How many a buy order may ask for: what the gold escrows, fee included, up to the limit. */
+export function findMaxBuyAmount(
+  piecePrice: number,
+  gold: number | null,
+  limit: number,
+  fees: FeeRules,
+): number {
+  if (piecePrice <= 0) return 0;
+  if (gold === null) return limit;
+
+  const candidates = [
+    Math.floor((gold - fees.feeMinimum) / piecePrice),
+    Math.floor(gold / (piecePrice * (1 + fees.feePercent / 100))),
+  ];
+  const affordable = candidates
+    .map((amount) => Math.min(amount, limit))
+    .filter((amount) => amount * piecePrice + findListingFee(amount * piecePrice, fees) <= gold);
+
+  return Math.max(0, ...affordable);
+}
+
+/** How many of one offer the character can take: what it pays for, or has to give. */
+export function findMaxTaken(
+  offer: MarketOffer,
+  gold: number | null,
+  owned: number | null,
+): number {
+  const can =
+    offer.kind === 'sell'
+      ? gold === null
+        ? offer.amount
+        : Math.floor(gold / offer.piecePrice)
+      : (owned ?? offer.amount);
+
+  return Math.max(0, Math.min(offer.amount, can));
+}
+
+/**
+ * The price of another's offer that a new one at `piecePrice` would cross: the game doesn't list
+ * it, as that offer is to be taken instead. null: none.
+ */
+export function findCrossedPrice(
+  side: MarketOffer['kind'],
+  piecePrice: number,
+  buyOffers: MarketOffer[],
+  sellOffers: MarketOffer[],
+): number | null {
+  const others = (side === 'sell' ? buyOffers : sellOffers).filter((offer) => !offer.isMine);
+  if (others.length === 0) return null;
+
+  const prices = others.map((offer) => offer.piecePrice);
+  const best = side === 'sell' ? Math.max(...prices) : Math.min(...prices);
+  const isCrossed = side === 'sell' ? piecePrice <= best : piecePrice >= best;
+
+  return isCrossed ? best : null;
+}

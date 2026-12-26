@@ -63,6 +63,17 @@ import { instanceEnter } from './instanceEnter';
 import { imbuementMaterials, marketItems } from './itemMaterials';
 import { itemRequirements } from './itemRequirements';
 import { analyzerValues, itemValues } from './itemValues';
+import {
+  coins,
+  marketBrowseResult,
+  marketCatalog,
+  marketEnter,
+  marketHistory,
+  marketOwned,
+  marketOwnOffers,
+  shopOffers,
+  valuablesOffers,
+} from './market';
 import { costsCancelled, costsOffered, kickVoteCalled, kickVoteEnded } from './partyProposals';
 import { partyUpdate } from './partyUpdate';
 import { playerStats } from './playerStats';
@@ -151,6 +162,15 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   huntSellRules,
   imbuementMaterials,
   marketItems,
+  marketCatalog,
+  marketEnter,
+  marketOwned,
+  marketBrowseResult,
+  marketOwnOffers,
+  marketHistory,
+  coins,
+  shopOffers,
+  valuablesOffers,
   itemRequirements,
   lootDestinations,
   vipList,

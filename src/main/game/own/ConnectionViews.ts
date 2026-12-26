@@ -7,6 +7,7 @@ import { LootFeed, type LootFeedEvents } from '@main/game/dispatch/LootFeed';
 import { expeditionFamiliesCatalog } from '@main/game/ExpeditionFamiliesCatalog';
 import { GuildFeed } from '@main/game/guild/GuildFeed';
 import { HuntService } from '@main/game/hunt/HuntService';
+import { MarketService } from '@main/game/market/MarketService';
 import { PreyService } from '@main/game/prey/PreyService';
 import { SocialService } from '@main/game/social/SocialService';
 import { toCharacterSheet } from '@main/game/toCharacterSheet';
@@ -82,6 +83,9 @@ export class ConnectionViews {
       actionBar: new SlotView(ActionBarService.buildView, tell('actionBar')),
       cooldowns: new SlotView(ActionBarService.buildCooldownsView, tell('cooldowns')),
       social: new SlotView(SocialService.buildView, tell('social')),
+      market: new SlotView(MarketService.buildView, tell('market')),
+      marketCatalog: new SlotView(MarketService.buildCatalogView, tell('marketCatalog')),
+      traders: new SlotView(MarketService.buildTradersView, tell('traders')),
       guild: this.guild,
       loot: new LootFeed(events.lootEvents(slotId)),
       sheet: new SlotView(

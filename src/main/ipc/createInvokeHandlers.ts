@@ -21,6 +21,7 @@ import { createGuildHandlers } from './handlers/createGuildHandlers';
 import { createHuntHandlers } from './handlers/createHuntHandlers';
 import { createItemHandlers } from './handlers/createItemHandlers';
 import { createLootHandlers } from './handlers/createLootHandlers';
+import { createMarketHandlers } from './handlers/createMarketHandlers';
 import { createSetOverlayHandler } from './handlers/createOverlayHandlers';
 import { createPreyHandlers } from './handlers/createPreyHandlers';
 import { createSavedActionHandlers } from './handlers/createSavedActionHandlers';
@@ -73,6 +74,7 @@ export function createInvokeHandlers(
     ...createDailyRewardHandlers(services.dailyReward),
     ...createGuildHandlers(services.guild),
     ...createSocialHandlers(services.social),
+    ...createMarketHandlers(services.market),
     ...createTwitchHandlers(services.twitch),
     ...createDepotHandlers(services.depot),
     ...createHuntHandlers(services.hunts),

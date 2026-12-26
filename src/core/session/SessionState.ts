@@ -13,6 +13,7 @@ import type { DepotState } from '@core/depot/DepotState';
 import { createDispatchState, type DispatchState } from '@core/dispatch/DispatchState';
 import type { GuildChatLine, GuildDetails, GuildLogEntry, GuildNotice } from '@core/guild/Guild';
 import { createHuntEntry, type HuntEntry } from '@core/hunt/HuntEntry';
+import { createMarketState, type MarketState } from '@core/market/Market';
 import type { Prey, PreyResult } from '@core/prey/Prey';
 import { createSocial, type Social } from '@core/social/Social';
 
@@ -359,6 +360,8 @@ export interface SessionState {
   preyResult: PreyResult | null;
   /** Friends and ignored names (`vip-list`, `ignore-list`). */
   social: Social;
+  /** The traders and the auction house, as far as the player asked. */
+  market: MarketState;
   /** The gold carried (`player-inventory`, `inventory-delta`); null until said. */
   gold: number | null;
   /**
@@ -695,6 +698,7 @@ export function createSessionState(): SessionState {
     prey: null,
     preyResult: null,
     social: createSocial(),
+    market: createMarketState(),
     gold: null,
     statusIds: [],
     weapon: null,

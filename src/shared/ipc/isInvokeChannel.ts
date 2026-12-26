@@ -30,6 +30,7 @@ const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
   'game-views:action-bar-order': true,
   'game-views:action-set': true,
   'game-views:social-action': true,
+  'game-views:market-action': true,
   'game-views:guild-action': true,
   'game-views:referrals': true,
   'game-views:dispatch-mark': true,

@@ -28,6 +28,7 @@ import type { HuntAction, HuntEntryAnswer } from '@shared/views/HuntEntry';
 import type { HuntSummary } from '@shared/views/HuntSummary';
 import type { ItemClickRequest } from '@shared/views/ItemClick';
 import type { LootSetup } from '@shared/views/LootSetup';
+import type { MarketAction } from '@shared/views/Market';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
 import type { OwnViewName, OwnViews } from '@shared/views/OwnViews';
 import type { ReferralsView } from '@shared/views/Referrals';
@@ -205,6 +206,11 @@ export interface InvokeChannels {
   'shell:saved-actions': { request: null; response: SavedAction[] };
   'shell:save-action': { request: { change: ActionChange }; response: SavedAction[] };
   'shell:remove-saved-action': { request: { key: string }; response: SavedAction[] };
+  /** One `market-browse`, `shop-open`…, which only read: only on the player's click. */
+  'game-views:market-action': {
+    request: { slotId: string; action: MarketAction };
+    response: undefined;
+  };
   /** The account's invites, asked of the site when the referral window opens. */
   'game-views:referrals': { request: { slotId: string }; response: ReferralsView | null };
   /** One `vip-add`, `party-invite-name`…: only on the player's click. */

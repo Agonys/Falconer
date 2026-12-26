@@ -4,6 +4,7 @@ import type { DailyRewardChoice } from './DailyReward';
 import type { GuildView } from './Guild';
 import type { HuntEntryView } from './HuntEntry';
 import type { HuntSummary } from './HuntSummary';
+import type { MarketCatalogView, MarketView, TradersView } from './Market';
 import type { PreyView } from './Prey';
 import type { SocialView } from './Social';
 
@@ -19,6 +20,12 @@ export interface OwnViews {
   cooldowns: Cooldowns;
   /** Friends, ignored names and the party, for the Social screen. */
   social: SocialView;
+  /** The auction house, for the Market screen. */
+  market: MarketView;
+  /** Every item the market trades; big and seldom new. */
+  marketCatalog: MarketCatalogView;
+  /** The NPC shop and the Valuables trader, for the Market screen. */
+  traders: TradersView;
   /** The guild, for the Guild screen. */
   guild: GuildView;
   /** The outfit and inventory, for the Character screen. */

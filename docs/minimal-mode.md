@@ -965,3 +965,61 @@ per slot as the `guild` view (`main/game/guild/GuildFeed`, `stores/ownViews`).
   points). If the game changes one, ours is wrong until changed here.
 - **Not here:** private messages to a member, the guild list, and invitations, applying or founding
   for a character without a guild; the screen points to the game's own page.
+
+## The Market screen
+
+Minimal mode only (`screens/market/`), and only the reading side (FAL-27): nothing is bought,
+sold, listed, ordered or cancelled. Two tabs in the screen's title row: "NPC & Valuables" (the
+game's two traders, each in a card of its own, as they take different currencies) and Auction.
+Right of them: your listings running out of the limit (only once the game said) and your gold.
+Inside Auction, [Offers | My listings | History] sits on the line over the content
+(`ListingBar`), with the picked item's name on Offers. The game's Store and RMT aren't here.
+Reading works in a hunt too.
+
+**Where it was left** is kept per character in `workspace.json` (`marketSpots`): both tabs, the
+traders' Buy/Sell and the picked item (Huntera Coins until one is). Search, filters and sort last only while the app runs.
+
+**Offers** (`AuctionTab`). Left: search, category, "All items | Owned" and, apart from it, "Buy
+offers | Sell offers" (both apply; the chosen one clicked again is off), sort by name or level,
+one line per item and tier, under category headings while every category is listed. Right: the
+item with its tooltip's numbers as badges in a row or two (`describeCompactStats`; one row in a
+short pane, "+n" for those left out), then its buy offers and sell offers, side by side or stacked. A click on someone else's
+offer docks a panel at the bottom of its column, "+ Buy order" and "+ Sell" a form for a new one.
+**Trading isn't built**: "Confirm buy/sell" and "Create offer" are disabled and wired to nothing;
+the amounts and prices work in the window, so totals and fee can be checked.
+
+**One click, one message** (`core/market/createMarketMessage`). The rail's click that opens the
+screen asks for what it shows, as a click on the tab would (`marketPages.load`). A screen that
+appears by itself (app start, Back and Forward, reconnect, another character) asks nothing and
+has a button to load.
+
+- "NPC & Valuables": `shop-open`.
+- Offers, with an item picked and the list already here: `market-browse` for it. Otherwise
+  `market-open` (the list), and a picked item has a "Show offers" button.
+- "Auction" clicked while on Offers: `market-open`, the list anew.
+- "Show Valuables" (or "Refresh") in the Valuables card: `valuables-open`. The tab can't ask for
+  both traders.
+- An item, a tier of it or Huntera Coins: `market-browse` (`itemId` null: the coins). A browse carries no tier: the answer holds every tier's
+  offers, each with its
+  `tier` (absent: none).
+- "My listings" and "History": `market-my-offers`, `market-my-history`.
+- `market-close` is never sent: leaving the tab is a click that asks for something else.
+
+**What is drawn.** `state.market` (`core/market/Market`, `handlers/market.ts`), told as three
+views: `market` (offers, history, coins, gold), `marketCatalog` (the 1,200-odd items of
+`market-items`, told again only when they change) and `traders` (both traders' lists, and how
+many of each item the backpack may sell: not locked, bound, imbued or tiered).
+
+**Rules the game's page has built in**, copied since no message says them:
+
+- the categories' names, and the item whose picture stands for each
+  (`screens/market/marketCategories.ts`);
+- a tier row per tier up to 2, 3, 4 or 10 for classification 1 to 4, on weapons, armours,
+  helmets and legs (`findMaxTier`);
+- a tier nobody trades and the character has none of is dimmed; 300 items are listed at once; a
+  search looks in every category; sorting by level is within a category (`listAuctionRows`);
+- the traders' categories and the shop's order, by category then price (`listTraderRows`; a
+  potion is told by its name);
+- a new offer: at most 999,999,999 gold a piece and 10,000 items (10 without premium, which also
+  can't list coins); a buy order's gold must cover the fee; none may cross another's offer
+  (`tradeRules`). The fee itself comes in `market-enter` (`feePercent`, `feeMinimum`).

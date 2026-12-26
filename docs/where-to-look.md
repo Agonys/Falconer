@@ -15,7 +15,7 @@ Entry format, one line per task, so a new area is added the same way: **Task** �
 - **A main-only feature (no screen)** → [guides/adding-a-main-feature.md](guides/adding-a-main-feature.md) · `src/main/`
 - **Window, panes, rail, switching views** → [layout.md](layout.md) · `src/renderer/src/shell/` · `src/main/views/`
 - **Sign-in, slots, modes** → [sessions-and-modes.md](sessions-and-modes.md) · `src/main/game/`
-- **Minimal mode (socket, Adventures (hunts, bosses), Map, Prey, Bestiary, Social, Guild, Twitch)** → [minimal-mode.md](minimal-mode.md) · `src/core/connection/` · `src/renderer/src/screens/map/`, `adventures/`, `hunt/`, `prey/`, `bestiary/`, `social/`, `guild/` · `src/core/guild/`
+- **Minimal mode (socket, Adventures (hunts, bosses), Map, Prey, Bestiary, Social, Guild, Market, Twitch)** → [minimal-mode.md](minimal-mode.md) · `src/core/connection/` · `src/renderer/src/screens/map/`, `adventures/`, `hunt/`, `prey/`, `bestiary/`, `social/`, `guild/`, `market/` · `src/core/guild/`
 - **The action bar (skill window)** → [skill-configurator.md](skill-configurator.md) · `src/renderer/src/screens/map/skills/` · `src/core/actionBar/`
 - **Insight** → [insight.md](insight.md) · `src/renderer/src/screens/insight/`
 - **The game's pictures** → [library.md](library.md) · `src/main/library/` · `src/core/library/`

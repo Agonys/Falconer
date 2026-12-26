@@ -32,6 +32,11 @@ one, from `workspace.json` telling whether the app ran before).
 
 The sanitiser drops only what is wrong where it can: one bad tracked monster goes alone.
 
+## The Market screen's place
+
+`marketSpots` in `workspace.json` is kept by character id: the tabs and the item its minimal
+Market screen was left on. A spot that is wrong goes alone.
+
 ## Tracked monsters
 
 `trackedMonsters` in `workspace.json` is kept by character name. Files up to 0.70 kept it by slot

@@ -9,6 +9,7 @@
   } from '@renderer/definitions/views';
   import { adventurePages } from '@renderer/stores/adventurePages.svelte';
   import { bestiaryPages } from '@renderer/stores/bestiaryPages.svelte';
+  import { marketPages } from '@renderer/stores/marketPages.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { ViewDefinition } from '@renderer/types/view';
   import PartyPanel from './PartyPanel.svelte';
@@ -28,7 +29,8 @@
   }
 
   // The Bestiary's click also asks the game for its monsters, only while the app has none;
-  // Adventures' for the daily bosses, when it brings up its Bosses sub-tab.
+  // Adventures' for the daily bosses, when it brings up its Bosses sub-tab; the Market's for the
+  // tab it shows.
   function openGameView(view: ViewDefinition): void {
     if (!focused) return;
 
@@ -37,6 +39,8 @@
     if (view.id === 'bestiary') bestiaryPages.loadMonsters(workspace.focusedSlotId);
     if (view.id === 'hunt' && !isShown && adventurePages.tab(focused.id) === 'bosses')
       adventurePages.loadBosses(workspace.focusedSlotId);
+    if (view.id === 'market' && !isShown && workspace.focusedSlotId)
+      marketPages.load(focused.id, workspace.focusedSlotId);
   }
 </script>
 

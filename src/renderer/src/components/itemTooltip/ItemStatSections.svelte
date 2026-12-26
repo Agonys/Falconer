@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ItemStatRows, StatRow } from './describeStats';
+  import { ELEMENT_LOOKS } from './elementLooks';
 
   interface Props {
     rows: ItemStatRows;
@@ -10,15 +11,7 @@
 
   let { rows, tierRows, tier }: Props = $props();
 
-  const ELEMENTS: Record<string, { icon: string; classes: string }> = {
-    fire: { icon: '🔥', classes: 'text-element-fire' },
-    ice: { icon: '❄', classes: 'text-element-ice' },
-    energy: { icon: '⚡', classes: 'text-element-energy' },
-    earth: { icon: '🌿', classes: 'text-element-earth' },
-    death: { icon: '💀', classes: 'text-element-death' },
-  };
-
-  const look = $derived(rows.element ? ELEMENTS[rows.element.element] : undefined);
+  const look = $derived(rows.element ? ELEMENT_LOOKS[rows.element.element] : undefined);
   const hasAttack = $derived(rows.core.some(({ label }) => label === 'Attack'));
 </script>
 

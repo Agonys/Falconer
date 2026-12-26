@@ -12,6 +12,8 @@
   import { isCharacterLoaded } from './loading/isCharacterLoaded';
   import LoadingPanel from './loading/LoadingPanel.svelte';
   import MapScreen from './map/MapScreen.svelte';
+  import MarketHeader from './market/MarketHeader.svelte';
+  import MarketScreen from './market/MarketScreen.svelte';
   import PlaceholderScreen from './PlaceholderScreen.svelte';
   import PreyScreen from './prey/PreyScreen.svelte';
   import DiscordLink from './social/DiscordLink.svelte';
@@ -26,7 +28,7 @@
   let { character, view }: Props = $props();
 
   /** The screens that show what our socket said of the character; the others don't wait. */
-  const DATA_VIEW_IDS = ['character', 'hunt', 'map', 'prey', 'guild', 'bestiary', 'social'];
+  const DATA_VIEW_IDS = ['character', 'hunt', 'map', 'prey', 'guild', 'bestiary', 'social', 'market'];
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
   /** Not on a hidden pane: a counter there would keep the frame loop running. */
@@ -46,13 +48,28 @@
 <div class="relative h-full">
   <div
     data-screen-scroll
-    class="flex h-full flex-col gap-3 overflow-auto rounded bg-surface p-4 @max-[520px]:gap-2 @max-[520px]:p-2.5"
+    class={[
+      'flex h-full flex-col overflow-auto rounded bg-surface',
+      view.id === 'market' ? '' : 'gap-3 p-4 @max-[520px]:gap-2 @max-[520px]:p-2.5',
+    ]}
   >
-    <div class="flex items-center gap-2">
+    <!-- The Market's tabs sit in the middle of the pane, whatever stands left and right. -->
+    <div
+      class={[
+        'items-center gap-2',
+        view.id === 'market'
+          ? 'grid grid-cols-[1fr_auto_1fr] border-b border-line px-2.5 py-1 @max-[460px]:grid-cols-[1fr_auto]'
+          : 'flex',
+      ]}
+    >
       <h3 class="flex items-center gap-2 text-lg font-bold @max-[520px]:text-[15px]">
         <view.icon class="text-ink-muted" size={18} aria-hidden="true" />{view.label}
       </h3>
-      {#if view.id === 'hunt' && slotId && !isWaiting}
+      {#if view.id === 'market' && slotId && !isWaiting}
+        {#key character.id}
+          <MarketHeader characterId={character.id} {slotId} />
+        {/key}
+      {:else if view.id === 'hunt' && slotId && !isWaiting}
         <div class="ml-auto">
           <AdventureTabs characterId={character.id} {slotId} />
         </div>
@@ -86,6 +103,10 @@
       <!-- One per character: a tab, a half-typed text or an answer doesn't carry over. -->
       {#key character.id}
         <GuildScreen {character} />
+      {/key}
+    {:else if view.id === 'market' && slotId}
+      {#key character.id}
+        <MarketScreen characterId={character.id} {slotId} />
       {/key}
     {:else if view.id === 'bestiary' && slotId}
       <BestiaryScreen {character} {slotId} />
