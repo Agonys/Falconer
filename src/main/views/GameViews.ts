@@ -172,6 +172,9 @@ export class GameViews {
   /** The focused pane's slot, as the window last said. */
   private focusedSlotId: string | null = null;
 
+  /** The focused pane's page wasn't on screen yet when asked: it takes the keyboard once it is. */
+  private isKeyboardAwaited = false;
+
   constructor(private readonly window: GameViewsWindow) {}
 
   /**
@@ -226,6 +229,7 @@ export class GameViews {
       this.window.keepOnTop();
     }
     for (const move of moves) move.placed.role = move.role;
+    this.handAwaitedKeyboard();
     if (front && isSwitch) void this.logSwitchDrawn(front, movedAt);
 
     // A view can't draw outside its bounds: once a frame with the moved views has been drawn
@@ -248,6 +252,7 @@ export class GameViews {
     this.focusedSlotId = slotId;
     const placed = this.views.get(slotId);
     const view = placed?.view;
+    this.isKeyboardAwaited = view !== undefined && placed?.role !== 'shown';
     if (view && placed.role === 'shown') {
       if (view.isFocused()) return;
 
@@ -258,6 +263,14 @@ export class GameViews {
     }
 
     this.window.focusShell();
+  }
+
+  /** A placement put the awaited page on screen. */
+  private handAwaitedKeyboard(): void {
+    if (!this.isKeyboardAwaited || !this.focusedSlotId) return;
+    if (this.views.get(this.focusedSlotId)?.role !== 'shown') return;
+
+    this.focus(this.focusedSlotId);
   }
 
   /** Ctrl+R: the slot's game page loads again; nothing for a slot without one. */

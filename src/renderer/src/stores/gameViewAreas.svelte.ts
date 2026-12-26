@@ -96,6 +96,8 @@ class GameViewAreas {
  */
 export function syncKeyboard(): void {
   const slotId = workspace.focusedSlotId;
+  // A click or shortcut may take or leave the keyboard off the page without changing the focus.
+  void workspace.keyboardRequests;
   // Placed first (`sync`): behind an Insight page the game page is hidden, so the window takes it.
   void workspace.insightViewId;
   const answer = window.falconer.invoke('game-views:focus', { slotId });

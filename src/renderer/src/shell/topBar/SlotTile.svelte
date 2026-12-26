@@ -113,7 +113,7 @@
       ]
         .filter(Boolean)
         .join(', ')}
-      onclick={() => workspace.focusSlot(slot.id)}
+      onclick={() => workspace.pickTile(slot.id)}
     >
       <span class={portraitClass}>
         {#if isMinimal}
@@ -179,7 +179,7 @@
       title={slot.isLoggedIn
         ? `${slot.rememberedName ?? 'This account'}: logged in, not in game`
         : 'Not logged in'}
-      onclick={() => workspace.focusSlot(slot.id)}
+      onclick={() => workspace.pickTile(slot.id)}
     >
       <span class="{portraitClass} text-ink-muted"><LogIn size={16} aria-hidden="true" /></span>
       <span class={textColumnClass}>

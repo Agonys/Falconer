@@ -137,8 +137,9 @@ describe('GameViews', () => {
     const { gameViews, window, views } = createGameViews();
     gameViews.place([{ slotId: 'slot-1', bounds: null, zoom: 1 }]);
     gameViews.focus('slot-1');
+    expect(views.get('slot-1')?.focus).not.toHaveBeenCalled();
+    // Asked before the page was back: it takes the keyboard as it is placed.
     gameViews.place([{ slotId: 'slot-1', bounds: BOUNDS, zoom: 1 }]);
-    gameViews.focus('slot-1');
 
     expect(window.focusShell).toHaveBeenCalledOnce();
     expect(views.get('slot-1')?.focus).toHaveBeenCalledOnce();

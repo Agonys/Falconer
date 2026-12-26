@@ -205,7 +205,10 @@ changes size or moves the party when focus moves between a minimal and a regular
 - **Focus and keys with native views.** A click in a game page (`before-mouse-event`, not the
   `focus` event: a page also takes the keyboard by itself when it loads) focuses its pane. The
   keyboard follows the focused pane: into its game page, or back to the window for our own
-  screens. F1–F4 are taken from the page; Alt is passed on and also reported.
+  screens. A click on a tile (or F1–F4), a layout button, Ctrl+1–4 or the feather back to the
+  game page asks for this again even with the focus unchanged, as the keyboard may be left on the
+  window; a page still on its way to the screen takes it once placed. F1–F4 are taken from the
+  page; Alt is passed on and also reported.
 - Each game view loads the site in its slot's own saved partition (`persist:slot-1` to
   `persist:slot-4`), so a sign-in survives a restart. Once a character is in the game, its
   tile shows its real name, level, vocation, health, mana and hunt, read from the page's own

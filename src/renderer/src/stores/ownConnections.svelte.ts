@@ -82,7 +82,11 @@ class OwnConnectionsStore {
 
     workspace.toggleMode(character.id);
     if (character.mode === 'minimal') this.connect(slotId);
-    else this.handBack(slotId);
+    else {
+      this.handBack(slotId);
+      // The click left the keyboard on the tile, and no focus changes.
+      workspace.requestKeyboard();
+    }
   }
 
   /** Minimal mode's socket for the slot's character, anew (or Reconnect). */

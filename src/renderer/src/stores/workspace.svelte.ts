@@ -97,6 +97,9 @@ export class Workspace {
   /** Set while one slot is shown full size (Ctrl+1–4): the layout Ctrl+` brings back. */
   layoutToReturnTo = $state<LayoutToReturnTo | null>(null);
 
+  /** Bumped by `requestKeyboard`: the keyboard goes to the focused pane again (`syncKeyboard`). */
+  keyboardRequests = $state(0);
+
   /** Starts in one pane, showing and focusing the first slot. */
   constructor(slots: Slot[]) {
     this.slots = slots;
@@ -321,10 +324,30 @@ export class Workspace {
     Logger.info(`focus → ${this.describeSlot(slotId)}${brought}`, { panes: this.describePanes() });
   }
 
+  /**
+   * A click on a slot's tile: focuses it, and asks for the keyboard even if it already had the focus
+   * (the click itself left the keyboard on the tile).
+   */
+  pickTile(slotId: string): void {
+    this.focusSlot(slotId);
+    this.requestKeyboard();
+  }
+
+  /** After a click or shortcut that may leave the keyboard off the focused pane, focus unchanged. */
+  requestKeyboard(): void {
+    this.keyboardRequests += 1;
+  }
+
+  /** A click on a layout button: `setLayout`, and the keyboard back to the focused pane. */
+  pickLayout(layoutId: LayoutId): void {
+    this.setLayout(layoutId);
+    this.requestKeyboard();
+  }
+
   /** Same as clicking the Nth tile. */
   focusTile(tileIndex: number): void {
     const slot = this.slots.at(tileIndex);
-    if (slot) this.focusSlot(slot.id);
+    if (slot) this.pickTile(slot.id);
   }
 
   /**
@@ -336,6 +359,7 @@ export class Workspace {
     if (!slot) return;
 
     this.closeInsight();
+    this.requestKeyboard();
     const isSameSlot = this.isFullSize && this.paneSlotIds[0] === slot.id;
     if (isSameSlot) return;
 

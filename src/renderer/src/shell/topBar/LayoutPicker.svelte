@@ -12,7 +12,7 @@
       title={layout.label}
       aria-label={layout.label}
       aria-pressed={workspace.layoutId === layout.id}
-      onclick={() => workspace.setLayout(layout.id)}
+      onclick={() => workspace.pickLayout(layout.id)}
     >
       <span
         class={[
