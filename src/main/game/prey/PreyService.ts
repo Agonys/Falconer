@@ -1,6 +1,5 @@
 import type { SessionState } from '@core/session/SessionState';
 import type { PlayingSlots } from '@main/game/own/PlayingSlots';
-import type { SlotViews } from '@main/game/own/SlotViews';
 import { sendClick } from '@main/game/own/sendClick';
 import type { PreyView } from '@shared/views/Prey';
 
@@ -17,11 +16,7 @@ export class PreyService {
     return isUnchanged ? previous : { prey, gold, result: preyResult };
   }
 
-  constructor(private readonly slots: PlayingSlots & SlotViews) {}
-
-  viewOf(slotId: string): PreyView | null {
-    return this.slots.viewOf(slotId, 'prey');
-  }
+  constructor(private readonly slots: PlayingSlots) {}
 
   /** The click on "Select": one `prey-pick`. */
   pick(slotId: string, slot: number, index: number): void {

@@ -2,27 +2,16 @@ import { Logger } from '@renderer/utils/Logger';
 import type {
   ActionBarEdit,
   ActionBarOrder,
-  ActionBarView,
   ActionCatalog,
   ActionSetClick,
-  Cooldowns,
 } from '@shared/views/ActionBar';
+import { ownViews } from './ownViews.svelte';
 
-/** The action bar each slot's own socket was told, and the skill window's clicks. */
+/** The action lists, and the skill window's clicks. */
 class ActionBars {
-  // Whole values, replaced on each update: no deep proxies.
-  private views = $state.raw<Record<string, ActionBarView | null>>({});
-  private cooling = $state.raw<Record<string, Cooldowns | null>>({});
+  // Replaced whole: no deep proxies.
   private catalogRead = $state.raw<ActionCatalog | null>(null);
   private isAskingCatalog = $state(false);
-
-  get(slotId: string): ActionBarView | null {
-    return this.views[slotId] ?? null;
-  }
-
-  cooldownsOf(slotId: string): Cooldowns | null {
-    return this.cooling[slotId] ?? null;
-  }
 
   /** null until read, or when it can't be. */
   get catalog(): ActionCatalog | null {
@@ -33,29 +22,9 @@ class ActionBars {
     return this.isAskingCatalog;
   }
 
-  follow(): () => void {
-    const stopBar = window.falconer.subscribe('game-views:action-bar', ({ slotId, view }) =>
-      this.set(slotId, view),
-    );
-    const stopCooldowns = window.falconer.subscribe(
-      'game-views:cooldowns',
-      ({ slotId, cooldowns }) => {
-        this.cooling = { ...this.cooling, [slotId]: cooldowns };
-      },
-    );
-
-    return () => {
-      stopBar();
-      stopCooldowns();
-    };
-  }
-
   /** For a skill window that opens: what main has, and the game's lists. */
   load(slotId: string): void {
-    window.falconer
-      .invoke('game-views:action-bar-view', { slotId })
-      .then((view) => this.set(slotId, view))
-      .catch((error: unknown) => Logger.error('action bar not read', error));
+    ownViews.load(slotId, 'actionBar');
     this.isAskingCatalog = this.catalogRead === null;
     window.falconer
       .invoke('game-views:action-catalog', { slotId })
@@ -86,10 +55,6 @@ class ActionBars {
     window.falconer
       .invoke('game-views:action-set', { slotId, click })
       .catch((error: unknown) => Logger.error('action set not sent', error));
-  }
-
-  private set(slotId: string, view: ActionBarView | null): void {
-    this.views = { ...this.views, [slotId]: view };
   }
 }
 

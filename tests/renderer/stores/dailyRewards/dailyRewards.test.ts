@@ -1,11 +1,13 @@
 import { dailyRewards } from '@renderer/stores/dailyRewards.svelte';
+import { ownViews } from '@renderer/stores/ownViews.svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const ROD = { itemId: 28544, name: 'training rod', recommended: true };
 
 /** The window's bridge: main's push, and what the store asks of it. */
 function stubBridge() {
-  let push: (event: { slotId: string; choices: (typeof ROD)[] | null }) => void = () => {};
+  let push: (event: { slotId: string; name: string; view: (typeof ROD)[] | null }) => void =
+    () => {};
   const invoke = vi.fn(async () => true);
   vi.stubGlobal('window', {
     falconer: {
@@ -17,11 +19,12 @@ function stubBridge() {
       invoke,
     },
   });
-  dailyRewards.follow();
+  ownViews.follow();
 
   return {
     invoke,
-    push: (slotId: string, choices: (typeof ROD)[] | null) => push({ slotId, choices }),
+    push: (slotId: string, choices: (typeof ROD)[] | null) =>
+      push({ slotId, name: 'dailyReward', view: choices }),
   };
 }
 

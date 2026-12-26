@@ -2,7 +2,7 @@
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import MonsterPanel from '@renderer/screens/hunt/detail/MonsterPanel.svelte';
   import { findMonsterHunts } from '@renderer/screens/prey/findMonsterHunts';
-  import { huntLists } from '@renderer/stores/huntLists.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { openHunt } from './openHunt';
 
   interface Props {
@@ -13,12 +13,12 @@
 
   let { characterId, slotId, monsterName }: Props = $props();
 
-  const hunts = $derived(huntLists.get(slotId));
+  const hunts = $derived(ownViews.get(slotId, 'huntCatalog'));
   const found = $derived(hunts && findMonsterHunts(hunts, monsterName));
 
   // From main, for a window that loaded again: nothing is asked of the game.
   $effect(() => {
-    if (!huntLists.get(slotId)) huntLists.load(slotId);
+    if (!ownViews.get(slotId, 'huntCatalog')) ownViews.load(slotId, 'huntCatalog');
   });
 </script>
 

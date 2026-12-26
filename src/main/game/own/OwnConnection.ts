@@ -19,13 +19,9 @@ import type {
   OwnConnectionState,
   OwnConnectionStatus,
 } from '@shared/views/OwnConnectionStatus';
+import type { OwnViewName, OwnViews } from '@shared/views/OwnViews';
 import type { SlotMap } from '@shared/views/SlotMap';
-import {
-  ConnectionViews,
-  type ConnectionViewsEvents,
-  type OwnViewName,
-  type OwnViews,
-} from './ConnectionViews';
+import { ConnectionViews, type ConnectionViewsEvents } from './ConnectionViews';
 import { createNodeSocket } from './createNodeSocket';
 import type { FloorChanges } from './FloorChanges';
 import { MapFeed } from './MapFeed';

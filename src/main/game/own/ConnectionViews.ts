@@ -10,15 +10,8 @@ import { HuntService } from '@main/game/hunt/HuntService';
 import { PreyService } from '@main/game/prey/PreyService';
 import { SocialService } from '@main/game/social/SocialService';
 import { toCharacterSheet } from '@main/game/toCharacterSheet';
-import type { ActionBarView, Cooldowns } from '@shared/views/ActionBar';
-import type { CharacterSheet } from '@shared/views/CharacterSheet';
-import type { DailyRewardChoice } from '@shared/views/DailyReward';
-import type { GuildView } from '@shared/views/Guild';
-import type { HuntEntryView } from '@shared/views/HuntEntry';
-import type { HuntSummary } from '@shared/views/HuntSummary';
-import type { PreyView } from '@shared/views/Prey';
+import type { OwnViewName, OwnViews } from '@shared/views/OwnViews';
 import type { MapCreature, MapTerrain } from '@shared/views/SlotMap';
-import type { SocialView } from '@shared/views/Social';
 import type { MapFeed } from './MapFeed';
 import { type ConnectionView, SlotView } from './SlotView';
 
@@ -27,32 +20,6 @@ import { type ConnectionView, SlotView } from './SlotView';
  * message of a fight blocks the main process. See docs/minimal-mode.md.
  */
 const SHEET_CHECK_INTERVAL_MS = 100;
-
-/** What the window is told of one character, by name; each is null before it's known. */
-export interface OwnViews {
-  /** The daily reward to pick from; null once claimed. */
-  dailyReward: DailyRewardChoice[];
-  /** The prey and gold, for the Prey screen. */
-  prey: PreyView;
-  /** The action bar, for the skill window. */
-  actionBar: ActionBarView;
-  /** What is cooling down, for the Map's skill dock. */
-  cooldowns: Cooldowns;
-  /** Friends, ignored names and the party, for the Social screen. */
-  social: SocialView;
-  /** The guild, for the Guild screen. */
-  guild: GuildView;
-  /** The outfit and inventory, for the Character screen. */
-  sheet: CharacterSheet;
-  /** The hunt about to start and its questions. */
-  huntEntry: HuntEntryView;
-  /** The character's favourite hunts. */
-  huntFavorites: string[];
-  /** The hunt catalog, for the Hunt screen: kept once the socket closed. */
-  huntCatalog: HuntSummary[];
-}
-
-export type OwnViewName = keyof OwnViews;
 
 export interface ConnectionViewsEvents {
   /** A view changed; null once the socket closed or a newer connection took the slot. */

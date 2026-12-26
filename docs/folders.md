@@ -92,8 +92,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
     and were last told).
   - One folder per game area, with its `<Area>Service`: the whole of what the window can do there,
     built by `createAreaServices`. A service clicks through `own/PlayingSlots` (`own/sendClick`)
-    and gets what else it needs as the other small interfaces in `own/` (`SlotViews`,
-    `SlotSiteAccess`, `SlotCharacters`, `InGameSlots`).
+    and gets what else it needs as the other small interfaces in `own/` (`SlotSiteAccess`, `SlotCharacters`, `InGameSlots`).
     - `actionBar/`: `ActionBarService`, `toActionBarView`, `ActionCatalogReader`,
       `createActionBarMessage`, `createActionSetMessage` (a click on the action sets),
       `createImportActionBarMessage`.
@@ -150,7 +149,7 @@ game views (`falconerGame.saveWindowSpot`, `showPortrait`); `keepTwitchPlaying.t
 
 `ipc/` (channel contract, `FalconerApi`, allowlists), `logging/`, `workspace/` (tracked monsters, string lists, layout and slot
 ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readShellShortcut`,
-`GameViewCharacter`, `CharacterSheet`, `ItemClick`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`), `sounds/`,
+`GameViewCharacter`, `CharacterSheet`, `ItemClick`, `OwnViews` and its names, `isOwnViewName`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`), `sounds/`,
 `time/` (`clockTime`: a notification's HH:MM), `twitch/`, `lootColors/` (`pickItemValue`, `getLootColorShadow`),
 `actionBar/` (`isActionLocked`, `isSameSavedAction`), `dispatchLoot/` (which items can go where, totals, the hunt's loot preset rows, `planLootCopy`),
 `huntEntry/` (`readHuntAction`: what a hunt's button does now),
@@ -170,7 +169,8 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
   `ExitDialog`.
 - `updateWindow/`: the update window.
 - `stores/`: `$state` stores (`workspace`, `arrangement`, `settings`, `gameViewAreas`,
-  `overlayLayer`, `ownConnections`, `huntLists`, `huntFavorites`, `huntEntries`, `huntSearches`, `huntFilters`, `huntPages`, `adventurePages`, `huntAnalyses`, `mapCameras`, `cyclopedia`, `preyViews`, `bestiaryPages`, `dailyRewards`, `socialViews`, `actionBars`, `savedActions`, `guildViews`, `characterSheets`, `lootSetups`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`; `resetScreenPages`, which the switch to minimal calls).
+  `overlayLayer`, `ownConnections`, `ownViews` (every view of minimal mode's sockets, one `SlotViewRecord` each), `huntSearches`, `huntFilters`, `huntPages`, `adventurePages`, `huntAnalyses`, `mapCameras`, `cyclopedia`, `bestiaryPages`, `dailyRewards`, `actionBars`, `savedActions`, `lootSetups`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`; `resetScreenPages`, which the switch to minimal calls).
+- `clicks/`: a screen's clicks that keep nothing (`preyClicks`, `socialClicks`, `guildClicks`, `huntEntryClicks`, `huntFavoriteClicks`).
 - `components/` (no app state; `LoadingSpinner`, the one spinner for anything loading; `ContextMenu`, a menu at the pointer; `ChatBox`, a chat's lines and field, the guild's and a boss room's; `AmountInput` in `amountInput/`, every field an amount is typed in, grouped by thousands), `definitions/` (`layouts`, `views`), `types/`, `game/`
   (vocations, health colours), `library/` (icon URLs, item names and descriptions), `utils/` (`Logger`,
   `SwitchTiming`, `playSound`, `formatCompactNumber`), `assets/`.

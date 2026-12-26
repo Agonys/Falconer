@@ -3,11 +3,10 @@ import type { SessionState } from '@core/session/SessionState';
 import { cyclopediaCatalog } from '@main/game/CyclopediaCatalog';
 import type { InGameSlots } from '@main/game/own/InGameSlots';
 import type { PlayingSlots } from '@main/game/own/PlayingSlots';
-import type { SlotViews } from '@main/game/own/SlotViews';
 import { sendClick } from '@main/game/own/sendClick';
 import { Logger } from '@main/logging/Logger';
 import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
-import type { HuntAction, HuntEntryAnswer, HuntEntryView } from '@shared/views/HuntEntry';
+import type { HuntAction, HuntEntryAnswer } from '@shared/views/HuntEntry';
 import type { HuntSummary } from '@shared/views/HuntSummary';
 import { createHuntActionMessage } from './createHuntActionMessage';
 import { createHuntFavoritesMessage } from './createHuntFavoritesMessage';
@@ -34,21 +33,9 @@ export class HuntService {
   }
 
   constructor(
-    private readonly slots: PlayingSlots & SlotViews & InGameSlots,
+    private readonly slots: PlayingSlots & InGameSlots,
     private readonly pages: HuntPages,
   ) {}
-
-  catalogOf(slotId: string): HuntSummary[] | null {
-    return this.slots.viewOf(slotId, 'huntCatalog');
-  }
-
-  favoritesOf(slotId: string): string[] | null {
-    return this.slots.viewOf(slotId, 'huntFavorites');
-  }
-
-  entryViewOf(slotId: string): HuntEntryView | null {
-    return this.slots.viewOf(slotId, 'huntEntry');
-  }
 
   /**
    * The player opened a hunt: the Cyclopedia and the prices, or, while the app has no Cyclopedia,

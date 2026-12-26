@@ -1,6 +1,6 @@
 <script lang="ts">
   import { formatFreeIn } from '@renderer/screens/prey/formatPreyTime';
-  import { characterSheets } from '@renderer/stores/characterSheets.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
   import { onMount } from 'svelte';
@@ -18,7 +18,7 @@
   const slotId = $derived(
     workspace.slots.find((slot) => slot.character?.id === character.id)?.id,
   );
-  const expeditions = $derived(slotId ? characterSheets.get(slotId)?.expeditions : null);
+  const expeditions = $derived(slotId ? ownViews.get(slotId, 'sheet')?.expeditions : null);
   let now = $state(Date.now());
 
   onMount(() => {

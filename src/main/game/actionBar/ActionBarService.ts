@@ -2,14 +2,12 @@ import { getActionId } from '@core/actionBar/getActionId';
 import type { SessionState } from '@core/session/SessionState';
 import type { PlayingSlots } from '@main/game/own/PlayingSlots';
 import type { SlotSiteAccess } from '@main/game/own/SlotSiteAccess';
-import type { SlotViews } from '@main/game/own/SlotViews';
 import { sendClick } from '@main/game/own/sendClick';
 import { Logger } from '@main/logging/Logger';
 import { isActionLocked } from '@shared/actionBar/isActionLocked';
 import type {
   ActionBarEdit,
   ActionBarOrder,
-  ActionBarView,
   ActionCatalog,
   ActionSetClick,
   Cooldowns,
@@ -34,13 +32,9 @@ export class ActionBarService {
   }
 
   constructor(
-    private readonly slots: PlayingSlots & SlotViews,
+    private readonly slots: PlayingSlots,
     private readonly sites: SlotSiteAccess,
   ) {}
-
-  viewOf(slotId: string): ActionBarView | null {
-    return this.slots.viewOf(slotId, 'actionBar');
-  }
 
   /** The kinds of actions, from the game's scripts; null when they can't be read. */
   async catalogOf(slotId: string): Promise<ActionCatalog | null> {

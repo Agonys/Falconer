@@ -11,7 +11,6 @@ import type { InGameSlots } from './own/InGameSlots';
 import type { PlayingSlots } from './own/PlayingSlots';
 import type { SlotCharacters } from './own/SlotCharacters';
 import type { SlotSiteAccess } from './own/SlotSiteAccess';
-import type { SlotViews } from './own/SlotViews';
 import { PreyService } from './prey/PreyService';
 import { SocialService } from './social/SocialService';
 import { TwitchService } from './twitch/TwitchService';
@@ -33,7 +32,7 @@ export interface AreaServices {
 }
 
 export function createAreaServices(
-  connections: PlayingSlots & SlotViews & InGameSlots & SlotCharacters & SlotSiteAccess,
+  connections: PlayingSlots & InGameSlots & SlotCharacters & SlotSiteAccess,
   pages: LootPages & HuntPages,
   lootChoices: LootChoices,
 ): AreaServices {

@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { huntEntries } from '@renderer/stores/huntEntries.svelte';
+  import { huntEntryClicks } from '@renderer/clicks/huntEntryClicks';
   import { ownConnections } from '@renderer/stores/ownConnections.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { readHuntAction } from '@shared/huntEntry/readHuntAction';
   import type { HuntAction } from '@shared/views/HuntEntry';
   import type { HuntSummary } from '@shared/views/HuntSummary';
@@ -23,7 +24,7 @@
     leave: 'Leave hunt',
   };
 
-  const view = $derived(huntEntries.get(slotId));
+  const view = $derived(ownViews.get(slotId, 'huntEntry'));
   const isInGame = $derived(ownConnections.statuses[slotId]?.state === 'in-game');
   const actionState = $derived(view && isInGame ? readHuntAction(view, hunt, tier) : null);
   const whyNot = $derived(actionState ? actionState.whyNot : 'The character has to be in the game.');
@@ -32,7 +33,7 @@
   function ask(): void {
     if (isAsked || !actionState) return;
 
-    huntEntries.act(slotId, hunt.id, tier, actionState.action);
+    huntEntryClicks.act(slotId, hunt.id, tier, actionState.action);
     isAsked = true;
   }
 

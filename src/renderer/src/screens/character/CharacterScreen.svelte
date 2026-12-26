@@ -1,8 +1,8 @@
 <script lang="ts">
   import { setWearer } from '@renderer/components/itemTooltip/wearerContext';
-  import { characterSheets } from '@renderer/stores/characterSheets.svelte';
   import { characterWindows } from '@renderer/stores/characterWindows.svelte';
   import { dispatchLoot } from '@renderer/stores/dispatchLoot.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
   import { onMount } from 'svelte';
@@ -22,8 +22,8 @@
   const slotId = $derived(
     workspace.slots.find((slot) => slot.character?.id === character.id)?.id,
   );
-  const sheet = $derived(slotId ? characterSheets.get(slotId) : null);
-  const hasGuild = $derived(Boolean(slotId && characterSheets.get(slotId)?.expeditions));
+  const sheet = $derived(slotId ? ownViews.get(slotId, 'sheet') : null);
+  const hasGuild = $derived(Boolean(slotId && ownViews.get(slotId, 'sheet')?.expeditions));
   const windows = $derived(
     CHARACTER_WINDOWS.filter(({ needsGuild }) => !needsGuild || hasGuild),
   );
@@ -44,7 +44,7 @@
   }));
 
   onMount(() => {
-    if (slotId) characterSheets.load(slotId);
+    if (slotId) ownViews.load(slotId, 'sheet');
 
     // Left open on another screen, it would be there on the way back.
     return () => dispatchLoot.close();

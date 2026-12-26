@@ -19,11 +19,13 @@ first ([game-messages.md](game-messages.md)).
    counted and logged; a message it just has no use for now returns nothing).
 3. **State:** a field on `SessionState` (`src/core/session/`), or a class in `src/core/` for
    something big (the Map's `WorldMap`).
-4. **To the window:** add the view to `OwnViews` and to the table in
-   `src/main/game/own/ConnectionViews.ts` (a `SlotView`; how it's built from the state goes in the area's `<Area>Service`), its type in
-   `@shared/views/`, and its channel in `createPageLayers`; neither compiles with one missing. It is
-   cleared with the connection by itself. The window keeps it in a store
-   (`src/renderer/src/stores/`). Big, fast data goes as changes, not whole snapshots.
+4. **To the window:** add the view to `OwnViews` (`@shared/views/OwnViews`, its type in
+   `@shared/views/`), its name to `isOwnViewName`, and a `SlotView` to the table in
+   `src/main/game/own/ConnectionViews.ts` (how it's built from the state goes in the area's
+   `<Area>Service`); nothing compiles with one missing. It needs no channel and no store of its
+   own: it is sent as `game-views:own-view` and cleared with the connection, and a screen reads
+   `ownViews.get(slotId, name)`, asking with `ownViews.load(slotId, name)` as it opens. Big, fast
+   data goes as changes on a channel of its own, not whole snapshots.
 5. **Screen:** `src/renderer/src/screens/<name>/<Name>Screen.svelte`; register the view in
    `definitions/views.ts` (`modes: ['minimal']`) and in `screens/ScreenView.svelte`.
    Copy `screens/map/MapScreen.svelte`.

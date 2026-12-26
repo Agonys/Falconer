@@ -4,24 +4,16 @@
   import PaneGrid from '@renderer/shell/panes/PaneGrid.svelte';
   import Rail from '@renderer/shell/rail/Rail.svelte';
   import TileRow from '@renderer/shell/topBar/TileRow.svelte';
-  import { actionBars } from '@renderer/stores/actionBars.svelte';
   import { arrangement } from '@renderer/stores/arrangement.svelte';
-  import { characterSheets } from '@renderer/stores/characterSheets.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
-  import { dailyRewards } from '@renderer/stores/dailyRewards.svelte';
   import { gameViewAreas, syncKeyboard } from '@renderer/stores/gameViewAreas.svelte';
-  import { guildViews } from '@renderer/stores/guildViews.svelte';
-  import { huntEntries } from '@renderer/stores/huntEntries.svelte';
-  import { huntFavorites } from '@renderer/stores/huntFavorites.svelte';
-  import { huntLists } from '@renderer/stores/huntLists.svelte';
   import { lootColors } from '@renderer/stores/lootColors.svelte';
   import { lootSetups } from '@renderer/stores/lootSetups.svelte';
   import { mapOverlays } from '@renderer/stores/mapOverlays.svelte';
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
   import { ownConnections } from '@renderer/stores/ownConnections.svelte';
-  import { preyViews } from '@renderer/stores/preyViews.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { settingsStore } from '@renderer/stores/settings.svelte';
-  import { socialViews } from '@renderer/stores/socialViews.svelte';
   import { twitchPlayers } from '@renderer/stores/twitchPlayers.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import { Logger } from '@renderer/utils/Logger';
@@ -40,15 +32,7 @@
 
   // Minimal mode's own sockets, per slot.
   $effect(() => ownConnections.follow());
-  $effect(() => huntLists.follow());
-  $effect(() => huntFavorites.follow());
-  $effect(() => huntEntries.follow());
-  $effect(() => dailyRewards.follow());
-  $effect(() => preyViews.follow());
-  $effect(() => socialViews.follow());
-  $effect(() => actionBars.follow());
-  $effect(() => guildViews.follow());
-  $effect(() => characterSheets.follow());
+  $effect(() => ownViews.follow());
   $effect(() => lootSetups.follow());
   $effect(() => lootColors.follow());
   $effect(() => shownFrameRate.follow());

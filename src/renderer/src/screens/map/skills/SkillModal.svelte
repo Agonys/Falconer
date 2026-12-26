@@ -1,6 +1,7 @@
 <script lang="ts">
   import PaneWindow from '@renderer/screens/character/itemDrag/PaneWindow.svelte';
   import { actionBars } from '@renderer/stores/actionBars.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { savedActions } from '@renderer/stores/savedActions.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import { isActionLocked } from '@shared/actionBar/isActionLocked';
@@ -39,7 +40,7 @@
     order: (number | null)[];
   } | null>(null);
 
-  const bar = $derived(actionBars.get(slotId));
+  const bar = $derived(ownViews.get(slotId, 'actionBar'));
   const catalog = $derived(actionBars.catalog);
   const actionIds = $derived(
     bar?.slots.map((rule) => (rule ? getActionId(rule) : null)) ?? [],

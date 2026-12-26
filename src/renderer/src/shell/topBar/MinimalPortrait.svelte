@@ -1,6 +1,6 @@
 <script lang="ts">
   import { characterPortraitUrl } from '@renderer/library/iconUrls';
-  import { characterSheets } from '@renderer/stores/characterSheets.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { untrack } from 'svelte';
 
   interface Props {
@@ -13,14 +13,14 @@
 
   let failedSrc = $state<string | null>(null);
 
-  const outfit = $derived(characterSheets.get(slotId)?.outfit ?? null);
+  const outfit = $derived(ownViews.get(slotId, 'sheet')?.outfit ?? null);
   const src = $derived(outfit ? characterPortraitUrl(outfit) : null);
 
   // A window that loaded again was told the outfit before it listened.
   $effect(() => {
     const id = slotId;
     untrack(() => {
-      if (!characterSheets.get(id)) characterSheets.load(id);
+      if (!ownViews.get(id, 'sheet')) ownViews.load(id, 'sheet');
     });
   });
 </script>

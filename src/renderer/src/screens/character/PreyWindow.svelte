@@ -3,7 +3,7 @@
   import { describePreyBonus } from '@renderer/screens/prey/describePreyBonus';
   import { formatPreyTime } from '@renderer/screens/prey/formatPreyTime';
   import PreyMonsterPicture from '@renderer/screens/prey/PreyMonsterPicture.svelte';
-  import { preyViews } from '@renderer/stores/preyViews.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
 
@@ -18,7 +18,7 @@
   const STATIC_SLOT_COUNT = 3;
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
-  const prey = $derived(slotId ? (preyViews.get(slotId)?.prey ?? null) : null);
+  const prey = $derived(slotId ? (ownViews.get(slotId, 'prey')?.prey ?? null) : null);
   const unlockedSlots = $derived(
     (prey?.slots ?? []).flatMap((slot, index) =>
       slot.state === 'locked'
@@ -35,7 +35,7 @@
   let now = $state(Date.now());
 
   $effect(() => {
-    if (slotId && !preyViews.get(slotId)) preyViews.load(slotId);
+    if (slotId && !ownViews.get(slotId, 'prey')) ownViews.load(slotId, 'prey');
   });
 
   $effect(() => {

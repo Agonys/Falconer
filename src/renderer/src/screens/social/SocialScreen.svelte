@@ -1,7 +1,8 @@
 <script lang="ts">
+  import { socialClicks } from '@renderer/clicks/socialClicks';
   import ContextMenu from '@renderer/components/ContextMenu.svelte';
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
-  import { socialViews } from '@renderer/stores/socialViews.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
   import type { PartyAction, SocialAction } from '@shared/views/Social';
@@ -25,7 +26,7 @@
   const TICK_MS = 30_000;
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
-  const view = $derived(slotId ? socialViews.get(slotId) : null);
+  const view = $derived(slotId ? ownViews.get(slotId, 'social') : null);
 
   let now = $state(Date.now());
   let friendSearch = $state('');
@@ -45,7 +46,7 @@
   const shownIgnored = $derived(ignored.filter((name) => matchesSearch(name, ignoredSearch)));
 
   $effect(() => {
-    if (slotId && !socialViews.get(slotId)) socialViews.load(slotId);
+    if (slotId && !ownViews.get(slotId, 'social')) ownViews.load(slotId, 'social');
   });
 
   $effect(() => {
@@ -63,7 +64,7 @@
     if (!slotId) return;
 
     asked = { card, refusals: view?.refusal?.count ?? 0 };
-    socialViews.act(slotId, action);
+    socialClicks.act(slotId, action);
   }
 
   function refusalFor(card: CardId): string | null {

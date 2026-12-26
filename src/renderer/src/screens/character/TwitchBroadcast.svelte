@@ -1,7 +1,7 @@
 <script lang="ts">
   import Switch from '@renderer/overlay/settings/Switch.svelte';
-  import { characterSheets } from '@renderer/stores/characterSheets.svelte';
   import { ownConnections } from '@renderer/stores/ownConnections.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
 
   interface Props {
     slotId: string;
@@ -13,7 +13,7 @@
   const BUTTON_CLASSES = 'rounded-md border border-line-strong px-2 py-0.5 text-xs';
 
   /** null until the game told of it, which takes the player's click. */
-  const account = $derived(characterSheets.get(slotId)?.twitch ?? null);
+  const account = $derived(ownViews.get(slotId, 'sheet')?.twitch ?? null);
 </script>
 
 {#if !account}

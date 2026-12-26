@@ -1,12 +1,12 @@
 <script lang="ts">
   import Gem from '@lucide/svelte/icons/gem';
+  import { huntFavoriteClicks } from '@renderer/clicks/huntFavoriteClicks';
   import GameIcon from '@renderer/components/GameIcon.svelte';
   import { itemIconUrl } from '@renderer/library/iconUrls';
   import DepotCategories from '@renderer/screens/character/depot/DepotCategories.svelte';
   import LootPreset from '@renderer/screens/hunt/loot/LootPreset.svelte';
   import { RARITY_ORDER } from '@renderer/screens/hunt/loot/rarityOrder';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
-  import { huntFavorites } from '@renderer/stores/huntFavorites.svelte';
   import { lootSetups } from '@renderer/stores/lootSetups.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { HuntSummary } from '@shared/views/HuntSummary';
@@ -93,7 +93,7 @@
   // The list reorders: the hunt on show stays, though it was only shown for being first.
   function toggleFavorite(slotId: string, huntId: string, isFavorite: boolean): void {
     chosenHuntId = hunt?.id ?? null;
-    huntFavorites.set(slotId, huntId, isFavorite);
+    huntFavoriteClicks.set(slotId, huntId, isFavorite);
   }
 
   // The prices and the items' slots; the game is asked at most once, on the click that got here.

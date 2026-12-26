@@ -4,7 +4,6 @@ import type { SocialAction } from '@core/social/SocialAction';
 import type { PlayingSlots } from '@main/game/own/PlayingSlots';
 import type { SlotCharacters } from '@main/game/own/SlotCharacters';
 import type { SlotSiteAccess } from '@main/game/own/SlotSiteAccess';
-import type { SlotViews } from '@main/game/own/SlotViews';
 import { sendClick } from '@main/game/own/sendClick';
 import type { ReferralsView } from '@shared/views/Referrals';
 import type { SocialView } from '@shared/views/Social';
@@ -27,13 +26,9 @@ export class SocialService {
   }
 
   constructor(
-    private readonly slots: PlayingSlots & SlotViews & SlotCharacters,
+    private readonly slots: PlayingSlots & SlotCharacters,
     private readonly sites: SlotSiteAccess,
   ) {}
-
-  viewOf(slotId: string): SocialView | null {
-    return this.slots.viewOf(slotId, 'social');
-  }
 
   /** The player's click: at most one message. The server answers it. */
   act(slotId: string, action: SocialAction): void {

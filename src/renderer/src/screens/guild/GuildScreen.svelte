@@ -1,8 +1,8 @@
 <script lang="ts">
+  import { guildClicks } from '@renderer/clicks/guildClicks';
   import { isExpeditionDone } from '@renderer/screens/character/expeditionThresholds';
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
-  import { characterSheets } from '@renderer/stores/characterSheets.svelte';
-  import { guildViews } from '@renderer/stores/guildViews.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
   import type { GuildAction } from '@shared/views/Guild';
@@ -26,9 +26,9 @@
   const NOT_SENT = 'Nothing was sent: the guild changed meanwhile. Look again.';
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
-  const view = $derived(slotId ? guildViews.get(slotId) : null);
+  const view = $derived(slotId ? ownViews.get(slotId, 'guild') : null);
   const guild = $derived(view?.guild);
-  const expeditions = $derived((slotId && characterSheets.get(slotId)?.expeditions) || null);
+  const expeditions = $derived((slotId && ownViews.get(slotId, 'sheet')?.expeditions) || null);
   const openExpeditions = $derived(
     expeditions?.assignments.filter((expedition) => !isExpeditionDone(expedition)).length ?? 0,
   );
@@ -49,7 +49,7 @@
   });
 
   $effect(() => {
-    if (slotId && !guildViews.get(slotId)) guildViews.load(slotId);
+    if (slotId && !ownViews.get(slotId, 'guild')) ownViews.load(slotId, 'guild');
   });
 
   $effect(() => {
@@ -68,7 +68,7 @@
 
     noticesSeen = view?.notice?.count ?? 0;
     isNotSent = false;
-    isNotSent = !(await guildViews.act(slotId, action));
+    isNotSent = !(await guildClicks.act(slotId, action));
   }
 
   const clicks: GuildClicks = {

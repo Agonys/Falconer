@@ -6,7 +6,6 @@ import { isActionSetRequest } from './isActionSetRequest';
 import { isSlotRequest } from './isSlotRequest';
 
 type ActionBarChannel =
-  | 'game-views:action-bar-view'
   | 'game-views:action-catalog'
   | 'game-views:action-bar-edit'
   | 'game-views:action-bar-order'
@@ -16,10 +15,6 @@ export function createActionBarHandlers(
   actionBar: ActionBarService,
 ): InvokeHandlers<ActionBarChannel> {
   return {
-    'game-views:action-bar-view': {
-      isValidRequest: isSlotRequest,
-      handle: ({ slotId }) => actionBar.viewOf(slotId),
-    },
     'game-views:action-catalog': {
       isValidRequest: isSlotRequest,
       handle: ({ slotId }) => actionBar.catalogOf(slotId),

@@ -1,7 +1,7 @@
 <script lang="ts">
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import Circle from '@lucide/svelte/icons/circle';
-  import { characterSheets } from '@renderer/stores/characterSheets.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
   import ImbuementBadge from './ImbuementBadge.svelte';
@@ -15,7 +15,7 @@
   let { character }: Props = $props();
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
-  const inventory = $derived(slotId ? (characterSheets.get(slotId)?.inventory ?? null) : null);
+  const inventory = $derived(slotId ? (ownViews.get(slotId, 'sheet')?.inventory ?? null) : null);
   const items = $derived(inventory ? listImbuableItems(inventory.equipment) : []);
 </script>
 

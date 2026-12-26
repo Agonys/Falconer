@@ -1,8 +1,8 @@
 import type { SiteAccess } from '@main/game/createSiteAccess';
 import { Logger } from '@main/logging/Logger';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
+import type { OwnViewName, OwnViews } from '@shared/views/OwnViews';
 import type { SlotMap } from '@shared/views/SlotMap';
-import type { OwnViewName, OwnViews } from './ConnectionViews';
 import { FloorChanges } from './FloorChanges';
 import type { InGameSlots } from './InGameSlots';
 import { OwnConnection, type OwnConnectionEvents } from './OwnConnection';
@@ -10,7 +10,6 @@ import type { Playing, PlayingSlots } from './PlayingSlots';
 import { SiteTickets, type SlotSites } from './SiteTickets';
 import type { SlotCharacters } from './SlotCharacters';
 import type { SlotSiteAccess } from './SlotSiteAccess';
-import type { SlotViews } from './SlotViews';
 
 /** As the game's page waits before its first ticket after the server closed the socket. */
 const TRANSFER_RECONNECT_DELAY_MS = 2_500;
@@ -23,9 +22,7 @@ const TRANSFER_RECONNECT_DELAY_MS = 2_500;
  * until the page enters again (the player's click there), and that takeover is expected.
  * See docs/sessions-and-modes.md.
  */
-export class OwnConnections
-  implements PlayingSlots, SlotViews, InGameSlots, SlotCharacters, SlotSiteAccess
-{
+export class OwnConnections implements PlayingSlots, InGameSlots, SlotCharacters, SlotSiteAccess {
   private readonly connections = new Map<string, OwnConnection>();
   /** Slots whose Twitch player the player closed: kept closed across connections, for this run. */
   private readonly closedTwitch = new Set<string>();

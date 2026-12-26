@@ -2,7 +2,8 @@ import type { GameSocket } from '@core/connection/OwnSocket';
 import { FrameCodec } from '@core/protocol/FrameCodec';
 import type { GameMessage } from '@core/protocol/messageTypes';
 import type { SiteAccess, SiteResponse } from '@main/game/createSiteAccess';
-import type { ConnectionViewsEvents, OwnViewName, OwnViews } from '@main/game/own/ConnectionViews';
+import type { ConnectionViewsEvents } from '@main/game/own/ConnectionViews';
+import type { OwnViewName, OwnViews } from '@shared/views/OwnViews';
 import { vi } from 'vitest';
 import { createServerFrame, TEST_TABLES } from '../../core/protocol/createServerFrame';
 

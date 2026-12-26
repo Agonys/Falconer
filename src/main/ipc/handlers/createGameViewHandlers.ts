@@ -3,6 +3,8 @@ import type { InvokeHandler } from '@main/ipc/InvokeHandler';
 import type { GameViews } from '@main/views/GameViews';
 import { isGameViewPlacements } from '@main/views/isGameViewPlacements';
 import type { SlotSummaries } from '@main/views/SlotSummaries';
+import { isOwnViewName } from '@shared/views/isOwnViewName';
+import type { OwnViewName } from '@shared/views/OwnViews';
 import { isSlotRequest } from './isSlotRequest';
 
 interface GameViewHandlers {
@@ -10,7 +12,7 @@ interface GameViewHandlers {
   'game-views:focus': InvokeHandler<'game-views:focus'>;
   'game-views:reload': InvokeHandler<'game-views:reload'>;
   'game-views:map': InvokeHandler<'game-views:map'>;
-  'game-views:character-sheet-view': InvokeHandler<'game-views:character-sheet-view'>;
+  'game-views:read-own-view': InvokeHandler<'game-views:read-own-view'>;
   'game-views:own-connect': InvokeHandler<'game-views:own-connect'>;
   'game-views:own-hand-back': InvokeHandler<'game-views:own-hand-back'>;
   'game-views:own-statuses': InvokeHandler<'game-views:own-statuses'>;
@@ -19,6 +21,10 @@ interface GameViewHandlers {
 }
 
 const MAX_NAME_LENGTH = 40;
+
+function isOwnViewRequest(request: unknown): request is { slotId: string; name: OwnViewName } {
+  return isSlotRequest(request) && isOwnViewName((Object(request) as { name?: unknown }).name);
+}
 
 function isConnectRequest(request: unknown): request is { slotId: string; characterName: string } {
   const name = (Object(request) as { characterName?: unknown }).characterName;
@@ -72,9 +78,9 @@ export function createGameViewHandlers(
       isValidRequest: isSlotRequest,
       handle: ({ slotId }) => ownConnections.mapOf(slotId),
     },
-    'game-views:character-sheet-view': {
-      isValidRequest: isSlotRequest,
-      handle: ({ slotId }) => ownConnections.viewOf(slotId, 'sheet'),
+    'game-views:read-own-view': {
+      isValidRequest: isOwnViewRequest,
+      handle: ({ slotId, name }) => ownConnections.viewOf(slotId, name),
     },
     'game-views:own-connect': {
       isValidRequest: isConnectRequest,

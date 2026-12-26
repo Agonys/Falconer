@@ -2,8 +2,8 @@
   import HuntSwitch from '@renderer/screens/hunt/HuntSwitch.svelte';
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
   import { type BestiaryTab, bestiaryPages } from '@renderer/stores/bestiaryPages.svelte';
-  import { characterSheets } from '@renderer/stores/characterSheets.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import type { Character } from '@renderer/types/character';
   import BestiaryProgressCard from './BestiaryProgressCard.svelte';
   import BestiaryTiles from './BestiaryTiles.svelte';
@@ -20,7 +20,7 @@
   let { character, slotId }: Props = $props();
 
   const page = $derived(bestiaryPages.get(character.id));
-  const sheet = $derived(characterSheets.get(slotId));
+  const sheet = $derived(ownViews.get(slotId, 'sheet'));
   const bestiary = $derived(sheet?.bestiary ?? null);
   const monsters = $derived(
     cyclopedia.all ? listBestiaryMonsters(cyclopedia.all.monsters, bestiary) : null,
@@ -29,7 +29,7 @@
 
   // Everything here comes by itself but the Cyclopedia and the bosses, each asked by a click.
   $effect(() => {
-    if (!characterSheets.get(slotId)) characterSheets.load(slotId);
+    if (!ownViews.get(slotId, 'sheet')) ownViews.load(slotId, 'sheet');
   });
 
   function chooseTab(tab: BestiaryTab): void {

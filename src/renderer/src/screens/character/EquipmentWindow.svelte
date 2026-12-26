@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { characterSheets } from '@renderer/stores/characterSheets.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
   import DispatchButton from './DispatchButton.svelte';
@@ -14,7 +14,7 @@
   let { character }: Props = $props();
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
-  const sheet = $derived(slotId ? characterSheets.get(slotId) : null);
+  const sheet = $derived(slotId ? ownViews.get(slotId, 'sheet') : null);
   const inventory = $derived(sheet?.inventory ?? null);
   /** Hundredths of an oz; null until said. */
   const freeCapacity = $derived(

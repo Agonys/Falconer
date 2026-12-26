@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { huntFavorites } from '@renderer/stores/huntFavorites.svelte';
+  import { huntFavoriteClicks } from '@renderer/clicks/huntFavoriteClicks';
   import { huntFilters } from '@renderer/stores/huntFilters.svelte';
   import { huntPages } from '@renderer/stores/huntPages.svelte';
   import { huntSearches } from '@renderer/stores/huntSearches.svelte';
   import { ownConnections } from '@renderer/stores/ownConnections.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import type { Character } from '@renderer/types/character';
   import type { HuntSummary } from '@shared/views/HuntSummary';
   import { arrangeHunts } from './arrangeHunts';
@@ -22,7 +23,7 @@
   const searched = $derived(filterHunts(hunts, huntSearches.get(character.id)));
   const filter = $derived(huntFilters.get(character.id));
   const matches = $derived(arrangeHunts(searched, filter));
-  const favoriteIds = $derived(huntFavorites.get(slotId));
+  const favoriteIds = $derived(ownViews.get(slotId, 'huntFavorites'));
   const favourites = $derived(pickFavouriteHunts(matches, favoriteIds ?? []));
   const isInGame = $derived(ownConnections.statuses[slotId]?.state === 'in-game');
 
@@ -51,7 +52,7 @@
         {isFavorite}
         onOpen={() => openHunt(hunt.id)}
         onToggleFavorite={favoriteIds && isInGame
-          ? () => huntFavorites.set(slotId, hunt.id, !isFavorite)
+          ? () => huntFavoriteClicks.set(slotId, hunt.id, !isFavorite)
           : null}
       />
     {/each}

@@ -1,6 +1,5 @@
 import type { SessionState } from '@core/session/SessionState';
 import type { PlayingSlots } from '@main/game/own/PlayingSlots';
-import type { SlotViews } from '@main/game/own/SlotViews';
 import type { DailyRewardChoice } from '@shared/views/DailyReward';
 import { createDailyRewardClaim } from './createDailyRewardClaim';
 
@@ -10,11 +9,7 @@ export class DailyRewardService {
     return state.dailyReward?.choices ?? null;
   }
 
-  constructor(private readonly slots: PlayingSlots & SlotViews) {}
-
-  viewOf(slotId: string): DailyRewardChoice[] | null {
-    return this.slots.viewOf(slotId, 'dailyReward');
-  }
+  constructor(private readonly slots: PlayingSlots) {}
 
   /** The player's click on "Claim reward": one `claim-daily-reward`; false when nothing went out. */
   claim(slotId: string, itemId: number): boolean {

@@ -5,10 +5,10 @@
   import DispatchButton from '@renderer/screens/character/DispatchButton.svelte';
   import DispatchDialog from '@renderer/screens/character/DispatchDialog.svelte';
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
-  import { characterSheets } from '@renderer/stores/characterSheets.svelte';
   import { dispatchLoot } from '@renderer/stores/dispatchLoot.svelte';
   import { mapCameras } from '@renderer/stores/mapCameras';
   import { mapOverlays } from '@renderer/stores/mapOverlays.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { settingsStore } from '@renderer/stores/settings.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
@@ -44,14 +44,14 @@
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
 
-  const sheet = $derived(slotId ? characterSheets.get(slotId) : null);
+  const sheet = $derived(slotId ? ownViews.get(slotId, 'sheet') : null);
   // False without a sheet: there is no window then, and the map must not be left inert.
   const isDispatching = $derived(sheet !== null && dispatchLoot.openCharacterId === character.id);
 
   // For a window that loaded again, and a Character screen that was never opened.
   $effect(() => {
     const id = slotId;
-    if (id) untrack(() => characterSheets.load(id));
+    if (id) untrack(() => ownViews.load(id, 'sheet'));
   });
   // Left open on another screen, it would be there on the way back.
   $effect(() => () => {

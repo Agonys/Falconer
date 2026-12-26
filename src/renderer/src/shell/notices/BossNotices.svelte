@@ -1,7 +1,7 @@
 <script lang="ts">
   import { describeRoomStart } from '@renderer/screens/adventures/describeRoomStart';
   import { adventurePages } from '@renderer/stores/adventurePages.svelte';
-  import { characterSheets } from '@renderer/stores/characterSheets.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import type { BossNoticeAnswer } from '@shared/views/DailyBosses';
   import { describeStartChange } from './describeStartChange';
   import NoticeCard from './NoticeCard.svelte';
@@ -14,7 +14,7 @@
 
   let { slotId, characterName }: Props = $props();
 
-  const entry = $derived(characterSheets.get(slotId)?.bossEntry ?? null);
+  const entry = $derived(ownViews.get(slotId, 'sheet')?.bossEntry ?? null);
 
   function answer(given: BossNoticeAnswer): void {
     adventurePages.answerNotice(slotId, given);
@@ -22,7 +22,7 @@
 
   // For a window that loaded again: nothing is asked of the game.
   $effect(() => {
-    if (!characterSheets.get(slotId)) characterSheets.load(slotId);
+    if (!ownViews.get(slotId, 'sheet')) ownViews.load(slotId, 'sheet');
   });
 </script>
 

@@ -25,7 +25,7 @@ while ours is in. Until it's in the game the tile shows the socket's state (aski
 connecting, played elsewhere, couldn't connect), and a Reconnect button once it's closed.
 
 A connection that closes, or is replaced by a newer one in its slot, takes with it everything it
-told the window (the views of `own/ConnectionViews`, the one table that lists them); only the hunt
+told the window (the views of `own/ConnectionViews`, the one table that builds them); only the hunt
 catalog is kept. A replaced socket is not listened to while it closes. A click then, or after switching back,
 changes nothing and tells the window nothing (`OwnConnections.playing`); only `cyclopedia-request`
 still goes out while switched back.
@@ -314,8 +314,8 @@ those seen on screen, else the hunt catalog's; a monster with neither shows its 
 The picture stands still and faces south; "Walk" animates it, "Mount" (with a mount only) puts it
 on the mount. The outfit, addons, colours and mount come from the player's own `creature-appear`
 and `creature-outfit`; the items from `player-inventory` and `inventory-delta`. Both, with the
-gold and Twitch bonuses, go to the window as `game-views:character-sheet`
-(`stores/characterSheets`); the rest is the tile's own numbers.
+gold and Twitch bonuses, go to the window as the `sheet` view
+(`stores/ownViews`, view `sheet`); the rest is the tile's own numbers.
 The sheet is large (mostly the inventory), so main builds and compares it at most once every 100 ms
 per character (`own/ConnectionViews`), and at once after the player's own click.
 
@@ -338,7 +338,7 @@ sends one `twitch-broadcast { on }` and shows what the game answers.
 **Prey** (`PreyWindow.svelte`): one entry per unlocked slot (a locked one is left out): an active
 prey in a compact entry (small picture, name and time left, boost, a bar of the time left; the
 stars on hover), else a dashed box, "No active prey. Click here to
-select." A click opens the Prey screen. It reads the same `stores/preyViews` as that screen.
+select." A click opens the Prey screen. It reads the same view as that screen.
 
 **Equipment** (`EquipmentWindow.svelte`): 40×40 cells: the equipment
 laid out as the game's, free capacity (with a bar of how much is used), satchel and backpack (as wide as the room left), stack
@@ -411,7 +411,7 @@ always, up to 10 tracked ones, each with its picture, tier and the progress of t
 have reached (`bestiaryStage.ts`, counted as the game's own tracker does: the first stage is
 `killsRequired` kills, each next one twice as long, and the tier only counts stages unlocked). The
 counts, unlocked stages and `killsRequired` come by themselves in `bestiary-progress`, all through
-`game-views:character-sheet`. While a hunt runs, a monster killed in it also shows about how long until its stage is filled:
+the `sheet` view. While a hunt runs, a monster killed in it also shows about how long until its stage is filled:
 the hunt tally's kills of it over the time counted (`estimateFillMs.ts`, after a minute of
 counting). **The tracked list is ours**, per character name, in `workspace.json`
 (`trackedMonsters`, [stored-data.md](stored-data.md#tracked-monsters)), with favourites (first in the list; the game has none). The game keeps its own
@@ -564,7 +564,7 @@ away and back, or coming back from a hunt's details, shows it where it was left.
 The data is `hunt-catalog`, which the server sends by itself 1–2.5 s after `authenticate` (seen
 in the recordings, on the page's socket and on ours), so the screen asks the game for nothing.
 Our socket's list is kept on its connection, also after it closes, and by the window
-(`stores/huntLists`), so the screen draws it at once when opened again. `portrait` is the index of the
+(`stores/ownViews`), so the screen draws it at once when opened again. `portrait` is the index of the
 one monster the game shows as a hunt's face: the tile draws it first.
 
 ### Analysis
@@ -784,11 +784,11 @@ The Prey screen (minimal mode only, `screens/prey/`): the game's three prey slot
 (wrapping when narrow), with the prey cards (wildcards / most) and the gold carried above them.
 The data is `prey-state` (after `welcome`, after every prey action, and each minute while prey
 time runs), the gold `player-inventory` and `inventory-delta`; `OwnConnections` pushes them as
-`game-views:prey` (`stores/preyViews`).
+the `prey` view (`stores/ownViews`).
 
 - **Selection:** the nine monsters; the ones in the hunt the character is on now have a gold border
   and a "Hunting" mark (explained on hover), following the hunt as it changes; none in the city, at a
-  boss or while the hunt is unknown (`huntEntries`' `huntId` in the `hunt-catalog`, matched by name,
+  boss or while the hunt is unknown (the `huntEntry` view's `huntId` in the `hunt-catalog`, matched by name,
   whatever the difficulty, which the game doesn't name for a running hunt). Clicking one is only ours and shows the boost it would get
   (the slot's `bonus`, which comes before the pick). Beside it, badges name the hunts the monster is
   in (from the `hunt-catalog` already told, matched by name; four at most, the last being "+x" with
@@ -813,7 +813,7 @@ time runs), the gold `player-inventory` and `inventory-delta`; `OwnConnections` 
 
 The Bestiary screen (minimal mode only, `screens/bestiary/`), a switch between **Bestiary** and
 **Bosstiary**. What each character's screen shows is kept until its next switch to minimal
-(`stores/bestiaryPages`). The data comes in `game-views:character-sheet`, the monsters' statistics
+(`stores/bestiaryPages`). The data comes in the `sheet` view, the monsters' statistics
 from the Cyclopedia.
 
 - **Messages, each from one click:** the rail's Bestiary, or a monster's picture or name in a
@@ -863,7 +863,7 @@ from the Cyclopedia.
 The Social screen (minimal mode only, `screens/social/`): Friends, Ignored and Party cards under
 one header with "Referrals" and "Join Discord". The data is `vip-list` (at login, and after every
 `vip-add` and `vip-remove`), `vip-status` (one friend came or went) and `ignore-list`; the game calls
-friends "VIP". `OwnConnections` pushes them as `game-views:social` (`stores/socialViews`). Nothing
+friends "VIP". `OwnConnections` pushes them as the `social` view (`stores/ownViews`). Nothing
 is asked of the game: both lists come by themselves.
 
 - **Layout:** from 880 px of pane the three side by side (Friends, Ignored, Party); from 560 px
@@ -902,7 +902,7 @@ is asked of the game: both lists come by themselves.
 The Guild screen (minimal mode only, `screens/guild/`): the game's header (name, tier, bonus and
 bank gold) with the gold deposit, over four tabs of ours, not the game's seven: Overview,
 Expeditions & offerings, Guild chat and Manage. The core is `src/core/guild/`; main pushes one view
-per slot as `game-views:guild` (`main/game/guild/GuildFeed`, `stores/guildViews`).
+per slot as the `guild` view (`main/game/guild/GuildFeed`, `stores/ownViews`).
 
 - **What comes by itself:** `guild-info` (after `welcome`, and again after a change),
   `guild-expeditions`, `guild-member-status`, and `guildBonusPercent` in `player-stats`. Opening

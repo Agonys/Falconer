@@ -11,29 +11,26 @@ import type { AccountChestAction } from '@shared/views/AccountChestAction';
 import type {
   ActionBarEdit,
   ActionBarOrder,
-  ActionBarView,
   ActionCatalog,
   ActionChange,
   ActionSetClick,
   SavedAction,
 } from '@shared/views/ActionBar';
-import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
 import type { BossNoticeAnswer, BossRoomAction } from '@shared/views/DailyBosses';
-import type { DailyRewardChoice } from '@shared/views/DailyReward';
 import type { DispatchDestination, SellRules } from '@shared/views/DispatchLoot';
 import type { DropHistory } from '@shared/views/DropHistory';
 import type { GameViewPlacement } from '@shared/views/GameViewPlacement';
-import type { GuildAction, GuildView } from '@shared/views/Guild';
-import type { HuntAction, HuntEntryAnswer, HuntEntryView } from '@shared/views/HuntEntry';
+import type { GuildAction } from '@shared/views/Guild';
+import type { HuntAction, HuntEntryAnswer } from '@shared/views/HuntEntry';
 import type { HuntSummary } from '@shared/views/HuntSummary';
 import type { ItemClickRequest } from '@shared/views/ItemClick';
 import type { LootSetup } from '@shared/views/LootSetup';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
-import type { PreyView } from '@shared/views/Prey';
+import type { OwnViewName, OwnViews } from '@shared/views/OwnViews';
 import type { ReferralsView } from '@shared/views/Referrals';
 import type { SlotMap } from '@shared/views/SlotMap';
-import type { SocialAction, SocialView } from '@shared/views/Social';
+import type { SocialAction } from '@shared/views/Social';
 import type { TwitchPlayerState } from '@shared/views/TwitchPlayerState';
 import type { WorkspacePreferences } from '@shared/workspace/WorkspacePreferences';
 
@@ -102,27 +99,23 @@ export interface InvokeChannels {
   /** The slot's map as it is now, for a Map screen that opens; changes come as events. */
   'game-views:map': { request: { slotId: string }; response: SlotMap };
 
-  /** The hunt catalog our socket in the slot was told, for the Hunt screen; null before. */
+  /**
+   * A view of the slot's character as last told (`OwnViews`), for a screen that opens or a window
+   * that loads again; null before it came, or without our socket.
+   */
+  'game-views:read-own-view': {
+    request: { slotId: string; name: OwnViewName };
+    response: OwnViews[OwnViewName] | null;
+  };
+
   /** Sends at most one `cyclopedia-request`: only on the player's click. */
   'game-views:cyclopedia': { request: { slotId: string }; response: CyclopediaAnswer };
-  'game-views:hunts': { request: { slotId: string }; response: HuntSummary[] | null };
-
-  /** The slot's favourite hunts, for a Hunt screen that opens; null before they came. */
-  'game-views:hunt-favorites-view': { request: { slotId: string }; response: string[] | null };
 
   /** At most one `set-hunt-favorites`: only on the player's click on a hunt's star. */
   'game-views:set-hunt-favorite': {
     request: { slotId: string; huntId: string; isFavorite: boolean };
     response: boolean;
   };
-
-  /** What our socket in the slot was told, for a Character screen that opens. */
-  'game-views:character-sheet-view': {
-    request: { slotId: string };
-    response: CharacterSheet | null;
-  };
-  /** The hunt about to start in the slot, for a window that loads again. */
-  'game-views:hunt-entry-view': { request: { slotId: string }; response: HuntEntryView | null };
 
   /** One `start-hunt`, `change-hunt` or `leave-hunt`: only on the player's click. */
   'game-views:hunt-action': {
@@ -139,20 +132,11 @@ export interface InvokeChannels {
   /** At most one `leave-training`: only on the player's click on the panel's "Cancel". */
   'game-views:leave-training': { request: { slotId: string }; response: undefined };
 
-  /** The daily reward our socket in the slot was offered, for a window that loads again. */
-  'game-views:daily-reward-view': {
-    request: { slotId: string };
-    response: DailyRewardChoice[] | null;
-  };
-
   /** At most one `claim-daily-reward`: only on the player's click. */
   'game-views:claim-daily-reward': {
     request: { slotId: string; itemId: number };
     response: boolean;
   };
-
-  /** The prey our socket in the slot was told, for a Prey screen that opens. */
-  'game-views:prey-view': { request: { slotId: string }; response: PreyView | null };
 
   /** One `prey-pick`: only on the player's click. */
   'game-views:prey-pick': {
@@ -198,8 +182,6 @@ export interface InvokeChannels {
     request: { slotId: string; monsterId: string };
     response: boolean;
   };
-  /** The action bar of the slot's socket, for a skill window that opens. */
-  'game-views:action-bar-view': { request: { slotId: string }; response: ActionBarView | null };
   /** The kinds of actions, read from the site's scripts; null when that fails. */
   'game-views:action-catalog': { request: { slotId: string }; response: ActionCatalog | null };
   /** At most one `set-action-slot`: only on the player's click in the skill window. */
@@ -221,8 +203,6 @@ export interface InvokeChannels {
   'shell:saved-actions': { request: null; response: SavedAction[] };
   'shell:save-action': { request: { change: ActionChange }; response: SavedAction[] };
   'shell:remove-saved-action': { request: { key: string }; response: SavedAction[] };
-  /** The friends and ignored names of the slot's socket, for a Social screen that opens. */
-  'game-views:social-view': { request: { slotId: string }; response: SocialView | null };
   /** The account's invites, asked of the site when the referral window opens. */
   'game-views:referrals': { request: { slotId: string }; response: ReferralsView | null };
   /** One `vip-add`, `party-invite-name`…: only on the player's click. */
@@ -230,8 +210,6 @@ export interface InvokeChannels {
     request: { slotId: string; action: SocialAction };
     response: undefined;
   };
-  /** The guild the slot's socket was told, for a Guild screen that opens. */
-  'game-views:guild-view': { request: { slotId: string }; response: GuildView | null };
   /**
    * At most one `guild-…` message: only on the player's click. false: not sent, the rank or the
    * guild doesn't allow it any more.

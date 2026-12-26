@@ -1,10 +1,8 @@
 <script lang="ts">
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
   import { huntAnalyses } from '@renderer/stores/huntAnalyses.svelte';
-  import { huntEntries } from '@renderer/stores/huntEntries.svelte';
-  import { huntFavorites } from '@renderer/stores/huntFavorites.svelte';
-  import { huntLists } from '@renderer/stores/huntLists.svelte';
   import { huntPages } from '@renderer/stores/huntPages.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
   import HuntAnalysis from './analysis/HuntAnalysis.svelte';
@@ -20,17 +18,17 @@
   let { character }: Props = $props();
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
-  const hunts = $derived(slotId ? huntLists.get(slotId) : null);
+  const hunts = $derived(slotId ? ownViews.get(slotId, 'huntCatalog') : null);
   const view = $derived(huntAnalyses.get(character.id).view);
   const openId = $derived(huntPages.openHunt(character.id));
   const openHunt = $derived(hunts?.find((hunt) => hunt.id === openId));
-  const currentId = $derived(slotId ? huntEntries.get(slotId)?.place.huntId : null);
+  const currentId = $derived(slotId ? ownViews.get(slotId, 'huntEntry')?.place.huntId : null);
   const currentHunt = $derived(hunts?.find((hunt) => hunt.id === currentId));
 
   // The server sends the list by itself after `authenticate`: nothing is asked of the game.
   $effect(() => {
-    if (slotId && !huntLists.get(slotId)) huntLists.load(slotId);
-    if (slotId && !huntFavorites.get(slotId)) huntFavorites.load(slotId);
+    if (slotId && !ownViews.get(slotId, 'huntCatalog')) ownViews.load(slotId, 'huntCatalog');
+    if (slotId && !ownViews.get(slotId, 'huntFavorites')) ownViews.load(slotId, 'huntFavorites');
   });
 </script>
 

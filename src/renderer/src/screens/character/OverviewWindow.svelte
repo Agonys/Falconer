@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { characterSheets } from '@renderer/stores/characterSheets.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
   import { buildCharacterBars } from './buildCharacterBars';
@@ -25,7 +25,7 @@
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
   const inGame = $derived(slotId ? workspace.inGame[slotId] : null);
   const stats = $derived(inGame?.stats ?? null);
-  const sheet = $derived(slotId ? characterSheets.get(slotId) : null);
+  const sheet = $derived(slotId ? ownViews.get(slotId, 'sheet') : null);
   // A magic shield runs out by itself, without a message saying so.
   let now = $state(Date.now());
   $effect(() => {

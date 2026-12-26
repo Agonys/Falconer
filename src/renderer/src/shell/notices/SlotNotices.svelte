@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { huntEntries } from '@renderer/stores/huntEntries.svelte';
-  import { huntLists } from '@renderer/stores/huntLists.svelte';
+  import { huntEntryClicks } from '@renderer/clicks/huntEntryClicks';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import type { HuntChoice, HuntEntryAnswer } from '@shared/views/HuntEntry';
   import BossNotices from './BossNotices.svelte';
   import LeavingNotice from './LeavingNotice.svelte';
@@ -16,16 +16,16 @@
 
   let { slotId, characterName, isOffScreen }: Props = $props();
 
-  const view = $derived(huntEntries.get(slotId));
+  const view = $derived(ownViews.get(slotId, 'huntEntry'));
   /** Off screen, a member only shows what it is asked: the leader's card tells the rest. */
   const isQuestionsOnly = $derived(isOffScreen && view?.place.partyRole === 'member');
 
   function answer(given: HuntEntryAnswer): void {
-    huntEntries.answer(slotId, given);
+    huntEntryClicks.answer(slotId, given);
   }
 
   function nameHunt({ huntId, tier }: HuntChoice): string {
-    const hunt = huntLists.get(slotId)?.find(({ id }) => id === huntId);
+    const hunt = ownViews.get(slotId, 'huntCatalog')?.find(({ id }) => id === huntId);
     if (!hunt) return huntId;
 
     const difficulty = hunt.tiers.find(({ index }) => index === tier)?.name;
@@ -35,8 +35,8 @@
 
   // For a window that loaded again: nothing is asked of the game.
   $effect(() => {
-    if (!huntEntries.get(slotId)) huntEntries.load(slotId);
-    if (!huntLists.get(slotId)) huntLists.load(slotId);
+    if (!ownViews.get(slotId, 'huntEntry')) ownViews.load(slotId, 'huntEntry');
+    if (!ownViews.get(slotId, 'huntCatalog')) ownViews.load(slotId, 'huntCatalog');
   });
 </script>
 

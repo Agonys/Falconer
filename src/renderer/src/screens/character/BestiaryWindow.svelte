@@ -3,8 +3,8 @@
   import X from '@lucide/svelte/icons/x';
   import { monsterEntryOpener } from '@renderer/screens/bestiary/monsterEntryOpener';
   import { formatFreeIn } from '@renderer/screens/prey/formatPreyTime';
-  import { characterSheets } from '@renderer/stores/characterSheets.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
   import { MAX_TRACKED_MONSTERS } from '@shared/workspace/TrackedMonsters';
@@ -29,7 +29,7 @@
   const slotId = $derived(
     workspace.slots.find((slot) => slot.character?.id === character.id)?.id ?? null,
   );
-  const sheet = $derived(slotId ? characterSheets.get(slotId) : null);
+  const sheet = $derived(slotId ? ownViews.get(slotId, 'sheet') : null);
   const hunt = $derived(sheet?.hunt ?? null);
   const isStatic = $derived(workspace.staticLayoutCharacterIds.includes(character.id));
   const tracked = $derived(workspace.trackedMonsters[character.name] ?? []);

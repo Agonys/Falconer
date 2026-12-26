@@ -1,6 +1,7 @@
 <script lang="ts">
   import { isDragMove } from '@renderer/screens/map/isDragMove';
   import { actionBars } from '@renderer/stores/actionBars.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { isActionLocked } from '@shared/actionBar/isActionLocked';
   import { untrack } from 'svelte';
   import { toPickedAction } from './createRule';
@@ -20,7 +21,7 @@
 
   let { slotId, class: className = '', onSelect }: Props = $props();
 
-  const bar = $derived(actionBars.get(slotId));
+  const bar = $derived(ownViews.get(slotId, 'actionBar'));
   const hasBar = $derived(bar !== null);
 
   // What main has and the game's lists (rune and potion icons), without the window ever opened;
@@ -32,7 +33,7 @@
   });
 
   const TICK_MS = 33;
-  const cooldowns = $derived(actionBars.cooldownsOf(slotId));
+  const cooldowns = $derived(ownViews.get(slotId, 'cooldowns'));
   let now = $state(Date.now());
 
   // Ticks only while something is cooling down.

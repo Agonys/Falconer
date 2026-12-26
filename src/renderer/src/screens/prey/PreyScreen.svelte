@@ -1,11 +1,10 @@
 <script lang="ts">
   import Coins from '@lucide/svelte/icons/coins';
+  import { preyClicks } from '@renderer/clicks/preyClicks';
   import GameIcon from '@renderer/components/GameIcon.svelte';
   import { itemIconUrl } from '@renderer/library/iconUrls';
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
-  import { huntEntries } from '@renderer/stores/huntEntries.svelte';
-  import { huntLists } from '@renderer/stores/huntLists.svelte';
-  import { preyViews } from '@renderer/stores/preyViews.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
   import { formatGoldAmount } from './formatGoldAmount';
@@ -24,10 +23,10 @@
   const ANSWER_WAIT_MS = 5000;
 
   const slotId = $derived(workspace.slots.find((slot) => slot.character?.id === character.id)?.id);
-  const view = $derived(slotId ? preyViews.get(slotId) : null);
-  const hunts = $derived(slotId ? huntLists.get(slotId) : null);
+  const view = $derived(slotId ? ownViews.get(slotId, 'prey') : null);
+  const hunts = $derived(slotId ? ownViews.get(slotId, 'huntCatalog') : null);
   // The hunt the character is on now: none in the city, at a boss or before the catalog.
-  const currentId = $derived(slotId ? huntEntries.get(slotId)?.place.huntId : null);
+  const currentId = $derived(slotId ? ownViews.get(slotId, 'huntEntry')?.place.huntId : null);
   const currentHunt = $derived(hunts?.find((hunt) => hunt.id === currentId) ?? null);
 
   let now = $state(Date.now());
@@ -52,8 +51,8 @@
   const refusedSlot = $derived(view?.result && !view.result.ok ? view.result.slot : null);
 
   $effect(() => {
-    if (slotId && !preyViews.get(slotId)) preyViews.load(slotId);
-    if (slotId && !huntLists.get(slotId)) huntLists.load(slotId);
+    if (slotId && !ownViews.get(slotId, 'prey')) ownViews.load(slotId, 'prey');
+    if (slotId && !ownViews.get(slotId, 'huntCatalog')) ownViews.load(slotId, 'huntCatalog');
   });
 
   $effect(() => {
@@ -109,8 +108,8 @@
         {isPending}
         isBusy={isPending && sent?.slot === index}
         isRefused={refusedSlot === index}
-        onPick={(candidate) => send(index, (id) => preyViews.pick(id, index, candidate))}
-        onReroll={() => send(index, (id) => preyViews.reroll(id, index))}
+        onPick={(candidate) => send(index, (id) => preyClicks.pick(id, index, candidate))}
+        onReroll={() => send(index, (id) => preyClicks.reroll(id, index))}
       />
     {/each}
   </div>

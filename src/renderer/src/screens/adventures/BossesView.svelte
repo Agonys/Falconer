@@ -1,6 +1,6 @@
 <script lang="ts">
   import { adventurePages } from '@renderer/stores/adventurePages.svelte';
-  import { characterSheets } from '@renderer/stores/characterSheets.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import type { Character } from '@renderer/types/character';
   import { onDestroy } from 'svelte';
   import BossDetail from './BossDetail.svelte';
@@ -20,7 +20,7 @@
   const clock = setInterval(() => (now = Date.now()), CLOCK_MS);
   onDestroy(() => clearInterval(clock));
 
-  const sheet = $derived(characterSheets.get(slotId));
+  const sheet = $derived(ownViews.get(slotId, 'sheet'));
   const daily = $derived(sheet?.dailyBosses ?? null);
   const entry = $derived(sheet?.bossEntry ?? null);
   const openBossId = $derived(adventurePages.openBoss(character.id));
@@ -28,7 +28,7 @@
 
   // For a window that loaded again; the game is asked only by a click.
   $effect(() => {
-    if (!characterSheets.get(slotId)) characterSheets.load(slotId);
+    if (!ownViews.get(slotId, 'sheet')) ownViews.load(slotId, 'sheet');
   });
 
   // Leaving a room, or being removed from it, comes back to its boss.

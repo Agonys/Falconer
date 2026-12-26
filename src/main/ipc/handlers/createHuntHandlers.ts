@@ -8,24 +8,13 @@ import {
 import { isSlotRequest } from './isSlotRequest';
 
 type HuntChannel =
-  | 'game-views:hunts'
-  | 'game-views:hunt-favorites-view'
   | 'game-views:set-hunt-favorite'
   | 'game-views:cyclopedia'
-  | 'game-views:hunt-entry-view'
   | 'game-views:hunt-action'
   | 'game-views:hunt-entry-answer';
 
 export function createHuntHandlers(hunts: HuntService): InvokeHandlers<HuntChannel> {
   return {
-    'game-views:hunts': {
-      isValidRequest: isSlotRequest,
-      handle: ({ slotId }) => hunts.catalogOf(slotId),
-    },
-    'game-views:hunt-favorites-view': {
-      isValidRequest: isSlotRequest,
-      handle: ({ slotId }) => hunts.favoritesOf(slotId),
-    },
     'game-views:set-hunt-favorite': {
       isValidRequest: isHuntFavoriteRequest,
       handle: ({ slotId, huntId, isFavorite }) => hunts.setFavorite(slotId, huntId, isFavorite),
@@ -33,10 +22,6 @@ export function createHuntHandlers(hunts: HuntService): InvokeHandlers<HuntChann
     'game-views:cyclopedia': {
       isValidRequest: isSlotRequest,
       handle: ({ slotId }) => hunts.requestCyclopedia(slotId),
-    },
-    'game-views:hunt-entry-view': {
-      isValidRequest: isSlotRequest,
-      handle: ({ slotId }) => hunts.entryViewOf(slotId),
     },
     'game-views:hunt-action': {
       isValidRequest: isHuntActionRequest,

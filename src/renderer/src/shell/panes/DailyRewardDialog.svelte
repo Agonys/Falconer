@@ -7,6 +7,7 @@
   import GameIcon from '@renderer/components/GameIcon.svelte';
   import { itemIconUrl } from '@renderer/library/iconUrls';
   import { dailyRewards } from '@renderer/stores/dailyRewards.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
 
   interface Props {
@@ -22,7 +23,7 @@
   const isPickOffered = $derived(choices?.some(({ itemId }) => itemId === picked) ?? false);
 
   // For a window that loaded again: nothing is asked of the game.
-  $effect(() => dailyRewards.load(slotId));
+  $effect(() => ownViews.load(slotId, 'dailyReward'));
 
   /** The keyboard only when nothing else has it: the popup opens by itself. */
   function takeFocus(node: HTMLElement): void {

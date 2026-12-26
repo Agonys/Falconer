@@ -8,7 +8,7 @@
   import MonsterPanel from '@renderer/screens/hunt/detail/MonsterPanel.svelte';
   import LootBands from '@renderer/screens/hunt/loot/LootBands.svelte';
   import { bestiaryPages } from '@renderer/stores/bestiaryPages.svelte';
-  import { characterSheets } from '@renderer/stores/characterSheets.svelte';
+  import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import { MAX_TRACKED_MONSTERS } from '@shared/workspace/TrackedMonsters';
   import { describeUnlock } from './describeUnlock';
@@ -41,7 +41,7 @@
   const isTracked = $derived(tracked.some(({ id }) => id === monster.id));
   const isFull = $derived(!isTracked && tracked.length >= MAX_TRACKED_MONSTERS);
   const killsLeft = $derived(entry.size - entry.progress);
-  const sheet = $derived(characterSheets.get(slotId));
+  const sheet = $derived(ownViews.get(slotId, 'sheet'));
   const unlock = $derived(describeUnlock(monster, sheet, bestiaryPages.unlockOf(slotId)));
   const coreStats = $derived([
     { label: 'Hit points', value: stats.maxHealth.toLocaleString('en-US') },

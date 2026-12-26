@@ -62,7 +62,8 @@ enforces who may import whom, in the layers and the features (`biome.json`, `ove
 ## State to the window
 
 The main process owns the slots and pushes what the window shows, throttled (minimal mode's views
-are in `main/game/own/ConnectionViews`, types in `@shared/views/`), so the window never computes
+are listed in `@shared/views/OwnViews`, built by `main/game/own/ConnectionViews`, sent on one
+channel, `game-views:own-view`, and kept in one store, `ownViews`), so the window never computes
 game logic. Big,
 fast-changing data (the map, creatures) goes as changes rather than whole snapshots.
 
