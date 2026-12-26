@@ -26,6 +26,9 @@ import { restartCrashedPage } from './views/restartCrashedPage';
 const WINDOW_WIDTH_PX = 1440;
 const WINDOW_HEIGHT_PX = 900;
 
+/** The system's own window buttons, over the top row: its colours, its height less the border. */
+const TITLE_BAR_OVERLAY = { color: '#13161b', symbolColor: '#8a929e', height: 55 };
+
 const DEV_TOOLS_KEY = 'F12';
 
 let mainWindow: BrowserWindow | null = null;
@@ -51,6 +54,9 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
     width: WINDOW_WIDTH_PX,
     height: WINDOW_HEIGHT_PX,
     show: false,
+    // No title bar: the top row moves the window, and Electron puts the system's buttons on it.
+    titleBarStyle: 'hidden',
+    titleBarOverlay: TITLE_BAR_OVERLAY,
     autoHideMenuBar: true,
     backgroundColor: '#0b0d10',
     webPreferences: {

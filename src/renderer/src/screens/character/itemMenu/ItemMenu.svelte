@@ -143,7 +143,7 @@
   {@attach show}
   popover="manual"
   role="presentation"
-  class="fixed inset-0 m-0 size-full max-h-none max-w-none border-0 bg-transparent p-0 text-xs text-ink"
+  class="fixed inset-0 m-0 size-full max-h-none max-w-none border-0 bg-transparent p-0 text-xs text-ink [-webkit-app-region:no-drag]"
   onpointerdown={press}
   onclick={(event) => {
     if (pressStartedOnBackdrop && isOnBackdrop(event)) onClose();

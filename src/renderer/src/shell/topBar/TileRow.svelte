@@ -10,7 +10,7 @@
 </script>
 
 <div
-  class="flex items-center justify-center border-r border-b border-line bg-surface-raised [grid-area:brand]"
+  class="flex items-center justify-center border-r border-b border-line bg-surface-raised [grid-area:brand] [-webkit-app-region:drag]"
 >
   {#if workspace.isRailExpanded}
     <img class="w-[140px]" src={logoUrl} alt="Falconer" />
@@ -19,13 +19,17 @@
   {/if}
 </div>
 
+<!--
+  The window has no title bar: the top row moves it, and everything clicked here says no-drag. The
+  right padding leaves room for the system's window buttons (`titlebar-area-*`).
+-->
 <header
-  class="flex min-w-0 items-center gap-3 border-b border-line bg-surface-raised pr-3 pl-pane-gap [grid-area:tiles]"
+  class="flex min-w-0 items-center gap-3 border-b border-line bg-surface-raised pr-[calc(100vw-env(titlebar-area-x,0px)-env(titlebar-area-width,100vw)+12px)] pl-pane-gap [grid-area:tiles] [-webkit-app-region:drag]"
 >
   <div class="flex min-w-0 flex-1 gap-pane-gap">
     {#each workspace.slots as slot (slot.id)}
       <!-- Each tile is a size container, so it can drop details when it gets narrow. -->
-      <div class="@container/tile flex max-w-80 min-w-0 flex-1">
+      <div class="@container/tile flex max-w-80 min-w-0 flex-1 [-webkit-app-region:no-drag]">
         <SlotTile {slot} />
       </div>
     {/each}
@@ -37,7 +41,7 @@
 
   <button
     type="button"
-    class="grid h-tool-button-h w-tool-button-w place-items-center rounded border border-line bg-surface hover:border-line-strong"
+    class="grid h-tool-button-h w-tool-button-w place-items-center rounded border border-line bg-surface hover:border-line-strong [-webkit-app-region:no-drag]"
     title="Settings"
     aria-label="Settings"
     onclick={() => settingsStore.open()}

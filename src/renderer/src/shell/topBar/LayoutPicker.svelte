@@ -3,7 +3,7 @@
   import { workspace } from '@renderer/stores/workspace.svelte';
 </script>
 
-<fieldset class="flex gap-1">
+<fieldset class="flex gap-1 [-webkit-app-region:no-drag]">
   <legend class="sr-only">Layout</legend>
   {#each LAYOUTS as layout (layout.id)}
     <button

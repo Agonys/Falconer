@@ -226,6 +226,18 @@ changes size or moves the party when focus moves between a minimal and a regular
   resets a page's zoom, so it is set again whenever the page loads.
 - **Menus over native views** go in the overlay view, never in the window's page.
 
+## The window's buttons
+
+The app window has no title bar (`titleBarStyle: 'hidden'`); Electron puts the system's own
+minimize, maximize and close over the right end of the top row (`titleBarOverlay`, in
+`src/main/index.ts`), in its colours and height. Which buttons, where, and what they do is the
+system's: nothing of ours draws or handles them.
+
+- The top row moves the window: `[-webkit-app-region:drag]` on it, `no-drag` on every control in
+  it. A new control there needs `no-drag` too, and so does a backdrop that covers the whole window
+  (the context menus).
+- The tile row keeps clear of the buttons with the `titlebar-area-*` CSS variables.
+
 ## Alternatives considered
 
 - **The rail shrinking to icons by itself in split layouts.** Surprising: the player decides
