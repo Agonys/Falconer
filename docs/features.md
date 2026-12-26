@@ -110,7 +110,7 @@ for the slot's mode:
 ## Page tweaks (regular mode)
 
 Changes inside a game view's page, carried over from Multiview one at a time
-(Linear, label `module-review`). They keep Multiview's pattern (`BaseController`, scan → enhance
+(Taskora, label `module-review`). They keep Multiview's pattern (`BaseController`, scan → enhance
 once → sync, `domObserver`, guarded writes). A tweak belongs to a feature folder (`page/`).
 `src/page/` is only the runtime they share. Tweaks no longer report data to the app: the tap does
 that for every message.

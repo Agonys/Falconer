@@ -1,7 +1,7 @@
 # Page tweaks (regular mode)
 
 Changes we make inside a game view's page, carried over from Multiview one at a time
-(Linear, label `module-review`). They are a display aid only: they change what the page
+(Taskora, label `module-review`). They are a display aid only: they change what the page
 draws, never what it sends.
 
 ## How they get into the page

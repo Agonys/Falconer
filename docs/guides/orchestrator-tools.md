@@ -1,33 +1,27 @@
 # The orchestrator's tools
 
-Exact names and call shapes, so a new thread loads only these and searches for none. A keyword
-`ToolSearch` pulls in large definitions that stay in the context all day.
+Exact names and call shapes, so a thread loads only these and searches for none. A keyword
+`ToolSearch` pulls in large definitions that stay in the context for the rest of the thread.
 
 ## Load
 
-One call, at the start:
+When a request first needs them, by exact name:
+`ToolSearch` with `select:mcp__taskora__list_tickets,mcp__taskora__get_ticket,…`
 
-`ToolSearch` with `max_results: 10` and the query
-`select:mcp__linear-server__ListIssues,mcp__linear-server__RetrieveEntities,mcp__linear-server__UpdateIssue,mcp__linear-server__PostComment,mcp__t3-code__orchestrator_capabilities,mcp__t3-code__delegate_task`
+- Board: `mcp__taskora__list_tickets`, `get_ticket`, `create_ticket`, `update_ticket`,
+  `add_comment` (each with the `mcp__taskora__` prefix).
+- Workers: `mcp__t3-code__orchestrator_capabilities` (once, before the first `delegate_task`),
+  `mcp__t3-code__delegate_task`.
+- A correction: `mcp__t3-code__t3_thread_send`.
+- The handover: `mcp__t3-code__t3_thread_launch`, `mcp__t3-code__t3_thread_organize`.
 
-Only when needed, by name the same way:
+## Taskora calls
 
-- `mcp__linear-server__CreateIssue`: a new ticket.
-- `mcp__t3-code__t3_thread_send`: a correction to a worker.
-- `mcp__t3-code__t3_thread_launch`, `mcp__t3-code__t3_thread_organize`: the handover.
-
-## Linear calls
-
-- **Todo and In Progress titles** (`ListIssues`):
-  - `view`: `{"type": "All"}`
-  - `filter`: `{"status": {"$is": ["Todo", "In Progress"]}}`
-  - `select`: `{"identifier": true, "title": true, "status": true}`
-- **One issue with its comments** (`RetrieveEntities`):
-  - `entities`: `[{"type": "Issue", "id": "FAL-12"}]`
-  - `selectByType`: `{"Issue": {"title": true, "description": true, "comments": {"select": {"body": true, "createdAt": true}}}}`
-- **Status** (`UpdateIssue`): `issue: {"id": "<uuid>"}`, `state: {"name": "In Progress"}`. The uuid
-  is the `id` that `RetrieveEntities` or `ListIssues` returns, not `FAL-12`.
-- **Comment** (`PostComment`): `target: {"type": "Issue", "id": "<uuid>"}`, `body`.
+- **Tickets by status** (`list_tickets`): `{"project": "FAL", "status": "Todo"}`, one status a call.
+- **One ticket with its comments** (`get_ticket`): `{"key": "FAL-12", "comments": true}`.
+- **New ticket** (`create_ticket`): `project`, `title`, `description`, `status` (Backlog if left out).
+- **Status, branch, worker thread** (`update_ticket`): `key`, `status`, `branch`, `threadLink`.
+- **Comment** (`add_comment`): `key`, `body`.
 
 ## Starting a worker
 

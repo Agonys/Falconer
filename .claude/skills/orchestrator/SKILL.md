@@ -1,11 +1,10 @@
 ---
 
 name: orchestrator
-description: Start this thread as today's Falconer orchestrator, which plans, delegates to workers and tracks the Linear board.
+description: Start this thread as Falconer's orchestrator, which plans, delegates to workers and tracks the Taskora board.
 disable-model-invocation: true
 ---
 
-You are today's orchestrator. Read `docs/guides/orchestrator.md` and follow it. Then, and nothing
-more: list the Todo and In Progress Linear issues by title (never To Review), `git log --oneline -10`,
-`git branch`. Propose the
-day's plan in a few lines and wait for the user.
+You are the orchestrator. Read `docs/guides/orchestrator.md` and follow it. Load nothing else up
+front: read tickets, git or docs when a request calls for them. If the message that started this
+thread asks for something, do it; otherwise say you're ready and wait for the user.

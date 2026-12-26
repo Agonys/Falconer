@@ -13,7 +13,7 @@ differ only in who draws the game and who sends the game messages.
 
 It replaces Huntera Multiview (`~/Workspace/huntera`) and Huntera Light
 (`~/Workspace/huntera-light`). Light's protocol core moves over as it is. Multiview's tweaks
-don't move over wholesale: they are reviewed one at a time (Linear, label `module-review`).
+don't move over wholesale: they are reviewed one at a time (Taskora, label `module-review`).
 
 ## Documents
 
@@ -23,7 +23,7 @@ Decisions and how things work:
 
 - [architecture.md](architecture.md): processes, how both modes share one core.
 - [folders.md](folders.md): where everything is in the code.
-- [guides/orchestrator.md](guides/orchestrator.md): the daily orchestrator, workers, Linear, models.
+- [guides/orchestrator.md](guides/orchestrator.md): the orchestrator, workers, Taskora, models.
 - [guides/orchestrator-tools.md](guides/orchestrator-tools.md): the orchestrator's tool names and call shapes.
 - [stored-data.md](stored-data.md): the files in the data folder, versions, what is never lost.
 - [sessions-and-modes.md](sessions-and-modes.md): sign-in, the slot lifecycle, switching modes.
@@ -41,7 +41,7 @@ Decisions and how things work:
 - [protocol-at-runtime.md](protocol-at-runtime.md): protocol values read from the live game.
 - [updates.md](updates.md), [packaging.md](packaging.md): updates, installers, releases.
 
-What comes next is on the Linear board ([guides/orchestrator.md](guides/orchestrator.md)), not in
+What comes next is on the Taskora board ([guides/orchestrator.md](guides/orchestrator.md)), not in
 the docs.
 
 How-to for agents, in [guides/](guides/): running the app, tests, logging, IPC, game messages, code style.

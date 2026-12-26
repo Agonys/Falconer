@@ -8,7 +8,7 @@ within a folder, never `../`: `@renderer/`, `@main/`, `@core/`, `@shared/`, `@pa
 
 ## Repository
 
-- `.claude/skills/orchestrator/`: `/orchestrator`, which starts the day's orchestrator.
+- `.claude/skills/orchestrator/`: `/orchestrator`, which starts the orchestrator.
 - `.claude/settings.json`: Claude Code hooks and permissions: the model hook, the blocked Linear
   tools and `pnpm dev` / `start`, and ask-first for force push and releases
   ([guides/orchestrator.md](guides/orchestrator.md)).

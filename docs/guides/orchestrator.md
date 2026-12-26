@@ -1,13 +1,13 @@
 # The orchestrator
 
-One thread a day plans, delegates and tracks; workers do the work. Why: a session's cost grows with
-its context on every call. Measured 2026-12-18 over all sessions so far: one 2,100-call session
+One long-running thread plans, delegates and tracks; workers do the work. Why: a session's cost grows
+with its context on every call. Measured 2026-12-18 over all sessions so far: one 2,100-call session
 was 71% of all tokens, at about 185k of context per call; one-task sessions ran at 50–110k.
 Short workers and a thin orchestrator keep every context small.
 
 ## Roles
 
-- **Orchestrator**: one thread a day, on Sonnet at medium. Reads the board and the docs, writes
+- **Orchestrator**: one thread, on Sonnet at medium. Reads the board and the docs, writes
   briefs, starts workers (at most two at once), tells the user what is ready. **Never changes
   code** (`src/`, `tests/`, `scripts/`, build or config files), not even a one-line fix: every code
   change goes to a worker, however cheap it looks. It may edit docs and skills itself when that
@@ -15,21 +15,18 @@ Short workers and a thin orchestrator keep every context small.
 - **Worker**: one task, one branch. Investigates, changes, tests, commits on its branch, reports.
 - **User**: reviews every change, tests in the game, decides what is done, merges.
 
-## Starting the day
+## Starting
 
-The user opens a new thread on Sonnet at medium (set in T3: neither the skill nor the hook picks
-the orchestrator's own model) and starts it with `/orchestrator`
-(`.claude/skills/orchestrator/`): when they sit down, not on a schedule, since a thread left idle
-loses its cache and loads it all again on the first reply. Never yesterday's thread: reloading a
-long context costs more than starting fresh. It reads, in this order and nothing more: the titles
-of the board's Todo and In Progress issues, `git log --oneline -10`, `git branch`. Before its first
-tool search it reads [orchestrator-tools.md](orchestrator-tools.md) and loads only the tools named
-there, by exact name.
-Then it proposes the day's plan and waits for the user.
+The user opens a thread on Sonnet at medium (set in T3: neither the skill nor the hook picks the
+orchestrator's own model) and types `/orchestrator` (`.claude/skills/orchestrator/`). Load nothing
+up front: an orchestrator is only replaced when nothing is pending. Read tickets, git or docs when a
+request calls for them, and load tools by the exact names in
+[orchestrator-tools.md](orchestrator-tools.md).
 
 ## Handing over to a new thread
 
-The orchestrator starts its own successor only once the hook warns that its context passed 150k
+There is one orchestrator, not one a day. It starts its own
+successor only once the hook warns that its context passed 150k
 (`scripts/contextSizeHook.mts`, set in `.claude/settings.json`, only in a thread started with
 `/orchestrator`), and only when no worker is running and nothing is In Progress on the board. The
 user asked for this, so it needs no new yes.
@@ -46,25 +43,25 @@ settle this thread.
    `pnpm session-cost`.
 4. Give the user the new thread's link, and settle this one (`t3_thread_organize`).
 
-## The board (Linear)
+## The board (Taskora)
 
-Team **Falconer**, issues `FAL-<n>`; the server is `linear-server`, set up for this folder only, so
-only the orchestrator in the main checkout has it.
+Project `FAL`, through the `taskora` MCP server. If its tools are missing, ask the user to connect
+it; don't fall back to a file.
 
-- At the start, list the Todo and In Progress issues by title only; open one issue in full only to brief its worker.
+- List only the tickets a request is about; open one in full only to brief its worker.
 - **A board update goes in the same step** as the call it belongs to (delegating, sending a
   correction, replying), not in a step of its own: every step reads the whole context again.
-- One comment per ticket, when its worker starts; a correction adds none, unless the thread or
-  branch changed. A ticket the user had moved to To Review goes back to In Progress.
-- The orchestrator may create issues, change their status and comment (`CreateIssue` /
-  `UpdateIssue`, `PostComment`). Deleting, sharing, merging diffs and releases are blocked in
-  `.claude/settings.json`.
-- An issue's comment holds the worker's thread link and branch, so a later day picks it up.
-- A branch carries its issue's id: `fix/FAL-12-tooltip-width`.
+- When a ticket's worker starts, set its branch and thread link, so a later thread picks it up; a
+  correction changes nothing unless they did. A ticket the user had moved to To Review goes back to
+  In Progress.
+- The orchestrator may create tickets, change their status and comment. Trashing tickets, deleting
+  attachments, merging and releases only on the user's word.
+- A branch carries its ticket's key: `fix/FAL-12-tooltip-width`.
 - Statuses: **Backlog** (being refined by the user) → **Todo** (picked for next) → **In Progress**
   (being worked on, corrections and the user's testing included) → **To Review** (moved there by
-  the user by hand: the orchestrator doesn't list, read or ask about those issues) → **Done** (the
-  user said it's ready to merge), or **Canceled**. The orchestrator moves an issue to In Progress
+  the user by hand: the orchestrator doesn't list, read or ask about those tickets unless the
+  user asks) → **Done** (the
+  user said it's ready to merge), or **Canceled**. The orchestrator moves a ticket to In Progress
   when it starts the worker and **leaves it there when the worker reports**; to Done, with the
   merge, when the user says it's ready. Questions and undecided module rows are labels
   (`question`, `module-review`), not statuses.
@@ -107,7 +104,7 @@ leaves out its model (a fork excepted): left out, the child inherits this thread
 - **Branches**: each task its own branch from `main`. Work that builds on another task starts
   from that task's branch (its parent), or shares it. The brief tells a worker in a new worktree
   to rename its `t3/…` branch to the task's (`git branch -m`), not to create a second one.
-- **The brief** is self-contained: the issue, what done looks like, which docs and code to read
+- **The brief** is self-contained: the ticket, what done looks like, which docs and code to read
   (the orchestrator has read them; the worker doesn't search for them), what not to touch. The
   worker loads AGENTS.md itself: don't repeat its rules.
 
