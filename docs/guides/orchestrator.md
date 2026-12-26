@@ -8,7 +8,7 @@ Short workers and a thin orchestrator keep every context small.
 ## Roles
 
 - **Orchestrator**: one thread, on Sonnet at medium. Reads the board and the docs, writes
-  briefs, starts workers (at most two at once), tells the user what is ready. **Never changes
+  briefs, starts workers (at most four at once), tells the user what is ready. **Never changes
   code** (`src/`, `tests/`, `scripts/`, build or config files), not even a one-line fix: every code
   change goes to a worker, however cheap it looks. It may edit docs and skills itself when that
   costs less than a worker's start.
@@ -93,7 +93,7 @@ leaves out its model (a fork excepted): left out, the child inherits this thread
 - **Native subagent** (`Agent`) for a lookup that answers once: nothing to continue, no thread.
 - **`delegate_task`** for work: its own thread the user can open and talk to, it outlives the
   orchestrator, it takes its own model.
-- **Where a worker works**: by default `isolation: "worktree"`, its own checkout, so two workers
+- **Where a worker works**: by default `isolation: "worktree"`, its own checkout, so several workers
   can run at once on separate branches and the user's checkout stays as it is. A task the user
   wants to watch live in their running app (`pnpm dev` hot-reloads, `pnpm start` needs a
   restart) works in the user's checkout instead (`isolation: "shared"`), on its branch there:
