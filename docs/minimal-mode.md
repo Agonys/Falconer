@@ -494,7 +494,7 @@ game's window wouldn't offer:
 - **Seats:** a daily boss's messages name none: `core/bosses/dailyBossSeats` lists the game's
   exceptions to 4, and `dailyBossRoomSeats` takes a room's `seats` when it says one, else the
   fewest among the bosses it runs in a row.
-- **A member who accepts proposals automatically** ("Accept all" on a party invitation) is put in
+- **A member who accepts proposals automatically** ("Join and accept all" on a party invitation) is put in
   the leader's room, ready, by the server: nothing is sent, and `daily-boss-room` shows it.
 
 #### Invitation and "Everyone is ready"
@@ -707,8 +707,8 @@ joining a leader who is in the hunt already (`hunt-leader-entered`).
 #### Notices
 
 What waits for an answer or is under way is a card at the top right of the character's pane, over
-whatever screen is open (`shell/notices/`), until it is over: a **party invitation** (Accept,
-Accept all, Decline: `party-respond`; from another world, Accept and Decline: `transfer-respond`,
+whatever screen is open (`shell/notices/`), until it is over: a **party invitation** (Join,
+Join and accept all, Decline: `party-respond`; from another world, Join and Decline: `transfer-respond`,
 [Moving to another world](#moving-to-another-world)), the **party's hunt** (who accepted, who is at the flame;
 Accept and Decline for a member asked, `hunt-team-respond`; Cancel for the leader), a proposal to
 share or stop sharing hunt costs (`party-costs-offered`, `party-costs-respond`), a vote to remove
@@ -722,7 +722,7 @@ hunt cards' in `main/game/hunt/stampHuntNotices` (the same one said again keeps 
 ones' in `core/bosses`. The system notifications end their body with it
 ([hunt-return-notifications.md](hunt-return-notifications.md)).
 
-"Accept all" is the game's: every later proposal of the leader's is accepted unasked.
+"Join and accept all" is the game's "Accept all": every later proposal of the leader's is accepted unasked.
 
 A minimal character off screen has its cards in the minimal pane nearest to the window's top
 right, and on Insight pages all are shown; there a member shows only what it is asked. With only

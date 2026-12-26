@@ -49,9 +49,9 @@
     {characterName}
     raisedAt={view.raisedAt.partyInvite}
     actions={[
-      { label: 'Accept', isMain: true, onClick: () => answer('accept-party') },
+      { label: 'Join', isMain: true, onClick: () => answer('accept-party') },
       {
-        label: 'Accept all',
+        label: 'Join and accept all',
         title: `Join, and accept every proposal of ${fromName}'s from then on without being asked: hunts, changes of hunt, boss and quest rooms, shared costs`,
         onClick: () => answer('accept-party-and-proposals'),
       },
@@ -74,7 +74,7 @@
     {characterName}
     raisedAt={view.raisedAt.transferOffer}
     actions={[
-      { label: 'Accept', isMain: true, onClick: () => answer('accept-transfer') },
+      { label: 'Join', isMain: true, onClick: () => answer('accept-transfer') },
       { label: 'Decline', onClick: () => answer('decline-transfer') },
     ]}
   >
