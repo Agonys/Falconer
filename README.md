@@ -60,8 +60,14 @@ Each of your characters runs in one of two modes, chosen per character and switc
 - Resizable market, minimize buttons, remembered window positions.
 - A tidier top bar, spell effect opacity, lighting off, frame rate limit.
 
-**Notifications** when a hunt ends and why (death, out of capacity, out of stamina, …) and when a
-daily reward is waiting, with your own sounds if you like.
+**Notifications** for the things that happen while you're away: a system notification and a sound
+when your characters head back to the city (death, out of capacity, gold nearly out, out of stamina,
+a party member lost or gone, the hunt route's end and more) or a daily reward is waiting.
+
+Each kind can be turned on or off, made quieter or louder (with a master volume over all of them),
+played as a preview and given a sound of your own (ogg, mp3, wav, flac or opus, up to 5 MB).
+
+![Settings, Notifications: each event with its volume, preview, sound upload and switch](docs/images/notifications.webp)
 
 ## It only shows, it doesn't play
 
