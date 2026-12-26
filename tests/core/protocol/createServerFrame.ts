@@ -44,6 +44,7 @@ export const TEST_TABLES: ProtocolTables = {
     'claim-daily-reward': 43,
     'equip-item': 45,
     'leave-training': 46,
+    logout: 200,
     'depot-open': 48,
     'set-action-slot': 230,
     'select-action-bar-preset': 231,

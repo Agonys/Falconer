@@ -109,6 +109,8 @@ export interface InGameTraining {
   percent: number | null;
   /** To the next level. */
   etaMs: number | null;
+  /** At a dummy with an exercise weapon. */
+  isExercise: boolean;
 }
 
 /** Who is in the game in a game page, as its own socket says. */

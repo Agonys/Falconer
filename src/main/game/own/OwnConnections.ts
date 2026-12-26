@@ -5,7 +5,7 @@ import type { OwnViewName, OwnViews } from '@shared/views/OwnViews';
 import type { SlotMap } from '@shared/views/SlotMap';
 import { FloorChanges } from './FloorChanges';
 import type { InGameSlots } from './InGameSlots';
-import { OwnConnection, type OwnConnectionEvents } from './OwnConnection';
+import { type LogoutChoice, OwnConnection, type OwnConnectionEvents } from './OwnConnection';
 import type { Playing, PlayingSlots } from './PlayingSlots';
 import { SiteTickets, type SlotSites } from './SiteTickets';
 import type { SlotCharacters } from './SlotCharacters';
@@ -101,6 +101,17 @@ export class OwnConnections implements PlayingSlots, InGameSlots, SlotCharacters
 
       void this.connect(slotId, characterName);
     }, TRANSFER_RECONNECT_DELAY_MS);
+  }
+
+  /**
+   * Logs the slot's character out (`OwnConnection.logOut`) and forgets its connection, so a window
+   * that loads again doesn't put it back in minimal mode. False when nothing was sent.
+   */
+  logOut(slotId: string, choice: LogoutChoice): boolean {
+    if (!this.connections.get(slotId)?.logOut(choice)) return false;
+
+    this.connections.delete(slotId);
+    return true;
   }
 
   /** Back to regular mode (`OwnConnection.handBack`). */

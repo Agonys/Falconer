@@ -127,6 +127,25 @@ describe('OwnConnections', () => {
     expect(lines).toContain('wss://w1.example/ws/1/?…');
   });
 
+  it('logs out with one message, closes, and forgets the connection', async () => {
+    const choice = { keepHunting: true, keepTraining: false };
+    await connections.connect('slot-1', 'Sekional');
+    const socket = FakeSocket.last;
+    expect(connections.logOut('slot-1', choice)).toBe(false);
+
+    socket?.enterGame();
+    const told = statuses.length;
+
+    expect(connections.logOut('slot-1', choice)).toBe(true);
+    expect(socket?.sent.filter(({ type }) => type === 'logout')).toEqual([
+      { type: 'logout', ...choice },
+    ]);
+    expect(socket?.readyState).toBe(3);
+    expect(connections.statuses).toEqual([]);
+    expect(statuses).toHaveLength(told);
+    expect(connections.logOut('slot-1', choice)).toBe(false);
+  });
+
   it('keeps the socket after switching back, until the game page enters again', async () => {
     await connections.connect('slot-1', 'Sekional');
     const socket = FakeSocket.last;

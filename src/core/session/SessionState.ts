@@ -323,6 +323,8 @@ export interface TrainingState {
   skill: string | null;
   /** To the next level. */
   etaMs: number | null;
+  /** At a dummy with an exercise weapon: leaving the game offers to keep at it. */
+  isExercise: boolean;
 }
 
 /**

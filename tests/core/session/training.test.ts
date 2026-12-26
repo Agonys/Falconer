@@ -56,6 +56,7 @@ describe('training messages', () => {
       skill: 'sword',
       percent: 17,
       etaMs: 10_000,
+      isExercise: true,
     });
 
     send({ type: 'training-update', active: false });
@@ -67,7 +68,7 @@ describe('training messages', () => {
 
     send({ type: 'training-update', active: true });
 
-    expect(session.snapshot.training).toEqual({ skill: null, etaMs: null });
+    expect(session.snapshot.training).toEqual({ skill: null, etaMs: null, isExercise: false });
   });
 });
 

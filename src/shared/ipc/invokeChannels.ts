@@ -77,6 +77,15 @@ export interface InvokeChannels {
   'game-views:own-hand-back': { request: { slotId: string }; response: undefined };
 
   /**
+   * The character screen's "Log out": at most one `logout` on our socket, which then closes.
+   * False when the socket isn't in the game, and nothing was sent.
+   */
+  'game-views:own-logout': {
+    request: { slotId: string; keepHunting: boolean; keepTraining: boolean };
+    response: boolean;
+  };
+
+  /**
    * Minimal mode's Twitch player turned off by the player (closed, the stamina bonus stops) or on
    * again, from the Character screen's Twitch button or switch. Comes back in `game-views:own-status` (`isTwitchClosed`).
    */

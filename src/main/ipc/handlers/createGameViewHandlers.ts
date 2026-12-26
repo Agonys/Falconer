@@ -22,6 +22,7 @@ interface GameViewHandlers {
   'game-views:own-connect': InvokeHandler<'game-views:own-connect'>;
   'game-views:own-hand-back': InvokeHandler<'game-views:own-hand-back'>;
   'game-views:own-statuses': InvokeHandler<'game-views:own-statuses'>;
+  'game-views:own-logout': InvokeHandler<'game-views:own-logout'>;
   'game-views:replay-slots': InvokeHandler<'game-views:replay-slots'>;
   'game-views:own-twitch': InvokeHandler<'game-views:own-twitch'>;
 }
@@ -51,6 +52,16 @@ function isNoticesRequest(request: unknown): request is { slotId: string; notice
     Array.isArray(notices) &&
     notices.length <= MAX_IN_APP_NOTICES &&
     notices.every(isPageNotice)
+  );
+}
+
+function isLogoutRequest(
+  request: unknown,
+): request is { slotId: string; keepHunting: boolean; keepTraining: boolean } {
+  const { keepHunting, keepTraining } = Object(request) as Record<string, unknown>;
+
+  return (
+    isSlotRequest(request) && typeof keepHunting === 'boolean' && typeof keepTraining === 'boolean'
   );
 }
 
@@ -102,6 +113,11 @@ export function createGameViewHandlers(
     'game-views:map': {
       isValidRequest: isSlotRequest,
       handle: ({ slotId }) => ownConnections.mapOf(slotId),
+    },
+    'game-views:own-logout': {
+      isValidRequest: isLogoutRequest,
+      handle: ({ slotId, keepHunting, keepTraining }) =>
+        ownConnections.logOut(slotId, { keepHunting, keepTraining }),
     },
     'game-views:read-own-view': {
       isValidRequest: isOwnViewRequest,

@@ -182,4 +182,4 @@ world").
 - Closing is not a logout. Sockets close, and the characters stay in the world, as after a
   takeover.
 - `logout { keepHunting, keepTraining }` is sent only when the player chose Log out for that
-  character.
+  character ([minimal-mode.md](minimal-mode.md), "Changing character and logging out").

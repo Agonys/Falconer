@@ -160,6 +160,27 @@ which also comes on entry, so training started in the game's page shows too. The
 down. Online training (without a weapon) and the offline skill aren't offered; started in the page,
 online training shows in the same panel. Not checked in the game yet.
 
+## Changing character and logging out
+
+Under the Character overview window's picture (`CharacterSwitcher`): a list of the account's other
+characters and a red **Log out** button. Both only ask; `LeaveCharacterDialog`, over that pane,
+warns, and nothing is sent until the player confirms.
+
+- **The names** are the ones the site's page listed (`slot.characterNames`), kept after minimal mode
+  closed the page. Without a second one there is no list.
+- **Switching** is a plain connect with the other character (one ticket, then `authenticate`), as
+  the site's own character list does: the server logs the previous one off. The slot's screen
+  stays; the screens' pages start over. It is always warned about, since the party may be sent to
+  town. It works while disconnected too.
+- **Log out** sends one `logout { keepHunting, keepTraining }` on our socket, then closes it, as the
+  site's `leaveGame` does. The choices are the site's "Leave the game?" ones (`listLogoutChoices`):
+  hunting, keep it (Premium) or end it; at a dummy with an exercise weapon, keep training
+  (Premium) or stop; in a boss room or anywhere else, one button. Only while in the game.
+- After it the slot has no character: the pane shows the site's page on its character list, and the
+  tile its picker and minimal mode button.
+
+From the site's code and recordings (2026-12-26). Not checked in the game.
+
 ## While a character loads
 
 The Adventures (Hunts), Character and Map screens show one shared panel (`screens/loading/`), centred, until our

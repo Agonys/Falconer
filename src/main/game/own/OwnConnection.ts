@@ -43,6 +43,12 @@ export interface OwnConnectionEvents extends ConnectionViewsEvents {
   drops?: DropSink;
 }
 
+/** What goes on without the player after a logout, as the game's leave dialog offers. */
+export interface LogoutChoice {
+  keepHunting: boolean;
+  keepTraining: boolean;
+}
+
 export interface OwnConnectionOptions {
   slotId: string;
   characterName: string;
@@ -88,7 +94,7 @@ export class OwnConnection implements TwitchOwner {
    * then is what we asked for.
    */
   isHandedBack = false;
-  /** A newer connection has the slot: nothing of this one is told any more. */
+  /** A newer connection has the slot, or its character logged out: nothing more is told. */
   isReplaced = false;
   /** The window was told there is nothing any more. */
   private isEnded = false;
@@ -378,7 +384,18 @@ export class OwnConnection implements TwitchOwner {
     }
   }
 
-  /** A newer connection took the slot; called once it is in. */
+  /**
+   * The player's "Log out": one `logout`, as the game's page sends before it leaves, then the
+   * socket closes and nothing more is told. False when we aren't in the game.
+   */
+  logOut(choice: LogoutChoice): boolean {
+    if (!this.send({ type: 'logout', ...choice })) return false;
+
+    this.replace();
+    return true;
+  }
+
+  /** A newer connection took the slot (called once it is in), or the character logged out. */
   replace(): void {
     this.isReplaced = true;
     this.cancellation.abort();

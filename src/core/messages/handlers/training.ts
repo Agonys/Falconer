@@ -14,5 +14,8 @@ export const trainingUpdate = defineHandler('training-update', (message, state) 
   }
 
   const hasProgress = isString(skill) && isFiniteNumber(etaMs) && etaMs >= 0;
-  state.training = hasProgress ? { skill, etaMs } : { skill: null, etaMs: null };
+  const isExercise = message.exercise === true;
+  state.training = hasProgress
+    ? { skill, etaMs, isExercise }
+    : { skill: null, etaMs: null, isExercise };
 });

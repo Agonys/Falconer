@@ -3,12 +3,14 @@
   import ScreenView from '@renderer/screens/ScreenView.svelte';
   import { assignNotices } from '@renderer/shell/notices/assignNotices';
   import NoticeStack from '@renderer/shell/notices/NoticeStack.svelte';
+  import { leaveRequests } from '@renderer/stores/leaveRequests.svelte';
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Slot } from '@renderer/types/slot';
   import DailyRewardButton from './DailyRewardButton.svelte';
   import DailyRewardDialog from './DailyRewardDialog.svelte';
   import GamePagePlaceholder from './GamePagePlaceholder.svelte';
+  import LeaveCharacterDialog from './LeaveCharacterDialog.svelte';
   import SitePagePlaceholder from './SitePagePlaceholder.svelte';
   import TrainingPanel from './TrainingPanel.svelte';
 
@@ -49,6 +51,9 @@
     </div>
     <!-- After the screen, so over its windows; over this pane alone. -->
     <DailyRewardDialog slotId={slot.id} />
+    {#if leaveRequests.of(slot.id)}
+      <LeaveCharacterDialog slotId={slot.id} {character} />
+    {/if}
     <NoticeStack slotIds={noticeSlotIds} ownSlotId={slot.id} />
   {/if}
 </div>

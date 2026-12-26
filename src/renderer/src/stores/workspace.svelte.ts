@@ -538,6 +538,39 @@ export class Workspace {
     return true;
   }
 
+  /**
+   * The slot's minimal character becomes the account's character `name`, on the same screen. The
+   * caller connects it: the game logs the other one off.
+   */
+  switchCharacter(slotId: string, name: string): boolean {
+    const slot = this.getSlot(slotId);
+    const previous = slot.character;
+    if (previous?.mode !== 'minimal' || previous.name === name) return false;
+
+    const character = createEnteredCharacter(slotId, name);
+    character.mode = 'minimal';
+    character.viewId = previous.viewId;
+    slot.character = character;
+    slot.rememberedName = name;
+    delete this.portraits[slotId];
+    this.adoptSlotList(slotId, name);
+    resetScreenPages(character.id);
+    Logger.info(`${slotId}: ${previous.name} → ${name}`);
+
+    return true;
+  }
+
+  /** The character logged out: the slot is signed in with nobody in game, on the site's list. */
+  leaveCharacter(slotId: string): void {
+    const slot = this.getSlot(slotId);
+    if (!slot.character) return;
+
+    Logger.info(`${slotId}: ${slot.character.name} logged out`);
+    slot.character = null;
+    delete this.inGame[slotId];
+    delete this.portraits[slotId];
+  }
+
   /** The window loaded again while main's socket holds this slot's character in minimal mode. */
   restoreMinimal(slotId: string, name: string): void {
     const slot = this.getSlot(slotId);

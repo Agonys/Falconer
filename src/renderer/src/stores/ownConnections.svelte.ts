@@ -89,6 +89,27 @@ class OwnConnectionsStore {
     }
   }
 
+  /** Another of the account's characters, in minimal mode: only from the player's confirmation. */
+  switchCharacter(slotId: string, name: string): void {
+    if (workspace.switchCharacter(slotId, name)) this.connect(slotId);
+  }
+
+  /**
+   * Sends one `logout`: only from the player's click. The slot then shows the site's character
+   * list, to pick there or in the tile.
+   */
+  logOut(slotId: string, choice: { keepHunting: boolean; keepTraining: boolean }): void {
+    window.falconer
+      .invoke('game-views:own-logout', { slotId, ...choice })
+      .then((isSent) => {
+        if (!isSent) return;
+
+        delete this.statuses[slotId];
+        workspace.leaveCharacter(slotId);
+      })
+      .catch((error: unknown) => Logger.error(`${slotId}: not logged out`, error));
+  }
+
   /** Minimal mode's socket for the slot's character, anew (or Reconnect). */
   connect(slotId: string): void {
     const characterName = workspace.slots.find((slot) => slot.id === slotId)?.character?.name;

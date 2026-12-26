@@ -7,6 +7,7 @@
   import CharacterAttributes from './CharacterAttributes.svelte';
   import CharacterPicture from './CharacterPicture.svelte';
   import CharacterStatBars from './CharacterStatBars.svelte';
+  import CharacterSwitcher from './CharacterSwitcher.svelte';
   import { describeAccount } from './describeAccount';
   import { describeTwitchBonus } from './describeTwitchBonus';
   import StaticAttributes from './StaticAttributes.svelte';
@@ -63,6 +64,10 @@
     </dd>
   </dl>
 </div>
+
+{#if slotId}
+  <CharacterSwitcher {slotId} {character} />
+{/if}
 
 {#if isStatic}
   <StaticStatBars name={character.name} bars={buildStaticCharacterBars(bars)} />

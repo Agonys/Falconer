@@ -53,9 +53,14 @@ function toBoss(boss: SessionState['boss']): InGameBoss | null {
 function toTraining({ training, skillPercents }: SessionState): InGameTraining | null {
   if (!training) return null;
 
-  const { skill, etaMs } = training;
+  const { skill, etaMs, isExercise } = training;
 
-  return { skill, etaMs, percent: skill === null ? null : (skillPercents?.[skill] ?? null) };
+  return {
+    skill,
+    etaMs,
+    isExercise,
+    percent: skill === null ? null : (skillPercents?.[skill] ?? null),
+  };
 }
 
 /** The backpack and the equipment, in hundredths of an oz. */

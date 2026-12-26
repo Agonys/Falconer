@@ -50,6 +50,7 @@ const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
   'game-views:cyclopedia': true,
   'game-views:own-connect': true,
   'game-views:own-hand-back': true,
+  'game-views:own-logout': true,
   'game-views:own-statuses': true,
   'game-views:replay-slots': true,
   'game-views:own-twitch': true,
