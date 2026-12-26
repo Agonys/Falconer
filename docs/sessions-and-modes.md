@@ -66,6 +66,14 @@ Falconer leaves all of that to the site's page:
      the page gets for itself is never read or used (stopping its navigation to `/game` to take
      it was the first plan, dropped).
 
+**Google sign-in** is the one pop-up that opens inside the app (`openPagePopups`, `isSignInUrl`):
+the site's button opens `https://accounts.google.com` (that exact origin) and the pop-up hands the
+credential back to its opener, which the system browser can't do. It is a small child window of the
+app window, in the slot's partition, sandboxed, context-isolated, with no preload and no Node.
+Every other link opens in the system browser, the pop-up's own too. It closes itself once signed
+in, and with its slot's view, after that page crashes, and with the app window. The user agent is
+left as Electron's: whether Google accepts it is not yet confirmed in the real site.
+
 ## Asking for a ticket ourselves
 
 `OwnConnections.connect`, run only from a click of the player (Switch, Reconnect), sends

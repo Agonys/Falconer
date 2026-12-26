@@ -16,8 +16,9 @@ import type { SiteAccount } from '@shared/views/GameViewAccount';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import { isPortrait } from '@shared/views/portrait';
-import { type BrowserWindow, shell, WebContentsView } from 'electron';
+import { type BrowserWindow, WebContentsView } from 'electron';
 import type { GameView } from './GameViews';
+import { openPagePopups } from './openPagePopups';
 import { restartCrashedPage } from './restartCrashedPage';
 import { addDevToolsHotkey, forwardShellKeys } from './shellKeys';
 
@@ -127,12 +128,7 @@ export function createGameView(
   view.setVisible(false);
   window.contentView.addChildView(view);
 
-  webContents.setWindowOpenHandler(({ url }) => {
-    Logger.info(`game view ${slotId}: link opened in the browser`, url);
-    if (/^https?:/.test(url)) void shell.openExternal(url);
-
-    return { action: 'deny' };
-  });
+  openPagePopups(window, webContents, `game view ${slotId}`);
   // Not the `focus` event: a page also takes the keyboard by itself, when it loads.
   webContents.on('before-mouse-event', (_event, mouse) => {
     if (mouse.type === 'mouseDown') events.onClick();

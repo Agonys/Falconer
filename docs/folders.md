@@ -115,7 +115,8 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   `parseItemCatalog`, `toCatalogItem`, `DropSink`;
   [insight.md](insight.md#drops).
 - `views/`: the native views over the window's page, built by `createPageLayers`: `GameViews`
-  (one per regular character; placing, standby, covers), `createGameView`, `Overlay` /
+  (one per regular character; placing, standby, covers), `createGameView`, `openPagePopups` (with
+  `isSignInUrl`: Google's sign-in in a child window, other links to the browser), `Overlay` /
   `createOverlayView`, `createPaneCovers`, `shellKeys` (F1–F4, Ctrl+1–4, Ctrl+`/ Ctrl+0, Alt to
   the window), `TwitchPlayers`(minimal mode's players),`askBeforeClosing`,
   `restartCrashedPage`, `SlotSummaries` (what the window is told of each slot, again after a reload).
