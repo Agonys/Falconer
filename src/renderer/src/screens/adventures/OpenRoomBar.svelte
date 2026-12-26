@@ -13,9 +13,9 @@
   let isPrivate = $state(false);
 </script>
 
-<!-- Stays at the bottom of the pane, over the screen's padding; its right end is the Twitch button's. -->
+<!-- Stays at the bottom of the pane, over the screen's padding. -->
 <footer
-  class="sticky -bottom-4 -mx-4 mt-auto -mb-4 flex flex-none flex-wrap items-center justify-between gap-2 border-t border-line bg-surface py-3 pr-14 pl-4 @max-[520px]:-bottom-2.5 @max-[520px]:-mx-2.5 @max-[520px]:-mb-2.5 @max-[520px]:py-2 @max-[520px]:pl-2.5"
+  class="sticky -bottom-4 -mx-4 mt-auto -mb-4 flex flex-none flex-wrap items-center justify-between gap-2 border-t border-line bg-surface px-4 py-3 @max-[520px]:-bottom-2.5 @max-[520px]:-mx-2.5 @max-[520px]:-mb-2.5 @max-[520px]:py-2 @max-[520px]:px-2.5"
 >
   <p class={['min-w-0 flex-1 text-xs', block ? 'text-loss' : 'text-ink-muted']}>
     {block ?? 'Prepare your group for the encounter.'}

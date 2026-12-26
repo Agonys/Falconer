@@ -4,7 +4,6 @@
   import { assignNotices } from '@renderer/shell/notices/assignNotices';
   import NoticeStack from '@renderer/shell/notices/NoticeStack.svelte';
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
-  import { ownConnections } from '@renderer/stores/ownConnections.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Slot } from '@renderer/types/slot';
   import DailyRewardButton from './DailyRewardButton.svelte';
@@ -12,7 +11,6 @@
   import GamePagePlaceholder from './GamePagePlaceholder.svelte';
   import SitePagePlaceholder from './SitePagePlaceholder.svelte';
   import TrainingPanel from './TrainingPanel.svelte';
-  import TwitchButton from './TwitchButton.svelte';
 
   interface Props {
     slot: Slot;
@@ -52,8 +50,5 @@
     <!-- After the screen, so over its windows; over this pane alone. -->
     <DailyRewardDialog slotId={slot.id} />
     <NoticeStack slotIds={noticeSlotIds} ownSlotId={slot.id} />
-    {#if ownConnections.statuses[slot.id]?.state === 'in-game'}
-      <TwitchButton slotId={slot.id} characterName={character.name} />
-    {/if}
   {/if}
 </div>

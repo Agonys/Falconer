@@ -13,6 +13,7 @@ import ExpeditionsWindow from './ExpeditionsWindow.svelte';
 import ImbuementsWindow from './ImbuementsWindow.svelte';
 import OverviewWindow from './OverviewWindow.svelte';
 import PreyWindow from './PreyWindow.svelte';
+import TwitchButton from './TwitchButton.svelte';
 
 export interface CharacterWindowDefinition {
   /** Which of the screen's columns it stacks in, from the left. */
@@ -29,6 +30,8 @@ export interface CharacterWindowDefinition {
   needsGuild?: boolean;
   /** Buttons in its title bar. */
   actions?: Component;
+  /** Buttons in its title bar that are about the shown character. */
+  characterActions?: Component<{ character: Character }>;
 }
 
 /** The Character screen's windows, in the order of their buttons; columns are the default layout's. */
@@ -40,6 +43,7 @@ export const CHARACTER_WINDOWS: CharacterWindowDefinition[] = [
     label: 'Character overview',
     icon: UserRound,
     body: OverviewWindow,
+    characterActions: TwitchButton,
   },
   {
     column: 0,

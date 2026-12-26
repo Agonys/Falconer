@@ -56,8 +56,7 @@
   {/each}
 </ol>
 
-<!-- The pane's round Twitch button lies over the corner at its right. -->
-<form class="mr-10 flex gap-2" autocomplete="off" onsubmit={say}>
+<form class="flex gap-2" autocomplete="off" onsubmit={say}>
   <input
     type="text"
     class="min-h-8 min-w-0 flex-1 rounded-md border border-line bg-surface-sunken px-2 text-xs"

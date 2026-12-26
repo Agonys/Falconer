@@ -166,6 +166,10 @@ character in memory only (`stores/characterWindows`). Display only: it sends a g
 click: the Bestiary's `cyclopedia-request`, `twitch-open`, `twitch-broadcast`, "Dispatch loot", an item's menu,
 an item dropped and the depot's buttons (below).
 
+The Twitch button in Character overview's title bar is the character's own Twitch player
+([README](../src/features/twitchPlayer/README.md#minimal-mode)); closing that window takes it away
+until it is opened again.
+
 The button in Equipment's title bar puts the satchel and backpack beside the equipment instead of
 under it (`isEquipmentSideBySide` in `workspace.json`, one for all characters); beside it the bags
 have as many cells in a row as the window leaves them.
@@ -903,8 +907,6 @@ per slot as `game-views:guild` (`main/game/guild/GuildFeed`, `stores/guildViews`
   with the bank's. From 1280 px of content the three stand side by side; from 820 px the
   expeditions lie in a row over the other two; under that, one column. Items use the app's item
   tooltip.
-- **The round Twitch button** lies over the pane's bottom right corner: the chat's Send stops short
-  of it, and the other tabs scroll their end clear of it.
 - **Manage:** applications and their rules, rank names, history, and leaving, disbanding or
   claiming the lead. A plain member sees only the last ones.
 - **Asked first:** everything that spends gold or items, a kick, handing the guild over, leaving

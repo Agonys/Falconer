@@ -68,8 +68,8 @@ process: four players took about 290 MB there, against 4 × 120 MB as four windo
   stops. Tried 2026-12-15: 1280×720 became 284×160 and kept playing; 2.4 Mbit/s down to 0.23.
 - Only the page's own console is logged (`logPageMessages`): the players' frames, Twitch's
   warnings included ("MaxListenersExceededWarning", "Playhead stalling"), aren't.
-- The pane's round Twitch button (bottom right; purple with a red dot while live, struck through
-  when off) and the Character screen's switch turn it off or on. Off, its frame is removed (the page
+- The round Twitch button in the title bar of the Character screen's overview window (purple with a
+  red dot while live, struck through when off) and the switch inside that window turn it off or on. Off, its frame is removed (the page
   and its processes too if it was the last), `twitch-watching { on: false }` goes out, and the
   stamina bonus stops (the player's choice). It stays off for that slot, across reconnects, for
   this run (`OwnConnections.setTwitchClosed`, `isTwitchClosed` in the connection's status).
@@ -96,7 +96,7 @@ Outside this folder (files that belong to it or name it; its setting, if any, is
 - `src/preload/twitchPlayer.ts`
 - `src/renderer/src/App.svelte`
 - `src/renderer/src/screens/character/TwitchPlayerRow.svelte`
-- `src/renderer/src/shell/panes/TwitchButton.svelte`
+- `src/renderer/src/screens/character/TwitchButton.svelte`
 - `src/renderer/src/stores/twitchPlayers.svelte.ts`
 - `src/shared/ipc/eventChannels.ts`
 - `src/shared/ipc/invokeChannels.ts`

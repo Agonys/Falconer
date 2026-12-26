@@ -30,7 +30,8 @@
     {#each COLUMNS as windows, column (column)}
       <div class={['flex min-w-0 flex-col gap-2', COLUMN_CLASSES[column]]}>
         {#each windows as window (window.id)}
-          {@const { id, label, body: Body, actions: Actions, needsGuild } = window}
+          {@const { id, label, body: Body, needsGuild } = window}
+          {@const { actions: Actions, characterActions: CharacterActions } = window}
           {@const isShown = characterWindows.isOpen(character.id, id) && (!needsGuild || hasGuild)}
           <!-- Unseen rather than gone: it keeps exactly its room. -->
           <div
@@ -41,6 +42,7 @@
             <CharacterWindow title={label} isFixed>
               {#snippet actions()}
                 {#if Actions}<Actions />{/if}
+                {#if CharacterActions}<CharacterActions {character} />{/if}
               {/snippet}
               <Body {character} />
             </CharacterWindow>

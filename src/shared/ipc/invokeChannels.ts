@@ -78,7 +78,7 @@ export interface InvokeChannels {
 
   /**
    * Minimal mode's Twitch player turned off by the player (closed, the stamina bonus stops) or on
-   * again, from the pane's Twitch button or the Character screen. Comes back in `game-views:own-status` (`isTwitchClosed`).
+   * again, from the Character screen's Twitch button or switch. Comes back in `game-views:own-status` (`isTwitchClosed`).
    */
   'game-views:own-twitch': { request: { slotId: string; isClosed: boolean }; response: undefined };
 

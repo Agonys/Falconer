@@ -106,11 +106,8 @@
     {/if}
   </p>
 {:else}
-  <!--
-    The chat keeps to the pane, and its lines scroll; the other tabs scroll with the screen, their
-    end clear of the pane's round Twitch button.
-  -->
-  <div class={['@container flex flex-1 flex-col gap-3', tab === 'chat' ? 'min-h-0' : 'pb-7']}>
+  <!-- The chat keeps to the pane, and its lines scroll; the other tabs scroll with the screen. -->
+  <div class={['@container flex flex-1 flex-col gap-3', tab === 'chat' && 'min-h-0']}>
     <GuildHeader {guild} {clicks} />
     <GuildTabs
       chosen={tab}

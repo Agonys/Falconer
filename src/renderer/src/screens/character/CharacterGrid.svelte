@@ -228,13 +228,16 @@ import { placeWindows } from './placeWindows';
     <GridLines {cellPx} />
   {/if}
   <div class="grid-stack flex-[1_0_auto]" {@attach createGrid}>
-  {#each windows as { id, label, body: Body, actions: Actions } (id)}
+  {#each windows as window (window.id)}
+    {@const { id, label, body: Body } = window}
+    {@const { actions: Actions, characterActions: CharacterActions } = window}
     <div class="grid-stack-item" {@attach joinGrid(id)}>
       <div class="grid-stack-item-content">
         <div data-window-body>
           <CharacterWindow title={label}>
             {#snippet actions()}
               {#if Actions}<Actions />{/if}
+              {#if CharacterActions}<CharacterActions {character} />{/if}
             {/snippet}
             <Body {character} />
           </CharacterWindow>
