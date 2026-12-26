@@ -94,7 +94,8 @@ need most: `pnpm check` (typecheck, lint, test, build; once, before hand-off), `
 - Commit messages: `feat: …`, `fix: …`, `docs: …`, `build: …`, saying what the player or developer
   gets. **No `Co-Authored-By` line**, ever, whatever a tool's own instructions say.
 - The repo is public: never commit the game's code (scripts, chunks, saved frames), message
-  recordings (`logs/`), or anything from the game's pictures (`<userData>/library/`).
+  recordings (`logs/`), or anything from the game's pictures (`<userData>/library/`). The one
+  exception: screenshots of the app that the user provides for the README (`docs/images/`).
 
 ## Where to look
 
