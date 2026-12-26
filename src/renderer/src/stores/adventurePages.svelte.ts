@@ -24,6 +24,11 @@ class AdventurePages {
     return this.tabs[characterId] ?? 'hunts';
   }
 
+  /** A sub-tab put back by Back or Forward: nothing is asked here. */
+  show(characterId: string, tab: AdventureTab): void {
+    this.tabs[characterId] = tab;
+  }
+
   showHunts(characterId: string): void {
     this.tabs[characterId] = 'hunts';
   }

@@ -25,6 +25,12 @@ class HuntPages {
     cyclopedia.request(slotId);
   }
 
+  /** The page put back by Back or Forward: nothing is asked here. */
+  restore(characterId: string, huntId: string | null): void {
+    if (huntId) this.openHunts[characterId] = huntId;
+    else this.close(characterId);
+  }
+
   close(characterId: string): void {
     delete this.openHunts[characterId];
   }

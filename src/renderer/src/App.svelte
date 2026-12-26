@@ -1,5 +1,8 @@
 <script lang="ts">
   import { shownFrameRate } from '@features/frameRate/renderer';
+  import { navigateScreens } from '@renderer/navigation/navigateScreens';
+  import { readButtonStep, readKeyStep } from '@renderer/navigation/readNavigationStep';
+  import { recordScreenLocations } from '@renderer/navigation/recordScreenLocations';
   import InsightPage from '@renderer/screens/insight/InsightPage.svelte';
   import PaneGrid from '@renderer/shell/panes/PaneGrid.svelte';
   import Rail from '@renderer/shell/rail/Rail.svelte';
@@ -40,6 +43,9 @@
   $effect(() => cyclopedia.follow());
   // Minimal mode's Twitch players, off screen: whether each plays.
   $effect(() => twitchPlayers.follow());
+
+  // What Back and Forward step through.
+  $effect(() => recordScreenLocations());
 
   // Native game views follow their panes.
   $effect(() => gameViewAreas.sync());
@@ -135,6 +141,15 @@
     }
   }
 
+  /** The mouse's side buttons: Back and Forward in the focused pane's minimal screens. */
+  function handleMouseup(event: MouseEvent): void {
+    const step = readButtonStep(event);
+    if (step === null) return;
+
+    event.preventDefault();
+    if (!settingsStore.isOpen) navigateScreens(step);
+  }
+
   function handleKeydown(event: KeyboardEvent): void {
     if (event.key === ARRANGE_KEY) {
       event.preventDefault();
@@ -145,6 +160,13 @@
     // An Insight page has the window's keyboard (the game pages are hidden): Escape goes back.
     if (event.key === 'Escape' && workspace.insightViewId) {
       workspace.closeInsight();
+      return;
+    }
+
+    const step = readKeyStep(event);
+    if (step !== null) {
+      event.preventDefault();
+      if (!event.repeat && !settingsStore.isOpen) navigateScreens(step);
       return;
     }
 
@@ -172,6 +194,7 @@
 -->
 <svelte:window
   onkeydown={handleKeydown}
+  onmouseup={handleMouseup}
   onkeyup={(event) => {
     if (event.key === ARRANGE_KEY) arrangement.isAltHeld = false;
   }}

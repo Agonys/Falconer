@@ -1,3 +1,4 @@
+import { screenHistory } from '@renderer/navigation/ScreenHistory';
 import { adventurePages } from './adventurePages.svelte';
 import { bestiaryPages } from './bestiaryPages.svelte';
 import { huntAnalyses } from './huntAnalyses.svelte';
@@ -15,4 +16,5 @@ export function resetScreenPages(characterId: string): void {
   huntPages.reset(characterId);
   huntSearches.reset(characterId);
   mapCameras.reset(characterId);
+  screenHistory.reset(characterId);
 }

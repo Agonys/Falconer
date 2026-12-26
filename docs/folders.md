@@ -162,6 +162,8 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
 
 `index.html` (main window), `update.html`, `overlay.html`. Under `src/`:
 
+- `navigation/`: minimal mode's Back and Forward: `ScreenHistory`, what a place is
+  (`ScreenLocation`, `readScreenLocation`, `showScreenLocation`) and the steps (`navigateScreens`).
 - `shell/`: `topBar/` (tiles, a boss room's line `describeBoss`, update badge, layout picker), `rail/` (rail, party panel), `panes/` (with minimal mode's `DailyRewardDialog`, `DailyRewardButton` and `TrainingPanel`; `sortForDom` keeps the panes' elements from moving),
   `notices/` (minimal mode's cards at the top right)
   ([layout.md](layout.md)).

@@ -57,6 +57,19 @@ the character list: Reconnect got no ticket without it, or the character switche
 (the player clicks Play there). Decided with the user
 (2026-12-15): always, no "Keep warm" setting.
 
+## Back and Forward
+
+The mouse's side buttons and Alt+Left / Alt+Right step through what the focused character looked
+at: screens, and the pages inside them (a hunt's details and Analysis, the Bosses sub-tab and a boss,
+Bestiary or Bosstiary and a monster), jumps by link included (`src/renderer/src/navigation/`).
+
+- The history is per character, for this run, and starts over when the character switches to
+  minimal mode. Every change of place is recorded as it happens, so a new link needs nothing.
+- A step sends at most what a click to that page does: one message, or none. It never repeats or
+  undoes an action.
+- With the depot or Dispatch open, Back closes it and goes nowhere. Popups are no step.
+- A new screen with pages of its own needs them in `readScreenLocation` and `showScreenLocation`.
+
 ## A window that loads again
 
 Main keeps the sockets when the window reloads (in development, on a file change). The window puts
