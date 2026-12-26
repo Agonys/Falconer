@@ -24,6 +24,10 @@ document for the area you work on. Keep `docs/` up to date when a decision chang
 - **Screenshots only when the user asks for one.** Don't take, read or render a screenshot or
   any other image unless the user's request asks for it. Check the app through `pnpm page eval`,
   the DOM and the logs instead: every image stays in the context and is paid for on each call.
+- **A ticket's attachments are asked for.** Working a ticket, open its files (Taskora
+  `get_ticket`, then `attachment_commands` to download into the scratchpad): they show how the
+  original game looks and what ours should do. If you can't open them, say so in your report.
+  They hold the game's pictures: never commit them.
 - **Feature folders:** before reading or changing code in `src/features/<name>/`, read that
   folder's `README.md` (if it has one) first. A subagent you start gets the same instruction in
   its brief.

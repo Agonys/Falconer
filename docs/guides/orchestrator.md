@@ -107,6 +107,9 @@ leaves out its model (a fork excepted): left out, the child inherits this thread
 - **The brief** is self-contained: the ticket, what done looks like, which docs and code to read
   (the orchestrator has read them; the worker doesn't search for them), what not to touch. The
   worker loads AGENTS.md itself: don't repeat its rules.
+- **Attachments**: when the ticket or the user's message has files, the brief names them and tells
+  the worker to open them. Check the ticket again when the worker starts: the user adds files to
+  Backlog tickets over time.
 
 ## The worker's report
 
