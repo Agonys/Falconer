@@ -20,6 +20,9 @@ function measure(element: HTMLElement): ViewBounds {
  * over the panes. This window decides it and measures the panes for it; main places the overlay.
  */
 class OverlayLayer {
+  /** A modal of the overlay covers the window, as main says: "Close the app?" is main's alone. */
+  isModalShown = $state(false);
+
   private area: HTMLElement | null = $state(null);
 
   private readonly panes = new SvelteMap<string, HTMLElement>();

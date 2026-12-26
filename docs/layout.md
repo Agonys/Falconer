@@ -207,7 +207,13 @@ changes size or moves the party when focus moves between a minimal and a regular
 
 ## Settings
 
-⚙ at the right end of the tile row opens the Settings window. Escape or × closes it.
+⚙ at the right end of the tile row opens the Settings window. Escape, × or a click in the dark area
+around it closes it.
+
+Every window over a darkened area (Settings, "Close the app?", a pane's own) closes on a click in that
+area, doing what Escape does, never confirming (`components/closeOnBackdropClick.ts`). A drag that
+starts or ends inside the window closes nothing. What was typed or arranged and not saved is lost,
+as with its Close button.
 
 - Pages on the left, and on each page a list of switches and choices, written by hand
   (`overlay/settings/`, [adding-a-setting.md](guides/adding-a-setting.md)). Values are saved in the
@@ -260,9 +266,9 @@ system's: nothing of ours draws or handles them.
 - The top row moves the window: `[-webkit-app-region:drag]` on it, `no-drag` on every control in
   it. A new control there needs `no-drag` too, and so does a backdrop that covers the whole window
   (the context menus).
-- That holds only within the window's own page. The overlay view can't clear the row under it
-  (its `no-drag` counts for nothing there): a control in it must stay below the row, as Settings
-  does by its height.
+- That holds only within the window's own page: the overlay view can't clear the row under it (its
+  `no-drag` counts for nothing there). So while the overlay has a modal up (Settings, "Close the
+  app?"), main tells the window (`shell:modal-changed`) and the row stops being draggable.
 - The tile row keeps clear of the buttons with the `titlebar-area-*` CSS variables.
 
 ## Alternatives considered

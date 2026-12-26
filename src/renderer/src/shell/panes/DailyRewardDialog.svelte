@@ -4,6 +4,7 @@
   import Info from '@lucide/svelte/icons/info';
   import Sword from '@lucide/svelte/icons/sword';
   import X from '@lucide/svelte/icons/x';
+  import { closeOnBackdropClick } from '@renderer/components/closeOnBackdropClick';
   import GameIcon from '@renderer/components/GameIcon.svelte';
   import { itemIconUrl } from '@renderer/library/iconUrls';
   import { dailyRewards } from '@renderer/stores/dailyRewards.svelte';
@@ -37,7 +38,11 @@
 </script>
 
 {#if choices}
-  <div role="presentation" class="absolute inset-0 z-20 flex items-center justify-center bg-black/60 p-2">
+  <div
+    {@attach closeOnBackdropClick(() => dailyRewards.dismiss(slotId))}
+    role="presentation"
+    class="absolute inset-0 z-20 flex items-center justify-center bg-black/60 p-2"
+  >
     <div
       {@attach takeFocus}
       class="flex max-h-full w-[36rem] max-w-full flex-col gap-2 overflow-auto rounded-lg border border-line-strong bg-surface p-3 text-xs outline-none"

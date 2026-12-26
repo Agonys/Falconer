@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { closeOnBackdropClick } from '@renderer/components/closeOnBackdropClick';
   import { dispatchLoot } from '@renderer/stores/dispatchLoot.svelte';
   import { buildDispatchRows } from '@shared/dispatchLoot/buildDispatchRows';
   import { getDispatchTotals } from '@shared/dispatchLoot/getDispatchTotals';
@@ -71,31 +72,13 @@
   }
 
   const BUTTON_CLASSES = 'min-h-8 rounded-md border px-3 text-xs';
-
-  /** Set by a press on the backdrop, cleared when it is released inside the window (a drag). */
-  let pressStartedOnBackdrop = false;
-
-  /** The backdrop is the overlay itself: a press or release inside the window is a child's event. */
-  function isOnBackdrop(event: Event): boolean {
-    return event.target === event.currentTarget;
-  }
 </script>
 
 <!-- Over the pane alone: the other panes may hold game views, which a window would sit under. -->
-<!-- The click only closes: the backdrop covers what is under it, so nothing else gets the press. -->
-<!-- biome-ignore lint/a11y/noStaticElementInteractions: A mouse shortcut for Close: Escape and the buttons inside are the keyboard's way. -->
 <div
   role="presentation"
   class="absolute inset-0 z-20 flex items-center justify-center bg-black/60 p-2"
-  onpointerdown={(event) => {
-    pressStartedOnBackdrop = isOnBackdrop(event);
-  }}
-  onpointerup={(event) => {
-    pressStartedOnBackdrop &&= isOnBackdrop(event);
-  }}
-  onclick={(event) => {
-    if (pressStartedOnBackdrop && isOnBackdrop(event)) dispatchLoot.close();
-  }}
+  {@attach closeOnBackdropClick(() => dispatchLoot.close())}
 >
   <div
     bind:this={dialog}

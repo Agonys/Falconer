@@ -2,15 +2,25 @@
   import Settings from '@lucide/svelte/icons/settings';
   import logoUrl from '@renderer/assets/falconer-logo.svg';
   import markUrl from '@renderer/assets/falconer-mark.svg';
+  import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
   import { settingsStore } from '@renderer/stores/settings.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import LayoutPicker from './LayoutPicker.svelte';
   import SlotTile from './SlotTile.svelte';
   import UpdateBadge from './UpdateBadge.svelte';
+
+  /**
+   * The row moves the window, except under a modal of the overlay: a press there would drag instead
+   * of reaching the dark area over it.
+   */
+  const dragClass = $derived(!overlayLayer.isModalShown && '[-webkit-app-region:drag]');
 </script>
 
 <div
-  class="flex items-center justify-center border-r border-b border-line bg-surface-raised [grid-area:brand] [-webkit-app-region:drag]"
+  class={[
+    'flex items-center justify-center border-r border-b border-line bg-surface-raised [grid-area:brand]',
+    dragClass,
+  ]}
 >
   {#if workspace.isRailExpanded}
     <img class="w-[140px]" src={logoUrl} alt="Falconer" />
@@ -24,7 +34,10 @@
   right padding leaves room for the system's window buttons (`titlebar-area-*`).
 -->
 <header
-  class="flex min-w-0 items-center gap-3 border-b border-line bg-surface-raised pr-[calc(100vw-env(titlebar-area-x,0px)-env(titlebar-area-width,100vw)+12px)] pl-pane-gap [grid-area:tiles] [-webkit-app-region:drag]"
+  class={[
+    'flex min-w-0 items-center gap-3 border-b border-line bg-surface-raised pr-[calc(100vw-env(titlebar-area-x,0px)-env(titlebar-area-width,100vw)+12px)] pl-pane-gap [grid-area:tiles]',
+    dragClass,
+  ]}
 >
   <div class="flex min-w-0 flex-1 gap-pane-gap">
     {#each workspace.slots as slot (slot.id)}

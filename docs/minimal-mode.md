@@ -128,7 +128,7 @@ While a slot's socket has an offer, its pane shows the popup over any screen
 (`shell/panes/DailyRewardDialog.svelte`): a tile per choice, the recommended ones "your vocation".
 "Claim reward" sends one `claim-daily-reward` (`itemId`), only for an offered choice, and no other
 for 5 s unless the game answers (`CLAIM_WAIT_MS`); `daily-reward-claimed` closes it, wherever it
-was claimed. "Maybe later", the cross and Escape put it off until minimal mode is opened again (or
+was claimed. "Maybe later", the cross, Escape and a click outside put it off until minimal mode is opened again (or
 Reconnect). Until then a "Daily reward pending" button has its own row at the top of the pane, over
 every screen (`shell/panes/DailyRewardButton.svelte`): it reopens the popup and sends nothing. The
 offer is forgotten when the socket closes. Not seen: what the game answers to a

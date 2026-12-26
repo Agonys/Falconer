@@ -16,6 +16,8 @@ export interface OverlayHost {
   getWindowBounds(): ViewBounds;
   /** Gives the keyboard back to the focused pane. */
   restoreKeyboard(): void;
+  /** Whether a modal covers the window: the window page under it must stop being draggable. */
+  showModal(isModal: boolean): void;
 }
 
 const NONE: OverlayState = { kind: 'none' };
@@ -39,6 +41,8 @@ export class Overlay {
   /** Gone for good: nothing can be asked in it any more. */
   private isPageLost = false;
 
+  private isModalShown = false;
+
   constructor(
     private readonly page: OverlayPage,
     private readonly host: OverlayHost,
@@ -58,6 +62,7 @@ export class Overlay {
     this.isPageGone = true;
     if (this.page.isFocused()) this.host.restoreKeyboard();
     this.page.setVisible(false);
+    this.tellModal(false);
   }
 
   /** Loaded again: back to what it was showing. */
@@ -110,6 +115,7 @@ export class Overlay {
     if (this.isPageGone) return;
 
     this.page.showState(state);
+    this.tellModal(state.kind === 'settings' || state.kind === 'exit');
 
     switch (state.kind) {
       case 'none':
@@ -129,6 +135,13 @@ export class Overlay {
         this.page.setVisible(true);
         return;
     }
+  }
+
+  private tellModal(isModal: boolean): void {
+    if (isModal === this.isModalShown) return;
+
+    this.isModalShown = isModal;
+    this.host.showModal(isModal);
   }
 
   /** The window changed size: a modal keeps covering all of it. */

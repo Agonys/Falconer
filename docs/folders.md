@@ -177,7 +177,7 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
 - `stores/`: `$state` stores (`workspace`, `arrangement`, `settings`, `gameViewAreas`,
   `overlayLayer`, `ownConnections`, `ownViews` (every view of minimal mode's sockets, one `SlotViewRecord` each), `huntSearches`, `huntFilters`, `huntPages`, `adventurePages`, `huntAnalyses`, `mapCameras`, `cyclopedia`, `bestiaryPages`, `dailyRewards`, `actionBars`, `savedActions`, `lootSetups`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`; `resetScreenPages`, which the switch to minimal calls).
 - `clicks/`: a screen's clicks that keep nothing (`preyClicks`, `socialClicks`, `guildClicks`, `huntEntryClicks`, `huntFavoriteClicks`).
-- `components/` (no app state; `LoadingSpinner`, the one spinner for anything loading; `ContextMenu`, a menu at the pointer; `ChatBox`, a chat's lines and field, the guild's and a boss room's; `AmountInput` in `amountInput/`, every field an amount is typed in, grouped by thousands), `definitions/` (`layouts`, `views`), `types/`, `game/`
+- `components/` (no app state; `LoadingSpinner`, the one spinner for anything loading; `ContextMenu`, a menu at the pointer; `closeOnBackdropClick`, the close of a window by the dark area around it; `ChatBox`, a chat's lines and field, the guild's and a boss room's; `AmountInput` in `amountInput/`, every field an amount is typed in, grouped by thousands), `definitions/` (`layouts`, `views`), `types/`, `game/`
   (vocations, health colours), `library/` (icon URLs, item names and descriptions), `utils/` (`Logger`,
   `SwitchTiming`, `playSound`, `formatCompactNumber`), `assets/`.
 

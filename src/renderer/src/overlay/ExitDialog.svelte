@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { closeOnBackdropClick } from '@renderer/components/closeOnBackdropClick';
   import { Logger } from '@renderer/utils/Logger';
   import type { ExitAnswer } from '@shared/overlay/OverlayState';
   import { onMount } from 'svelte';
@@ -35,6 +36,7 @@
 
 <dialog
   bind:this={dialog}
+  {@attach closeOnBackdropClick(() => answer(false))}
   class="m-auto w-[min(440px,calc(100vw-32px))] flex-col gap-4 rounded-lg border border-line-strong bg-surface p-5 text-ink shadow-[0_16px_48px_rgb(0_0_0/60%)] backdrop:bg-black/60 open:flex"
   aria-label={question}
   oncancel={(event) => {

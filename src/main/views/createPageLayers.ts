@@ -214,6 +214,7 @@ export function createPageLayers(
       return { x: 0, y: 0, width, height };
     },
     restoreKeyboard: () => gameViews.refocus(),
+    showModal: (isModal) => send('shell:modal-changed', isModal),
   });
 
   const exitQuestion = askBeforeClosing(window, overlay, settings);

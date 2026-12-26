@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { closeOnBackdropClick } from '@renderer/components/closeOnBackdropClick';
   import { type Snippet, untrack } from 'svelte';
 
   interface Props {
@@ -34,27 +35,15 @@
       backdrop.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true });
     });
   }
-
-  function isOnBackdrop(event: Event): boolean {
-    return event.target === event.currentTarget;
-  }
-
-  /** Dragging a slider out of the window and letting go isn't a close. */
-  let pressStartedOnBackdrop = false;
 </script>
 
-<!-- biome-ignore lint/a11y/noStaticElementInteractions: A mouse shortcut for Cancel: Escape and the button are the keyboard's way. -->
+<!-- biome-ignore lint/a11y/noStaticElementInteractions: Only keeps the system's menu off the window. -->
 <div
   {@attach show}
   popover="manual"
   role="presentation"
   class="fixed top-[anchor(top)] right-auto bottom-auto left-[anchor(left)] m-0 h-[anchor-size(height)] max-h-none w-[anchor-size(width)] max-w-none items-center justify-center border-0 bg-black/60 p-2 text-xs text-ink open:flex"
-  onpointerdown={(event) => {
-    pressStartedOnBackdrop = isOnBackdrop(event);
-  }}
-  onclick={(event) => {
-    if (pressStartedOnBackdrop && isOnBackdrop(event)) onClose();
-  }}
+  {@attach closeOnBackdropClick(() => onClose())}
   oncontextmenu={(event) => event.preventDefault()}
 >
   <div

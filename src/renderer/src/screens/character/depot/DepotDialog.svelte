@@ -1,6 +1,7 @@
 <script lang="ts">
   import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
   import X from '@lucide/svelte/icons/x';
+  import { closeOnBackdropClick } from '@renderer/components/closeOnBackdropClick';
   import ItemBoard, { type BoardChest, type ItemCells } from '@renderer/screens/character/ItemBoard.svelte';
   import ItemCell from '@renderer/screens/character/ItemCell.svelte';
   import type { ItemContainers } from '@renderer/screens/character/ItemContainers';
@@ -88,19 +89,17 @@
     isSorting = false;
   }
 
-  /** Escape in a window over this one (an item's menu, "how many") is that window's. */
-  function closeByKey(event: KeyboardEvent): void {
-    if (event.key !== 'Escape' || (event.target as Element).closest('[popover]')) return;
-
+  /** Escape, or a click in the dark area: the sorting panel first, then the window. */
+  function dismiss(): void {
     if (isSorting) isSorting = false;
     else close();
   }
 
-  /** Set by a press on the backdrop, cleared when it is released inside the window (a drag). */
-  let pressStartedOnBackdrop = false;
+  /** Escape in a window over this one (an item's menu, "how many") is that window's. */
+  function closeByKey(event: KeyboardEvent): void {
+    if (event.key !== 'Escape' || (event.target as Element).closest('[popover]')) return;
 
-  function isOnBackdrop(event: Event): boolean {
-    return event.target === event.currentTarget;
+    dismiss();
   }
 </script>
 
@@ -126,19 +125,10 @@
 {/snippet}
 
 <!-- Over the pane alone: the other panes may hold game views, which a window would sit under. -->
-<!-- biome-ignore lint/a11y/noStaticElementInteractions: A mouse shortcut for Close: Escape and the × are the keyboard's way. -->
 <div
   role="presentation"
   class="absolute inset-0 z-20 flex items-center justify-center bg-black/60 p-2"
-  onpointerdown={(event) => {
-    pressStartedOnBackdrop = isOnBackdrop(event);
-  }}
-  onpointerup={(event) => {
-    pressStartedOnBackdrop &&= isOnBackdrop(event);
-  }}
-  onclick={(event) => {
-    if (pressStartedOnBackdrop && isOnBackdrop(event)) close();
-  }}
+  {@attach closeOnBackdropClick(dismiss)}
 >
   <div
     bind:this={dialog}

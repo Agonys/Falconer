@@ -21,6 +21,7 @@ const EVENT_CHANNEL_NAMES: Record<EventChannel, true> = {
   'shell:loot-colors-changed': true,
   'shell:key-bindings-changed': true,
   'shell:show-frame-rate-changed': true,
+  'shell:modal-changed': true,
   'shell:settings-closed': true,
   'drops:changed': true,
   'shell:panes-swapped': true,

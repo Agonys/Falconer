@@ -12,7 +12,11 @@ function createOverlay() {
     focus: vi.fn(),
     showState: vi.fn(),
   };
-  const host = { getWindowBounds: vi.fn(() => WINDOW), restoreKeyboard: vi.fn() };
+  const host = {
+    getWindowBounds: vi.fn(() => WINDOW),
+    restoreKeyboard: vi.fn(),
+    showModal: vi.fn(),
+  };
 
   return { overlay: new Overlay(page, host), page, host };
 }
@@ -47,6 +51,16 @@ describe('Overlay', () => {
 
     expect(overlay.currentState).toEqual({ kind: 'none' });
     expect(page.setVisible).toHaveBeenLastCalledWith(false);
+  });
+
+  it('tells the window while a modal covers it, so its top row stops dragging', () => {
+    const { overlay, host } = createOverlay();
+    overlay.show({ kind: 'settings' });
+    overlay.askToClose();
+    overlay.stopAskingToClose();
+    overlay.closeSettings();
+
+    expect(host.showModal.mock.calls).toEqual([[true], [false]]);
   });
 
   it('covers only the panes for the Alt covers, and leaves the keyboard where Alt is', () => {

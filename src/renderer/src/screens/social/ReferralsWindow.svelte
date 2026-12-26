@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { closeOnBackdropClick } from '@renderer/components/closeOnBackdropClick';
   import LoadingSpinner from '@renderer/components/LoadingSpinner.svelte';
   import { Logger } from '@renderer/utils/Logger';
   import type { ReferralsView } from '@shared/views/Referrals';
@@ -53,29 +54,13 @@
 
   const BUTTON =
     'min-h-8 rounded-md border border-line-strong bg-surface-raised px-3 text-xs hover:border-focus';
-
-  /** Set by a press on the backdrop, cleared when it is released inside the window (a drag). */
-  let pressStartedOnBackdrop = false;
-
-  function isOnBackdrop(event: Event): boolean {
-    return event.target === event.currentTarget;
-  }
 </script>
 
 <!-- Over the pane alone, like the Character screen's windows. -->
-<!-- biome-ignore lint/a11y/noStaticElementInteractions: A mouse shortcut for Close: Escape and the button inside are the keyboard's way. -->
 <div
   role="presentation"
   class="absolute inset-0 z-20 flex items-center justify-center bg-black/60 p-2"
-  onpointerdown={(event) => {
-    pressStartedOnBackdrop = isOnBackdrop(event);
-  }}
-  onpointerup={(event) => {
-    pressStartedOnBackdrop &&= isOnBackdrop(event);
-  }}
-  onclick={(event) => {
-    if (pressStartedOnBackdrop && isOnBackdrop(event)) onClose();
-  }}
+  {@attach closeOnBackdropClick(() => onClose())}
 >
   <div
     bind:this={dialog}

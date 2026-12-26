@@ -68,7 +68,8 @@ export interface EventChannels {
   /** To the window: a setting changed; whether the frame rate counter is on now. */
   'shell:show-frame-rate-changed': boolean;
 
-  /** To the window: Settings was closed in the overlay. */
+  /** The overlay put up a modal over the whole window, or took it down. */
+  'shell:modal-changed': boolean;
   'shell:settings-closed': null;
 
   /** The drop history changed: the Drops page asks for it again (`drops:view`). */

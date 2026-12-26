@@ -65,6 +65,9 @@
     const stopSettings = window.falconer.subscribe('shell:settings-closed', () =>
       settingsStore.close(),
     );
+    const stopModal = window.falconer.subscribe('shell:modal-changed', (isModalShown) => {
+      overlayLayer.isModalShown = isModalShown;
+    });
     const stopSwaps = window.falconer.subscribe('shell:panes-swapped', (swap) =>
       workspace.swapSlots(swap.firstSlotId, swap.secondSlotId),
     );
@@ -72,6 +75,7 @@
 
     return () => {
       stopSettings();
+      stopModal();
       stopSwaps();
       stopSounds();
     };
