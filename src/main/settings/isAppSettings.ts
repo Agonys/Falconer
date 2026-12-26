@@ -3,6 +3,7 @@ import {
   isFrameRateLimit,
   isSpellEffectOpacity,
 } from '@shared/settings/AppSettings';
+import { isKeyboardBindings } from '@shared/settings/keyboardBindings';
 import { isLootColorSettings } from '@shared/settings/lootColors';
 import { isMapOverlaySettings } from '@shared/settings/mapOverlays';
 import { isNotificationSettings } from '@shared/settings/notificationSettings';
@@ -19,6 +20,7 @@ export function isAppSettings(value: unknown): value is AppSettings {
   if (typeof value.general.lowEndDeviceMode !== 'boolean') return false;
   if (!isMapOverlaySettings(value.mapOverlays)) return false;
   if (!isNotificationSettings(value.notifications)) return false;
+  if (!isKeyboardBindings(value.keyboard)) return false;
   if (!isRecord(value.devMode) || typeof value.devMode.debugLog !== 'boolean') return false;
   if (typeof value.devMode.recordMessages !== 'boolean') return false;
 

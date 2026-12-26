@@ -1,3 +1,4 @@
+import type { KeyboardBindings } from '@shared/settings/keyboardBindings';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import { readShellShortcut } from '@shared/views/readShellShortcut';
 import type { WebContents } from 'electron';
@@ -7,9 +8,14 @@ const DEV_TOOLS_KEY = 'F12';
 
 /**
  * For a page above the window's (a game view, the overlay): takes the window's shortcuts from it
- * (F1–F4, Ctrl+1–4, Ctrl+` or Ctrl+0), and lets Alt through while telling the window.
+ * (docs/layout.md, "Keys"), and lets Alt through while telling the window. With no bindings the
+ * page keeps every key: Settings records them.
  */
-export function forwardShellKeys(page: WebContents, onKey: (key: GameViewKey) => void): void {
+export function forwardShellKeys(
+  page: WebContents,
+  readBindings: () => KeyboardBindings | null,
+  onKey: (key: GameViewKey) => void,
+): void {
   page.on('before-input-event', (event, input) => {
     if (input.key === ARRANGE_KEY) {
       if (input.isAutoRepeat) return;
@@ -20,7 +26,8 @@ export function forwardShellKeys(page: WebContents, onKey: (key: GameViewKey) =>
 
     if (input.type !== 'keyDown') return;
 
-    const shortcut = readShellShortcut(input);
+    const bindings = readBindings();
+    const shortcut = bindings && readShellShortcut(input, bindings);
     if (!shortcut) return;
 
     event.preventDefault();

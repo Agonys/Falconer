@@ -3,6 +3,7 @@
   import Bug from '@lucide/svelte/icons/bug';
   import Gamepad from '@lucide/svelte/icons/gamepad-2';
   import Gem from '@lucide/svelte/icons/gem';
+  import Keyboard from '@lucide/svelte/icons/keyboard';
   import PanelTop from '@lucide/svelte/icons/panel-top';
   import SettingsIcon from '@lucide/svelte/icons/settings';
   import X from '@lucide/svelte/icons/x';
@@ -13,6 +14,7 @@
     GameViewSettings,
     GeneralSettings,
   } from '@shared/settings/AppSettings';
+  import type { KeyboardBindings } from '@shared/settings/keyboardBindings';
   import type { LootColorSettings } from '@shared/settings/lootColors';
   import type { NotificationSettings } from '@shared/settings/notificationSettings';
   import { findPendingRestart, type RestartSettings } from '@shared/settings/restartSettings';
@@ -21,6 +23,7 @@
   import DevModeSettingsPage from './settings/DevModeSettingsPage.svelte';
   import GameViewSettingsPage from './settings/GameViewSettingsPage.svelte';
   import GeneralSettingsPage from './settings/GeneralSettingsPage.svelte';
+  import KeyboardSettingsPage from './settings/KeyboardSettingsPage.svelte';
   import LootSettingsPage from './settings/LootSettingsPage.svelte';
   import NotificationsSettingsPage from './settings/NotificationsSettingsPage.svelte';
   import TopBarSettingsPage from './settings/TopBarSettingsPage.svelte';
@@ -32,6 +35,7 @@
     { id: 'top-bar', label: 'Top bar', icon: PanelTop },
     { id: 'loot', label: 'Loot', icon: Gem },
     { id: 'notifications', label: 'Notifications', icon: Bell },
+    { id: 'keyboard', label: 'Keyboard', icon: Keyboard },
     // Last, apart from the rest: at the bottom of the side menu.
     { id: 'dev-mode', label: 'Dev mode', icon: Bug },
   ] as const;
@@ -107,6 +111,11 @@
   /** Main reads it at once: debug lines in the log from the next line on. */
   function changeDevMode(change: Partial<DevModeSettings>): void {
     if (settings) save({ ...settings, devMode: { ...settings.devMode, ...change } }, change);
+  }
+
+  /** Applied at once, in the window and every game page. */
+  function changeKeyboard(keyboard: KeyboardBindings): void {
+    if (settings) save({ ...settings, keyboard }, { keyboard });
   }
 
   /** Applied to every game view's inventory. */
@@ -204,6 +213,8 @@
           settings={settings.notifications}
           onChange={changeNotifications}
         />
+      {:else if settings && openPageId === 'keyboard'}
+        <KeyboardSettingsPage bindings={settings.keyboard} onChange={changeKeyboard} />
       {:else if settings && openPageId === 'dev-mode'}
         <DevModeSettingsPage settings={settings.devMode} onChange={changeDevMode} />
       {/if}

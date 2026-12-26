@@ -7,6 +7,7 @@ import {
   isFrameRateLimit,
   isSpellEffectOpacity,
 } from '@shared/settings/AppSettings';
+import { sanitizeKeyboardBindings } from '@shared/settings/keyboardBindings';
 import { sanitizeLootColorSettings } from '@shared/settings/lootColors';
 import { sanitizeMapOverlaySettings } from '@shared/settings/mapOverlays';
 import { sanitizeNotificationSettings } from '@shared/settings/notificationSettings';
@@ -82,10 +83,9 @@ function sanitizeDevModeSettings(stored: unknown): DevModeSettings {
 
 /** Valid settings from anything: each field that is missing or wrong gets its default. */
 export function sanitizeAppSettings(stored: unknown): AppSettings {
-  const { general, mapOverlays, gameViews, notifications, devMode } = Object(stored) as Record<
-    string,
-    unknown
-  >;
+  const { general, mapOverlays, gameViews, notifications, devMode, keyboard } = Object(
+    stored,
+  ) as Record<string, unknown>;
 
   return {
     general: sanitizeGeneralSettings(general),
@@ -93,5 +93,6 @@ export function sanitizeAppSettings(stored: unknown): AppSettings {
     gameViews: sanitizeGameViewSettings(gameViews),
     notifications: sanitizeNotificationSettings(notifications),
     devMode: sanitizeDevModeSettings(devMode),
+    keyboard: sanitizeKeyboardBindings(keyboard),
   };
 }

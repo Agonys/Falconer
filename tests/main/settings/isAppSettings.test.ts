@@ -1,5 +1,6 @@
 import { isAppSettings } from '@main/settings/isAppSettings';
 import { DEFAULT_APP_SETTINGS } from '@shared/settings/AppSettings';
+import { DEFAULT_KEY_BINDINGS } from '@shared/settings/keyboardBindings';
 import { DEFAULT_LOOT_COLORS } from '@shared/settings/lootColors';
 import { DEFAULT_NOTIFICATIONS } from '@shared/settings/notificationSettings';
 import { DEFAULT_TOP_BAR } from '@shared/settings/topBarItems';
@@ -35,6 +36,7 @@ describe('isAppSettings', () => {
         gameViews: VALID_GAME_VIEWS,
         notifications: NOTIFICATIONS,
         devMode: DEV_MODE,
+        keyboard: DEFAULT_KEY_BINDINGS,
       }),
     ).toBe(true);
   });
@@ -74,6 +76,7 @@ describe('isAppSettings', () => {
         gameViews,
         notifications: NOTIFICATIONS,
         devMode: DEV_MODE,
+        keyboard: DEFAULT_KEY_BINDINGS,
       }),
     ).toBe(false);
   });
@@ -84,6 +87,7 @@ describe('isAppSettings', () => {
         gameViews: VALID_GAME_VIEWS,
         notifications: NOTIFICATIONS,
         devMode: DEV_MODE,
+        keyboard: DEFAULT_KEY_BINDINGS,
       }),
     ).toBe(false);
     expect(
@@ -93,6 +97,7 @@ describe('isAppSettings', () => {
         gameViews: VALID_GAME_VIEWS,
         notifications: NOTIFICATIONS,
         devMode: DEV_MODE,
+        keyboard: DEFAULT_KEY_BINDINGS,
       }),
     ).toBe(false);
     expect(
@@ -102,6 +107,7 @@ describe('isAppSettings', () => {
         gameViews: VALID_GAME_VIEWS,
         notifications: NOTIFICATIONS,
         devMode: DEV_MODE,
+        keyboard: DEFAULT_KEY_BINDINGS,
       }),
     ).toBe(false);
   });
@@ -130,6 +136,7 @@ describe('isAppSettings', () => {
         gameViews: VALID_GAME_VIEWS,
         notifications,
         devMode: DEV_MODE,
+        keyboard: DEFAULT_KEY_BINDINGS,
       }),
     ).toBe(false);
   });
@@ -141,6 +148,7 @@ describe('isAppSettings', () => {
         mapOverlays: { skillDock: true, dispatchLoot: true },
         gameViews: VALID_GAME_VIEWS,
         notifications: NOTIFICATIONS,
+        keyboard: DEFAULT_KEY_BINDINGS,
         devMode: {},
       }),
     ).toBe(false);

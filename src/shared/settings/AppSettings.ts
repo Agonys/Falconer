@@ -1,3 +1,4 @@
+import { DEFAULT_KEY_BINDINGS, type KeyboardBindings } from './keyboardBindings';
 import { DEFAULT_LOOT_COLORS, type LootColorSettings } from './lootColors';
 import { DEFAULT_MAP_OVERLAYS, type MapOverlaySettings } from './mapOverlays';
 import { DEFAULT_NOTIFICATIONS, type NotificationSettings } from './notificationSettings';
@@ -71,6 +72,8 @@ export interface AppSettings {
   /** Settings → Notifications: main shows them and the window plays their sounds. */
   notifications: NotificationSettings;
   devMode: DevModeSettings;
+  /** Settings → Keyboard: main reads it for the game pages, the window for its own keys. */
+  keyboard: KeyboardBindings;
 }
 
 /** A first start, or a file that can't be read. */
@@ -95,6 +98,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   },
   notifications: DEFAULT_NOTIFICATIONS,
   devMode: { debugLog: false, recordMessages: false },
+  keyboard: DEFAULT_KEY_BINDINGS,
 };
 
 export function isSpellEffectOpacity(value: unknown): value is number {

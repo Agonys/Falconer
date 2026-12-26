@@ -1,6 +1,7 @@
 import type { LootCodeEntry } from '@shared/lootCode/LootCodeEntry';
 import type { ExitAnswer, OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
 import type { AppSettings } from '@shared/settings/AppSettings';
+import type { KeyboardBindings } from '@shared/settings/keyboardBindings';
 import type { LootColorSettings } from '@shared/settings/lootColors';
 import type { MapOverlaySettings } from '@shared/settings/mapOverlays';
 import type { NotificationEventId, SoundChoice } from '@shared/settings/notificationSettings';
@@ -290,6 +291,7 @@ export interface InvokeChannels {
   /** What the overlay shows above the game views: Settings, the Alt covers or nothing. */
   /** Settings → Loot, for the Character screen's item cells: as the window loads. */
   'shell:loot-colors': { request: null; response: LootColorSettings };
+  'shell:key-bindings': { request: null; response: KeyboardBindings };
   /** Settings → Frame rate counter, for minimal mode's panes: as the window loads. */
   'shell:show-frame-rate': { request: null; response: boolean };
   /** Minimal mode's Map "Visibility": read by the Map, saved on each of its clicks. */

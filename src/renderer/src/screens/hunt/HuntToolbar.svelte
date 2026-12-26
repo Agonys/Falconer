@@ -2,11 +2,14 @@
   import { type HuntView, huntAnalyses } from '@renderer/stores/huntAnalyses.svelte';
   import { huntPages } from '@renderer/stores/huntPages.svelte';
   import { huntSearches } from '@renderer/stores/huntSearches.svelte';
+  import { keyBindings } from '@renderer/stores/keyBindings.svelte';
   import { settingsStore } from '@renderer/stores/settings.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
+  import { formatKeyChord } from '@shared/keyboard/formatKeyChord';
+  import { matchesChord } from '@shared/keyboard/matchesChord';
+  import { toKeyPress } from '@shared/keyboard/toKeyPress';
   import HuntSwitch from './HuntSwitch.svelte';
   import HuntFilterMenu from './list/HuntFilterMenu.svelte';
-  import { isSearchKey } from './list/isSearchKey';
 
   interface Props {
     characterId: string;
@@ -29,10 +32,11 @@
     huntAnalyses.change(characterId, { view: chosen });
   }
 
-  // Only the focused pane’s Hunt screen: in a game page Ctrl+F stays the page’s.
+  // Only the focused pane’s Hunt screen: in a game page the key stays the page’s.
   function focusSearch(event: KeyboardEvent): void {
     if (workspace.selectedSlotId !== slotId || settingsStore.isOpen) return;
-    if (!isSearchKey(event) || !searchField) return;
+    const isSearch = matchesChord(keyBindings.current['hunt-search'], toKeyPress(event));
+    if (!isSearch || !searchField) return;
 
     event.preventDefault();
     searchField.focus();
@@ -89,7 +93,7 @@
       <kbd
         class="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded border border-line-strong px-1 text-[11px] text-ink-muted"
       >
-        Ctrl+F
+        {formatKeyChord(keyBindings.current['hunt-search'])}
       </kbd>
     </div>
     {#if view === 'list'}

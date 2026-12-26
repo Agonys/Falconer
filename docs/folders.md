@@ -118,7 +118,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `views/`: the native views over the window's page, built by `createPageLayers`: `GameViews`
   (one per regular character; placing, standby, covers), `createGameView`, `openPagePopups` (with
   `isSignInUrl`: Google's sign-in in a child window, other links to the browser), `Overlay` /
-  `createOverlayView`, `createPaneCovers`, `shellKeys` (F1–F4, Ctrl+1–4, Ctrl+`/ Ctrl+0, Alt to
+  `createOverlayView`, `createPaneCovers`, `shellKeys` (the window's shortcuts and Alt, taken to
   the window), `TwitchPlayers`(minimal mode's players),`askBeforeClosing`,
   `restartCrashedPage`, `SlotSummaries` (what the window is told of each slot, again after a reload).
 - `quitOnSignals` (beside `index.ts`): a Linux signal quits without asking.
@@ -151,7 +151,8 @@ game views (`falconerGame.saveWindowSpot`, `showPortrait`); `keepTwitchPlaying.t
 
 `ipc/` (channel contract, `FalconerApi`, allowlists), `logging/`, `workspace/` (tracked monsters, string lists, layout and slot
 ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readShellShortcut`,
-`GameViewCharacter`, `CharacterSheet`, `ItemClick`, `OwnViews` and its names, `isOwnViewName`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`), `sounds/`,
+`GameViewCharacter`, `CharacterSheet`, `ItemClick`, `OwnViews` and its names, `isOwnViewName`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`, `keyboardBindings`), `sounds/`,
+`keyboard/` (a key with its modifiers, the rebindable `shortcuts`, `checkKeyChord`, `formatKeyChord`),
 `time/` (`clockTime`: a notification's HH:MM), `twitch/`, `lootColors/` (`pickItemValue`, `getLootColorShadow`),
 `actionBar/` (`isActionLocked`, `isSameSavedAction`), `dispatchLoot/` (which items can go where, totals, the hunt's loot preset rows, `planLootCopy`),
 `huntEntry/` (`readHuntAction`: what a hunt's button does now),
@@ -169,7 +170,7 @@ ids, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readSh
   ([layout.md](layout.md)).
 - `screens/`: what a pane shows (`character/` with its windows, `ItemBoard` (the cells items are dragged and right-clicked in; `chooseClickAction` says what a left click does), an item's menu in `itemMenu/`, dragging in `itemDrag/`, the depot window in `depot/` (with `AccountChest`, its second tab), the static layout in `StaticWindows` with the overview's `Static*` parts, Adventures in `adventures/` (`AdventuresScreen`, its sub-tabs, `BossesView` with `BossList`, `BossDetail` and its rooms, `BossRoom` with its `BossRoom*` parts and `StartFightDialog`) with its Hunts in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,
   `analysis/`, `detail/` and `loot/`, `map/` (with the skill window in `map/skills/`: `allowedChecks` is what each action may check, `getCooldownGroups`, `findCooldown` and `SkillCooldown` the dock's cooldowns), `prey/`, `bestiary/` (with the Bosstiary), `social/`, `guild/` with `members/`, `offerings/` and `manage/`, `insight/` with `overview/` (party panel, cards, their models), `drops/` and `lootPresets/`, placeholders, the loading panel in `loading/`).
-- `overlay/`: `Overlay.svelte`, `SettingsDialog` and `settings/` pages, `ArrangeCovers`,
+- `overlay/`: `Overlay.svelte`, `SettingsDialog` and `settings/` pages (Keyboard with `fixedKeys`), `ArrangeCovers`,
   `ExitDialog`.
 - `updateWindow/`: the update window.
 - `stores/`: `$state` stores (`workspace`, `arrangement`, `settings`, `gameViewAreas`,

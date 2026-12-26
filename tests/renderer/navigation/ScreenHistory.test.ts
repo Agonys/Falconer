@@ -1,4 +1,4 @@
-import { readButtonStep, readKeyStep } from '@renderer/navigation/readNavigationStep';
+import { readButtonStep } from '@renderer/navigation/readNavigationStep';
 import { ScreenHistory } from '@renderer/navigation/ScreenHistory';
 import { describe, expect, it } from 'vitest';
 
@@ -51,13 +51,7 @@ describe('ScreenHistory', () => {
 });
 
 describe('the back and forward controls', () => {
-  it('reads the side buttons, and Alt with an arrow alone', () => {
-    const alt = { altKey: true, ctrlKey: false, metaKey: false, shiftKey: false };
-
+  it('reads the side buttons', () => {
     expect([0, 3, 4].map((button) => readButtonStep({ button }))).toEqual([null, -1, 1]);
-    expect(readKeyStep({ ...alt, key: 'ArrowLeft' })).toBe(-1);
-    expect(readKeyStep({ ...alt, key: 'ArrowRight' })).toBe(1);
-    expect(readKeyStep({ ...alt, key: 'ArrowLeft', altKey: false })).toBeNull();
-    expect(readKeyStep({ ...alt, key: 'ArrowLeft', ctrlKey: true })).toBeNull();
   });
 });

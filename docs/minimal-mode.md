@@ -59,8 +59,8 @@ the character list: Reconnect got no ticket without it, or the character switche
 
 ## Back and Forward
 
-The mouse's side buttons and Alt+Left / Alt+Right step through what the focused character looked
-at: screens, and the pages inside them (a hunt's details and Analysis, the Bosses sub-tab and a boss,
+The mouse's side buttons step through what the focused character looked at: screens, and the pages
+inside them (a hunt's details and Analysis, the Bosses sub-tab and a boss,
 Bestiary or Bosstiary and a monster), jumps by link included (`src/renderer/src/navigation/`).
 
 - The history is per character, for this run, and starts over when the character switches to
@@ -580,7 +580,7 @@ One bar (`HuntToolbar`) holds the List / Analysis switch and the search field, a
 top while the rest scrolls. The search keeps the hunts whose name, or any monster's name (the ones
 behind "+X" too), has what was typed, whatever the case (`filterHunts`), in both views, and says
 "No hunts match." when none does. Each character keeps its own query until its next switch to minimal
-(`stores/huntSearches`). The map's Space doesn't count while typing there. Ctrl+F (shown at the
+(`stores/huntSearches`). The map's Space doesn't count while typing there. Ctrl+F (rebindable, shown at the
 field's end) focuses it and selects its text, only in the focused pane's Hunt screen and not under
 Settings; Escape clears it, and leaves it once empty. Each view keeps its own scroll: switching
 away and back, or coming back from a hunt's details, shows it where it was left.
@@ -641,7 +641,7 @@ says it.
 The camera (`MapCamera`) follows the player until the map is dragged by hand; then the view stays
 where it was dragged (still showing the player's floor). The **Follow** button, above the zoom
 buttons, is lit while
-following; clicking it, or pressing Space, follows again (clicking it while lit changes nothing). Each character has its own camera (dragged spot, Follow and zoom, `stores/mapCameras`),
+following; clicking it, or pressing Space (rebindable), follows again (clicking it while lit changes nothing). Each character has its own camera (dragged spot, Follow and zoom, `stores/mapCameras`),
 kept until the character's next switch to minimal, so it is the same after another screen or character; another terrain
 follows the player again. Space counts only for the focused pane's map, not while typing or under
 Settings, and it never presses a focused button. Display only: nothing is sent to the game.

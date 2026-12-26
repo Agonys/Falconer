@@ -92,6 +92,10 @@ export function createInvokeHandlers(
       isValidRequest: (request): request is null => request === null,
       handle: () => settings.current.gameViews.showFrameRate,
     },
+    'shell:key-bindings': {
+      isValidRequest: (request): request is null => request === null,
+      handle: () => settings.current.keyboard,
+    },
     'shell:map-overlays': {
       isValidRequest: (request): request is null => request === null,
       handle: () => settings.current.mapOverlays,

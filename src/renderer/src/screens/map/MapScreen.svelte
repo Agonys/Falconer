@@ -6,6 +6,7 @@
   import DispatchDialog from '@renderer/screens/character/DispatchDialog.svelte';
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
   import { dispatchLoot } from '@renderer/stores/dispatchLoot.svelte';
+  import { keyBindings } from '@renderer/stores/keyBindings.svelte';
   import { mapCameras } from '@renderer/stores/mapCameras';
   import { mapOverlays } from '@renderer/stores/mapOverlays.svelte';
   import { ownViews } from '@renderer/stores/ownViews.svelte';
@@ -13,6 +14,7 @@
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
   import { Logger } from '@renderer/utils/Logger';
+  import { formatKeyChord } from '@shared/keyboard/formatKeyChord';
   import type { MapCreature, MapTerrain } from '@shared/views/SlotMap';
   import { untrack } from 'svelte';
   import BossPanel from './BossPanel.svelte';
@@ -233,11 +235,11 @@
     requestDraw();
   }
 
-  /** Space follows the player again, on the focused pane's map only. */
+  /** The "follow" key (Space) follows the player again, on the focused pane's map only. */
   function followBySpace(event: KeyboardEvent): void {
     const isCovered = settingsStore.isOpen || skills || isDispatching;
     if (workspace.selectedSlotId !== slotId || isCovered) return;
-    if (!isCameraKey(event)) return;
+    if (!isCameraKey(event, keyBindings.current['map-follow'])) return;
 
     // Also keeps a focused button from being pressed, and the screen from scrolling.
     event.preventDefault();
@@ -373,7 +375,7 @@
               ]}
               aria-label="Follow"
               aria-pressed={isFollowing}
-              title="Follow your character (Space)"
+              title="Follow your character ({formatKeyChord(keyBindings.current['map-follow'])})"
               onclick={follow}
             >
               <LocateFixed size={14} aria-hidden="true" />

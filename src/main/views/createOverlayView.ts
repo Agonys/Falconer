@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { sendEvent } from '@main/ipc/sendEvent';
 import { Logger } from '@main/logging/Logger';
 import { namePage } from '@main/logging/pageNames';
+import type { KeyboardBindings } from '@shared/settings/keyboardBindings';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import { type BrowserWindow, WebContentsView } from 'electron';
 import type { OverlayPage } from './Overlay';
@@ -23,6 +24,7 @@ export interface OverlayViewHandle extends OverlayPage {
 export function createOverlayView(
   window: BrowserWindow,
   isPackaged: boolean,
+  readBindings: () => KeyboardBindings | null,
   onKey: (key: GameViewKey) => void,
 ): OverlayViewHandle {
   const view = new WebContentsView({
@@ -39,7 +41,7 @@ export function createOverlayView(
   view.setVisible(false);
   window.contentView.addChildView(view);
 
-  forwardShellKeys(webContents, onKey);
+  forwardShellKeys(webContents, readBindings, onKey);
   if (!isPackaged) addDevToolsHotkey(webContents);
 
   const devServerUrl = process.env.ELECTRON_RENDERER_URL;

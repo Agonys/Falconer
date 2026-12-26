@@ -12,6 +12,7 @@ import { collectPageFiles } from '@main/library/collectPageFiles';
 import { Logger } from '@main/logging/Logger';
 import { namePage } from '@main/logging/pageNames';
 import { PORTRAIT_CHANNEL } from '@shared/ipc/gamePageChannels';
+import type { KeyboardBindings } from '@shared/settings/keyboardBindings';
 import type { SiteAccount } from '@shared/views/GameViewAccount';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
@@ -66,6 +67,8 @@ export interface GameViewEvents {
   /** A click in the page: its pane takes the focus. */
   onClick(): void;
   onKey(key: GameViewKey): void;
+  /** The shortcuts the window takes from the page. */
+  getKeyBindings(): KeyboardBindings;
   /** Who entered or left the game in the page. */
   onCharacter(character: InGameCharacter | null): void;
   /** A "… heading back to the city" line from the page's socket. */
@@ -157,7 +160,7 @@ export function createGameView(
     if (isMainFrame) markLoaded();
   });
   webContents.once('destroyed', () => markLoaded());
-  forwardShellKeys(webContents, events.onKey);
+  forwardShellKeys(webContents, events.getKeyBindings, events.onKey);
   keepSignInSaved(webContents.session, `slot ${slotId}`);
   let isInGame = false;
   const site = createSiteAccess(webContents, `game view ${slotId}`, () => isInGame);

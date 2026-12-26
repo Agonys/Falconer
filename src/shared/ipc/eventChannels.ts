@@ -1,4 +1,5 @@
 import type { OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
+import type { KeyboardBindings } from '@shared/settings/keyboardBindings';
 import type { LootColorSettings } from '@shared/settings/lootColors';
 import type { PlaySoundRequest } from '@shared/sounds/PlaySoundRequest';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
@@ -61,6 +62,7 @@ export interface EventChannels {
 
   /** To the window: a setting changed; these are Settings → Loot's now. */
   'shell:loot-colors-changed': LootColorSettings;
+  'shell:key-bindings-changed': KeyboardBindings;
 
   /** To the window: a setting changed; whether the frame rate counter is on now. */
   'shell:show-frame-rate-changed': boolean;

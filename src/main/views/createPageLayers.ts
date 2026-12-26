@@ -152,7 +152,13 @@ export function createPageLayers(
     onSetup: (setup) => lootSetups.setSetup(slotId, source, setup),
     onHunts: (hunts) => lootSetups.setHunts(slotId, source, hunts),
   });
-  const overlayView = createOverlayView(window, isPackaged, forwardKey('overlay'));
+  const overlayView = createOverlayView(
+    window,
+    isPackaged,
+    // Under Settings the window runs no shortcut, and Settings → Keyboard needs the keys.
+    () => (overlay.currentState.kind === 'settings' ? null : settings.current.keyboard),
+    forwardKey('overlay'),
+  );
   // Minimal mode's Twitch players, one per minimal slot in the game, off screen.
   const twitchPlayers = new TwitchPlayers({
     onPlaying: (slotId, isPlaying) => ownConnections.setTwitchPlaying(slotId, isPlaying),
@@ -166,6 +172,7 @@ export function createPageLayers(
       const view = createGameView(window, slotId, isPackaged, {
         onClick: () => send('game-views:focused', { slotId }),
         onKey: forwardKey(`game view ${slotId}`),
+        getKeyBindings: () => settings.current.keyboard,
         onCharacter: (character) => slotSummaries.setPageCharacter(slotId, character),
         loot: lootEvents(slotId, 'page'),
         drops,
@@ -256,6 +263,7 @@ export function createPageLayers(
     gameViews.applySettings(changed.gameViews);
     send('shell:loot-colors-changed', changed.gameViews.lootColors);
     send('shell:show-frame-rate-changed', changed.gameViews.showFrameRate);
+    send('shell:key-bindings-changed', changed.keyboard);
     void customSounds.prune(changed);
   });
   windowSpots.onChange((spots) => gameViews.applyWindowSpots(spots));

@@ -75,7 +75,31 @@ pane at a time has the **focus**: a coloured frame, and the same colour on its t
 - Like F1–F4, Ctrl+R and the full-size keys work wherever the keyboard is (game views and the
   overlay pass them on), but
   not while Settings is open. One shared function reads them (`readShellShortcut`). The game
-  itself uses none of them. Ctrl+5 (Multiview's Live page) has no counterpart yet.
+  itself uses none of the defaults. Ctrl+5 (Multiview's Live page) has no counterpart yet. All of
+  them can be rebound ([Keys](#keys)).
+
+## Keys
+
+Settings → Keyboard lists every shortcut and rebinds them (`settings.json`, `keyboard`; the list
+is `shared/keyboard/shortcuts.ts`, the defaults `shared/settings/keyboardBindings.ts`). The keys
+named elsewhere in these docs are the defaults. A binding is a physical key with its modifiers, so
+a keyboard layout can't change it; Ctrl with a key that types `` ` `` also goes back to the layout.
+
+- **Read everywhere** (the window, game views, the overlay): the tile, full-size and back-to-layout
+  keys and reload. A key bound to one of them no longer reaches the game page. Not under Settings:
+  there the overlay keeps every key, so a new one can be recorded.
+- **Read by the window alone:** hunt search, the map's follow key. A game page
+  keeps its own Ctrl+F.
+- **What can be bound** (`checkKeyChord`): an F key (not F12), or any key with Ctrl or Alt, so
+  nothing swallows typing. Not Ctrl+Alt (AltGr types with it), not the text fields' editing keys
+  (Ctrl+A/C/V/X/Y/Z, Ctrl with arrows, Home, End, Delete, Backspace), not Esc, Enter, Tab or the
+  Super key. Only the map's key may be a plain one: it is never read in a text field.
+- **Two shortcuts never share keys:** the page says which one has them and saves nothing. Restore
+  defaults puts every key back.
+- **Fixed**, shown on the same page: Alt held (arrange), Ctrl held on an item (no amount prompt),
+  Shift+click on a skill slot, Up/Down in an amount field, Esc, Enter, the mouse's side
+  buttons. Alt and Ctrl are held modifiers, read from page events and mouse drags: rebinding them
+  would touch the arranging covers and the item drags, so they stay.
 
 ## Switching without flicker
 

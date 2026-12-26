@@ -1,7 +1,7 @@
 <script lang="ts">
   import { shownFrameRate } from '@features/frameRate/renderer';
   import { navigateScreens } from '@renderer/navigation/navigateScreens';
-  import { readButtonStep, readKeyStep } from '@renderer/navigation/readNavigationStep';
+  import { readButtonStep } from '@renderer/navigation/readNavigationStep';
   import { recordScreenLocations } from '@renderer/navigation/recordScreenLocations';
   import InsightPage from '@renderer/screens/insight/InsightPage.svelte';
   import PaneGrid from '@renderer/shell/panes/PaneGrid.svelte';
@@ -10,6 +10,7 @@
   import { arrangement } from '@renderer/stores/arrangement.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
   import { gameViewAreas, syncKeyboard } from '@renderer/stores/gameViewAreas.svelte';
+  import { keyBindings } from '@renderer/stores/keyBindings.svelte';
   import { lootColors } from '@renderer/stores/lootColors.svelte';
   import { lootSetups } from '@renderer/stores/lootSetups.svelte';
   import { mapOverlays } from '@renderer/stores/mapOverlays.svelte';
@@ -21,6 +22,7 @@
   import { workspace } from '@renderer/stores/workspace.svelte';
   import { Logger } from '@renderer/utils/Logger';
   import { playSound } from '@renderer/utils/playSound';
+  import { toKeyPress } from '@shared/keyboard/toKeyPress';
   import { readShellShortcut, type ShellShortcut } from '@shared/views/readShellShortcut';
 
   const ARRANGE_KEY = 'Alt';
@@ -38,6 +40,7 @@
   $effect(() => ownViews.follow());
   $effect(() => lootSetups.follow());
   $effect(() => lootColors.follow());
+  $effect(() => keyBindings.follow());
   $effect(() => shownFrameRate.follow());
   $effect(() => mapOverlays.load());
   $effect(() => cyclopedia.follow());
@@ -119,7 +122,7 @@
   }
 
   /**
-   * F1–F4 the Nth tile, Ctrl+1–4 the Nth tile full size, Ctrl+` or Ctrl+0 back, Ctrl+R reload;
+   * The shortcuts read by readShellShortcut (Settings → Keyboard);
    * not under Settings.
    */
   function runShortcut(shortcut: ShellShortcut): void {
@@ -163,21 +166,8 @@
       return;
     }
 
-    const step = readKeyStep(event);
-    if (step !== null) {
-      event.preventDefault();
-      if (!event.repeat && !settingsStore.isOpen) navigateScreens(step);
-      return;
-    }
 
-    const shortcut = readShellShortcut({
-      key: event.key,
-      code: event.code,
-      control: event.ctrlKey,
-      alt: event.altKey,
-      shift: event.shiftKey,
-      meta: event.metaKey,
-    });
+    const shortcut = readShellShortcut(toKeyPress(event), keyBindings.current);
     if (!shortcut) return;
 
     event.preventDefault();

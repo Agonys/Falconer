@@ -1,5 +1,6 @@
 import { sanitizeAppSettings } from '@main/settings/sanitizeAppSettings';
 import { DEFAULT_APP_SETTINGS } from '@shared/settings/AppSettings';
+import { DEFAULT_KEY_BINDINGS } from '@shared/settings/keyboardBindings';
 import { DEFAULT_LOOT_COLORS } from '@shared/settings/lootColors';
 import { DEFAULT_NOTIFICATIONS } from '@shared/settings/notificationSettings';
 import { DEFAULT_TOP_BAR } from '@shared/settings/topBarItems';
@@ -41,6 +42,7 @@ describe('sanitizeAppSettings', () => {
         },
       },
       devMode: { debugLog: true, recordMessages: true },
+      keyboard: { ...DEFAULT_KEY_BINDINGS, reload: null },
     };
 
     expect(sanitizeAppSettings(stored)).toEqual(stored);
