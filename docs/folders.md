@@ -12,7 +12,8 @@ within a folder, never `../`: `@renderer/`, `@main/`, `@core/`, `@shared/`, `@pa
 - `.claude/settings.json`: Claude Code hooks and permissions: the model hook, the blocked Linear
   tools and `pnpm dev` / `start`, and ask-first for force push and releases
   ([guides/orchestrator.md](guides/orchestrator.md)).
-- `README.md`, `CONTRIBUTING.md`: the project's front page and its rules for contributors;
+- `README.md`, `CONTRIBUTING.md`, `LICENSE`: the project's front page, its rules for contributors
+  and its licence (PolyForm Noncommercial);
   `docs/images/` holds the README's screenshots (WebP, one per file: replace a file to retake it).
 - `build/`: packaging resources (`icon.svg` / `icon.png`, `installer.nsh`); the config is
   `electron-builder.config.mjs` ([packaging.md](packaging.md)).

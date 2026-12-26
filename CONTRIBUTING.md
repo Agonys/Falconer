@@ -3,6 +3,10 @@
 Thanks for helping. For anything bigger than a small fix, open an issue first, so we agree on it
 before you spend time.
 
+Contributions come under the same licence as the project,
+[PolyForm Noncommercial 1.0.0](LICENSE): by opening a pull request you agree to that for your
+change.
+
 ## Reporting a bug
 
 Say what you did, what you expected and what happened, your system, the app's version and the mode

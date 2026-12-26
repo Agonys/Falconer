@@ -7,7 +7,7 @@
 [![Download for Windows](https://img.shields.io/badge/Download-Windows-2563eb?style=for-the-badge)](https://github.com/Agonys/Falconer/releases/latest/download/Falconer.exe)
 [![Download for Linux](https://img.shields.io/badge/Download-Linux%20AppImage-3f3f46?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/Agonys/Falconer/releases/latest/download/Falconer.AppImage)
 
-[All releases](https://github.com/Agonys/Falconer/releases) · [Build from source](#build-from-source) · [Contributing](CONTRIBUTING.md)
+[All releases](https://github.com/Agonys/Falconer/releases) · [Build from source](#build-from-source) · [Contributing](CONTRIBUTING.md) · [Licence](#licence)
 
 ![Four characters hunting: two in the game's page above two Character screens](docs/images/game-and-character.webp)
 
@@ -115,3 +115,11 @@ pnpm dist         # Falconer.exe (on Linux this needs Wine)
 
 Bug reports, ideas and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). How the
 app is built and why is in [docs/](docs/README.md).
+
+## Licence
+
+Falconer is source-available, not open source, under the
+[PolyForm Noncommercial License 1.0.0](LICENSE). You may fork it, change it and share it for
+noncommercial use. Commercial use isn't allowed.
+
+The licence covers this project's code, not the game's art that shows in the screenshots.
