@@ -80,6 +80,14 @@ export class Overlay {
     if (!this.isAskingToClose) this.apply(state);
   }
 
+  /**
+   * Settings' X and Escape: gone at once, not once the window says so. A window page that lost
+   * track of Settings (loaded again, or an error in it) would otherwise leave it up for good.
+   */
+  closeSettings(): void {
+    this.show(NONE);
+  }
+
   /** "Close the app?" (or "Restart the app?") over everything, until `stopAskingToClose`. */
   askToClose(isRestart = false): void {
     this.isAskingToClose = true;

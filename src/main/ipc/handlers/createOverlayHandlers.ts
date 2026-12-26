@@ -65,6 +65,7 @@ export function createOverlayHandlers(
     'overlay:close-settings': {
       isValidRequest: isNull,
       handle: () => {
+        overlay.closeSettings();
         requests.closeSettings();
 
         return undefined;

@@ -135,10 +135,13 @@
   }
 </script>
 
-<!-- Over the game views: the backdrop dims them, and they keep running behind it. -->
+<!--
+  Over the game views: the backdrop dims them, and they keep running behind it. The height keeps
+  the X below the window's top row, which takes a click there as a drag even under this view.
+-->
 <dialog
   bind:this={dialog}
-  class="m-auto h-[min(620px,calc(100vh-64px))] w-[min(820px,calc(100vw-32px))] flex-col overflow-hidden rounded-lg border border-line-strong bg-surface text-ink shadow-[0_16px_48px_rgb(0_0_0/60%)] backdrop:bg-black/60 open:flex"
+  class="m-auto h-[min(620px,calc(100vh-128px))] w-[min(820px,calc(100vw-32px))] flex-col overflow-hidden rounded-lg border border-line-strong bg-surface text-ink shadow-[0_16px_48px_rgb(0_0_0/60%)] backdrop:bg-black/60 open:flex"
   aria-label="Settings"
   oncancel={(event) => {
     event.preventDefault();

@@ -260,6 +260,9 @@ system's: nothing of ours draws or handles them.
 - The top row moves the window: `[-webkit-app-region:drag]` on it, `no-drag` on every control in
   it. A new control there needs `no-drag` too, and so does a backdrop that covers the whole window
   (the context menus).
+- That holds only within the window's own page. The overlay view can't clear the row under it
+  (its `no-drag` counts for nothing there): a control in it must stay below the row, as Settings
+  does by its height.
 - The tile row keeps clear of the buttons with the `titlebar-area-*` CSS variables.
 
 ## Alternatives considered

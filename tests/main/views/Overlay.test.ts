@@ -40,6 +40,15 @@ describe('Overlay', () => {
     expect(page.focus).toHaveBeenCalledOnce();
   });
 
+  it('takes Settings down by its own X, without waiting for the window', () => {
+    const { overlay, page } = createOverlay();
+    overlay.show({ kind: 'settings' });
+    overlay.closeSettings();
+
+    expect(overlay.currentState).toEqual({ kind: 'none' });
+    expect(page.setVisible).toHaveBeenLastCalledWith(false);
+  });
+
   it('covers only the panes for the Alt covers, and leaves the keyboard where Alt is', () => {
     const { overlay, page } = createOverlay();
     overlay.show({ kind: 'arrange', area: PANES_AREA, panes: [] });
