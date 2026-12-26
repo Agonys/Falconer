@@ -20,7 +20,7 @@ client's `"/things/<n>"` constant and its `catalog-content.json`), once per run,
 ## How
 
 Read on **every entry** into the game: every minimal-mode connect, reconnect and switch to
-minimal (`extractProtocolCached` in `OwnConnections`, main process), started at the same time as
+minimal (`extractProtocolCached` in `own/OwnConnection`, main process), started at the same time as
 the ticket request so neither waits for the other:
 
 1. Fetch `https://huntera.com.br/` and read the `main-*.js` name.

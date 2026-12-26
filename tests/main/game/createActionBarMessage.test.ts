@@ -1,5 +1,5 @@
 import type { ActionBar } from '@core/actionBar/ActionBar';
-import { createActionBarMessage } from '@main/game/createActionBarMessage';
+import { createActionBarMessage } from '@main/game/actionBar/createActionBarMessage';
 import { describe, expect, it } from 'vitest';
 
 const CONDITION = {

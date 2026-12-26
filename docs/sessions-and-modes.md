@@ -74,7 +74,7 @@ Falconer leaves all of that to the site's page:
 - **The slot's page is open:** the page's own `fetch` sends it.
 - **The page is closed** (minimal mode closes it): main sends it with the `fetch` of the slot's
   partition: its own cookie (`tw_session`), Chromium's network stack, and the site as `Origin`, as
-  our socket says too. If the site answers without a ticket, the page is opened again and asked
+  our socket says too (`own/SiteTickets`). If the site answers without a ticket, the page is opened again and asked
   ([minimal-mode.md](minimal-mode.md), "Reconnect without the page").
 - `x-device-fp`: the site's code builds it in the page and adds it to every `/api/*` call. We
   record the latest value per partition with `webRequest.onBeforeSendHeaders` (filter

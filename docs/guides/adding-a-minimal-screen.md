@@ -19,15 +19,18 @@ first ([game-messages.md](game-messages.md)).
    counted and logged; a message it just has no use for now returns nothing).
 3. **State:** a field on `SessionState` (`src/core/session/`), or a class in `src/core/` for
    something big (the Map's `WorldMap`).
-4. **To the window:** main pushes it, throttled (`OwnConnections` and its callbacks, types in
-   `@shared/views/`); the window keeps it in a store (`src/renderer/src/stores/`). Big, fast data
-   goes as changes, not whole snapshots. Forget it in `OwnConnections.clearViews`.
+4. **To the window:** add the view to `OwnViews` and to the table in
+   `src/main/game/own/ConnectionViews.ts` (a `SlotView`; how it's built from the state goes in the area's `<Area>Service`), its type in
+   `@shared/views/`, and its channel in `createPageLayers`; neither compiles with one missing. It is
+   cleared with the connection by itself. The window keeps it in a store
+   (`src/renderer/src/stores/`). Big, fast data goes as changes, not whole snapshots.
 5. **Screen:** `src/renderer/src/screens/<name>/<Name>Screen.svelte`; register the view in
    `definitions/views.ts` (`modes: ['minimal']`) and in `screens/ScreenView.svelte`.
    Copy `screens/map/MapScreen.svelte`.
 6. **An action** (a click that sends): minimal sends one message through the session; regular
-   asks a page tweak. No `regular` means no button there.
-7. The feature's `README.md` ([features.md](../features.md)).
+   asks a page tweak. No `regular` means no button there. The click is a method of the area's
+   service (`src/main/game/<area>/<Area>Service`), called by its handler
+   (`src/main/ipc/handlers/create<Area>Handlers.ts`).
 
 ## Test and check
 

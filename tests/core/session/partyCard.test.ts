@@ -4,7 +4,7 @@ import { MessageRouter } from '@core/messages/MessageRouter';
 import type { GameMessage } from '@core/protocol/messageTypes';
 import { createSessionState, type SessionState } from '@core/session/SessionState';
 import { createSocialMessage } from '@core/social/createSocialMessage';
-import { toPartyCard } from '@main/game/toPartyCard';
+import { toPartyCard } from '@main/game/social/toPartyCard';
 import { isSocialActionRequest } from '@main/ipc/handlers/isSocialActionRequest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

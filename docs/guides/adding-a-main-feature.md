@@ -8,10 +8,11 @@ themselves (AGENTS.md "Rules"). No Electron in `src/core/`: logic that needs non
 
 ## Files, in order
 
-1. The logic as a class or function in `src/features/<name>/main/` (or, until a feature is moved,
-   in the layer folder: `src/main/<area>/`). One main class per file, named after the file.
+1. The logic as a class or function in `src/main/<area>/` (in `src/features/<name>/main/` only
+   when it belongs to a page tweak, [features.md](../features.md)). One main class per file, named
+   after the file.
    Copy `src/main/notifications/HuntReturnNotices.ts` (gathers events, then shows them).
-2. `index.ts` in that folder: what start-up and the kernel import.
+2. In a feature folder, `index.ts`: what start-up and the kernel import.
 3. **Wire it** where its collaborators exist: `src/main/index.ts` makes the stores, `Settings`,
    `CustomSounds` and the library; `src/main/views/createPageLayers.ts` makes what needs the game
    views and the sessions (`HuntReturnNotices` is made there). One line. It takes what it needs as
@@ -19,7 +20,7 @@ themselves (AGENTS.md "Rules"). No Electron in `src/core/`: logic that needs non
 4. Its settings: [adding-a-setting.md](adding-a-setting.md). Something the window must ask or
    hear: [ipc.md](ipc.md).
 5. Logging: [logging.md](logging.md): what to log and at which level.
-6. The feature's `README.md` ([features.md](../features.md)).
+6. In a feature folder, its `README.md` ([features.md](../features.md)).
 
 ## Test and check
 

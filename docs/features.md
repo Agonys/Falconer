@@ -1,12 +1,15 @@
-# Features
+# Layers and features
 
-A feature is one folder under `src/features/<name>/` holding everything one thing the player
-sees needs, in every process it touches. Features are added and moved only where a task already
-touches them: many still have only their `page/` folder, and their code outside it is in the
-layers ([folders.md](folders.md)). A task that changes a scattered feature moves it into its
-folder first, as its own commit in the same branch (move, then change), so review and blame stay
-readable. Kernel code (`GameViews`, `GameSession`, the frame codec, the stores, the shell) is not
-moved; doubtful cases: ask.
+The code is in **layers**, by process: `src/core/` (game logic), `src/main/`,
+`src/renderer/`, `src/shared/` ([folders.md](folders.md), [architecture.md](architecture.md)).
+What one game area does (depot, bosses, guild, prey…) has **one folder per area in each layer
+that needs one, named the same**: `src/core/guild/`, `src/renderer/src/screens/guild/`. A new
+part of an area goes in its layer folder, not in `src/features/`.
+
+`src/features/<name>/` is for **page tweaks and their own parts**: everything one change to the
+game's page needs, in every process it touches. A tweak whose code outside `page/` is still in
+the layers moves it into its folder only where a task already touches it, as its own commit in
+the same branch (move, then change), so review and blame stay readable.
 
 There is no wrapper that defines a feature, no manifest and no registry. A feature is a
 structure: fixed folders, fixed entries, plain imports. A feature that needs something special
@@ -23,7 +26,6 @@ src/features/windowPositions/
   main/            the Electron side (SavedWindowSpots, isWindowSpotSave, sanitizeWindowSpots)
   page/            the game page's side (WindowPositionsController, PageWindowSpots)
   renderer/        the window's Svelte side: a settings page, a screen (none here)
-  core/            per-session game logic fed by messages, no Electron/DOM/Svelte (none here)
 tests/features/windowPositions/<main|page|…>/    tests mirror the folders
 ```
 
@@ -36,15 +38,13 @@ Each part folder has an `index.ts`: the one file other code imports from it
   sanitiser, a handler). `src/main/index.ts` and the kernel files import them.
 - `renderer/`: Svelte components the window uses (a settings page, a screen). The shell and the
   Settings dialog import them.
-- `core/`: message handlers, run once per `GameSession`, the same in both modes. They only read:
-  nothing in a core sends a game message. Registered like the handlers in `src/core/messages/`.
 - `shared/`: types and constants for more than one part of the same feature. What other features
   or the kernel also use stays in `src/shared/`.
 
 ## Imports
 
 - **An importer takes only the entry of its own process.** Main and IPC code import a feature's
-  `main`, the page script imports `page`, the window imports `renderer`. `shared` and `core` may be
+  `main`, the page script imports `page`, the window imports `renderer`. `shared` may be
   imported by any process that may run them. Never a `page` entry from main, never a `renderer`
   entry from main, never a path past an `index.ts`.
 - **This covers the kernel too:** a kernel file may import the matching entry of a feature, so a
@@ -86,26 +86,18 @@ headings, in this order; a test checks the first four exist:
 The page tweaks' documents now live here, as their READMEs. `docs/page-tweaks.md` stays for the
 page runtime they share.
 
-## Core
+## Game logic and actions
 
-- Runs in the main process, once per `GameSession`, the same in both modes.
-- Registers handlers on the session's router: `defineHandler('loot-drop', …)`. Validates every
-  field it reads.
-- Keeps plain data and exposes `snapshot()`. The slot snapshot carries it under
-  `features[id]`.
-- No sending from a core, ever. Cores only read.
-
-## Actions
-
-An action is something the player asked for with one click. The window sends
-`{ slot, feature, action, args }`. The main process checks the arguments and runs the action
-for the slot's mode:
-
-- `minimal` gets the `GameSession` and sends exactly one message.
-- `regular` gets a page bridge and calls the feature's page tweak over IPC. The tweak calls the
-  game's own method. If an action has no `regular`, the button isn't shown in regular mode.
-- No action runs from a timer or a handler: checked in review and by a unit test that calls every
-  core's handlers with a spy session.
+- Message handlers are in `src/core/messages/handlers/`, one per message type. They run in the
+  main process, once per `GameSession`, the same in both modes, and keep what they read in
+  `SessionState`. They only read: no handler and no timer sends a game message, but the few that
+  send themselves (AGENTS.md "Rules").
+- An action is something the player asked for with one click. The window invokes a typed IPC
+  channel ([guides/ipc.md](guides/ipc.md)); main checks the request and sends **at most one
+  message**: in minimal mode on our socket (from the area's
+  `<Area>Service`), in regular mode through the game's
+  page (the loot choices and a hunt's star). An action regular mode has no way for isn't shown
+  there.
 
 ## Page tweaks (regular mode)
 

@@ -12,7 +12,7 @@ two modes:
                  │                   ├─► messages ──────►│ GameSession    │──(IPC, throttled)──► window (Svelte)
  Regular:        │ PageTapSource ────┘   (both ways)     │  router        │                 │
   game page ──── │  (CDP frames of the                   │  SessionState  │◄── intents ──────── window clicks
-  its own socket │   page's socket)                      │  feature cores │                 │
+  its own socket │   page's socket)                      │  handlers      │                 │
                  │                                       └───────┬───────┘                 │
                  │                         intent → action (one click) ┘                         │
                  │                           minimal: encode + send on our socket           │
@@ -30,7 +30,7 @@ two modes:
   (tried on Electron 45.6.2, FAL-17).
 
 Both sources emit `{ direction, message }`. From there on everything is shared: the
-`MessageRouter`, the handlers, `SessionState`, and every feature's core (XP/h, balance, drops,
+`MessageRouter`, the handlers, `SessionState`, and everything computed from them (XP/h, balance, drops,
 battle roster, party). A feature written once works in both modes.
 
 Sending is the one part that isn't symmetric. In minimal mode we encode the message and send it.
@@ -41,27 +41,29 @@ character ([insight.md](insight.md#loot-presets)).
 
 ## Processes
 
-| Process                  | What runs there                                                                                                | May import                                                       |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| main                     | Slots, message sources, `GameSession`s, feature cores, stores, positioning the native game views, the CDP taps | `core`, `features/*/main`, `features/*/core`, `shared`, Electron |
-| window (renderer)        | The shell (tiles, rail, panes, party), feature views                                                           | `shared`, `features/*/renderer`, Svelte                          |
-| game page (regular only) | The page runtime and the regular-mode tweaks (`page.js`)                                                       | `page`, `features/*/page`                                        |
-| sign-in page             | The site's own login and character select. Only a small preload that reads the ticket handover.                | —                                                                |
+| Process                  | What runs there                                                                                                   | May import                                    |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| main                     | Slots, message sources, `GameSession`s, message handlers, stores, positioning the native game views, the CDP taps | `core`, `features/*/main`, `shared`, Electron |
+| window (renderer)        | The shell (tiles, rail, panes, party), screens                                                                    | `shared`, `features/*/renderer`, Svelte       |
+| game page (regular only) | The page runtime and the regular-mode tweaks (`page.js`)                                                          | `page`, `features/*/page`                     |
+| sign-in page             | The site's own login and character select. Only a small preload that reads the ticket handover.                   | —                                             |
 
 `core` stays free of Electron, the DOM and Svelte, as it did in Light.
 
 ## Folders
 
-Where things are now: [folders.md](folders.md). A feature gets one folder
-(`features/<feature>/`, with only the parts it needs: `shared/`, `main/`, `core/`, `renderer/`,
-`page/`; [features.md](features.md)); features move there as tasks touch them. Biome's
-`noRestrictedImports` enforces who may import whom, in the layers and the features
-(`biome.json`, `overrides`).
+Where things are: [folders.md](folders.md). The code is in layers (`src/core/`, `src/main/`,
+`src/renderer/`, `src/shared/`), with one folder per game area in each layer that needs one,
+named the same (`core/guild/`, `renderer/src/screens/guild/`). Page tweaks and their own parts
+are feature folders instead (`src/features/<name>/`, with only the parts they need: `shared/`,
+`main/`, `renderer/`, `page/`; [features.md](features.md)). Biome's `noRestrictedImports`
+enforces who may import whom, in the layers and the features (`biome.json`, `overrides`).
 
 ## State to the window
 
-The main process owns the slots and pushes what the window shows, throttled (`OwnConnections` and
-its callbacks, types in `@shared/views/`), so the window never computes game logic. Big,
+The main process owns the slots and pushes what the window shows, throttled (minimal mode's views
+are in `main/game/own/ConnectionViews`, types in `@shared/views/`), so the window never computes
+game logic. Big,
 fast-changing data (the map, creatures) goes as changes rather than whole snapshots.
 
 ## A constraint of regular mode: native views sit on top

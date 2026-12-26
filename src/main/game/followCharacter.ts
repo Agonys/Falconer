@@ -16,8 +16,8 @@ import {
   type DailyRewardListener,
   type HuntReturnListener,
 } from './CharacterReporter';
-import { createHuntFavoritesMessage } from './createHuntFavoritesMessage';
-import { LootFeed, type LootFeedEvents } from './LootFeed';
+import { LootFeed, type LootFeedEvents } from './dispatch/LootFeed';
+import { createHuntFavoritesMessage } from './hunt/createHuntFavoritesMessage';
 import { PageTap } from './PageTap';
 
 const SITE_URL = 'https://huntera.com.br';

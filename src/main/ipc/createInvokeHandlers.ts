@@ -1,4 +1,5 @@
 import type { DropHistoryKeeper } from '@main/drops/DropHistoryKeeper';
+import { createAreaServices } from '@main/game/createAreaServices';
 import type { GameLibrary } from '@main/library/GameLibrary';
 import { SavedActions } from '@main/savedActions/SavedActions';
 import type { Settings } from '@main/settings/Settings';
@@ -6,13 +7,25 @@ import type { Stores } from '@main/stores/createStores';
 import type { PageLayers } from '@main/views/createPageLayers';
 import type { InvokeChannel } from '@shared/ipc/invokeChannels';
 import { isMapOverlaySettings } from '@shared/settings/mapOverlays';
+import { createActionBarHandlers } from './handlers/createActionBarHandlers';
 import {
   type AppUpdateControls,
   createAppUpdateHandlers,
 } from './handlers/createAppUpdateHandlers';
+import { createBestiaryHandlers } from './handlers/createBestiaryHandlers';
+import { createBossHandlers } from './handlers/createBossHandlers';
+import { createDailyRewardHandlers } from './handlers/createDailyRewardHandlers';
+import { createDepotHandlers } from './handlers/createDepotHandlers';
 import { createGameViewHandlers } from './handlers/createGameViewHandlers';
+import { createGuildHandlers } from './handlers/createGuildHandlers';
+import { createHuntHandlers } from './handlers/createHuntHandlers';
+import { createItemHandlers } from './handlers/createItemHandlers';
+import { createLootHandlers } from './handlers/createLootHandlers';
 import { createSetOverlayHandler } from './handlers/createOverlayHandlers';
+import { createPreyHandlers } from './handlers/createPreyHandlers';
 import { createSavedActionHandlers } from './handlers/createSavedActionHandlers';
+import { createSocialHandlers } from './handlers/createSocialHandlers';
+import { createTwitchHandlers } from './handlers/createTwitchHandlers';
 import { createWorkspaceHandlers } from './handlers/createWorkspaceHandlers';
 import { pingHandler } from './handlers/pingHandler';
 import type { InvokeHandler } from './InvokeHandler';
@@ -46,12 +59,26 @@ export function createInvokeHandlers(
   settings: Settings,
   drops: DropHistoryKeeper,
 ): InvokeHandlers<AppWindowChannel> {
+  const services = createAreaServices(ownConnections, gameViews, lootSetups);
+
   return {
     'app:ping': pingHandler,
     ...createWorkspaceHandlers(stores),
     ...createAppUpdateHandlers(updates),
     ...createSavedActionHandlers(new SavedActions(stores.savedActions)),
-    ...createGameViewHandlers(gameViews, ownConnections, lootSetups, slotSummaries),
+    ...createGameViewHandlers(gameViews, ownConnections, slotSummaries),
+    ...createBestiaryHandlers(services.bestiary),
+    ...createBossHandlers(services.bosses),
+    ...createActionBarHandlers(services.actionBar),
+    ...createDailyRewardHandlers(services.dailyReward),
+    ...createGuildHandlers(services.guild),
+    ...createSocialHandlers(services.social),
+    ...createTwitchHandlers(services.twitch),
+    ...createDepotHandlers(services.depot),
+    ...createHuntHandlers(services.hunts),
+    ...createPreyHandlers(services.prey),
+    ...createItemHandlers(services.items),
+    ...createLootHandlers(services.loot),
     'drops:view': {
       isValidRequest: (request): request is null => request === null,
       handle: () => drops.view(),

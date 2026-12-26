@@ -1,6 +1,6 @@
 import { createSessionState } from '@core/session/SessionState';
-import { LootFeed } from '@main/game/LootFeed';
-import { LootSetups } from '@main/game/LootSetups';
+import { LootFeed } from '@main/game/dispatch/LootFeed';
+import { LootSetups } from '@main/game/dispatch/LootSetups';
 import { describe, expect, it, vi } from 'vitest';
 
 describe('LootFeed', () => {

@@ -1,7 +1,7 @@
 import { readReferralSummary } from '@core/social/readReferralSummary';
+import type { CallApi } from '@main/game/createSiteAccess';
 import { Logger } from '@main/logging/Logger';
 import type { ReferralsView } from '@shared/views/Referrals';
-import type { CallApi } from './createSiteAccess';
 
 const REFERRALS_PATH = '/api/referrals';
 /** The game builds the link itself, from the character's name. */

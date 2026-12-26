@@ -32,7 +32,7 @@ Decisions and how things work:
   built, what the messages hold, what is left.
 - [layout.md](layout.md): the window: panes, focus, tiles, rail, switching without flicker.
 - [insight.md](insight.md): Insight's pages: the Overview, kills per party, loot presets, drops.
-- [features.md](features.md): the feature module contract.
+- [features.md](features.md): the layers, the area folders, and a page tweak's feature folder.
 - [page-tweaks.md](page-tweaks.md): how tweaks get into the game page; one file per tweak.
 - [hunt-return-notifications.md](hunt-return-notifications.md): notices when a hunt ends.
 - [library.md](library.md): the game's pictures, built on the player's machine.

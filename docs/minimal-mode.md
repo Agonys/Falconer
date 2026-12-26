@@ -5,7 +5,7 @@ are in [sessions-and-modes.md](sessions-and-modes.md).
 
 ## Our own socket
 
-The tile's mode button connects the slot's character (`OwnConnections`, one socket per slot). It
+The tile's mode button connects the slot's character (`own/OwnConnections`, one `OwnConnection` and socket per slot). It
 finds the character in that slot's account, asks for a ticket through the slot's page
 (`createSiteAccess`: the page's own `fetch`, with the `x-device-fp` it last sent), or without it
 when it's closed ("Reconnect without the page" below), then
@@ -25,8 +25,8 @@ while ours is in. Until it's in the game the tile shows the socket's state (aski
 connecting, played elsewhere, couldn't connect), and a Reconnect button once it's closed.
 
 A connection that closes, or is replaced by a newer one in its slot, takes with it everything it
-told the window (`OwnConnections.clearViews`, the one place that lists it); only the hunt catalog
-is kept. A replaced socket is not listened to while it closes. A click then, or after switching back,
+told the window (the views of `own/ConnectionViews`, the one table that lists them); only the hunt
+catalog is kept. A replaced socket is not listened to while it closes. A click then, or after switching back,
 changes nothing and tells the window nothing (`OwnConnections.playing`); only `cyclopedia-request`
 still goes out while switched back.
 
@@ -311,7 +311,7 @@ and `creature-outfit`; the items from `player-inventory` and `inventory-delta`. 
 gold and Twitch bonuses, go to the window as `game-views:character-sheet`
 (`stores/characterSheets`); the rest is the tile's own numbers.
 The sheet is large (mostly the inventory), so main builds and compares it at most once every 100 ms
-per character (`OwnConnections`), and at once after the player's own click.
+per character (`own/ConnectionViews`), and at once after the player's own click.
 
 The top bar tile and the Overview card of a minimal character show the same outfit in place of the
 game page's portrait, still, on foot and framed like it (`core/library/framePortrait.ts`: the game's
@@ -718,7 +718,7 @@ dismissed.
 
 Every card shows beside the character's name when it was raised (HH:MM, local, 24 h). The time is
 taken where the notice is, not in the card, so it survives a screen switch or a window reload: the
-hunt cards' in `main/game/stampHuntNotices` (the same one said again keeps its time), the boss
+hunt cards' in `main/game/hunt/stampHuntNotices` (the same one said again keeps its time), the boss
 ones' in `core/bosses`. The system notifications end their body with it
 ([hunt-return-notifications.md](hunt-return-notifications.md)).
 
@@ -865,7 +865,7 @@ is asked of the game: both lists come by themselves.
   known as refusals are in `core/social/isSocialRefusal.ts`, read from the game's translations;
   only "There is no character named …" is in the recordings. A line not listed there isn't shown.
 - **Party:** each member's name, class initials and level, a crown on the leader
-  (`party-update`, `main/game/toPartyCard.ts`). The leader has "Share hunt costs"
+  (`party-update`, `main/game/social/toPartyCard.ts`). The leader has "Share hunt costs"
   (`party-costs-offer`; "Stop sharing costs", `party-costs-cancel`, while shared), and on each
   other member promote (`party-pass-leader`) and X (`party-kick`: a vote while the party hunts,
   hidden while one runs). A member has "Accept all leader proposals" / "Stop accepting all"
@@ -876,7 +876,7 @@ is asked of the game: both lists come by themselves.
 - **Join Discord** is the invite the game's own Discord button opens, in the player's browser.
 - **Referrals** opens a window over the pane (Close, Escape, a click outside). Unlike the rest of
   the screen it is an HTTP call, not a message: `GET /api/referrals`, asked each time the window
-  opens, through the slot's page or, once closed, from main (`main/game/askReferrals.ts`). The
+  opens, through the slot's page or, once closed, from main (`main/game/social/askReferrals.ts`). The
   answer is `rate`, `enabled`, `invitedTotal`, `coinsEarned` and `invited` (`name`, null without a
   character yet, and `atMs`), read from the game's code, not from a recording. The link isn't in
   it: the game builds `https://huntera.com.br/?r=<character name, spaces as _>`. The share shown
@@ -887,7 +887,7 @@ is asked of the game: both lists come by themselves.
 The Guild screen (minimal mode only, `screens/guild/`): the game's header (name, tier, bonus and
 bank gold) with the gold deposit, over four tabs of ours, not the game's seven: Overview,
 Expeditions & offerings, Guild chat and Manage. The core is `src/core/guild/`; main pushes one view
-per slot as `game-views:guild` (`main/game/GuildFeed`, `stores/guildViews`).
+per slot as `game-views:guild` (`main/game/guild/GuildFeed`, `stores/guildViews`).
 
 - **What comes by itself:** `guild-info` (after `welcome`, and again after a change),
   `guild-expeditions`, `guild-member-status`, and `guildBonusPercent` in `player-stats`. Opening

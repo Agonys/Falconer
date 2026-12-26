@@ -1,5 +1,5 @@
 import { createSessionState, type SessionState } from '@core/session/SessionState';
-import { createBestiaryUnlockMessage } from '@main/game/createBestiaryUnlockMessage';
+import { createBestiaryUnlockMessage } from '@main/game/bestiary/createBestiaryUnlockMessage';
 import type { MonsterStats } from '@shared/views/Cyclopedia';
 import { describe, expect, it } from 'vitest';
 

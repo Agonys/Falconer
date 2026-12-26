@@ -1,5 +1,5 @@
 import type { ActionBar, ActionBarOrder } from '@core/actionBar/ActionBar';
-import { createImportActionBarMessage } from '@main/game/createImportActionBarMessage';
+import { createImportActionBarMessage } from '@main/game/actionBar/createImportActionBarMessage';
 import { describe, expect, it } from 'vitest';
 
 const HEAL = { spellId: 'test-heal', conditions: [], friendMode: 'party-lowest' };

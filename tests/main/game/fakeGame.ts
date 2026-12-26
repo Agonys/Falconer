@@ -2,6 +2,7 @@ import type { GameSocket } from '@core/connection/OwnSocket';
 import { FrameCodec } from '@core/protocol/FrameCodec';
 import type { GameMessage } from '@core/protocol/messageTypes';
 import type { SiteAccess, SiteResponse } from '@main/game/createSiteAccess';
+import type { ConnectionViewsEvents, OwnViewName, OwnViews } from '@main/game/own/ConnectionViews';
 import { vi } from 'vitest';
 import { createServerFrame, TEST_TABLES } from '../../core/protocol/createServerFrame';
 
@@ -70,4 +71,14 @@ export function createSite(characters: string[]): SiteAccess {
     rememberCharacters: () => {},
     leaveGame: vi.fn(async () => {}),
   } as unknown as SiteAccess;
+}
+
+/** What a test listens to, by the view's name. */
+export type ViewListeners = {
+  [Name in OwnViewName]?: (slotId: string, view: OwnViews[Name] | null) => void;
+};
+
+/** `onView` for the listeners; one set or replaced later is heard too. */
+export function onViews(listeners: ViewListeners): ConnectionViewsEvents['onView'] {
+  return (slotId, name, view) => listeners[name]?.(slotId, view);
 }

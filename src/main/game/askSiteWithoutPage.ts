@@ -1,7 +1,7 @@
 import type { Session } from 'electron';
 import type { SiteResponse } from './createSiteAccess';
 
-/** A call that hangs gives way to the slot's page (`OwnConnections`). */
+/** A call that hangs gives way to the slot's page (`own/SiteTickets`). */
 const ANSWER_TIMEOUT_MS = 10_000;
 
 /** A call to the site's API: `url` in full, `headers` as the slot's page would send them. */

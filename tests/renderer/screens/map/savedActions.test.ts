@@ -1,5 +1,5 @@
 import type { ActionBar } from '@core/actionBar/ActionBar';
-import { createActionBarMessage } from '@main/game/createActionBarMessage';
+import { createActionBarMessage } from '@main/game/actionBar/createActionBarMessage';
 import { listSavedActions } from '@renderer/screens/map/skills/listSavedActions';
 import { toAppliedChange } from '@renderer/screens/map/skills/toAppliedChange';
 import type { ActionCatalog, CatalogAction, SavedAction } from '@shared/views/ActionBar';

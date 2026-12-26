@@ -1,4 +1,4 @@
-import { createHuntFavoritesMessage } from '@main/game/createHuntFavoritesMessage';
+import { createHuntFavoritesMessage } from '@main/game/hunt/createHuntFavoritesMessage';
 import { describe, expect, it } from 'vitest';
 
 describe('createHuntFavoritesMessage', () => {

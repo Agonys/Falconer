@@ -1,9 +1,10 @@
 import type { SavedWindowSpots } from '@features/windowPositions/main';
 import type { DropHistoryKeeper } from '@main/drops/DropHistoryKeeper';
 import { cyclopediaCatalog } from '@main/game/CyclopediaCatalog';
-import type { LootFeedEvents } from '@main/game/LootFeed';
-import { LootSetups, type LootSource } from '@main/game/LootSetups';
-import { OwnConnections } from '@main/game/OwnConnections';
+import type { LootFeedEvents } from '@main/game/dispatch/LootFeed';
+import { LootSetups, type LootSource } from '@main/game/dispatch/LootSetups';
+import type { OwnViewName, OwnViews } from '@main/game/own/ConnectionViews';
+import { OwnConnections } from '@main/game/own/OwnConnections';
 import { createOverlayHandlers } from '@main/ipc/handlers/createOverlayHandlers';
 import { listenToGamePages } from '@main/ipc/listenToGamePages';
 import { registerInvokeHandlers } from '@main/ipc/registerInvokeHandlers';
@@ -202,24 +203,38 @@ export function createPageLayers(
 
   const exitQuestion = askBeforeClosing(window, overlay, settings);
   cyclopediaCatalog.onChange((cyclopedia) => send('game-views:cyclopedia', { cyclopedia }));
+  // Each of minimal mode's views on its own channel.
+  const ownViewSenders: {
+    [Name in OwnViewName]: (slotId: string, view: OwnViews[Name] | null) => void;
+  } = {
+    dailyReward: (slotId, choices) => send('game-views:daily-reward', { slotId, choices }),
+    huntCatalog: (slotId, hunts) => {
+      // Kept once told, so it is never told as gone.
+      if (hunts) send('game-views:hunt-list', { slotId, hunts });
+    },
+    huntFavorites: (slotId, huntIds) => send('game-views:hunt-favorites', { slotId, huntIds }),
+    prey: (slotId, view) => send('game-views:prey', { slotId, view }),
+    actionBar: (slotId, view) => send('game-views:action-bar', { slotId, view }),
+    cooldowns: (slotId, cooldowns) => send('game-views:cooldowns', { slotId, cooldowns }),
+    social: (slotId, view) => send('game-views:social', { slotId, view }),
+    guild: (slotId, view) => send('game-views:guild', { slotId, view }),
+    sheet: (slotId, sheet) => send('game-views:character-sheet', { slotId, sheet }),
+    huntEntry: (slotId, view) => send('game-views:hunt-entry', { slotId, view }),
+  };
+  const sendOwnView = <Name extends OwnViewName>(
+    slotId: string,
+    name: Name,
+    view: OwnViews[Name] | null,
+  ): void => ownViewSenders[name](slotId, view);
   const ownConnections = new OwnConnections(() => gameViews.sites(), {
     onStatus: (status) => send('game-views:own-status', status),
     onCharacter: (slotId, character) => slotSummaries.setOwnCharacter(slotId, character),
     onHuntReturn: (slotId, line, characterName) =>
       huntReturnNotices.add(slotId, characterName, line),
     onDailyRewardOffered: (slotId, characterName) => dailyRewardNotices.add(slotId, characterName),
-    onDailyReward: (slotId, choices) => send('game-views:daily-reward', { slotId, choices }),
+    onView: (slotId, name, view) => sendOwnView(slotId, name, view),
     onMapTerrain: (slotId, terrain) => send('game-views:map-terrain', { slotId, terrain }),
     onMapCreatures: (slotId, creatures) => send('game-views:map-creatures', { slotId, creatures }),
-    onHunts: (slotId, hunts) => send('game-views:hunt-list', { slotId, hunts }),
-    onHuntFavorites: (slotId, huntIds) => send('game-views:hunt-favorites', { slotId, huntIds }),
-    onPrey: (slotId, view) => send('game-views:prey', { slotId, view }),
-    onActionBar: (slotId, view) => send('game-views:action-bar', { slotId, view }),
-    onCooldowns: (slotId, cooldowns) => send('game-views:cooldowns', { slotId, cooldowns }),
-    onSocial: (slotId, view) => send('game-views:social', { slotId, view }),
-    onGuild: (slotId, view) => send('game-views:guild', { slotId, view }),
-    onSheet: (slotId, sheet) => send('game-views:character-sheet', { slotId, sheet }),
-    onHuntEntry: (slotId, view) => send('game-views:hunt-entry', { slotId, view }),
     onTwitchWanted: (slotId, isWanted) => twitchPlayers.setOpen(slotId, isWanted),
     lootEvents: (slotId) => lootEvents(slotId, 'own'),
     drops,

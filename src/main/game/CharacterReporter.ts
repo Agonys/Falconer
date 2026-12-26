@@ -46,7 +46,7 @@ function logChanges(
 /**
  * What one message source's sessions tell the window: the character on the tile, a few times a
  * second at most (leaving at once), each hunt return and its loot. The page's socket (`followCharacter`)
- * and our own (`OwnConnections`) each have one.
+ * and our own (`own/OwnConnection`) each have one.
  */
 export class CharacterReporter {
   private lastSent: InGameCharacter | null = null;

@@ -25,3 +25,8 @@ sizes) live in `@theme` in `src/renderer/src/app.css`: add one there rather than
 arbitrary value; shared rules go there as `@layer base` or `@utility`. A state that changes a
 colour picks one class, never two of the same property. Tiles and panes are size containers
 (`@max-[280px]/tile:hidden`).
+
+**Services:** what one game area does lives in its `<Area>Service`. A service is given what it
+needs (the connections, sending, a clock) through its constructor, as small interfaces, when it
+would otherwise reach into another class's internals or a test has to replace it. Plain imports are
+fine for pure functions.

@@ -85,7 +85,7 @@ The settings are the server's, per character (the game's Export is "for your oth
 Nothing is stored by us.
 
 **Both modes.** Each slot's loot choices and hunt catalog come from whichever socket is in the game,
-ours first (`main/game/LootFeed`, `LootSetups`). A click builds one message
+ours first (`main/game/dispatch/LootFeed`, `LootSetups`). A click builds one message
 (`core/dispatch/createLootClickMessage`). In minimal mode it goes over our socket. In regular mode
 the game's page sends it through its own methods (`page/game/sendLootMessage`:
 `setAutoLootDisabledItemIds`, `configureQuickSellItem`, `importLootConfig`), so the page's state has

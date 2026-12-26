@@ -1,4 +1,4 @@
-import { createDailyRewardClaim } from '@main/game/createDailyRewardClaim';
+import { createDailyRewardClaim } from '@main/game/dailyReward/createDailyRewardClaim';
 import { CLAIM_WAIT_MS } from '@shared/views/DailyReward';
 import { describe, expect, it } from 'vitest';
 

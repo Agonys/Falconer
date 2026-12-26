@@ -1,12 +1,22 @@
 import type { GameMessage } from '@core/protocol/messageTypes';
 import { cyclopediaCatalog } from '@main/game/CyclopediaCatalog';
+import { createAreaServices } from '@main/game/createAreaServices';
 import type { SiteAccess } from '@main/game/createSiteAccess';
-import { type OwnConnectionEvents, OwnConnections } from '@main/game/OwnConnections';
+import type { OwnConnectionEvents } from '@main/game/own/OwnConnection';
+import { OwnConnections } from '@main/game/own/OwnConnections';
 import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TEST_TABLES } from '../../core/protocol/createServerFrame';
-import { answer, createSite, FakeSocket, TICKET, WEBSOCKET_URL } from './fakeGame';
+import {
+  answer,
+  createSite,
+  FakeSocket,
+  onViews,
+  TICKET,
+  type ViewListeners,
+  WEBSOCKET_URL,
+} from './fakeGame';
 
 vi.mock('@core/protocol/extractProtocolCached', () => ({
   extractProtocolCached: async (fetchText: (path: string) => Promise<string>) => {
@@ -29,6 +39,7 @@ describe('OwnConnections', () => {
   let statuses: OwnConnectionStatus[];
   let connections: OwnConnections;
   let events: OwnConnectionEvents;
+  let views: ViewListeners;
   let wanted: string[];
   let catalogs: string[];
   let favorites: string[];
@@ -36,6 +47,12 @@ describe('OwnConnections', () => {
   let rewards: string[];
 
   const last = (): OwnConnectionStatus | undefined => statuses.at(-1);
+  const services = () =>
+    createAreaServices(
+      connections,
+      { clickLoot: () => false, setHuntFavorite: () => false },
+      { viewOf: () => ({ setup: null, hunts: null }) },
+    );
 
   beforeEach(() => {
     FakeSocket.last = null;
@@ -47,23 +64,19 @@ describe('OwnConnections', () => {
     favorites = [];
     returns = [];
     rewards = [];
+    views = {
+      dailyReward: (slotId, choices) => rewards.push(`${slotId} ${choices?.length ?? 'none'}`),
+      huntCatalog: (slotId, hunts) => catalogs.push(`${slotId} ${hunts?.length}`),
+      huntFavorites: (slotId, huntIds) => favorites.push(`${slotId} ${huntIds?.join()}`),
+    };
     events = {
       onStatus: (status) => statuses.push(status),
       onCharacter: () => {},
       onHuntReturn: (slotId, line) => returns.push(`${slotId} ${line.reason}`),
       onDailyRewardOffered: () => {},
-      onDailyReward: (slotId, choices) => rewards.push(`${slotId} ${choices?.length ?? 'none'}`),
+      onView: onViews(views),
       onMapTerrain: () => {},
       onMapCreatures: () => {},
-      onHunts: (slotId, hunts) => catalogs.push(`${slotId} ${hunts.length}`),
-      onHuntFavorites: (slotId, huntIds) => favorites.push(`${slotId} ${huntIds?.join()}`),
-      onPrey: () => {},
-      onActionBar: () => {},
-      onCooldowns: () => {},
-      onSocial: () => {},
-      onGuild: () => {},
-      onSheet: () => {},
-      onHuntEntry: () => {},
       onTwitchWanted: (slotId, isWanted) => wanted.push(`${slotId} ${isWanted}`),
       lootEvents: () => ({ onSetup: () => {}, onHunts: () => {} }),
     };
@@ -181,7 +194,7 @@ describe('OwnConnections', () => {
       preys = [];
       terrains = [];
       events.onCharacter = (_slotId, character) => characters.push(character?.name ?? null);
-      events.onPrey = (_slotId, view) => preys.push(view);
+      views.prey = (_slotId, view) => preys.push(view);
       events.onMapTerrain = (_slotId, terrain) => terrains.push(terrain);
     });
 
@@ -213,7 +226,7 @@ describe('OwnConnections', () => {
       expect(characters.at(-1)).toBeNull();
       expect(preys.at(-1)).toBeNull();
       expect(terrains.at(-1)).toBeNull();
-      expect(connections.preyOf('slot-1')).toBeNull();
+      expect(connections.viewOf('slot-1', 'prey')).toBeNull();
     });
 
     it('is not heard while its socket is still closing', async () => {
@@ -280,18 +293,18 @@ describe('OwnConnections', () => {
     FakeSocket.last?.enterGame();
     const marks = () => FakeSocket.last?.sent.filter(({ type }) => type === 'set-hunt-favorites');
 
-    connections.setHuntFavorite('slot-1', 'rat-hunt', true);
+    services().hunts.setFavorite('slot-1', 'rat-hunt', true);
     expect(marks()).toEqual([]);
 
     FakeSocket.last?.receive({ type: 'hunt-favorites', huntIds: ['demon-hunt'] });
-    connections.setHuntFavorite('slot-1', 'rat-hunt', true);
-    connections.setHuntFavorite('slot-1', 'rat-hunt', true);
+    services().hunts.setFavorite('slot-1', 'rat-hunt', true);
+    services().hunts.setFavorite('slot-1', 'rat-hunt', true);
     expect(marks()).toEqual([{ type: 'set-hunt-favorites', huntIds: ['demon-hunt', 'rat-hunt'] }]);
-    expect(connections.huntFavoritesOf('slot-1')).toEqual(['demon-hunt', 'rat-hunt']);
+    expect(connections.viewOf('slot-1', 'huntFavorites')).toEqual(['demon-hunt', 'rat-hunt']);
     expect(favorites).toEqual(['slot-1 demon-hunt', 'slot-1 demon-hunt,rat-hunt']);
 
     FakeSocket.last?.closeWith(4000);
-    expect(connections.huntFavoritesOf('slot-1')).toBeNull();
+    expect(connections.viewOf('slot-1', 'huntFavorites')).toBeNull();
     expect(favorites.at(-1)).toBe('slot-1 undefined');
   });
 
@@ -301,19 +314,19 @@ describe('OwnConnections', () => {
     const claims = () => FakeSocket.last?.sent.filter(({ type }) => type === 'claim-daily-reward');
     const rod = { itemId: 28544, name: 'training rod', recommended: true };
 
-    expect(connections.claimDailyReward('slot-1', rod.itemId)).toBe(false);
+    expect(services().dailyReward.claim('slot-1', rod.itemId)).toBe(false);
     FakeSocket.last?.receive({ type: 'daily-reward-offer', choices: [rod] });
-    expect(connections.dailyRewardOf('slot-1')).toEqual([rod]);
+    expect(connections.viewOf('slot-1', 'dailyReward')).toEqual([rod]);
     expect(claims()).toEqual([]);
 
-    expect(connections.claimDailyReward('slot-1', 1)).toBe(false);
-    expect(connections.claimDailyReward('slot-1', rod.itemId)).toBe(true);
-    expect(connections.claimDailyReward('slot-1', rod.itemId)).toBe(false);
+    expect(services().dailyReward.claim('slot-1', 1)).toBe(false);
+    expect(services().dailyReward.claim('slot-1', rod.itemId)).toBe(true);
+    expect(services().dailyReward.claim('slot-1', rod.itemId)).toBe(false);
     expect(claims()).toEqual([{ type: 'claim-daily-reward', itemId: rod.itemId }]);
 
     FakeSocket.last?.closeWith(4000);
-    expect(connections.dailyRewardOf('slot-1')).toBeNull();
-    expect(connections.claimDailyReward('slot-1', rod.itemId)).toBe(false);
+    expect(connections.viewOf('slot-1', 'dailyReward')).toBeNull();
+    expect(services().dailyReward.claim('slot-1', rod.itemId)).toBe(false);
     expect(rewards).toEqual(['slot-1 1', 'slot-1 none']);
   });
 
@@ -322,11 +335,11 @@ describe('OwnConnections', () => {
     FakeSocket.last?.enterGame();
     const cancels = () => FakeSocket.last?.sent.filter(({ type }) => type === 'leave-training');
 
-    connections.leaveTraining('slot-1');
+    services().items.leaveTraining('slot-1');
     FakeSocket.last?.receive({ type: 'training-update', active: true });
     expect(cancels()).toEqual([]);
 
-    connections.leaveTraining('slot-1');
+    services().items.leaveTraining('slot-1');
 
     expect(cancels()).toEqual([{ type: 'leave-training' }]);
   });
@@ -336,14 +349,14 @@ describe('OwnConnections', () => {
     FakeSocket.last?.enterGame();
     const clicks = () => FakeSocket.last?.sent.filter(({ type }) => type.startsWith('bosstiary-'));
 
-    connections.setBossDefault('slot-1', 'jaul', 1);
+    services().bestiary.setBossDefault('slot-1', 'jaul', 1);
     expect(clicks()).toEqual([]);
 
-    connections.openBosstiary('slot-1');
+    services().bestiary.openBosstiary('slot-1');
     const jaul = { id: 'jaul', name: 'Jaul', outfitId: 1, kills: 10, stars: 1, nextStarAt: 20 };
     FakeSocket.last?.receive({ type: 'bosstiary', points: 1, killsTotal: 10, bosses: [jaul] });
-    connections.setBossDefault('slot-1', 'jaul', 2);
-    connections.setBossDefault('slot-1', 'jaul', 1);
+    services().bestiary.setBossDefault('slot-1', 'jaul', 2);
+    services().bestiary.setBossDefault('slot-1', 'jaul', 1);
 
     expect(clicks()).toEqual([
       { type: 'bosstiary-request' },
@@ -353,35 +366,35 @@ describe('OwnConnections', () => {
 
   it('passes the hunt catalog on, and keeps it for a screen opened later', async () => {
     await connections.connect('slot-1', 'Sekional');
-    expect(connections.huntsOf('slot-1')).toBeNull();
+    expect(connections.viewOf('slot-1', 'huntCatalog')).toBeNull();
 
     FakeSocket.last?.receive({
       type: 'hunt-catalog',
       hunts: [{ id: 'rat-hunt', name: 'Rat Cellars', monsters: [] }],
     });
     expect(catalogs).toEqual(['slot-1 1']);
-    expect(connections.huntsOf('slot-1')).toHaveLength(1);
+    expect(connections.viewOf('slot-1', 'huntCatalog')).toHaveLength(1);
   });
 
   it('asks for the Cyclopedia once per request, only while it lacks them', async () => {
     const requests = () =>
       FakeSocket.last?.sent.filter((message) => message.type === 'cyclopedia-request');
     await connections.connect('slot-1', 'Sekional');
-    expect(connections.requestCyclopedia('slot-1')).toMatchObject({
+    expect(services().hunts.requestCyclopedia('slot-1')).toMatchObject({
       cyclopedia: null,
       isAsked: false,
     });
 
     FakeSocket.last?.enterGame();
     expect(requests()).toEqual([]);
-    expect(connections.requestCyclopedia('slot-1')).toMatchObject({
+    expect(services().hunts.requestCyclopedia('slot-1')).toMatchObject({
       cyclopedia: null,
       isAsked: true,
     });
     expect(requests()).toHaveLength(1);
 
     cyclopediaCatalog.keep({ monsters: {}, items: {} });
-    expect(connections.requestCyclopedia('slot-1')).toMatchObject({
+    expect(services().hunts.requestCyclopedia('slot-1')).toMatchObject({
       cyclopedia: { monsters: {} },
       isAsked: false,
     });
@@ -395,9 +408,9 @@ describe('OwnConnections', () => {
     socket?.receive({ type: 'hunt-catalog', hunts: [{ id: 'rat-hunt', name: 'Rat Cellars' }] });
     socket?.receive({ type: 'creature-appear', creature: { id: 7, name: 'Sekional' } });
     socket?.receive({ type: 'instance-enter', scenarioId: 'rat-hunt' });
-    connections.actOnHunt('slot-1', 'rat-hunt', 0, 'leave');
+    services().hunts.act('slot-1', 'rat-hunt', 0, 'leave');
     socket?.receive({ type: 'hunt-leave-pending', remainingMs: 5_000 });
-    connections.actOnHunt('slot-1', 'rat-hunt', 0, 'leave');
+    services().hunts.act('slot-1', 'rat-hunt', 0, 'leave');
 
     expect(socket?.sent.filter(({ type }) => type === 'leave-hunt')).toHaveLength(1);
     expect(returns).toEqual(['slot-1 youLeft']);
@@ -766,7 +779,7 @@ describe('OwnConnections', () => {
       sheets = [];
       setups = 0;
       events.lootEvents = () => ({ onSetup: () => (setups += 1), onHunts: () => {} });
-      events.onSheet = (_slotId, sheet) => sheets.push(sheet);
+      views.sheet = (_slotId, sheet) => sheets.push(sheet);
       await connections.connect('slot-1', 'Sekional');
       socket = FakeSocket.last;
       vi.useFakeTimers();
@@ -807,7 +820,7 @@ describe('OwnConnections', () => {
       vi.advanceTimersByTime(100);
       sheets.length = 0;
 
-      connections.openDepot('slot-1');
+      services().depot.open('slot-1');
       expect(sheets).toHaveLength(1);
     });
 
@@ -817,7 +830,7 @@ describe('OwnConnections', () => {
       vi.advanceTimersByTime(500);
 
       expect(sheets).toEqual([null]);
-      expect(connections.sheetOf('slot-1')).toBeNull();
+      expect(connections.viewOf('slot-1', 'sheet')).toBeNull();
     });
 
     it('leaves the loot choices to follow every message', () => {

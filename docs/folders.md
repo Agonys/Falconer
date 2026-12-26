@@ -74,15 +74,40 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   instance, the window.
 - `ipc/`: one handler per invoke channel, each checking its request, grouped by the page that may
   send it (`createInvokeHandlers`, `handlers/createUpdateWindowHandlers`,
-  `handlers/createOverlayHandlers`); `createInvokeListener` refuses other senders;
+  `handlers/createOverlayHandlers`; the clicks of a game area in `handlers/create<Area>Handlers`);
+  `createInvokeListener` refuses other senders;
   `listenToGamePages` for the game pages' one message; `sendEvent`, the one way to push a message to
   a window.
 - `game/`: reading the game. `PageTap` (regular mode: the page's socket through the DevTools
-  protocol), `OwnConnections` (minimal mode: one socket per slot), `CharacterReporter`,
-  `followCharacter`, `LootFeed`, `LootSetups`, `toLootSetup` (the loot choices, both sources),
-  `toInGameCharacter`, `toCharacterSheet`, `toHuntEntryView`, `toPartyCard`, `GuildFeed` and `toGuildSummary` (the Guild screen's view), `askReferrals` (the referral window's call), `createBestiaryUnlockMessage` (the "Unlock" button's), `createHuntActionMessage`, `createHuntFavoritesMessage`, `createActionBarMessage` and `createActionSetMessage` (a click on the action sets), `createImportActionBarMessage` (the skill window's clicks), `toActionBarView`, `ActionCatalogReader`, `toSheetExpeditions`, `ExpeditionFamiliesCatalog`, `createSiteAccess` (the site's API through a slot's
-  page), `askSiteWithoutPage` (the same once that page is closed), `NeedsSiteError` (the site wants its own page), `ticketAnswers` (reads a ticket refusal),
-  `readCharacterNames` / `readLastPlayedName` (the site's character list), `MessageRecorder`, `runPageTweaks`.
+  protocol), `CharacterReporter`, `followCharacter`, `toInGameCharacter`, `toCharacterSheet`, `toSheetExpeditions`,
+  `ExpeditionFamiliesCatalog`, `CyclopediaCatalog`, `createSiteAccess` (the site's API through a
+  slot's page), `askSiteWithoutPage` (the same once that page is closed), `NeedsSiteError` (the
+  site wants its own page), `ticketAnswers` (reads a ticket refusal), `readCharacterNames` /
+  `readLastPlayedName` (the site's character list), `MessageRecorder`, `runPageTweaks`.
+  - `own/`: minimal mode's sockets. `OwnConnections` (which connection each slot has),
+    `OwnConnection` (one connect: status, socket, `GameSession`; alone here sends by itself, with
+    `OwnTwitch`), `SiteTickets` (a connect's ticket, through the slot's page or without it),
+    `MapFeed` and `FloorChanges` (the Map, and its stairs read once a run), `OwnTwitch`,
+    `createNodeSocket`, `ConnectionViews` and `SlotView` (what minimal mode's screens are told,
+    and were last told).
+  - One folder per game area, with its `<Area>Service`: the whole of what the window can do there,
+    built by `createAreaServices`. A service clicks through `own/PlayingSlots` (`own/sendClick`)
+    and gets what else it needs as the other small interfaces in `own/` (`SlotViews`,
+    `SlotSiteAccess`, `SlotCharacters`, `InGameSlots`).
+    - `actionBar/`: `ActionBarService`, `toActionBarView`, `ActionCatalogReader`,
+      `createActionBarMessage`, `createActionSetMessage` (a click on the action sets),
+      `createImportActionBarMessage`.
+    - `bestiary/`: `BestiaryService` (with the Bosstiary), `createBestiaryUnlockMessage`.
+    - `bosses/`: `BossService`. `prey/`: `PreyService`. `depot/`: `DepotService`.
+    - `dailyReward/`: `DailyRewardService`, `createDailyRewardClaim`.
+    - `dispatch/`: `LootService` (the loot choices of both modes, and Dispatch), `LootFeed`,
+      `LootSetups`, `toLootSetup`.
+    - `guild/`: `GuildService`, `GuildFeed` and `toGuildSummary` (the Guild screen's view).
+    - `hunt/`: `HuntService`, `toHuntEntryView`, `stampHuntNotices`, `createHuntActionMessage`,
+      `createHuntFavoritesMessage`.
+    - `inventory/`: `ItemService` (items and training).
+    - `social/`: `SocialService`, `toPartyCard`, `askReferrals` (the referral window's call).
+    - `twitch/`: `TwitchService` (the two Twitch clicks that send a message).
 - `savedActions/`: `SavedActions` (the skill window's configured actions), `parseSavedActions`,
   `isActionChange`.
 - `drops/`: `DropHistoryKeeper` (every character's loot), `DropFiles` (`drop-history.json` and

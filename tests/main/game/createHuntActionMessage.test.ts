@@ -1,4 +1,4 @@
-import { createHuntActionMessage } from '@main/game/createHuntActionMessage';
+import { createHuntActionMessage } from '@main/game/hunt/createHuntActionMessage';
 import type { HuntEntryView, HuntPlace } from '@shared/views/HuntEntry';
 import type { HuntSummary } from '@shared/views/HuntSummary';
 import { describe, expect, it } from 'vitest';

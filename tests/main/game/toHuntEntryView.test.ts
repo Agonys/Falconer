@@ -1,5 +1,5 @@
 import { createSessionState, type SessionState } from '@core/session/SessionState';
-import { toHuntEntryView } from '@main/game/toHuntEntryView';
+import { toHuntEntryView } from '@main/game/hunt/toHuntEntryView';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 function partyOf(leaderId: number, ids: number[]): SessionState['party'] {

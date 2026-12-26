@@ -1,5 +1,5 @@
 import type { ActionBar, ActionSetClick } from '@core/actionBar/ActionBar';
-import { createActionSetMessage } from '@main/game/createActionSetMessage';
+import { createActionSetMessage } from '@main/game/actionBar/createActionSetMessage';
 import { describe, expect, it } from 'vitest';
 
 const BAR: ActionBar = {

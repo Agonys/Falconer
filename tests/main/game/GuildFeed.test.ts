@@ -1,5 +1,5 @@
 import { createSessionState } from '@core/session/SessionState';
-import { GuildFeed } from '@main/game/GuildFeed';
+import { GuildFeed } from '@main/game/guild/GuildFeed';
 import type { GuildView } from '@shared/views/Guild';
 import { createGuild } from '@tests/core/guild/guildInfo';
 import { describe, expect, it } from 'vitest';

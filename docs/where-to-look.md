@@ -7,7 +7,7 @@ Read your area's document, not all of `docs/`. Always useful: [folders.md](folde
 Entry format, one line per task, so a new area is added the same way: **Task** → doc · code folder
 (a part that doesn't exist is left out; a feature's README replaces its doc).
 
-- **Moving a feature into its own folder** → [features.md](features.md), the feature's README · `src/features/<name>/` (the pilot: `windowPositions`)
+- **A page tweak's feature folder** → [features.md](features.md), the feature's README · `src/features/<name>/` (the pilot: `windowPositions`)
 - **A game-page tweak (regular mode)** → [guides/adding-a-page-tweak.md](guides/adding-a-page-tweak.md), [page-tweaks.md](page-tweaks.md) · `src/features/<name>/`
 - **A stored file, renaming a key, lost data** → [stored-data.md](stored-data.md) · `src/main/stores/`
 - **A setting** → [guides/adding-a-setting.md](guides/adding-a-setting.md) · `src/shared/settings/` · `src/main/settings/` · `src/renderer/src/overlay/settings/`
