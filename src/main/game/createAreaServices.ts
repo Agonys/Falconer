@@ -1,4 +1,5 @@
 import { ActionBarService } from './actionBar/ActionBarService';
+import { BattleService } from './battle/BattleService';
 import { BestiaryService } from './bestiary/BestiaryService';
 import { BossService } from './bosses/BossService';
 import { DailyRewardService } from './dailyReward/DailyRewardService';
@@ -19,6 +20,7 @@ import { TwitchService } from './twitch/TwitchService';
 /** One service per game area, each the whole of what the window can do there. */
 export interface AreaServices {
   actionBar: ActionBarService;
+  battle: BattleService;
   bestiary: BestiaryService;
   bosses: BossService;
   dailyReward: DailyRewardService;
@@ -40,6 +42,7 @@ export function createAreaServices(
 ): AreaServices {
   return {
     actionBar: new ActionBarService(connections, connections),
+    battle: new BattleService(connections),
     bestiary: new BestiaryService(connections),
     bosses: new BossService(connections),
     dailyReward: new DailyRewardService(connections),

@@ -1,4 +1,10 @@
-import type { ActionBar, ActionSets, BattleStance, Cooldowns } from '@core/actionBar/ActionBar';
+import type {
+  ActionBar,
+  ActionSets,
+  BattleSettings,
+  BattleStance,
+  Cooldowns,
+} from '@core/actionBar/ActionBar';
 import type { DailyBosses } from '@core/bosses/DailyBosses';
 import type { DailyBossInvite, DailyBossStartCall } from '@core/bosses/DailyBossNotices';
 import type {
@@ -354,6 +360,10 @@ export interface SessionState {
   actionBarSets: ActionSets | null;
   /** The combat settings (`battle-settings-update`), as a saved set holds them. */
   battleStance: BattleStance | null;
+  /** The same settings with what a set doesn't keep (kite, the member followed). */
+  battleSettings: BattleSettings | null;
+  /** Health and mana gained per tick (`player-stats`); null until said. */
+  regeneration: { health: number; mana: number } | null;
   /** null until `player-stats` came. */
   attributes: Attributes | null;
   /** The prey slots (`prey-state`); null until said. */
@@ -696,6 +706,8 @@ export function createSessionState(): SessionState {
     cooldowns: { groups: {}, actions: {} },
     actionBarSets: null,
     battleStance: null,
+    battleSettings: null,
+    regeneration: null,
     attributes: null,
     prey: null,
     preyResult: null,

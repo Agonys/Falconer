@@ -145,6 +145,14 @@ export interface BattleStance {
   targetStrategy: string;
 }
 
+/** The combat settings in use, whole, as `battle-settings` sends them back. */
+export interface BattleSettings extends BattleStance {
+  /** false: the character holds its distance instead of stepping away; absent: on. */
+  kite?: boolean;
+  /** The party member followed, while `targetStrategy` is `follow-party-member`. */
+  followPlayerId?: number;
+}
+
 /** A cooldown running or just ended. */
 export interface Cooldown {
   /** In ms since 1970, this machine's clock. */

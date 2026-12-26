@@ -28,6 +28,9 @@ export const playerStats = defineHandler('player-stats', (message, state) => {
   if (isFiniteNumber(message.guildBonusPercent))
     state.guildBonusPercent = message.guildBonusPercent;
 
+  const { healthRegen, manaRegen } = message;
+  if (isFiniteNumber(healthRegen) && isFiniteNumber(manaRegen))
+    state.regeneration = { health: healthRegen, mana: manaRegen };
   readHuntSession(message.huntSessionRemainingMs, state);
   state.attributes = readAttributes(message) ?? state.attributes;
   state.skillPercents = readSkillPercents(message) ?? state.skillPercents;

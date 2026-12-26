@@ -1,6 +1,7 @@
 import { messageProblems } from '@core/messages/MessageProblems';
 import type { SessionState } from '@core/session/SessionState';
 import { ActionBarService } from '@main/game/actionBar/ActionBarService';
+import { BattleService } from '@main/game/battle/BattleService';
 import type { CharacterReporter } from '@main/game/CharacterReporter';
 import { DailyRewardService } from '@main/game/dailyReward/DailyRewardService';
 import { LootFeed, type LootFeedEvents } from '@main/game/dispatch/LootFeed';
@@ -82,6 +83,7 @@ export class ConnectionViews {
       prey: new SlotView(PreyService.buildView, tell('prey')),
       actionBar: new SlotView(ActionBarService.buildView, tell('actionBar')),
       cooldowns: new SlotView(ActionBarService.buildCooldownsView, tell('cooldowns')),
+      hunting: new SlotView(BattleService.buildView, tell('hunting')),
       social: new SlotView(SocialService.buildView, tell('social')),
       market: new SlotView(MarketService.buildView, tell('market')),
       marketCatalog: new SlotView(MarketService.buildCatalogView, tell('marketCatalog')),

@@ -695,6 +695,23 @@ action shades every slot of the groups it shares
 window.
 A turned-off slot shows no cooldown (decided 2026-12-25; the game's page shades it too).
 
+**Vitals and hunting controls** sit left and right of the skill dock (FAL-144). Where the three
+don't fit side by side (a map narrower than 52rem) the two panels share a row under the dock.
+
+- The vitals: health and mana with what a tick gives back (`player-stats`' `healthRegen`,
+  `manaRegen`) and the magic shield over the mana, experience into the level, and stamina with a
+  gold strip for the free hunt session left (`huntSessionRemainingMs`). The game's "+" (buy
+  stamina) is left out.
+- The controls: the action set (switching only; saving and clearing are in the
+  [skills window](skill-configurator.md#action-sets)), the target, Kite, the stance (Full defense,
+  Balanced, Full attack) and the distance: 1 is chasing, 2 to 4 hold that many tiles. Kite works
+  only from 2. Names, limits and titles are the game's own, read from its script; the icons are ours.
+- A click sends one `battle-settings {settings}`: the settings the game last said, whole, with that
+  one thing changed (`createBattleSettings`). Following a member is
+  `targetStrategy: "follow-party-member"` with `followPlayerId`. The server sends no
+  `battle-settings-update` back, so once sent they are taken as in use, as the game's page does
+  (`BattleService`). It answers entry and a switch of action sets with that message.
+
 ### A hunt's details
 
 `huntPages.open(characterId, slotId, huntId)` opens them (from a tile, or from Analysis) and `screens/hunt/detail/HuntDetail.svelte` draws them, from the top: a

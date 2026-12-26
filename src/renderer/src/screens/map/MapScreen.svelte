@@ -27,6 +27,8 @@
     OTHER_PLAYER_COLOR,
     VOCATION_COLORS,
   } from './drawMap';
+  import HuntingControls from './hunting/HuntingControls.svelte';
+  import MapVitals from './hunting/MapVitals.svelte';
   import { isCameraKey } from './isCameraKey';
   import { isDragMove } from './isDragMove';
   import MapSkillDock from './skills/MapSkillDock.svelte';
@@ -353,13 +355,36 @@
           />
         {/if}
 
-        {#if slotId && terrain && mapOverlays.isShown('skillDock')}
-          <MapSkillDock
-            {slotId}
-            class="pointer-events-auto col-start-2 row-start-2 mt-1 w-full max-w-[30rem] justify-self-center @max-[28rem]:col-span-3 @max-[28rem]:col-start-1"
-            onSelect={(slot) => (skills = { slot })}
-          />
-        {/if}
+        <!--
+          The vitals, the dock and the hunting controls. Where the three don't fit side by side,
+          the two panels share a row under the dock.
+        -->
+        <div
+          class="col-start-2 row-start-2 mt-1 flex min-w-0 flex-wrap items-stretch justify-center gap-1 @max-[28rem]:col-span-3 @max-[28rem]:col-start-1"
+        >
+          {#if slotId && terrain}
+            <MapVitals
+              {slotId}
+              class="pointer-events-auto w-48 @max-[52rem]:order-1 @max-[52rem]:w-auto @max-[52rem]:flex-1"
+            />
+            {#if mapOverlays.isShown('skillDock')}
+              <!-- Its own box: a capped dock alone would let the panels back onto its row. -->
+              <div
+                class="flex min-w-0 max-w-[30rem] flex-1 justify-center @max-[52rem]:max-w-none @max-[52rem]:basis-full"
+              >
+                <MapSkillDock
+                  {slotId}
+                  class="pointer-events-auto w-full max-w-[30rem]"
+                  onSelect={(slot) => (skills = { slot })}
+                />
+              </div>
+            {/if}
+            <HuntingControls
+              {slotId}
+              class="pointer-events-auto w-48 @max-[52rem]:order-2 @max-[52rem]:w-auto @max-[52rem]:flex-1"
+            />
+          {/if}
+        </div>
 
         <div
           class="pointer-events-auto col-start-3 row-span-2 row-start-1 flex flex-col gap-1 @max-[28rem]:row-span-1"

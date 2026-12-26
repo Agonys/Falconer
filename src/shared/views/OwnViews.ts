@@ -3,6 +3,7 @@ import type { CharacterSheet } from './CharacterSheet';
 import type { DailyRewardChoice } from './DailyReward';
 import type { GuildView } from './Guild';
 import type { HuntEntryView } from './HuntEntry';
+import type { HuntingView } from './Hunting';
 import type { HuntSummary } from './HuntSummary';
 import type { MarketCatalogView, MarketView, TradersView } from './Market';
 import type { PreyView } from './Prey';
@@ -18,6 +19,8 @@ export interface OwnViews {
   actionBar: ActionBarView;
   /** What is cooling down, for the Map's skill dock. */
   cooldowns: Cooldowns;
+  /** The combat settings and regeneration, for the Map's panels beside the skill dock. */
+  hunting: HuntingView;
   /** Friends, ignored names and the party, for the Social screen. */
   social: SocialView;
   /** The auction house, for the Market screen. */

@@ -5,6 +5,7 @@ import type {
   ActionCatalog,
   ActionSetClick,
 } from '@shared/views/ActionBar';
+import type { BattleClick } from '@shared/views/Hunting';
 import { ownViews } from './ownViews.svelte';
 
 /** The action lists, and the skill window's clicks. */
@@ -48,6 +49,13 @@ class ActionBars {
     window.falconer
       .invoke('game-views:action-bar-order', { slotId, order })
       .catch((error: unknown) => Logger.error('action order not sent', error));
+  }
+
+  /** One click on the Map's hunting controls: at most one message. */
+  clickBattle(slotId: string, click: BattleClick): void {
+    window.falconer
+      .invoke('game-views:battle-click', { slotId, click })
+      .catch((error: unknown) => Logger.error('combat settings not sent', error));
   }
 
   /** One click on the sets: at most one message. */

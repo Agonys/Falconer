@@ -1,7 +1,7 @@
 import type { CharacterStats, ManaShield } from '@shared/views/GameViewCharacter';
 
 /** As the game shows stamina: out of 12:00, low under 3:00. */
-const STAMINA_MAX_MINUTES = 12 * 60;
+export const STAMINA_MAX_MINUTES = 12 * 60;
 const STAMINA_LOW_MINUTES = 3 * 60;
 
 export interface CharacterBar {
@@ -26,7 +26,7 @@ function percentOf(value: number, max: number): number {
   return max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
 }
 
-function formatMinutes(minutes: number): string {
+export function formatMinutes(minutes: number): string {
   return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
 }
 

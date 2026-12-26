@@ -12,6 +12,7 @@ import {
   type AppUpdateControls,
   createAppUpdateHandlers,
 } from './handlers/createAppUpdateHandlers';
+import { createBattleHandlers } from './handlers/createBattleHandlers';
 import { createBestiaryHandlers } from './handlers/createBestiaryHandlers';
 import { createBossHandlers } from './handlers/createBossHandlers';
 import { createDailyRewardHandlers } from './handlers/createDailyRewardHandlers';
@@ -71,6 +72,7 @@ export function createInvokeHandlers(
     ...createBestiaryHandlers(services.bestiary),
     ...createBossHandlers(services.bosses),
     ...createActionBarHandlers(services.actionBar),
+    ...createBattleHandlers(services.battle),
     ...createDailyRewardHandlers(services.dailyReward),
     ...createGuildHandlers(services.guild),
     ...createSocialHandlers(services.social),

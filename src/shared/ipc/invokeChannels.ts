@@ -25,6 +25,7 @@ import type { DropHistory } from '@shared/views/DropHistory';
 import type { GameViewPlacement } from '@shared/views/GameViewPlacement';
 import type { GuildAction } from '@shared/views/Guild';
 import type { HuntAction, HuntEntryAnswer } from '@shared/views/HuntEntry';
+import type { BattleClick } from '@shared/views/Hunting';
 import type { HuntSummary } from '@shared/views/HuntSummary';
 import type { ItemClickRequest } from '@shared/views/ItemClick';
 import type { LootSetup } from '@shared/views/LootSetup';
@@ -204,6 +205,11 @@ export interface InvokeChannels {
   /** At most one message about the action sets: only on the player's click. */
   'game-views:action-set': {
     request: { slotId: string; click: ActionSetClick };
+    response: undefined;
+  };
+  /** At most one `battle-settings`: only on the player's click. */
+  'game-views:battle-click': {
+    request: { slotId: string; click: BattleClick };
     response: undefined;
   };
   /** At most one `import-action-bar`: only on the player's "Save order". False: not sent. */

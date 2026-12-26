@@ -55,6 +55,12 @@ function fillState(state: SessionState): void {
   };
   state.actionBarSets = { names: ['Default', 'Bosses'], active: 1 };
   state.battleStance = {} as SessionState['battleStance'];
+  state.battleSettings = {
+    stance: 'balanced',
+    movement: 'chase',
+    keepDistance: 3,
+    targetStrategy: 'nearest',
+  };
   state.isGuildKnown = true;
   state.guild = { expeditions: null, details: createGuild() };
   state.social = { ...state.social, friends: [] };
@@ -123,6 +129,11 @@ const CLICKS: Array<[name: string, sends: string | null, click: Click]> = [
     'clickActionSet',
     'select-action-bar-preset',
     (game) => game.actionBar.clickSet('slot-1', { kind: 'switch', index: 0, name: 'Default' }),
+  ],
+  [
+    'clickBattle',
+    'battle-settings',
+    (game) => game.battle.click('slot-1', { kind: 'stance', stance: 'defensive' }),
   ],
   [
     'saveActionBarOrder',

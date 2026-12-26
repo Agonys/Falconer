@@ -6,6 +6,7 @@ export const OWN_VIEW_NAMES: Record<OwnViewName, true> = {
   prey: true,
   actionBar: true,
   cooldowns: true,
+  hunting: true,
   social: true,
   market: true,
   marketCatalog: true,

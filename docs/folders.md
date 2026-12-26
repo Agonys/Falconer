@@ -98,6 +98,8 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
   - One folder per game area, with its `<Area>Service`: the whole of what the window can do there,
     built by `createAreaServices`. A service clicks through `own/PlayingSlots` (`own/sendClick`)
     and gets what else it needs as the other small interfaces in `own/` (`SlotSiteAccess`, `SlotCharacters`, `InGameSlots`).
+    - `battle/`: `BattleService`, `createBattleSettings` (a click on the Map's hunting controls),
+      `toHuntingView`.
     - `actionBar/`: `ActionBarService`, `toActionBarView`, `ActionCatalogReader`,
       `createActionBarMessage`, `createActionSetMessage` (a click on the action sets),
       `createImportActionBarMessage`.
@@ -174,7 +176,7 @@ ids, `MarketSpots`, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlac
   `notices/` (minimal mode's cards at the top right; `InAppNoticeCard`, `noticePaneFor`)
   ([layout.md](layout.md)).
 - `screens/`: what a pane shows (`character/` with its windows, the overview's `CharacterSwitcher`, `ItemBoard` (the cells items are dragged and right-clicked in; `chooseClickAction` says what a left click does), an item's menu in `itemMenu/`, dragging in `itemDrag/`, the depot window in `depot/` (with `AccountChest`, its second tab), the static layout in `StaticWindows` with the overview's `Static*` parts, Adventures in `adventures/` (`AdventuresScreen`, its sub-tabs, `BossesView` with `BossList`, `BossDetail` and its rooms, `BossRoom` with its `BossRoom*` parts and `StartFightDialog`) with its Hunts in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,
-  `analysis/`, `detail/` and `loot/`, `map/` (with the skill window in `map/skills/`: `allowedChecks` is what each action may check, `getCooldownGroups`, `findCooldown` and `SkillCooldown` the dock's cooldowns), `prey/`, `bestiary/` (with the Bosstiary), `social/`, `market/` (the NPC & Valuables tab and the auction house: offers, my listings, history), `guild/` with `members/`, `offerings/` and `manage/`, `insight/` with `overview/` (party panel, cards, their models), `drops/` and `lootPresets/`, placeholders, the loading panel in `loading/`).
+  `analysis/`, `detail/` and `loot/`, `map/` (with the skill window in `map/skills/`: `allowedChecks` is what each action may check, `getCooldownGroups`, `findCooldown` and `SkillCooldown` the dock's cooldowns, and the panels beside the dock in `map/hunting/`: `MapVitals`, `HuntingControls`, `describeTargets`), `prey/`, `bestiary/` (with the Bosstiary), `social/`, `market/` (the NPC & Valuables tab and the auction house: offers, my listings, history), `guild/` with `members/`, `offerings/` and `manage/`, `insight/` with `overview/` (party panel, cards, their models), `drops/` and `lootPresets/`, placeholders, the loading panel in `loading/`).
 - `overlay/`: `Overlay.svelte`, `SettingsDialog` and `settings/` pages (Keyboard with `fixedKeys`), `ArrangeCovers`,
   `ExitDialog`.
 - `updateWindow/`: the update window.

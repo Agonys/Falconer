@@ -48,6 +48,7 @@ export const TEST_TABLES: ProtocolTables = {
     'depot-open': 48,
     'set-action-slot': 230,
     'select-action-bar-preset': 231,
+    'battle-settings': 3,
     'import-action-bar': 232,
     'party-leave': 233,
     'guild-chat-history-request': 234,

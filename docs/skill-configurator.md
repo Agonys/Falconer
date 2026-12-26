@@ -226,7 +226,7 @@ the scripts like the others; if its shape changes, spells show only their own co
   projectiles from its own script. It would need our own animation, the areas read from the
   script and the effect sprites from the library.
 - A rune's or potion's gold cost per use.
-- Set codes and the builder, stance and target settings, the preview animation,
+- Set codes and the builder, the preview animation,
   "Player by name", auto equip.
 
 The window can open from elsewhere later (FAL-56).

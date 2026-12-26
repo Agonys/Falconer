@@ -52,6 +52,9 @@ export const battleSettingsUpdate = defineHandler('battle-settings-update', (mes
   if (!isString(stance) || !isString(movement) || !isString(targetStrategy)) return false;
   if (!isFiniteNumber(keepDistance)) return false;
 
+  // Kept whole: a click sends it back with one thing changed, as the game's page does.
+  state.battleSettings = { ...message.settings, stance, movement, keepDistance, targetStrategy };
+
   state.battleStance = {
     stance,
     movement,
