@@ -168,7 +168,7 @@
           {/if}
           <!-- Back to town from here, for another route: inside a hunt the button only leaves. -->
           {#if huntingNow}
-            <HuntActionButton {slotId} hunt={huntingNow} tier={0} />
+            <HuntActionButton {slotId} hunt={huntingNow} tier={0} isCompact />
           {/if}
           <p class="min-w-40 flex-1 text-sm text-ink-muted">
             {#if draft && draft.length < MIN_ROUTE_HUNTS}

@@ -11,9 +11,11 @@
     hunt: HuntSummary;
     /** The chosen difficulty's `index`. */
     tier: number;
+    /** The size of the Route page's buttons, to stand in their row. */
+    isCompact?: boolean;
   }
 
-  let { slotId, hunt, tier }: Props = $props();
+  let { slotId, hunt, tier, isCompact = false }: Props = $props();
 
   /** The server answers in about 200 ms: until then a second click would ask twice. */
   const ANSWER_WAIT_MS = 1_500;
@@ -52,7 +54,10 @@
 <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
   <button
     type="button"
-    class="min-h-9 rounded-md border border-focus bg-focus/15 px-4 text-sm font-semibold enabled:hover:bg-focus/25 disabled:border-line disabled:bg-transparent disabled:text-ink-muted"
+    class={[
+      'border border-focus bg-focus/15 text-sm font-semibold enabled:hover:bg-focus/25 disabled:border-line disabled:bg-transparent disabled:text-ink-muted',
+      isCompact ? 'rounded-lg px-3 py-1.5' : 'min-h-9 rounded-md px-4',
+    ]}
     disabled={whyNot !== null || isAsked}
     onclick={ask}
   >
