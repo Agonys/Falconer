@@ -1,5 +1,6 @@
 <script lang="ts">
   import { huntRouteClicks } from '@renderer/clicks/huntRouteClicks';
+  import LoadingSpinner from '@renderer/components/LoadingSpinner.svelte';
   import { filterHunts } from '@renderer/screens/hunt/list/filterHunts';
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
@@ -20,7 +21,6 @@
   import { moveStop } from './moveStop';
   import { pickDefaultTier } from './pickDefaultTier';
   import RouteSlots from './RouteSlots.svelte';
-  import RouteSpinner from './RouteSpinner.svelte';
   import RouteTimeline from './RouteTimeline.svelte';
 
   interface Props {
@@ -235,6 +235,8 @@
   {:else if !route}
     <LoadingPanel {slotId} awaited="the hunt route" />
   {:else}
-    <RouteSpinner />
+    <div class="flex justify-center p-8">
+      <LoadingSpinner size="lg" class="text-ink-muted" />
+    </div>
   {/if}
 </div>

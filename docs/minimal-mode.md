@@ -683,9 +683,9 @@ the app runs (`stores/huntAnalyses`).
 `screens/hunt/route/HuntRoute.svelte`, the game's "Hunt route" tab (FAL-141). The route is the
 server's: `hunt-route { stops: [{ huntId, tier }], active }` comes by itself after `authenticate`
 (`active`: the running route's stop), `hunt-route-run` while one runs (`run.leader` names whose
-route a party member follows). Opening the page sends nothing. A spinner is painted first and the
-page built after it (`HuntRouteLoader`: a table row for every monster, about 0.2 s), and it stays
-until the route, the laps and the character's views are all in.
+route a party member follows). Opening the page sends nothing. A spinner shows until the route, the
+laps and the character's views are all in. The table has a row for every monster, so it opens with
+the first 20 and adds the rest in batches (`BestiaryTable`); off-screen rows aren't laid out.
 
 - **Layout** (the user's pictures; by the window's width, the nav open): the route is the ten places
   (the first five required, each with its hunt's face, name, difficulty and Remove) and the lap

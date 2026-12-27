@@ -34,12 +34,13 @@
   }
 </script>
 
-<li>
+<!-- Off screen a row is neither laid out nor painted; its height is guessed until it was drawn. -->
+<li class="[contain-intrinsic-size:auto_4.75rem] [content-visibility:auto]">
   <!-- Narrow: the progress goes under the name. Grayed by colour and a dashed line, not faded. -->
   <button
     type="button"
     class={[
-      'grid w-full grid-cols-[4rem_minmax(0,1fr)_4.5rem_5.5rem] items-center gap-x-3 rounded-lg border px-2 py-1 text-left enabled:hover:border-focus @min-[38rem]:grid-cols-[4rem_minmax(0,2fr)_minmax(0,3fr)_5rem_7rem]',
+      'grid w-full grid-cols-[4rem_minmax(0,1fr)_4.5rem_5.5rem] items-center gap-x-3 rounded-lg border px-2 py-1 text-left focus-visible:-outline-offset-2 enabled:hover:border-focus @min-[38rem]:grid-cols-[4rem_minmax(0,2fr)_minmax(0,3fr)_5rem_7rem]',
       isGrayed ? 'border-dashed border-line text-ink-muted' : 'border-line bg-surface-raised',
     ]}
     disabled={!canAdd}

@@ -17,6 +17,27 @@
 
   let { rows, canEdit, isRouteFull, routeIds, huntingId, onAdd }: Props = $props();
 
+  // A row for every monster of every hunt takes a fifth of a second to build, so the page opens
+  // with what a window shows and the rest follows, a batch after each frame.
+  const FIRST_ROWS = 20;
+  const BATCH_ROWS = 40;
+
+  let drawnCount = $state(FIRST_ROWS);
+
+  $effect(() => {
+    if (drawnCount >= rows.length) return;
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const frame = requestAnimationFrame(() => {
+      timer = setTimeout(() => (drawnCount += BATCH_ROWS));
+    });
+
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
+  });
+
   function isShut({ isClosed, tiers }: HuntSummary): boolean {
     return isClosed === true || (tiers.length > 0 && tiers.every((tier) => tier.isClosed));
   }
@@ -39,7 +60,7 @@
     <span class="text-right">On route</span>
   </div>
   <ul class="flex flex-col gap-1">
-    {#each rows as row (`${row.hunt.id}:${row.monster.bestiaryId ?? row.monster.name}`)}
+    {#each rows.slice(0, drawnCount) as row (`${row.hunt.id}:${row.monster.bestiaryId ?? row.monster.name}`)}
       {@const isSelected = routeIds.has(row.hunt.id)}
       {@const reason = isSelected ? null : whyNot(row.hunt)}
       <BestiaryTableRow

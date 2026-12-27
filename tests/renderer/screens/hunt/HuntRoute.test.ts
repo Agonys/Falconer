@@ -1,5 +1,4 @@
 import HuntRoute from '@renderer/screens/hunt/route/HuntRoute.svelte';
-import HuntRouteLoader from '@renderer/screens/hunt/route/HuntRouteLoader.svelte';
 import { huntKillRates } from '@renderer/stores/huntKillRates.svelte';
 import { ownViews } from '@renderer/stores/ownViews.svelte';
 import type { HuntRouteView } from '@shared/views/HuntRoute';
@@ -49,14 +48,5 @@ describe('HuntRoute', () => {
 
     expect(draw('first')).toContain('1 of 1 laps not measured yet');
     expect(draw('second')).not.toContain('laps not measured');
-  });
-
-  test('is loaded behind a spinner, built only after it was painted', () => {
-    const { body } = render(HuntRouteLoader, {
-      props: { characterId: 'first', slotId: 'slot', hunts: [] },
-    });
-
-    expect(body).toContain('Loading');
-    expect(body).not.toContain('Hunt route');
   });
 });
