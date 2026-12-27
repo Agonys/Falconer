@@ -26,8 +26,11 @@
 
   const view = $derived(ownViews.get(slotId, 'huntEntry'));
   const isInGame = $derived(ownConnections.statuses[slotId]?.state === 'in-game');
-  const actionState = $derived(view && isInGame ? readHuntAction(view, hunt, tier) : null);
-  const whyNot = $derived(actionState ? actionState.whyNot : 'The character has to be in the game.');
+  // Named by where the character was last seen, in the game or not.
+  const actionState = $derived(view ? readHuntAction(view, hunt, tier) : null);
+  const whyNot = $derived(
+    actionState && isInGame ? actionState.whyNot : 'The character has to be in the game.',
+  );
   let isAsked = $state(false);
 
   function ask(): void {

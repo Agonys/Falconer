@@ -2,6 +2,7 @@ import HuntRoute from '@renderer/screens/hunt/route/HuntRoute.svelte';
 import { huntKillRates } from '@renderer/stores/huntKillRates.svelte';
 import { ownViews } from '@renderer/stores/ownViews.svelte';
 import type { HuntRouteView } from '@shared/views/HuntRoute';
+import type { HuntSummary } from '@shared/views/HuntSummary';
 import { render } from 'svelte/server';
 import { describe, expect, test, vi } from 'vitest';
 
@@ -27,8 +28,19 @@ const ROUTE: HuntRouteView = {
   isPremium: true,
 };
 
+const CAVE: HuntSummary = {
+  id: 'cave',
+  name: 'Cave',
+  description: '',
+  monsters: [],
+  portraitIndex: 0,
+  loot: [],
+  tiers: [],
+  bests: { solo: null, party: null },
+};
+
 function draw(characterId: string): string {
-  return render(HuntRoute, { props: { characterId, slotId: 'slot', hunts: [] } }).body;
+  return render(HuntRoute, { props: { characterId, slotId: 'slot', hunts: [CAVE] } }).body;
 }
 
 describe('HuntRoute', () => {
@@ -48,5 +60,13 @@ describe('HuntRoute', () => {
 
     expect(draw('first')).toContain('1 of 1 laps not measured yet');
     expect(draw('second')).not.toContain('laps not measured');
+  });
+
+  test('offers "Leave hunt" only while the character is in a hunt', () => {
+    expect(draw('first')).not.toContain('Leave hunt');
+
+    tell({ slotId: 'slot', name: 'huntEntry', view: { place: { huntId: 'cave' } } });
+
+    expect(draw('first')).toContain('Leave hunt');
   });
 });

@@ -748,6 +748,8 @@ the first 20 and adds the rest in batches (`BestiaryTable`); off-screen rows are
   `set-hunt-route`) or Discard, it keeps five hunts at least, and removing the hunt being walked
   says that saving moves the route on. Without changes the button is "Stop route".
   We don't have "Add to route" on a hunt's details.
+- **Leave hunt** stands beside those buttons while the character is in a hunt (the same button as
+  in the hunt's details, one `leave-hunt`), to get back to town for another route.
 - **Order of the stops:** a card is dragged to another place, or moved by the arrow keys while
   focused (`moveStop.ts`), the ones between shifting over, as in the game. While dragging, the
   whole card follows the cursor and the cards show the order a drop would give, with an empty spot

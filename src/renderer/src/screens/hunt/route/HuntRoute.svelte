@@ -1,6 +1,7 @@
 <script lang="ts">
   import { huntRouteClicks } from '@renderer/clicks/huntRouteClicks';
   import LoadingSpinner from '@renderer/components/LoadingSpinner.svelte';
+  import HuntActionButton from '@renderer/screens/hunt/detail/HuntActionButton.svelte';
   import { filterHunts } from '@renderer/screens/hunt/list/filterHunts';
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
@@ -35,6 +36,7 @@
   const rates = $derived(huntKillRates.get(characterId));
   const route = $derived(ownViews.get(slotId, 'huntRoute'));
   const entry = $derived(ownViews.get(slotId, 'huntEntry'));
+  const huntingNow = $derived(hunts.find(({ id }) => id === entry?.place.huntId));
   const sheet = $derived(ownViews.get(slotId, 'sheet'));
   const bestiary = $derived(sheet?.bestiary ?? null);
   const saved = $derived(route?.stops ?? []);
@@ -163,6 +165,10 @@
             >
               Start route
             </button>
+          {/if}
+          <!-- Back to town from here, for another route: inside a hunt the button only leaves. -->
+          {#if huntingNow}
+            <HuntActionButton {slotId} hunt={huntingNow} tier={0} />
           {/if}
           <p class="min-w-40 flex-1 text-sm text-ink-muted">
             {#if draft && draft.length < MIN_ROUTE_HUNTS}
