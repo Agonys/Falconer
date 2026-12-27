@@ -117,9 +117,9 @@
 
 <div class="@container">
   {#if route}
-    <!-- The cards beside the table from 38rem, in as many columns as leave the table room. -->
+    <!-- A third for the route, two for the table; stacked only when both can't fit. -->
     <div
-      class="grid grid-cols-1 items-start gap-4 @min-[38rem]:grid-cols-[13.5rem_minmax(0,1fr)] @min-[52rem]:grid-cols-[20.5rem_minmax(0,1fr)] @min-[60rem]:grid-cols-[33rem_minmax(0,1fr)]"
+      class="grid grid-cols-1 items-start gap-4 @min-[40rem]:grid-cols-[minmax(16rem,1fr)_minmax(0,2fr)]"
     >
       <section class="@container flex min-w-0 flex-col gap-2" aria-label="Hunt route">
         <p class="text-sm text-ink-muted">
@@ -178,8 +178,8 @@
             {/if}
           </p>
         </div>
-        <!-- Two rows, 1 to 5 and 6 to 10; a narrow column wraps them. -->
-        <ol class="grid grid-cols-2 gap-1.5 @min-[18rem]:grid-cols-3 @min-[32rem]:grid-cols-5">
+        <!-- Cards, 1 to 5 over 6 to 10; a row a place in a narrow column. -->
+        <ol class="grid grid-cols-1 gap-1.5 @min-[31rem]:grid-cols-5">
           {#each PLACES as index (index)}
             {@const stop = stops[index]}
             <RouteSlot

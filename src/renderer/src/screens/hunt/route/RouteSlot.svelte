@@ -32,16 +32,20 @@
 
 <li
   class={[
-    'relative flex min-h-40 min-w-0 flex-col items-center justify-center gap-1 rounded-lg border p-1.5',
+    'relative flex min-w-0 items-center gap-2 rounded-lg border p-1.5 @min-[31rem]:min-h-40 @min-[31rem]:flex-col @min-[31rem]:justify-center @min-[31rem]:gap-1',
     !stop && 'border-dashed border-line',
     stop && (isRunningHere ? 'border-focus bg-surface-raised' : 'border-line bg-surface-raised'),
   ]}
 >
-  <span class="absolute top-1.5 left-2 text-sm text-ink-muted">{position}</span>
+  <span
+    class="w-5 shrink-0 text-center text-sm text-ink-muted @min-[31rem]:absolute @min-[31rem]:top-1.5 @min-[31rem]:left-2 @min-[31rem]:w-auto"
+  >
+    {position}
+  </span>
   {#if stop}
     <button
       type="button"
-      class="absolute top-1 right-1 flex size-6 items-center justify-center rounded-md text-ink-muted enabled:hover:bg-surface enabled:hover:text-ink disabled:opacity-40"
+      class="order-last flex size-6 shrink-0 items-center justify-center @min-[31rem]:absolute @min-[31rem]:top-1 @min-[31rem]:right-1 rounded-md text-ink-muted enabled:hover:bg-surface enabled:hover:text-ink disabled:opacity-40"
       aria-label="Remove {name} from the route"
       title="Remove from route"
       disabled={!canEdit}
@@ -50,21 +54,30 @@
       <X size={16} aria-hidden="true" />
     </button>
     <RoutePortrait {hunt} size={64} />
-    <span class="line-clamp-2 text-center text-sm font-bold wrap-break-word" title={name}>{name}</span>
-    {#if hunt}
-      <select
-        class="h-8 w-full min-w-0 rounded-md border border-line bg-surface px-1 text-sm disabled:opacity-60"
-        aria-label="Difficulty of {name}"
-        value={stop.tier}
-        disabled={!canEdit}
-        onchange={(event) => onChooseTier(Number(event.currentTarget.value))}
+    <div class="flex min-w-0 flex-1 flex-col gap-1 @min-[31rem]:w-full @min-[31rem]:flex-none">
+      <span
+        class="line-clamp-2 text-sm font-bold wrap-break-word @min-[31rem]:text-center"
+        title={name}
       >
-        {#each hunt.tiers as tier (tier.index)}
-          <option value={tier.index} disabled={tier.isClosed}>{tier.name}</option>
-        {/each}
-      </select>
-    {/if}
+        {name}
+      </span>
+      {#if hunt}
+        <select
+          class="h-8 w-full min-w-0 rounded-md border border-line bg-surface px-1 text-sm disabled:opacity-60"
+          aria-label="Difficulty of {name}"
+          value={stop.tier}
+          disabled={!canEdit}
+          onchange={(event) => onChooseTier(Number(event.currentTarget.value))}
+        >
+          {#each hunt.tiers as tier (tier.index)}
+            <option value={tier.index} disabled={tier.isClosed}>{tier.name}</option>
+          {/each}
+        </select>
+      {/if}
+    </div>
   {:else}
-    <p class="text-center text-sm text-ink-muted">{isRequired ? 'Required' : 'Optional'}</p>
+    <p class="text-sm text-ink-muted @min-[31rem]:text-center">
+      {isRequired ? 'Required' : 'Optional'}
+    </p>
   {/if}
 </li>
