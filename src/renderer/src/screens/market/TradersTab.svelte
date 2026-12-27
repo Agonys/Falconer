@@ -1,13 +1,17 @@
 <script lang="ts">
   import Package from '@lucide/svelte/icons/package';
+  import { marketClicks } from '@renderer/clicks/marketClicks';
   import GameIcon from '@renderer/components/GameIcon.svelte';
   import { itemIconUrl } from '@renderer/library/iconUrls';
   import { formatGoldAmount } from '@renderer/screens/prey/formatGoldAmount';
   import { marketPages } from '@renderer/stores/marketPages.svelte';
   import { marketRequests } from '@renderer/stores/marketRequests.svelte';
   import { ownViews } from '@renderer/stores/ownViews.svelte';
+  import { workspace } from '@renderer/stores/workspace.svelte';
+  import type { TraderTrade } from '@shared/views/Market';
   import type { TradeSide } from '@shared/workspace/MarketSpots';
   import { FIELD_CLASSES } from './fieldClasses';
+  import { findMaxTraded } from './findMaxTraded';
   import {
     filterTraderRows,
     listTradable,
@@ -16,6 +20,7 @@
     type TraderRow,
   } from './listTraderRows';
   import MarketLoading from './MarketLoading.svelte';
+  import TradePanel from './TradePanel.svelte';
   import TraderList from './TraderList.svelte';
 
   interface Props {
@@ -58,18 +63,58 @@
     ),
   );
 
-  /** Whether the character has the gold; only what is known can dim a row. */
-  function isAffordableInShop({ price }: TraderRow): boolean {
-    return page.side === 'sell' || view?.gold == null || view.gold >= price;
+  const isInCity = $derived(workspace.inGame[slotId]?.isInCity ?? false);
+
+  interface Pick {
+    type: TraderTrade['type'];
+    itemId: number;
   }
 
-  function isAffordableInValuables({ offer, price }: TraderRow): boolean {
-    return (
-      (!offer.currency || (wallet[offer.currency.itemId] ?? 0) >= price) &&
-      offer.extraCosts.every(({ itemId, count }) => (wallet[itemId] ?? count) >= count)
-    );
+  /** The one trade panel open; its `type` holds the side, so switching sides closes it. */
+  let picked = $state.raw<Pick | null>(null);
+  const shopType = $derived<TraderTrade['type']>(page.side === 'buy' ? 'shop-buy' : 'shop-sell');
+
+  /** Gone from the list (all sold): its panel goes with it. */
+  function findPicked(type: TraderTrade['type'], rows: TraderRow[]): TraderRow | null {
+    if (picked?.type !== type) return null;
+
+    return rows.find(({ offer }) => offer.itemId === picked?.itemId) ?? null;
+  }
+
+  const pickedInShop = $derived(findPicked(shopType, shopRows));
+  const pickedInValuables = $derived(findPicked('valuables-buy', valuablesRows));
+
+  function pick(type: TraderTrade['type'], { offer }: TraderRow): void {
+    const isOpen = picked?.type === type && picked.itemId === offer.itemId;
+    picked = isOpen ? null : { type, itemId: offer.itemId };
+  }
+
+  /** The panel closes, so one confirmation sends one message. */
+  function confirm(trade: TraderTrade): void {
+    picked = null;
+    marketClicks.trade(slotId, trade);
+  }
+
+  /** Whether the character can pay for one; only what is known can dim a row. */
+  function isAffordable(type: TraderTrade['type'], row: TraderRow): boolean {
+    return type === 'shop-sell' || findMaxTraded(type, row, view?.gold ?? null, wallet) !== 0;
   }
 </script>
+
+{#snippet dock(type: TraderTrade['type'], row: TraderRow)}
+  <div class="max-h-full flex-none overflow-auto border-t border-focus pt-1.5">
+    {#key `${type}-${row.offer.itemId}`}
+      <TradePanel
+        {type}
+        {row}
+        max={findMaxTraded(type, row, view?.gold ?? null, wallet)}
+        {isInCity}
+        onConfirm={confirm}
+        onCancel={() => (picked = null)}
+      />
+    {/key}
+  </div>
+{/snippet}
 
 <div class="flex flex-wrap items-center gap-2">
   <input
@@ -94,7 +139,11 @@
 <!-- Two currencies, two cards: side by side, or one over the other in a narrow pane. -->
 <div class="flex min-h-0 flex-1 flex-col gap-2 @min-[560px]:flex-row">
   <section
-    class="flex min-h-32 min-w-0 flex-1 flex-col gap-1.5 rounded-lg border border-line-strong p-2"
+    class={[
+      'flex min-w-0 flex-1 flex-col gap-1.5 rounded-lg border border-line-strong p-2',
+      // Room for the list above an open trade panel.
+      pickedInShop ? 'min-h-64' : 'min-h-32',
+    ]}
     aria-label="City shop"
   >
     <header class="flex items-center gap-1">
@@ -114,15 +163,24 @@
       <TraderList
         rows={shownShopRows}
         emptyText={shopRows.length > 0 ? 'No item matches.' : 'Nothing to list.'}
-        isAffordable={isAffordableInShop}
+        isAffordable={(row) => isAffordable(shopType, row)}
+        pickedId={pickedInShop?.offer.itemId ?? null}
+        onPick={(row) => pick(shopType, row)}
       />
+      {#if pickedInShop}
+        {@render dock(shopType, pickedInShop)}
+      {/if}
     {:else}
       <MarketLoading {slotId} action={{ type: 'open-shop' }} />
     {/if}
   </section>
 
   <section
-    class="flex min-h-32 min-w-0 flex-1 flex-col gap-1.5 rounded-lg border border-gold/50 p-2"
+    class={[
+      'flex min-w-0 flex-1 flex-col gap-1.5 rounded-lg border border-gold/50 p-2',
+      // Room for the list above an open trade panel.
+      pickedInValuables ? 'min-h-64' : 'min-h-32',
+    ]}
     aria-label="Valuables"
   >
     <header class="flex items-center gap-1">
@@ -143,7 +201,9 @@
       <TraderList
         rows={shownValuablesRows}
         emptyText={valuablesRows.length > 0 ? 'No item matches.' : 'Nothing to list.'}
-        isAffordable={isAffordableInValuables}
+        isAffordable={(row) => isAffordable('valuables-buy', row)}
+        pickedId={pickedInValuables?.offer.itemId ?? null}
+        onPick={(row) => pick('valuables-buy', row)}
       />
       <ul class="flex flex-wrap gap-x-2 border-t border-line pt-1" aria-label="You have">
         {#each Object.entries(wallet) as [itemId, count] (itemId)}
@@ -154,6 +214,9 @@
           </li>
         {/each}
       </ul>
+      {#if pickedInValuables}
+        {@render dock('valuables-buy', pickedInValuables)}
+      {/if}
     {:else}
       <MarketLoading {slotId} action={{ type: 'open-valuables' }} />
     {/if}

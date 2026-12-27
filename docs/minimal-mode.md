@@ -1047,13 +1047,25 @@ per slot as the `guild` view (`main/game/guild/GuildFeed`, `stores/ownViews`).
 
 ## The Market screen
 
-Minimal mode only (`screens/market/`), and only the reading side (FAL-27): nothing is bought,
-sold, listed, ordered or cancelled. Two tabs in the screen's title row: "NPC & Valuables" (the
-game's two traders, each in a card of its own, as they take different currencies) and Auction.
-Right of them: your listings running out of the limit (only once the game said) and your gold.
+Minimal mode only (`screens/market/`). The two traders can be traded with (FAL-155); the auction
+house is still read only (FAL-27): nothing is accepted, listed, ordered or cancelled. Two tabs in
+the screen's title row: "NPC & Valuables" (the game's two traders, each in a card of its own, as
+they take different currencies) and Auction. Right of them: on Auction, your listings running out
+of the limit (once the game said), and your gold.
 Inside Auction, [Offers | My listings | History] sits on the line over the content
 (`ListingBar`), with the picked item's name on Offers. The game's Store and RMT aren't here.
 Reading works in a hunt too.
+
+**Trading with the traders.** A click on a row docks a panel at the bottom of its card
+(`TradePanel`): amount (− + Max), total with every currency asked, Confirm and Cancel. As on the
+game's page, a purchase starts at 1 and a sale at all that is carried; Max is what the gold or
+tokens (and every extra item) pay for, or what the backpack may sell (`findMaxTraded`). Outside
+the city Confirm is dead. Confirm sends one message and closes the panel
+(`core/market/createTradeMessage`): `shop-buy`, `shop-sell` or `valuables-buy`, each
+`{ itemId, amount }`. The first two are in the recordings and the game's script, `valuables-buy`
+only in the script. Nothing else sends them. The NPC shop buys from the backpack only (never
+locked, bound, imbued or tiered copies); Valuables only sells to the player. The server's answer
+line (`system-message`), a refusal included, isn't shown yet: gold and counts are what change.
 
 **Where it was left** is kept per character in `workspace.json` (`marketSpots`): both tabs, the
 traders' Buy/Sell and the picked item (Huntera Coins until one is). Search, filters and sort last only while the app runs.
@@ -1064,7 +1076,7 @@ one line per item and tier, under category headings while every category is list
 item with its tooltip's numbers as badges in a row or two (`describeCompactStats`; one row in a
 short pane, "+n" for those left out), then its buy offers and sell offers, side by side or stacked. A click on someone else's
 offer docks a panel at the bottom of its column, "+ Buy order" and "+ Sell" a form for a new one.
-**Trading isn't built**: "Confirm buy/sell" and "Create offer" are disabled and wired to nothing;
+**Auction trading isn't built**: "Confirm buy/sell" and "Create offer" are disabled and wired to nothing;
 the amounts and prices work in the window, so totals and fee can be checked.
 
 **It loads by itself** (FAL-150, the player's exception to "one click, one message", for these

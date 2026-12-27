@@ -11,9 +11,12 @@
     /** Said when there is no row. */
     emptyText: string;
     isAffordable: (row: TraderRow) => boolean;
+    /** The row whose trade panel is open. */
+    pickedId: number | null;
+    onPick: (row: TraderRow) => void;
   }
 
-  let { rows, emptyText, isAffordable }: Props = $props();
+  let { rows, emptyText, isAffordable, pickedId, onPick }: Props = $props();
 
   function describePrice({ offer, price }: TraderRow): string {
     if (!offer.currency) return `${formatGoldAmount(price)} gp`;
@@ -33,8 +36,10 @@
       <li class="min-w-0">
         <ItemTooltip
           item={{ itemId: offer.itemId, kindId: offer.itemId, stats: offer.stats }}
+          onClick={() => onPick(row)}
           class={[
-            'flex w-full cursor-default items-center gap-2 rounded-md border border-line bg-surface-raised p-1 text-left hover:border-focus',
+            'flex w-full items-center gap-2 rounded-md border bg-surface-raised p-1 text-left hover:border-focus',
+            offer.itemId === pickedId ? 'border-focus' : 'border-line',
             !isAffordable(row) && 'opacity-50',
           ]
             .filter(Boolean)

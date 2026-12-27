@@ -64,7 +64,8 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `imbuing/`: `ImbuementShrine` (the shrine's offers), `ImbuingAction`,
   `createImbuementMessage` (what a click in the shrine window sends), `countCarried`.
 - `market/`: `Market` (the auction house and both traders), `MarketAction`,
-  `createMarketMessage` (what a click on the Market screen asks).
+  `createMarketMessage` (what the Market screen reads), `TraderTrade`, `createTradeMessage` (a
+  confirmed buy or sale with a trader).
 - `hunt/`: `HuntEntry` (a hunt about to start), `answerHuntEntry`, `huntRefusals`.
 - `guild/`: `Guild`, `GuildAction`, `guildPermissions` (which rank does what, the only place),
   `createGuildMessage` (what a click on the Guild screen sends), `readGuildDetails` and
@@ -116,7 +117,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
     - `inventory/`: `ItemService` (items and training).
     - `imbuing/`: `ImbuingService` (the shrine window's view and clicks).
     - `social/`: `SocialService`, `toPartyCard`, `askReferrals` (the referral window's call).
-    - `market/`: `MarketService` (the Market screen's views and clicks), `countSellable`.
+    - `market/`: `MarketService` (the Market screen's views, reads and trades), `countSellable`.
     - `twitch/`: `TwitchService` (the two Twitch clicks that send a message).
 - `savedActions/`: `SavedActions` (the skill window's configured actions), `parseSavedActions`,
   `isActionChange`.
