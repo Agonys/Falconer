@@ -10,6 +10,7 @@ export class CyclopediaCatalog {
   private prices: ItemValues = { npc: {}, auction: {} };
   private needs: Record<number, ItemRequirement> = {};
   private listener: (cyclopedia: Cyclopedia) => void = () => {};
+  private valuesListener: (values: ItemValues) => void = () => {};
 
   get(): Cyclopedia | null {
     return this.cyclopedia;
@@ -34,14 +35,22 @@ export class CyclopediaCatalog {
 
   /** A list the message left out stays as it was. */
   keepValues({ npc, auction }: ItemValues): void {
-    this.prices = {
+    const prices = {
       npc: Object.keys(npc).length > 0 ? npc : this.prices.npc,
       auction: Object.keys(auction).length > 0 ? auction : this.prices.auction,
     };
+    if (prices.npc === this.prices.npc && prices.auction === this.prices.auction) return;
+
+    this.prices = prices;
+    this.valuesListener(prices);
   }
 
   onChange(listener: (cyclopedia: Cyclopedia) => void): void {
     this.listener = listener;
+  }
+
+  onValuesChange(listener: (values: ItemValues) => void): void {
+    this.valuesListener = listener;
   }
 }
 

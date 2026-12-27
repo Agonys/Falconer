@@ -28,14 +28,22 @@ class CyclopediaStore {
   }
 
   follow(): () => void {
-    return window.falconer.subscribe('game-views:cyclopedia', ({ cyclopedia }) => {
+    const stopCatalog = window.falconer.subscribe('game-views:cyclopedia', ({ cyclopedia }) => {
       this.catalog = cyclopedia;
     });
+    const stopValues = window.falconer.subscribe('game-views:item-values', (values) => {
+      this.prices = values;
+    });
+
+    return () => {
+      stopCatalog();
+      stopValues();
+    };
   }
 
   /**
    * Only from a click of the player (`huntPages.open`): main sends the game at most one
-   * `cyclopedia-request`, and none when it has the Cyclopedia. The prices come along.
+   * `cyclopedia-request`, and none when it has the Cyclopedia.
    */
   request(slotId: string): void {
     window.falconer

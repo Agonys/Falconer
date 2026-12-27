@@ -27,7 +27,6 @@
     name,
     stats: cyclopedia.all?.items[itemId] ?? null,
     npcValue: facts?.price ?? undefined,
-    auctionValue: cyclopedia.values.auction[itemId],
     requirement: cyclopedia.requirements[itemId],
     material: findMaterial(itemId, materials),
   }}

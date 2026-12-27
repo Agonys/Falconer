@@ -219,6 +219,7 @@ export function createPageLayers(
 
   const exitQuestion = askBeforeClosing(window, overlay, settings);
   cyclopediaCatalog.onChange((cyclopedia) => send('game-views:cyclopedia', { cyclopedia }));
+  cyclopediaCatalog.onValuesChange((values) => send('game-views:item-values', values));
   const ownConnections = new OwnConnections(() => gameViews.sites(), {
     onStatus: (status) => send('game-views:own-status', status),
     onCharacter: (slotId, character) => slotSummaries.setOwnCharacter(slotId, character),

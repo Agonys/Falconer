@@ -35,8 +35,6 @@
     kindId: itemId,
     name,
     stats: cyclopedia.all?.items[itemId] ?? null,
-    npcValue: cyclopedia.values.npc[itemId],
-    auctionValue: cyclopedia.values.auction[itemId],
     requirement: cyclopedia.requirements[itemId],
     material: 'creature',
     count,
