@@ -17,6 +17,7 @@
   import type { HuntSummary } from '@shared/views/HuntSummary';
   import BestiaryTable from './BestiaryTable.svelte';
   import { listBestiaryRows } from './listBestiaryRows';
+  import { moveStop } from './moveStop';
   import { pickDefaultTier } from './pickDefaultTier';
   import RouteSlot from './RouteSlot.svelte';
 
@@ -30,6 +31,7 @@
   let { characterId, characterName, slotId, hunts }: Props = $props();
 
   let rates = $state.raw<HuntKillRates>({});
+  let list = $state<HTMLOListElement>();
 
   /** The route's places, from 0. */
   const PLACES = [...Array(MAX_ROUTE_HUNTS).keys()];
@@ -113,6 +115,21 @@
   function add(hunt: HuntSummary): void {
     save([...stops, { huntId: hunt.id, tier: pickDefaultTier(hunt) }]);
   }
+
+  /** One drop or arrow press: the whole route once, as any other change; none if nothing moved. */
+  function move(huntId: string, to: number): void {
+    const moved = moveStop(stops, huntId, to);
+    if (moved !== stops) save(moved);
+  }
+
+  function step(card: HTMLElement | undefined, from: number, by: -1 | 1): void {
+    const huntId = stops[from]?.huntId;
+    if (!huntId || !stops[from + by]) return;
+
+    // The places stay where they are, so the focus goes to the one the hunt moves to.
+    card?.focus();
+    move(huntId, from + by);
+  }
 </script>
 
 <div class="@container">
@@ -179,7 +196,10 @@
           </p>
         </div>
         <!-- Two rows, 1 to 5 and 6 to 10; a very narrow pane wraps them. -->
-        <ol class="grid grid-cols-2 gap-1.5 @min-[18rem]:grid-cols-3 @min-[31rem]:grid-cols-5">
+        <ol
+          bind:this={list}
+          class="grid grid-cols-2 gap-1.5 @min-[18rem]:grid-cols-3 @min-[31rem]:grid-cols-5"
+        >
           {#each PLACES as index (index)}
             {@const stop = stops[index]}
             <RouteSlot
@@ -191,6 +211,8 @@
               {canEdit}
               onChooseTier={(tier) => stop && chooseTier(stop.huntId, tier)}
               onRemove={() => stop && remove(stop.huntId)}
+              onDropStop={(huntId) => move(huntId, index)}
+              onStep={(by) => step(list?.children[index + by] as HTMLElement | undefined, index, by)}
             />
           {/each}
         </ol>

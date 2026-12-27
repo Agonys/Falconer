@@ -727,8 +727,13 @@ route a party member follows). Opening the page sends nothing.
   hunts.
 - **While it runs** it is edited as in the game: changes stay here until **Save route** (one
   `set-hunt-route`) or Discard, it keeps five hunts at least, and removing the hunt being walked
-  says that saving moves the route on. Without changes the button is "Stop route". We don't
-  reorder by dragging, nor have "Add to route" on a hunt's details.
+  says that saving moves the route on. Without changes the button is "Stop route".
+  We don't have "Add to route" on a hunt's details.
+- **Order of the stops:** a card is dragged to another place, or moved by the arrow keys while
+  focused (`moveStop.ts`), the ones between shifting over, as in the game. One drop or key press is
+  one `set-hunt-route`; while running it waits for Save route. The server keeps the hunt being
+  walked and answers with its new place, so only what comes after it changes (seen in recordings
+  after removals, not after a pure reorder).
 - A start has no warnings for blessings or gold, as [Starting a hunt](#starting-a-hunt).
 
 ## The Map screen
