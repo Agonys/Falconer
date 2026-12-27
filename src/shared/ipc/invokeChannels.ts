@@ -221,7 +221,7 @@ export interface InvokeChannels {
   'shell:saved-actions': { request: null; response: SavedAction[] };
   'shell:save-action': { request: { change: ActionChange }; response: SavedAction[] };
   'shell:remove-saved-action': { request: { key: string }; response: SavedAction[] };
-  /** One `market-browse`, `shop-open`…, which only read: only on the player's click. */
+  /** One `market-browse`, `shop-open`…, which only read: a click, or the screen loading. */
   'game-views:market-action': {
     request: { slotId: string; action: MarketAction };
     response: undefined;

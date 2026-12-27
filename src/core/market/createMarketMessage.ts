@@ -1,7 +1,7 @@
 import type { GameMessage } from '@core/protocol/messageTypes';
 import type { MarketAction } from './MarketAction';
 
-/** The one message of a click in the Market. */
+/** The one message of a request of the Market. */
 export function createMarketMessage(action: MarketAction): GameMessage {
   switch (action.type) {
     case 'open-shop':

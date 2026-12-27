@@ -15,6 +15,7 @@
   import { lootColors } from '@renderer/stores/lootColors.svelte';
   import { lootSetups } from '@renderer/stores/lootSetups.svelte';
   import { mapOverlays } from '@renderer/stores/mapOverlays.svelte';
+  import { marketRequests } from '@renderer/stores/marketRequests.svelte';
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
   import { ownConnections } from '@renderer/stores/ownConnections.svelte';
   import { ownViews } from '@renderer/stores/ownViews.svelte';
@@ -39,6 +40,8 @@
   // Minimal mode's own sockets, per slot.
   $effect(() => ownConnections.follow());
   $effect(() => ownViews.follow());
+  // The Market's reads on their way: forgotten once answered or out of the game.
+  $effect(() => marketRequests.follow());
   $effect(() => lootSetups.follow());
   $effect(() => lootColors.follow());
   $effect(() => keyBindings.follow());

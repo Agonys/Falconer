@@ -1026,21 +1026,28 @@ offer docks a panel at the bottom of its column, "+ Buy order" and "+ Sell" a fo
 **Trading isn't built**: "Confirm buy/sell" and "Create offer" are disabled and wired to nothing;
 the amounts and prices work in the window, so totals and fee can be checked.
 
-**One click, one message** (`core/market/createMarketMessage`). The rail's click that opens the
-screen asks for what it shows, as a click on the tab would (`marketPages.load`). A screen that
-appears by itself (app start, Back and Forward, reconnect, another character) asks nothing and
-has a button to load.
+**It loads by itself** (FAL-150, the player's exception to "one click, one message", for these
+reads only; each message is built by `core/market/createMarketMessage`). While the screen is open
+and the character is in the game, it asks for what the shown tab lacks
+(`screens/market/listMissingMarketActions`), however it got there: the rail, app start, Back and
+Forward, reconnect, another character, a tab. A spinner waits for the answer (`MarketLoading`).
 
-- "NPC & Valuables": `shop-open`.
-- Offers, with an item picked and the list already here: `market-browse` for it. Otherwise
-  `market-open` (the list), and a picked item has a "Show offers" button.
-- "Auction" clicked while on Offers: `market-open`, the list anew.
-- "Show Valuables" (or "Refresh") in the Valuables card: `valuables-open`. The tab can't ask for
-  both traders.
-- An item, a tier of it or Huntera Coins: `market-browse` (`itemId` null: the coins). A browse carries no tier: the answer holds every tier's
-  offers, each with its
-  `tier` (absent: none).
+- "NPC & Valuables": `shop-open` and `valuables-open`.
+- Offers: `market-open` (the list), then, once it is here, `market-browse` for the picked item if
+  the offers kept aren't its own. The game's page sends the two in the same order.
 - "My listings" and "History": `market-my-offers`, `market-my-history`.
+
+`stores/marketRequests` keeps what is on its way, so nothing is asked twice: no timer or redraw
+sends again. An answer, or the connection leaving the game, forgets it. With none in 10 s
+(`ANSWER_WAIT_MS`) the spinner gives way to "Try again".
+
+A click still asks anew, also for what is here already:
+
+- the rail's click that opens the screen and a click on a tab: what that tab shows
+  (`marketPages.load`); "Auction" clicked while on Offers: `market-open`, the list anew;
+- "Refresh" in the Valuables card: `valuables-open`;
+- an item, a tier of it or Huntera Coins: `market-browse` (`itemId` null: the coins). A browse
+  carries no tier: the answer holds every tier's offers, each with its `tier` (absent: none).
 - `market-close` is never sent: leaving the tab is a click that asks for something else.
 
 **What is drawn.** `state.market` (`core/market/Market`, `handlers/market.ts`), told as three

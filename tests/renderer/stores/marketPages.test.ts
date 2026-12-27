@@ -1,9 +1,12 @@
 import { marketPages } from '@renderer/stores/marketPages.svelte';
+import { ownConnections } from '@renderer/stores/ownConnections.svelte';
 import { workspace } from '@renderer/stores/workspace.svelte';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 const invoke = vi.fn(async () => undefined);
 vi.stubGlobal('window', { falconer: { invoke } });
+
+ownConnections.statuses['slot-1'] = { slotId: 'slot-1', state: 'in-game' } as never;
 
 afterEach(() => invoke.mockClear());
 
@@ -12,7 +15,7 @@ function sentActions(): unknown[] {
 }
 
 describe('marketPages', () => {
-  test("shows the Huntera Coins' offers first, and asks nothing by being shown", () => {
+  test("shows the Huntera Coins' offers first, and asks nothing by being ensured", () => {
     expect(marketPages.ensure('new')).toMatchObject({
       tab: 'auction',
       listingTab: 'offers',

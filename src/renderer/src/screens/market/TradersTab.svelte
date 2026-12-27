@@ -1,10 +1,10 @@
 <script lang="ts">
   import Package from '@lucide/svelte/icons/package';
-  import { marketClicks } from '@renderer/clicks/marketClicks';
   import GameIcon from '@renderer/components/GameIcon.svelte';
   import { itemIconUrl } from '@renderer/library/iconUrls';
   import { formatGoldAmount } from '@renderer/screens/prey/formatGoldAmount';
   import { marketPages } from '@renderer/stores/marketPages.svelte';
+  import { marketRequests } from '@renderer/stores/marketRequests.svelte';
   import { ownViews } from '@renderer/stores/ownViews.svelte';
   import type { TradeSide } from '@shared/workspace/MarketSpots';
   import { FIELD_CLASSES } from './fieldClasses';
@@ -15,6 +15,7 @@
     sortByCategory,
     type TraderRow,
   } from './listTraderRows';
+  import MarketLoading from './MarketLoading.svelte';
   import TraderList from './TraderList.svelte';
 
   interface Props {
@@ -116,13 +117,7 @@
         isAffordable={isAffordableInShop}
       />
     {:else}
-      <button
-        type="button"
-        class="{BUTTON_CLASSES} m-auto border-line-strong"
-        onclick={() => marketClicks.act(slotId, { type: 'open-shop' })}
-      >
-        Show the city shop
-      </button>
+      <MarketLoading {slotId} action={{ type: 'open-shop' }} />
     {/if}
   </section>
 
@@ -138,7 +133,7 @@
         <button
           type="button"
           class="{BUTTON_CLASSES} border-line"
-          onclick={() => marketClicks.act(slotId, { type: 'open-valuables' })}
+          onclick={() => marketRequests.send(slotId, { type: 'open-valuables' })}
         >
           Refresh
         </button>
@@ -160,13 +155,7 @@
         {/each}
       </ul>
     {:else}
-      <button
-        type="button"
-        class="{BUTTON_CLASSES} m-auto border-line-strong"
-        onclick={() => marketClicks.act(slotId, { type: 'open-valuables' })}
-      >
-        Show Valuables
-      </button>
+      <MarketLoading {slotId} action={{ type: 'open-valuables' }} />
     {/if}
   </section>
 </div>

@@ -2,6 +2,7 @@
   import { marketPages } from '@renderer/stores/marketPages.svelte';
   import type { MarketCatalogView, MarketSummary, MarketView } from '@shared/views/Market';
   import { findOwned } from './findOwned';
+  import MarketLoading from './MarketLoading.svelte';
   import { nameListing } from './nameListing';
   import OfferBook from './OfferBook.svelte';
 
@@ -25,14 +26,7 @@
 {#if !selected}
   <p class="m-auto text-ink-muted">Pick an item to see its offers.</p>
 {:else if market.book?.itemId !== selected.itemId}
-  <!-- Picked before, and only the list was asked for: its offers are one more click. -->
-  <button
-    type="button"
-    class="m-auto rounded-md border border-line-strong px-3 py-1 text-xs hover:border-focus"
-    onclick={() => marketPages.select(characterId, slotId, selected)}
-  >
-    Show offers
-  </button>
+  <MarketLoading {slotId} action={{ type: 'browse', itemId: selected.itemId }} />
 {:else}
   <!-- One per item and tier: an open panel or a typed amount doesn't carry over. -->
   {#key `${selected.itemId}:${selected.tier}`}

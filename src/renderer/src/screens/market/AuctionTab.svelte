@@ -5,7 +5,7 @@
   import AuctionListing from './AuctionListing.svelte';
   import HistoryTable from './HistoryTable.svelte';
   import ListingBar from './ListingBar.svelte';
-  import LoadButton from './LoadButton.svelte';
+  import MarketLoading from './MarketLoading.svelte';
   import { nameListing } from './nameListing';
   import OwnOffersTable from './OwnOffersTable.svelte';
 
@@ -28,10 +28,6 @@
 
   function nameOf(itemId: number | null, tier: number): string {
     return nameListing(items, itemId, tier);
-  }
-
-  function load(): void {
-    marketPages.load(characterId, slotId);
   }
 </script>
 
@@ -69,13 +65,13 @@
       {#if market?.ownOffers}
         <OwnOffersTable offers={market.ownOffers} {nameOf} />
       {:else}
-        <LoadButton text="Load my listings" onClick={load} />
+        <MarketLoading {slotId} action={{ type: 'my-offers' }} />
       {/if}
     {:else if page.listingTab === 'history'}
       {#if market?.history}
         <HistoryTable entries={market.history} {nameOf} />
       {:else}
-        <LoadButton text="Load the history" onClick={load} />
+        <MarketLoading {slotId} action={{ type: 'history' }} />
       {/if}
     {:else if catalog && market?.summary}
       <div
@@ -87,7 +83,7 @@
         <AuctionListing {characterId} {slotId} {catalog} {market} summary={market.summary} />
       </div>
     {:else}
-      <LoadButton text="Load the auction house" onClick={load} />
+      <MarketLoading {slotId} action={{ type: 'open-auction' }} />
     {/if}
   </div>
 </div>

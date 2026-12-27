@@ -15,7 +15,7 @@ function keepUnchanged<View extends object>(view: View, previous: View | null): 
   return isUnchanged ? previous : view;
 }
 
-/** The Market screen's views and clicks (each at most one message, all of them reading). */
+/** The Market screen's views and requests (each one message, all of them reading). */
 export class MarketService {
   static buildView(state: SessionState, previous: MarketView | null): MarketView | null {
     const { summary, book, ownOffers, history, coins } = state.market;
@@ -60,7 +60,7 @@ export class MarketService {
 
   constructor(private readonly slots: PlayingSlots) {}
 
-  /** The player's click: at most one message. The server answers it. */
+  /** A click, or the screen loading: one message. The server answers it. */
   act(slotId: string, action: MarketAction): void {
     sendClick(this.slots, slotId, createMarketMessage(action));
   }

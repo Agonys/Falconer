@@ -40,10 +40,19 @@ class OwnConnectionsStore {
   statuses = $state<Record<string, OwnConnectionStatus>>({});
   /** Main has said which connections it already has: before, no slot's page is asked for. */
   isRead = $state(false);
+  private readonly statusListeners = new Set<(status: OwnConnectionStatus) => void>();
+
+  /** Called each time main tells a status, for what another store keeps beside it. */
+  onStatus(listener: (status: OwnConnectionStatus) => void): () => void {
+    this.statusListeners.add(listener);
+
+    return () => this.statusListeners.delete(listener);
+  }
 
   show(status: OwnConnectionStatus): void {
     const previous = this.statuses[status.slotId];
     this.statuses[status.slotId] = status;
+    for (const listener of this.statusListeners) listener(status);
     if (previous?.state !== status.state)
       Logger.info(`${status.slotId}: own connection ${status.state}`, status.detail ?? '');
     if (status.state === 'failed' && status.needsSite && previous?.state !== 'failed') {

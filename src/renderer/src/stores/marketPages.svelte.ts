@@ -1,4 +1,3 @@
-import { marketClicks } from '@renderer/clicks/marketClicks';
 import type { MarketAction } from '@shared/views/Market';
 import {
   type AuctionSelection,
@@ -8,6 +7,7 @@ import {
   type MarketTab,
   type TradeSide,
 } from '@shared/workspace/MarketSpots';
+import { marketRequests } from './marketRequests.svelte';
 import { ownViews } from './ownViews.svelte';
 import { workspace } from './workspace.svelte';
 
@@ -27,7 +27,7 @@ export interface MarketPage extends MarketSpot {
   traderCategory: string;
 }
 
-/** One click, one message: the Valuables trader is asked by a button of its own list. */
+/** One click, one message: the screen itself asks for what else it lacks. */
 const LISTING_ACTIONS: Record<ListingTab, MarketAction> = {
   offers: { type: 'open-auction' },
   mine: { type: 'my-offers' },
@@ -78,7 +78,7 @@ class MarketPages {
     const isListAskedAnew = tab === 'auction' && page.tab === tab && page.listingTab === 'offers';
     page.tab = tab;
     this.keep(characterId);
-    if (isListAskedAnew) marketClicks.act(slotId, LISTING_ACTIONS.offers);
+    if (isListAskedAnew) marketRequests.send(slotId, LISTING_ACTIONS.offers);
     else this.load(characterId, slotId);
   }
 
@@ -98,7 +98,7 @@ class MarketPages {
   select(characterId: string, slotId: string, selected: AuctionSelection): void {
     this.ensure(characterId).selected = selected;
     this.keep(characterId);
-    marketClicks.act(slotId, { type: 'browse', itemId: selected.itemId });
+    marketRequests.send(slotId, { type: 'browse', itemId: selected.itemId });
   }
 
   /** Back to the list, in a narrow pane. */
@@ -108,8 +108,8 @@ class MarketPages {
   }
 
   /**
-   * Asks for what the shown tab lacks: the click that opens the screen, or on a tab. A screen
-   * that appears by itself (app start, reconnect, another character) asks nothing.
+   * The click that opens the screen, or on a tab: asks for the shown tab, anew too. What a
+   * screen that appears by itself lacks, it asks for itself (`listMissingMarketActions`).
    *
    * On the offers with an item picked: its offers, if the list is here already; else the list,
    * as the offers without it couldn't be shown.
@@ -117,17 +117,17 @@ class MarketPages {
   load(characterId: string, slotId: string): void {
     const page = this.ensure(characterId);
     if (page.tab === 'traders') {
-      marketClicks.act(slotId, { type: 'open-shop' });
+      marketRequests.send(slotId, { type: 'open-shop' });
       return;
     }
 
     const isListHere = Boolean(ownViews.get(slotId, 'market')?.summary);
     if (page.listingTab === 'offers' && page.selected && isListHere) {
-      marketClicks.act(slotId, { type: 'browse', itemId: page.selected.itemId });
+      marketRequests.send(slotId, { type: 'browse', itemId: page.selected.itemId });
       return;
     }
 
-    marketClicks.act(slotId, LISTING_ACTIONS[page.listingTab]);
+    marketRequests.send(slotId, LISTING_ACTIONS[page.listingTab]);
   }
 
   private keep(characterId: string): void {

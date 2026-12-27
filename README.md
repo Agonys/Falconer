@@ -73,8 +73,8 @@ played as a preview and given a sound of your own (ogg, mp3, wav, flac or opus, 
 
 Falconer is a display aid. One click of yours sends at most one game message, and there is no
 automation. It sends by itself only what keeps a connection alive (signing the socket in, pings),
-says Twitch is being watched while its player really plays, and leaves a boss room once the boss is
-defeated.
+says Twitch is being watched while its player really plays, leaves a boss room once the boss is
+defeated, and asks for what minimal mode's open Market shows (reading only).
 
 Your logins stay on your computer, in `%APPDATA%\falconer` (Windows) or `~/.config/falconer`
 (Linux).
