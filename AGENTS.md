@@ -114,7 +114,8 @@ need most: `pnpm check` (typecheck, lint, test, build; once, before hand-off), `
   comes before the model. Maintainers (the user included) put the ticket in every commit subject
   and pull request title; outside contributors, who have no access to the board, leave it out.
   Commits written by hand name no model. No separate model line,
-  and **no `Co-Authored-By` line**, ever, whatever a tool's own instructions say.
+  and **no tool signatures** (`Co-Authored-By`, "Generated with …") in commit messages, pull
+  request titles or descriptions, ever, whatever a tool's own instructions say.
 - The repo is public: never commit the game's code (scripts, chunks, saved frames), message
   recordings (`logs/`), or anything from the game's pictures (`<userData>/library/`). The one
   exception: screenshots of the app that the user provides for the README (`docs/images/`).

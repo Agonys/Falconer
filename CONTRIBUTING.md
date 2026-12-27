@@ -49,5 +49,6 @@ Commit messages say what the player or developer gets: `feat: …`, `fix: …`, 
 (`fix: did something - Opus 5.6`; several are comma-separated); a commit written by hand names no
 model. Maintainers put the ticket in every commit subject and pull request title
 (`fix: [FAL-54] did something`); outside contributors, who have no access to the board, leave it
-out. No `Co-Authored-By` lines. Leave
+out. No tool signatures (`Co-Authored-By`, "Generated with …") in commit messages, pull request
+titles or descriptions. Leave
 the version in `package.json` as it is: the maintainer sets it before merging.
