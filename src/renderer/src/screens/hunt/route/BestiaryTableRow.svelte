@@ -4,6 +4,7 @@
   import GameIcon from '@renderer/components/GameIcon.svelte';
   import { outfitIconUrl } from '@renderer/library/iconUrls';
   import { formatFreeIn } from '@renderer/screens/prey/formatPreyTime';
+  import { formatLapTime } from './formatLapTime';
   import type { BestiaryHuntRow } from './listBestiaryRows';
 
   interface Props {
@@ -20,7 +21,16 @@
 
   let { row, isHuntingNow, isSelected, reason, isGrayed, canAdd, onAdd }: Props = $props();
 
-  const { hunt, monster, step, inHuntMs, laps, onRouteMs } = $derived(row);
+  const { hunt, monster, difficulty, lapMs, step, inHuntMs, laps, onRouteMs } = $derived(row);
+  const lapTime = $derived(lapMs === null ? '—' : formatLapTime(lapMs));
+  const lapTitle = $derived(
+    [
+      lapMs === null ? 'No lap measured' : 'Average of your own route laps of this hunt',
+      difficulty && `on ${difficulty}`,
+    ]
+      .filter(Boolean)
+      .join(' '),
+  );
 
   /** As the Bestiary's badge draws it: filled and gold once a tier is reached. */
   function starClass(tier: number): string {
@@ -40,7 +50,7 @@
   <button
     type="button"
     class={[
-      'grid w-full grid-cols-[4rem_minmax(0,1fr)_4.5rem_5.5rem] items-center gap-x-3 rounded-lg border px-2 py-1 text-left focus-visible:-outline-offset-2 enabled:hover:border-focus @min-[38rem]:grid-cols-[4rem_minmax(0,2fr)_minmax(0,3fr)_5rem_7rem]',
+      'grid w-full grid-cols-[4rem_minmax(0,1fr)_4.5rem_5.5rem] items-center gap-x-3 rounded-lg border px-2 py-1 text-left focus-visible:-outline-offset-2 enabled:hover:border-focus @min-[38rem]:grid-cols-[4rem_minmax(0,2fr)_minmax(0,3fr)_5rem_7rem] @min-[44rem]:grid-cols-[4rem_minmax(0,2fr)_minmax(0,3fr)_5.5rem_5rem_7rem]',
       isGrayed ? 'border-dashed border-line text-ink-muted' : 'border-line bg-surface-raised',
     ]}
     disabled={!canAdd}
@@ -66,6 +76,10 @@
           <span class="sr-only">Hunting here now:</span>
         {/if}
         <span class="truncate" title={hunt.name}>{hunt.name}</span>
+      </span>
+      <!-- Too narrow for a column of its own. -->
+      <span class="block text-sm text-ink-muted tabular-nums @min-[44rem]:hidden" title={lapTitle}>
+        Avg. lap {lapTime}{difficulty ? ` · ${difficulty}` : ''}
       </span>
       {#if reason}
         <span class="block text-sm font-bold">{reason}</span>
@@ -95,7 +109,17 @@
       {/if}
     </span>
     <span
-      class="col-start-3 row-start-1 text-right text-sm tabular-nums @min-[38rem]:col-start-4"
+      class="hidden min-w-0 text-right text-sm tabular-nums @min-[44rem]:col-start-4 @min-[44rem]:row-start-1 @min-[44rem]:block"
+      title={lapTitle}
+    >
+      <span class="sr-only">Average lap</span>
+      {lapTime}
+      {#if difficulty}
+        <span class="block truncate text-ink-muted">{difficulty}</span>
+      {/if}
+    </span>
+    <span
+      class="col-start-3 row-start-1 text-right text-sm tabular-nums @min-[38rem]:col-start-4 @min-[44rem]:col-start-5"
       title={laps === null
         ? 'Rough: from your own kills per minute in this hunt'
         : 'Rough: from your own laps of this hunt on a route'}
@@ -108,7 +132,7 @@
       {/if}
     </span>
     <span
-      class="col-start-4 row-start-1 text-right text-lg font-bold tabular-nums @min-[38rem]:col-start-5"
+      class="col-start-4 row-start-1 text-right text-lg font-bold tabular-nums @min-[38rem]:col-start-5 @min-[44rem]:col-start-6"
       title="Rough: from your own laps of every stop on the route"
     >
       {onRouteMs === null ? '' : `~${formatFreeIn(onRouteMs)}`}

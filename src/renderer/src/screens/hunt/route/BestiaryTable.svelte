@@ -51,11 +51,12 @@
 
 <div class="@container">
   <div
-    class="grid grid-cols-[4rem_minmax(0,1fr)_4.5rem_5.5rem] gap-x-3 px-2 pb-1 text-sm text-ink-muted @min-[38rem]:grid-cols-[4rem_minmax(0,2fr)_minmax(0,3fr)_5rem_7rem]"
+    class="grid grid-cols-[4rem_minmax(0,1fr)_4.5rem_5.5rem] gap-x-3 px-2 pb-1 text-sm text-ink-muted @min-[38rem]:grid-cols-[4rem_minmax(0,2fr)_minmax(0,3fr)_5rem_7rem] @min-[44rem]:grid-cols-[4rem_minmax(0,2fr)_minmax(0,3fr)_5.5rem_5rem_7rem]"
     aria-hidden="true"
   >
     <span class="col-start-2">Monster</span>
     <span class="hidden @min-[38rem]:block">Progress</span>
+    <span class="hidden text-right @min-[44rem]:block">Avg. lap</span>
     <span class="text-right">In hunt</span>
     <span class="text-right">On route</span>
   </div>

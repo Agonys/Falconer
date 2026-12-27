@@ -22,6 +22,8 @@ function row(number: number): BestiaryHuntRow {
       bestiaryId: 'rat',
       elements: {},
     },
+    difficulty: null,
+    lapMs: null,
     step: null,
     inHuntMs: null,
     laps: null,

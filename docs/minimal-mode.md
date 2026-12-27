@@ -719,8 +719,10 @@ the first 20 and adds the rest in batches (`BestiaryTable`); off-screen rows are
   shortest first; rows without a time after, fewest kills left first. Kills come in
   `bestiary-progress`; a monster's `killsRequired` from the Cyclopedia when the app has it, else
   the message's.
+- **Avg. lap** is the hunt's measured lap (not the time still needed), on the row's difficulty, which
+  it names; "—" where none was measured on it. Under 44rem of table it is a line under the hunt.
 - **In hunt** is killing time on that map alone, none shown without data:
-  - from **measured laps** where the hunt has some: kills left ÷ kills a lap, rounded up, times a
+  - from **measured laps** where the hunt has some on the row's difficulty: kills left ÷ kills a lap, rounded up, times a
     lap's time (said with the laps);
   - else from the kills over the time spent there, after 5 minutes counted (`MIN_RATE_MS`).
 - **On route**, for hunts on the route: rounds needed × a round's time, a round being the sum of
@@ -730,7 +732,7 @@ the first 20 and adds the rest in batches (`BestiaryTable`); off-screen rows are
 - **Laps** (`main/killRates/LapCounter`): only a route tells them: `hunt-route-run`'s `lapAt` of
   `lapTotal`, then `changing`. A lap counts when heard from its start to its end, without a minute
   of silence; `changing` partway round (the route edited) doesn't. A hunt walked outside a route
-  has no lap, so only the minutes. The last 20 weigh most; another difficulty starts afresh.
+  has no lap, so only the minutes (also where the laps are of another difficulty). The last 20 weigh most; another difficulty starts afresh.
 - **The rate** (`main/killRates/KillRateKeeper`): while hunting, in either mode, the bestiary
   counts that rose over the time heard there (and over each lap), by character, hunt and species,
   in `kill-rates.json`. Past 2 hours in a hunt the older kills weigh less. Read with

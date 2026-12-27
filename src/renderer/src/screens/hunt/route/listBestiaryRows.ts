@@ -5,6 +5,7 @@ import type { HuntKillRate, HuntKillRates, HuntLaps } from '@shared/views/HuntKi
 import type { HuntRouteStop } from '@shared/views/HuntRoute';
 import type { HuntMonster, HuntSummary } from '@shared/views/HuntSummary';
 import { pickDefaultTier } from './pickDefaultTier';
+import { readTierLaps } from './readTierLaps';
 
 /** Counted for less, a rate is a few pulls: no estimate. */
 export const MIN_RATE_MS = 5 * 60_000;
@@ -21,6 +22,10 @@ export interface BestiaryProgressStep {
 export interface BestiaryHuntRow {
   hunt: HuntSummary;
   monster: HuntMonster;
+  /** The difficulty the row's times are for; null when the hunt lists none. */
+  difficulty: string | null;
+  /** The average lap of the hunt on that difficulty; null: none measured. */
+  lapMs: number | null;
   /** null: the monster has no bestiary count to go by. */
   step: BestiaryProgressStep | null;
   /** Rough time of killing in this hunt alone until the next stage; null without a rate. */
@@ -48,9 +53,9 @@ function monstersOf(hunt: HuntSummary, tierIndex: number): HuntMonster[] {
 /** null while any stop has no lap measured on its difficulty. */
 function measureRoute(stops: HuntRouteStop[], rates: HuntKillRates): MeasuredRoute | null {
   const measured = stops.flatMap(({ huntId, tier }) => {
-    const laps = rates[huntId]?.laps;
+    const laps = readTierLaps(rates[huntId], tier);
 
-    return laps && (laps.tier === null || laps.tier === tier) ? [laps] : [];
+    return laps ? [laps] : [];
   });
   if (stops.length === 0 || measured.length !== stops.length) return null;
 
@@ -60,24 +65,25 @@ function measureRoute(stops: HuntRouteStop[], rates: HuntKillRates): MeasuredRou
 }
 
 /**
- * From the hunt's measured laps where there are any: the laps still needed times a lap's time.
+ * From the hunt's laps measured on the row's difficulty where there are any: the laps still needed times a lap's time.
  * Else from the kills over the time spent there.
  */
 function estimateInHunt(
   rate: HuntKillRate | undefined,
+  measured: HuntLaps | null,
   species: string,
   left: number,
 ): Pick<BestiaryHuntRow, 'inHuntMs' | 'laps'> {
   const none = { inHuntMs: null, laps: null };
   if (!rate) return none;
 
-  if (rate.laps) {
-    const perLap = (rate.laps.kills[species] ?? 0) / rate.laps.count;
+  if (measured) {
+    const perLap = (measured.kills[species] ?? 0) / measured.count;
     if (perLap <= 0) return none;
 
     const laps = Math.ceil(left / perLap);
 
-    return { laps, inHuntMs: (laps * rate.laps.ms) / rate.laps.count };
+    return { laps, inHuntMs: (laps * measured.ms) / measured.count };
   }
 
   const kills = rate.kills[species] ?? 0;
@@ -98,13 +104,24 @@ function estimateOnRoute(route: MeasuredRoute, species: string, left: number): n
 
 function toRow(
   hunt: HuntSummary,
+  tierIndex: number,
   monster: HuntMonster,
   bestiary: CharacterSheet['bestiary'],
   stats: Record<string, MonsterStats>,
   rate: HuntKillRate | undefined,
   route: MeasuredRoute | null,
 ): BestiaryHuntRow {
-  const row = { hunt, monster, step: null, inHuntMs: null, laps: null, onRouteMs: null };
+  const measured = readTierLaps(rate, tierIndex);
+  const row = {
+    hunt,
+    monster,
+    difficulty: hunt.tiers.find(({ index }) => index === tierIndex)?.name ?? null,
+    lapMs: measured && measured.ms / measured.count,
+    step: null,
+    inHuntMs: null,
+    laps: null,
+    onRouteMs: null,
+  };
   const species = monster.bestiaryId;
   if (!bestiary || !species) return row;
 
@@ -121,7 +138,7 @@ function toRow(
   return {
     ...row,
     step: { tier, progress, size },
-    ...estimateInHunt(rate, species, left),
+    ...estimateInHunt(rate, measured, species, left),
     onRouteMs: route && estimateOnRoute(route, species, left),
   };
 }
@@ -160,7 +177,7 @@ export function listBestiaryRows(
       const tierIndex = stop?.tier ?? pickDefaultTier(hunt);
 
       return monstersOf(hunt, tierIndex).map((monster) =>
-        toRow(hunt, monster, bestiary, stats, rates[hunt.id], stop ? route : null),
+        toRow(hunt, tierIndex, monster, bestiary, stats, rates[hunt.id], stop ? route : null),
       );
     })
     .sort(

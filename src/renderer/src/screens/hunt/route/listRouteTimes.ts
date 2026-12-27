@@ -1,6 +1,7 @@
 import type { HuntKillRates } from '@shared/views/HuntKillRates';
 import type { HuntRouteStop } from '@shared/views/HuntRoute';
 import type { HuntSummary } from '@shared/views/HuntSummary';
+import { readTierLaps } from './readTierLaps';
 
 export interface RouteStopTime {
   huntId: string;
@@ -20,10 +21,9 @@ export interface RouteTimes {
 }
 
 function readLapMs({ huntId, tier }: HuntRouteStop, rates: HuntKillRates): number | null {
-  const laps = rates[huntId]?.laps;
-  if (!laps || laps.count <= 0 || (laps.tier !== null && laps.tier !== tier)) return null;
+  const laps = readTierLaps(rates[huntId], tier);
 
-  return laps.ms / laps.count;
+  return laps && laps.ms / laps.count;
 }
 
 /** How long a lap of each of the route's hunts takes, in the route's order. */

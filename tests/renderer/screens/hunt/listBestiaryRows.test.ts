@@ -84,4 +84,31 @@ describe('listBestiaryRows', () => {
 
     expect(rows.map(({ onRouteMs }) => onRouteMs)).toEqual([null, null]);
   });
+
+  it('says the average lap only of the difficulty the row is walked on', () => {
+    const tiers = [0, 1].map((index) => ({
+      index,
+      name: index === 0 ? 'Cautious' : 'Bold',
+      monsterCount: 1,
+      monsterIndexes: [0],
+      loot: [],
+    }));
+    const rats = { ...hunt('rats', 'rat'), tiers };
+    const rates = { rats: laps(100_000, { rat: 10 }, 0) };
+
+    // Off the route a hunt is counted on its last open difficulty.
+    expect(list([rats], rates)[0]).toMatchObject({ difficulty: 'Bold', lapMs: null, laps: null });
+
+    const [onRoute] = listBestiaryRows([rats], BESTIARY, {}, rates, [{ huntId: 'rats', tier: 0 }]);
+    expect(onRoute).toMatchObject({ difficulty: 'Cautious', lapMs: 100_000, laps: 6 });
+  });
+
+  it('times a hunt by its minutes when the laps are of another difficulty', () => {
+    const rates = {
+      rats: { ...laps(100_000, { rat: 10 }, 1), countedMs: 600_000, kills: { rat: 6 } },
+    };
+    const [rat] = list([hunt('rats', 'rat')], rates);
+
+    expect(rat).toMatchObject({ inHuntMs: 6_000_000, laps: null, lapMs: null });
+  });
 });
