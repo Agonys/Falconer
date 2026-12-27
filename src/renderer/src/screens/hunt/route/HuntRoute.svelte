@@ -20,6 +20,7 @@
   import { moveStop } from './moveStop';
   import { pickDefaultTier } from './pickDefaultTier';
   import RouteSlots from './RouteSlots.svelte';
+  import RouteSpinner from './RouteSpinner.svelte';
   import RouteTimeline from './RouteTimeline.svelte';
 
   interface Props {
@@ -34,7 +35,8 @@
   const rates = $derived(huntKillRates.get(characterId));
   const route = $derived(ownViews.get(slotId, 'huntRoute'));
   const entry = $derived(ownViews.get(slotId, 'huntEntry'));
-  const bestiary = $derived(ownViews.get(slotId, 'sheet')?.bestiary ?? null);
+  const sheet = $derived(ownViews.get(slotId, 'sheet'));
+  const bestiary = $derived(sheet?.bestiary ?? null);
   const saved = $derived(route?.stops ?? []);
   const isRunning = $derived(route !== null && route.activeIndex !== null);
   // A running route is changed here first and sent by "Save", as in the game.
@@ -114,8 +116,9 @@
 </script>
 
 <div class="@container/page">
-  <!-- Without the measured laps the page would say there are none, and sort by kills alone. -->
-  {#if route && rates}
+  <!-- Nothing of the page before all it draws from is in: without the laps or the bestiary counts
+       it would say there are none, and sort the table by less than it has. -->
+  {#if route && rates && entry && sheet}
     <!-- The layout follows the user's pictures, by the pane's width. From 94rem the route is a
          third (never under four cards, 37.625rem) and the table two; under it the table is below. -->
     <div
@@ -231,5 +234,7 @@
     </div>
   {:else if !route}
     <LoadingPanel {slotId} awaited="the hunt route" />
+  {:else}
+    <RouteSpinner />
   {/if}
 </div>
