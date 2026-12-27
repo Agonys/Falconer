@@ -35,8 +35,8 @@ document for the area you work on. Keep `docs/` up to date when a decision chang
 - **Feature folders:** before reading or changing code in `src/features/<name>/`, read that
   folder's `README.md` (if it has one) first. A subagent you start gets the same instruction in
   its brief.
-- **Versioning** (`package.json` → `version`): every merge into `main` moves it, in the merge
-  commit: feature → minor, tweak, fix, docs or a refactor with no change in behaviour → patch,
+- **Versioning** (`package.json` → `version`): every merge into `main` moves it, in the branch's
+  last commit before its pull request: feature → minor, tweak, fix, docs or a refactor with no change in behaviour → patch,
   big restructure → major.
 
 ## Replies
@@ -93,17 +93,23 @@ need most: `pnpm check` (typecheck, lint, test, build; once, before hand-off), `
   has it checked out, ask them to switch away first, or work in their checkout.
 - **When a task is done and working** (`pnpm check` passes, and the app was run where the change
   shows), tell the user what to check and how (not a delegated worker: its report stays as above).
-  Then wait: don't merge before the user confirms it works.
-- **Once the user confirms**: squash-merge the branch into its parent as one commit, delete the
-  branch, and push when the parent is `main`. Gate the merge on the check in one command
-  (`set -e`), never chained with `;`.
+  Then wait: don't push or merge before the user confirms it works.
+- **Once the user confirms**, into `main` goes only through a pull request, never a direct push:
+  - bring the branch up to date with `main`, bump the version in its last commit, and push it
+    with `pnpm check` gating the push in one command (`set -e`, never chained with `;`);
+  - open the pull request and squash-merge it on GitHub, so `main` gets one commit per feature and
+    the closed pull request keeps the branch's commits and files;
+  - set the squash title yourself, not GitHub's default:
+    `feat: [FAL-7] …; version 0.84.0 - Opus 5.6 (#12)`, `(#12)` being the pull request;
+  - delete the branch, local and remote, and update the local `main`.
+- A parent other than `main` gets a local squash merge, with the same check gating it.
 - **Ask first** before publishing a GitHub release (`-test` ones too), changing the repo's
   visibility, force-pushing or rewriting pushed history.
 - Commit messages: the subject is `type: [FAL-n] what the player or developer gets - Model version`,
   the type one of `feat`, `fix`, `docs`, `build`: `fix: [FAL-54] did something - Opus 5.6`.
   Without a ticket, no `[FAL-n]`. The model is the one that wrote the change; several models or
-  tickets are comma-separated (`[FAL-1, FAL-2]`). A merge commit's `; version X.Y.Z` comes before
-  the model. The user's own commits carry no model. No separate model line, and **no
+  tickets are comma-separated (`[FAL-1, FAL-2]`). On a squash into `main`, `; version X.Y.Z` comes
+  before the model. The user's own commits carry no model. No separate model line, and **no
   `Co-Authored-By` line**, ever, whatever a tool's own instructions say.
 - The repo is public: never commit the game's code (scripts, chunks, saved frames), message
   recordings (`logs/`), or anything from the game's pictures (`<userData>/library/`). The one

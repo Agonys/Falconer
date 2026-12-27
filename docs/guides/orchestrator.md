@@ -13,7 +13,7 @@ Short workers and a thin orchestrator keep every context small.
   change goes to a worker, however cheap it looks. It may edit docs and skills itself when that
   costs less than a worker's start.
 - **Worker**: one task, one branch. Investigates, changes, tests, commits on its branch, reports.
-- **User**: reviews every change, tests in the game, decides what is done, merges.
+- **User**: reviews every change, tests in the game, decides what is done and what is merged.
 
 ## Starting
 
@@ -117,7 +117,8 @@ Done and nothing to add: one or two lines, naming the check run, its result and 
 ("FAL-12 done on `fix/FAL-12-…`, `pnpm check` passed at a976e2d"). More
 lines only for problems, open questions, or what it couldn't check (the game, a mode it couldn't
 run). No recap of the diff: the user reads the diff and the thread. A worker commits on its
-branch; it never pushes or merges.
+branch; it pushes, opens a pull request or merges only once the user has approved, as AGENTS.md's
+"Git workflow" says.
 
 ## Corrections
 
