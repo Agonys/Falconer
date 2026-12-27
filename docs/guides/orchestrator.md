@@ -92,9 +92,12 @@ leaves out its model (a fork excepted): left out, the child inherits this thread
 ## Delegating
 
 - **Native subagent** (`Agent`) for a lookup that answers once: nothing to continue, no thread.
-- **One worker, one ticket**: its corrections, pull request and merge stay with it; anything else
-  gets a new worker, never one reused (not even to merge). A bundle of tickets merged in one pull
-  request is one worker's job. Lookup subagents aren't affected.
+- **One worker, one ticket**: its follow-ups, corrections, pull request and merge stay with it;
+  anything else gets a new worker, never one reused (not even to merge). A bundle of tickets merged
+  in one pull request is one worker's job. Lookup subagents aren't affected.
+- **Only this thread's workers are reused**: a worker started by an earlier, settled orchestrator
+  thread would report there. For its task, start a new one with a self-contained brief, once the
+  old one is idle.
 - **`delegate_task`** for work: its own thread the user can open and talk to, it outlives the
   orchestrator, it takes its own model.
 - **Where a worker works**: by default `isolation: "worktree"`, its own checkout, so several workers
@@ -128,7 +131,7 @@ branch; it pushes, opens a pull request or merges only once the user has approve
 
 The user replies in the worker's thread, or the orchestrator sends the feedback there
 (`t3_thread_send`): the worker keeps its context and model. A new worker on the same ticket only
-when the old one can't go on.
+when the old one can't go on, or an earlier orchestrator thread started it (Delegating).
 
 ## Keeping the orchestrator small
 
