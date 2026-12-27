@@ -33,6 +33,9 @@ creature's `outfitId` and `outfitColors` (head, body, legs, feet) are an outfit'
   face south and always walk, one cycle in 540 ms, as the game's own windows play them (its
   hunts, prey and bestiary pictures). Spell icons are the game's GIFs as they are; imbuements' are its PNGs (`assets/imbuements/<id>.png`,
   `imbuementIconUrl`).
+- **Still where there are many.** `item/<id>?still=1` (`itemIconUrl(id, { isStill: true })`) is an
+  item's first frame alone, kept beside the animated picture. The Character screen's satchel and
+  backpack use it.
 - **Outfits without margins.** The art sits anywhere in its 64×64 tile, so each outfit is cut to
   one box over all its frames' visible pixels and centred in a square: drawn at one size, they all
   look about alike, as in the game.

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { GameLibrary, SPELL_ICONS_URL, THINGS_URL } from '@main/library/GameLibrary';
 import { readIconUrl } from '@main/library/registerLibraryProtocol';
+import { itemIconUrl } from '@renderer/library/iconUrls';
 import { SHEET_FILE } from '@tests/core/library/fixtures';
 import { encodeMessage, field } from '@tests/core/library/protobufWriter';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -145,6 +146,15 @@ describe('GameLibrary', () => {
     const animated = await library.icon({ kind: 'item', id: 2 });
     expect(readPng(animated?.bytes ?? new Uint8Array()).frames).toBe(2);
 
+    // Asked for still: the first frame alone, kept apart from the animated one.
+    const stilled = await library.icon({ kind: 'item', id: 2, isStill: true });
+    expect(readPng(stilled?.bytes ?? new Uint8Array())).toMatchObject({
+      firstPixel: [255, 0, 0, 255],
+      frames: 1,
+    });
+    const again = await library.icon({ kind: 'item', id: 2 });
+    expect(readPng(again?.bytes ?? new Uint8Array()).frames).toBe(2);
+
     expect(await library.icon({ kind: 'item', id: 404 })).toBeNull();
     expect(await library.itemNames([1, 2, 404])).toEqual({ 1: 'red thing' });
   });
@@ -203,6 +213,8 @@ describe('files from the game pages', () => {
 describe('readIconUrl', () => {
   it('reads items, outfits with colours, and spells, and nothing else', () => {
     expect(readIconUrl('falconer-icon://item/3428')).toMatchObject({ kind: 'item', id: 3428 });
+    expect(readIconUrl(itemIconUrl(3428))).not.toHaveProperty('isStill');
+    expect(readIconUrl(itemIconUrl(3428, { isStill: true }))).toMatchObject({ isStill: true });
     expect(readIconUrl('falconer-icon://outfit/130?colors=114.82.114.114')).toEqual({
       kind: 'outfit',
       id: 130,

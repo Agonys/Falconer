@@ -10,13 +10,15 @@
 
   interface Props {
     item: SheetItem | null;
+    /** The item's picture doesn't animate. */
+    isStill?: boolean;
     /** What an empty cell is for (`helmet`), said on hover. */
     emptyLabel?: string;
     /** A right click on the item; absent: it has no menu here. */
     onMenu?: (item: SheetItem, point: { x: number; y: number }) => void;
   }
 
-  let { item, emptyLabel, onMenu }: Props = $props();
+  let { item, isStill = false, emptyLabel, onMenu }: Props = $props();
 
   /** Settings → Loot's colour for what it's worth; null: none. */
   const lootColor = $derived(item ? findItemLootColor(item, lootColors.settings) : null);
@@ -35,7 +37,7 @@
       : undefined}
     onMenu={onMenu && ((point) => onMenu(item, point))}
   >
-    <GameIcon src={itemIconUrl(item.itemId)} fallback={Package} size={32} />
+    <GameIcon src={itemIconUrl(item.itemId, { isStill })} fallback={Package} size={32} />
     {#if item.tier}
       <span
         class="absolute top-px right-px h-3 min-w-3 rounded-sm border border-gold/70 bg-black/75 px-px text-center text-[9px] leading-2.5 font-bold text-gold"

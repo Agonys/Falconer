@@ -56,6 +56,8 @@ export type IconRequest =
   | {
       kind: SpriteKind;
       id: number;
+      /** Items: the first frame only, for one that the game animates. */
+      isStill?: boolean;
       /** Outfits: head, body, legs, feet. */
       colors?: OutfitColors;
     }
@@ -302,7 +304,8 @@ export class GameLibrary {
     const info = group.sprite;
     const isOutfit = request.kind === 'outfit';
     const x = isOutfit ? Math.min(SOUTH, info.patternWidth - 1) : 0;
-    const phaseCount = isOutfit ? cycleLength(info) : Math.max(1, info.phases.length);
+    const itemPhaseCount = request.isStill ? 1 : Math.max(1, info.phases.length);
+    const phaseCount = isOutfit ? cycleLength(info) : itemPhaseCount;
     const firstSprite = info.spriteIds[spriteIndex(info, { x })];
     const firstEntry = findSheet(catalog.sheets, firstSprite);
     if (!firstEntry) return null;
@@ -535,7 +538,9 @@ function iconKey(request: IconRequest): string {
   }
 
   const colors = request.colors ? `-${request.colors.join('.')}` : '';
-  return `${request.kind}-${request.id}${colors}`;
+  const still = request.isStill ? '-still' : '';
+
+  return `${request.kind}-${request.id}${colors}${still}`;
 }
 
 function stripExtension(file: string): string {
