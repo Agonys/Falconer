@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SearchField from '@renderer/navigation/SearchField.svelte';
   import type { Snippet } from 'svelte';
 
   interface Props {
@@ -39,10 +40,9 @@
   </header>
 
   <form class="flex gap-2" onsubmit={add}>
-    <input
-      type="search"
-      data-search-field
-      class="h-8 min-w-0 flex-1 rounded-md border border-line bg-surface px-2.5 text-sm"
+    <SearchField
+      class="min-w-0 flex-1"
+      inputClass="h-8 rounded-md border border-line bg-surface px-2.5 text-sm"
       placeholder="Search character"
       aria-label="Search character ({title})"
       maxlength={NAME_MAX_LENGTH}

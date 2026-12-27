@@ -176,7 +176,8 @@ ids, `MarketSpots`, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlac
 
 - `navigation/`: minimal mode's Back and Forward: `ScreenHistory`, what a place is
   (`ScreenLocation`, `readScreenLocation`, `showScreenLocation`) and the steps (`navigateScreens`);
-  `focusSearchField`, what Ctrl+F does.
+  `focusSearchField`, what Ctrl+F does, `findSearchField`, the field it goes to, and `SearchField`,
+  every search field, which shows the key.
 - `shell/`: `topBar/` (tiles, a boss room's line `describeBoss`, update badge, layout picker), `rail/` (rail, party panel), `panes/` (with minimal mode's `DailyRewardDialog`, `DailyRewardButton`, `TrainingPanel` and `LeaveCharacterDialog` with its `listLogoutChoices`; `sortForDom` keeps the panes' elements from moving),
   `notices/` (minimal mode's cards at the top right; `InAppNoticeCard`, `noticePaneFor`)
   ([layout.md](layout.md)).
@@ -186,7 +187,7 @@ ids, `MarketSpots`, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlac
   `ExitDialog`.
 - `updateWindow/`: the update window.
 - `stores/`: `$state` stores (`workspace`, `arrangement`, `settings`, `gameViewAreas`,
-  `overlayLayer`, `ownConnections`, `ownViews` (every view of minimal mode's sockets, one `SlotViewRecord` each), `huntSearches`, `huntFilters`, `huntPages`, `adventurePages`, `marketPages`, `marketRequests` (its reads on their way), `imbuingWindows` (the shrine window's choices), `huntAnalyses`, `mapCameras`, `cyclopedia`, `bestiaryPages`, `dailyRewards`, `actionBars`, `savedActions`, `lootSetups`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`, `leaveRequests`; `resetScreenPages`, which the switch to minimal calls).
+  `overlayLayer`, `ownConnections`, `ownViews` (every view of minimal mode's sockets, one `SlotViewRecord` each), `huntSearches`, `huntFilters`, `huntPages`, `adventurePages`, `searchTarget` (the field Ctrl+F would go to), `marketPages`, `marketRequests` (its reads on their way), `imbuingWindows` (the shrine window's choices), `huntAnalyses`, `mapCameras`, `cyclopedia`, `bestiaryPages`, `dailyRewards`, `actionBars`, `savedActions`, `lootSetups`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`, `leaveRequests`; `resetScreenPages`, which the switch to minimal calls).
 - `clicks/`: a screen's clicks that keep nothing (`preyClicks`, `imbuingClicks`, `marketClicks`, `socialClicks`, `guildClicks`, `huntEntryClicks`, `huntFavoriteClicks`).
 - `components/` (no app state; `LoadingSpinner`, the one spinner for anything loading; `ContextMenu`, a menu at the pointer; `closeOnBackdropClick`, the close of a window by the dark area around it; `ChatBox`, a chat's lines and field, the guild's and a boss room's; `AmountInput` in `amountInput/`, every field an amount is typed in, grouped by thousands), `definitions/` (`layouts`, `views`), `types/`, `game/`
   (vocations, health colours), `library/` (icon URLs, item names and descriptions), `utils/` (`Logger`,

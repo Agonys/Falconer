@@ -1,5 +1,6 @@
 <script lang="ts">
   import X from '@lucide/svelte/icons/x';
+  import SearchField from '@renderer/navigation/SearchField.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
   import { savedActions } from '@renderer/stores/savedActions.svelte';
   import type { ActionCatalog, ActionPlayer, SavedAction } from '@shared/views/ActionBar';
@@ -48,10 +49,8 @@
 
 <div class="flex h-full min-h-0 flex-col gap-1.5">
   <h5 class="border-b border-line pb-1 font-semibold">Configured</h5>
-  <input
-    type="search"
-    data-search-field
-    class="h-7 rounded-md border border-line-strong bg-surface-sunken px-2"
+  <SearchField
+    inputClass="h-7 rounded-md border border-line-strong bg-surface-sunken px-2"
     placeholder="Search configured"
     aria-label="Search configured"
     bind:value={search}

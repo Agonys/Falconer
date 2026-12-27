@@ -2,6 +2,7 @@
   import Skull from '@lucide/svelte/icons/skull';
   import GameIcon from '@renderer/components/GameIcon.svelte';
   import { outfitIconUrl } from '@renderer/library/iconUrls';
+  import SearchField from '@renderer/navigation/SearchField.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
   import type { SheetMonster } from '@shared/views/CharacterSheet';
 
@@ -35,10 +36,8 @@
       : 'The list of monsters isn’t available: the character has to be in the game.'}
   </p>
 {:else}
-  <input
-    type="search"
-    data-search-field
-    class="min-h-8 w-full rounded-md border border-line-strong bg-surface-sunken px-2 text-xs"
+  <SearchField
+    inputClass="min-h-8 rounded-md border border-line-strong bg-surface-sunken px-2 text-xs"
     placeholder="Search monsters"
     aria-label="Search monsters"
     autocomplete="off"

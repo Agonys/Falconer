@@ -20,6 +20,7 @@
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
   import { ownConnections } from '@renderer/stores/ownConnections.svelte';
   import { ownViews } from '@renderer/stores/ownViews.svelte';
+  import { searchTarget } from '@renderer/stores/searchTarget.svelte';
   import { settingsStore } from '@renderer/stores/settings.svelte';
   import { twitchPlayers } from '@renderer/stores/twitchPlayers.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
@@ -47,6 +48,8 @@
   $effect(() => lootSetups.follow());
   $effect(() => lootColors.follow());
   $effect(() => keyBindings.follow());
+  // Which search field Ctrl+F goes to: it shows the key.
+  $effect(() => searchTarget.follow());
   $effect(() => shownFrameRate.follow());
   $effect(() => mapOverlays.load());
   $effect(() => cyclopedia.follow());

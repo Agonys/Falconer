@@ -3,6 +3,7 @@
   import { marketClicks } from '@renderer/clicks/marketClicks';
   import GameIcon from '@renderer/components/GameIcon.svelte';
   import { itemIconUrl } from '@renderer/library/iconUrls';
+  import SearchField from '@renderer/navigation/SearchField.svelte';
   import { formatGoldAmount } from '@renderer/screens/prey/formatGoldAmount';
   import { marketPages } from '@renderer/stores/marketPages.svelte';
   import { marketRequests } from '@renderer/stores/marketRequests.svelte';
@@ -117,10 +118,9 @@
 {/snippet}
 
 <div class="flex flex-wrap items-center gap-2">
-  <input
-    type="search"
-    data-search-field
-    class="{FIELD_CLASSES} flex-1 basis-32"
+  <SearchField
+    class="min-w-0 flex-1 basis-32"
+    inputClass={FIELD_CLASSES}
     placeholder="Search both…"
     aria-label="Search items"
     bind:value={page.traderSearch}

@@ -1,9 +1,8 @@
 <script lang="ts">
+  import SearchField from '@renderer/navigation/SearchField.svelte';
   import AdventureSubTabs from '@renderer/screens/adventures/AdventureSubTabs.svelte';
   import { huntAnalyses } from '@renderer/stores/huntAnalyses.svelte';
   import { huntSearches } from '@renderer/stores/huntSearches.svelte';
-  import { keyBindings } from '@renderer/stores/keyBindings.svelte';
-  import { formatKeyChord } from '@shared/keyboard/formatKeyChord';
   import HuntSwitch from './HuntSwitch.svelte';
   import HuntFilterMenu from './list/HuntFilterMenu.svelte';
 
@@ -15,11 +14,10 @@
 
   const view = $derived(huntAnalyses.get(characterId).view);
   const mode = $derived(huntAnalyses.get(characterId).mode);
-  let searchField = $state<HTMLInputElement>();
 
   // With text in it, Escape clears it (the field’s own doing); empty, it leaves the field.
-  function leaveByEscape(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && !huntSearches.get(characterId)) searchField?.blur();
+  function leaveByEscape(event: KeyboardEvent & { currentTarget: HTMLInputElement }): void {
+    if (event.key === 'Escape' && !huntSearches.get(characterId)) event.currentTarget.blur();
   }
 </script>
 
@@ -40,26 +38,17 @@
     />
   {/if}
   <div class="flex min-w-52 flex-1 gap-2">
-    <div class="relative min-w-0 flex-1">
-      <input
-        type="search"
-        class="h-10 w-full rounded-lg border border-line bg-surface-raised px-3 pr-16 text-sm"
-        bind:this={searchField}
-        data-search-field
-        onkeydown={leaveByEscape}
-        placeholder="Search hunts or monsters"
-        aria-label="Search hunts or monsters"
-        spellcheck="false"
-        bind:value={
-          () => huntSearches.get(characterId), (query) => huntSearches.set(characterId, query)
-        }
-      />
-      <kbd
-        class="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded border border-line-strong px-1 text-[11px] text-ink-muted"
-      >
-        {formatKeyChord(keyBindings.current['hunt-search'])}
-      </kbd>
-    </div>
+    <SearchField
+      class="min-w-0 flex-1"
+      inputClass="h-10 rounded-lg border border-line bg-surface-raised px-3 text-sm"
+      onkeydown={leaveByEscape}
+      placeholder="Search hunts or monsters"
+      aria-label="Search hunts or monsters"
+      spellcheck="false"
+      bind:value={
+        () => huntSearches.get(characterId), (query) => huntSearches.set(characterId, query)
+      }
+    />
     {#if view === 'list'}
       <HuntFilterMenu {characterId} />
     {/if}

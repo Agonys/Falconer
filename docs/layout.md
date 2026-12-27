@@ -113,8 +113,10 @@ One handler for every screen (`navigation/focusSearchField`): a field is marked
   reached.
 - **Several fields:** the one already typed in keeps the keyboard; else the first (Friends, the
   skill list, loot presets' item search). A hidden one (a narrow pane) doesn't count.
-- Nothing without a field, under Settings, or in a regular pane. A new search field only needs
-  the mark.
+- Nothing without a field, under Settings, or in a regular pane.
+- **The key at the field's end:** only on the field Ctrl+F would go to now, so it moves with the
+  focused pane, an open dialog and the field typed in. A new search field is a
+  `navigation/SearchField`, which has the mark and the key.
 
 ## Switching without flicker
 

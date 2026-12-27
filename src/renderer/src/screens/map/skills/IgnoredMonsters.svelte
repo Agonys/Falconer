@@ -1,5 +1,6 @@
 <script lang="ts">
   import X from '@lucide/svelte/icons/x';
+  import SearchField from '@renderer/navigation/SearchField.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
 
   interface Props {
@@ -89,10 +90,8 @@
     {#if creatures.length === 0}
       <p class="text-ink-muted">Loading creatures…</p>
     {:else}
-      <input
-        type="search"
-        data-search-field
-        class="h-7 rounded-md border border-line-strong bg-surface-sunken px-2"
+      <SearchField
+        inputClass="h-7 rounded-md border border-line-strong bg-surface-sunken px-2"
         placeholder="Type a creature's name…"
         aria-label="Ignore a monster"
         bind:value={search}

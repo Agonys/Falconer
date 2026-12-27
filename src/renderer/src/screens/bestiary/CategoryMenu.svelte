@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SearchField from '@renderer/navigation/SearchField.svelte';
   import { bestiaryPages } from '@renderer/stores/bestiaryPages.svelte';
   import type { BestiaryMonster } from './listBestiaryMonsters';
   import { listCategories } from './listCategories';
@@ -39,10 +40,9 @@
   class="flex min-h-0 w-52 flex-none flex-col gap-2 @max-[760px]:w-44 @max-[520px]:w-full @max-[520px]:flex-row"
   aria-label="Monster categories"
 >
-  <input
-    type="search"
-    data-search-field
-    class="h-9 w-full min-w-0 flex-none rounded-lg border border-line bg-surface-raised px-3 text-sm @max-[520px]:flex-1"
+  <SearchField
+    class="min-w-0 flex-none @max-[520px]:flex-1"
+    inputClass="h-9 rounded-lg border border-line bg-surface-raised px-3 text-sm"
     placeholder="Search monsters"
     aria-label="Search monsters"
     spellcheck="false"
