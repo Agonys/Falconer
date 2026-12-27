@@ -6,8 +6,9 @@ import type { CharacterSheet } from '@shared/views/CharacterSheet';
  */
 const SCHEME = 'falconer-icon://';
 
-export function itemIconUrl(itemId: number): string {
-  return `${SCHEME}item/${itemId}`;
+/** `isStill`: the first frame only, for grids of many; animated ones there cost frame rate. */
+export function itemIconUrl(itemId: number, { isStill = false } = {}): string {
+  return `${SCHEME}item/${itemId}${isStill ? '?still=1' : ''}`;
 }
 
 /** Colours: head, body, legs, feet, as the game numbers them (`outfitColors`). */
