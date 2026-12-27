@@ -3,16 +3,15 @@
   import { filterHunts } from '@renderer/screens/hunt/list/filterHunts';
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
+  import { huntKillRates } from '@renderer/stores/huntKillRates.svelte';
   import { huntRouteDrafts } from '@renderer/stores/huntRouteDrafts.svelte';
   import { huntSearches } from '@renderer/stores/huntSearches.svelte';
   import { ownViews } from '@renderer/stores/ownViews.svelte';
-  import { Logger } from '@renderer/utils/Logger';
   import {
     MAX_ROUTE_HUNTS,
     MIN_ROUTE_HUNTS,
     readRouteStartBlock,
   } from '@shared/huntEntry/readRouteStartBlock';
-  import type { HuntKillRates } from '@shared/views/HuntKillRates';
   import type { HuntRouteStop } from '@shared/views/HuntRoute';
   import type { HuntSummary } from '@shared/views/HuntSummary';
   import BestiaryTable from './BestiaryTable.svelte';
@@ -25,15 +24,14 @@
 
   interface Props {
     characterId: string;
-    characterName: string;
     slotId: string;
     hunts: HuntSummary[];
   }
 
-  let { characterId, characterName, slotId, hunts }: Props = $props();
+  let { characterId, slotId, hunts }: Props = $props();
 
-  let rates = $state.raw<HuntKillRates>({});
-
+  // HuntScreen reads these before this page is opened.
+  const rates = $derived(huntKillRates.get(characterId));
   const route = $derived(ownViews.get(slotId, 'huntRoute'));
   const entry = $derived(ownViews.get(slotId, 'huntEntry'));
   const bestiary = $derived(ownViews.get(slotId, 'sheet')?.bestiary ?? null);
@@ -54,7 +52,7 @@
       filterHunts(hunts, huntSearches.get(characterId)),
       bestiary,
       cyclopedia.all?.monsters ?? {},
-      rates,
+      rates ?? {},
       stops,
     ),
   );
@@ -67,27 +65,11 @@
   /** The route's stops without a measured lap: "On route" waits for them. */
   const unmeasured = $derived(
     stops.filter(({ huntId, tier }) => {
-      const laps = rates[huntId]?.laps;
+      const laps = rates?.[huntId]?.laps;
 
       return !laps || (laps.tier !== null && laps.tier !== tier);
     }).length,
   );
-
-  // The server sends all of these by itself: nothing is asked of the game.
-  $effect(() => {
-    for (const name of ['huntRoute', 'huntEntry', 'sheet'] as const) {
-      if (!ownViews.get(slotId, name)) ownViews.load(slotId, name);
-    }
-  });
-
-  // Read again as the counts move; the app's own figures, nothing goes to the game.
-  $effect(() => {
-    void bestiary;
-    window.falconer
-      .invoke('hunt-rates:view', { character: characterName })
-      .then((read) => (rates = read))
-      .catch((error: unknown) => Logger.error('kill rates not read', error));
-  });
 
   function isSame(one: HuntRouteStop[], other: HuntRouteStop[]): boolean {
     return (
@@ -132,7 +114,8 @@
 </script>
 
 <div class="@container/page">
-  {#if route}
+  <!-- Without the measured laps the page would say there are none, and sort by kills alone. -->
+  {#if route && rates}
     <!-- The layout follows the user's pictures, by the pane's width. From 94rem the route is a
          third (never under four cards, 37.625rem) and the table two; under it the table is below. -->
     <div
@@ -246,7 +229,7 @@
         />
       </section>
     </div>
-  {:else}
+  {:else if !route}
     <LoadingPanel {slotId} awaited="the hunt route" />
   {/if}
 </div>

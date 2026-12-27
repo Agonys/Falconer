@@ -732,7 +732,8 @@ route a party member follows). Opening the page sends nothing.
 - **The rate** (`main/killRates/KillRateKeeper`): while hunting, in either mode, the bestiary
   counts that rose over the time heard there (and over each lap), by character, hunt and species,
   in `kill-rates.json`. Past 2 hours in a hunt the older kills weigh less. Read with
-  `hunt-rates:view`; nothing is sent to the game. **It's rough:** solo and party, level, gear and
+  `hunt-rates:view` as Adventures opens and kept (`stores/huntKillRates`), so the Route page is never
+  drawn without them; nothing is sent to the game. **It's rough:** solo and party, level, gear and
   bonuses are all one figure, as are difficulties in the minutes; only what this app heard counts.
 - **Messages, one a click** (`main/game/hunt/createHuntRouteMessage.ts`): every add, remove or
   difficulty change sends the whole `set-hunt-route { stops }`, taken as made; the server answers

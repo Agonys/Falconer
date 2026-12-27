@@ -1,0 +1,48 @@
+import HuntRoute from '@renderer/screens/hunt/route/HuntRoute.svelte';
+import { huntKillRates } from '@renderer/stores/huntKillRates.svelte';
+import { ownViews } from '@renderer/stores/ownViews.svelte';
+import type { HuntRouteView } from '@shared/views/HuntRoute';
+import { render } from 'svelte/server';
+import { describe, expect, test, vi } from 'vitest';
+
+let tell: (message: unknown) => void = () => {};
+let answer: (rates: unknown) => void = () => {};
+vi.stubGlobal('window', {
+  falconer: {
+    subscribe: (_channel: string, listener: (message: unknown) => void) => {
+      tell = listener;
+
+      return () => {};
+    },
+    invoke: () => new Promise((resolve) => (answer = resolve)),
+  },
+});
+
+const ROUTE: HuntRouteView = {
+  stops: [{ huntId: 'cave', tier: 0 }],
+  activeIndex: null,
+  lap: null,
+  leaderName: null,
+  leaderRoute: null,
+  isPremium: true,
+};
+
+function draw(characterId: string): string {
+  return render(HuntRoute, { props: { characterId, slotId: 'slot', hunts: [] } }).body;
+}
+
+describe('HuntRoute', () => {
+  test('draws nothing of the page until the laps were read, for each character', async () => {
+    ownViews.follow();
+    tell({ slotId: 'slot', name: 'huntRoute', view: ROUTE });
+    huntKillRates.load('first', 'First');
+
+    expect(draw('first')).not.toContain('Hunt route');
+
+    answer({});
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(draw('first')).toContain('1 of 1 laps not measured yet');
+    expect(draw('second')).not.toContain('laps not measured');
+  });
+});
