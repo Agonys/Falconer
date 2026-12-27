@@ -71,8 +71,6 @@
             kindId: item.itemId,
             stats: item.stats,
             tier: selected.tier || undefined,
-            npcValue: catalog.values.npc[item.itemId],
-            auctionValue: catalog.values.auction[item.itemId],
             requirement: catalog.requirements[item.itemId],
           }}
           class="flex cursor-default"

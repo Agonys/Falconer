@@ -15,6 +15,7 @@ const EVENT_CHANNEL_NAMES: Record<EventChannel, true> = {
   'game-views:loot-setup': true,
   'game-views:loot-hunts': true,
   'game-views:cyclopedia': true,
+  'game-views:item-values': true,
   'game-views:map-terrain': true,
   'game-views:map-creatures': true,
   'overlay:state-changed': true,

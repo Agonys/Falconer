@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
   import type { Snippet } from 'svelte';
   import { tick } from 'svelte';
   import { claimTooltip } from './claimTooltip';
@@ -27,6 +28,12 @@
   const readWearer = getWearer();
   const name = $derived(item.name ?? item.stats?.name ?? `item ${item.itemId}`);
   const count = $derived(item.count ?? 1);
+  /** A list needs not say the prices: the game gives them for every kind of item. */
+  const pricedItem = $derived({
+    ...item,
+    npcValue: item.npcValue ?? cyclopedia.values.npc[item.itemId],
+    auctionValue: item.auctionValue ?? cyclopedia.values.auction[item.itemId],
+  });
   let tooltip = $state<HTMLDivElement>();
   /** The button the tooltip is shown for; null: hidden, and its card not built. */
   let anchor = $state.raw<HTMLElement | null>(null);
@@ -136,6 +143,6 @@
   class="pointer-events-none fixed m-0 w-72 overflow-hidden rounded-[10px] border border-line-strong bg-surface-raised p-0 text-xs text-ink tabular-nums shadow-lg"
 >
   {#if anchor}
-    <ItemCard {item} {name} wearer={readWearer?.() ?? null} {nowMs} />
+    <ItemCard item={pricedItem} {name} wearer={readWearer?.() ?? null} {nowMs} />
   {/if}
 </div>

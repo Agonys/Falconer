@@ -31,8 +31,6 @@
     kindId: itemId,
     name: shownName,
     stats: item ?? null,
-    npcValue: cyclopedia.values.npc[itemId],
-    auctionValue: cyclopedia.values.auction[itemId],
     requirement: cyclopedia.requirements[itemId],
     material,
     max,

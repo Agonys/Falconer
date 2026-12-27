@@ -10,6 +10,7 @@ import type { GameViewAccount } from '@shared/views/GameViewAccount';
 import type { GameViewCharacter } from '@shared/views/GameViewCharacter';
 import type { GameViewKey } from '@shared/views/GameViewPlacement';
 import type { HuntSummary } from '@shared/views/HuntSummary';
+import type { ItemValues } from '@shared/views/ItemValues';
 import type { LootSetup } from '@shared/views/LootSetup';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
 import type { OwnViewEvent } from '@shared/views/OwnViews';
@@ -41,6 +42,8 @@ export interface EventChannels {
 
   /** The game's Cyclopedia, the same for every character. */
   'game-views:cyclopedia': { cyclopedia: Cyclopedia };
+  /** The NPCs' and the market's prices, each time the game tells them. */
+  'game-views:item-values': ItemValues;
   /** The slot's loot choices, from whichever socket is in the game; null: none is. */
   'game-views:loot-setup': { slotId: string; setup: LootSetup | null };
   /** The hunt catalog of the same socket, for the Loot presets page. */

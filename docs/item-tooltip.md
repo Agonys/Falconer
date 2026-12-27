@@ -43,6 +43,10 @@ by a hairline; one with nothing to say is absent.
 - A duration runs down only while worn on a hunt. The game counts it down itself from the last
   value sent, and so do we (`core/session/rebaseDurations.ts`, `describeGauges.ts`).
 
+Prices not told with the item come from the window's copy of `item-values`, filled in by
+`ItemTooltip.svelte` for every list; main pushes it on each such message
+(`game-views:item-values`).
+
 Nothing is asked of the game for a tooltip.
 
 ## Not shown
