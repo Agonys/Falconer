@@ -22,7 +22,7 @@
   }
 
   function whyNot(hunt: HuntSummary): string | null {
-    if (routeIds.has(hunt.id)) return 'Already on the route';
+    if (routeIds.has(hunt.id)) return 'Selected';
     if (isShut(hunt)) return "Closed by the game's operators";
 
     return isRouteFull ? 'Route full: remove a hunt to add this one' : null;
