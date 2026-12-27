@@ -10,6 +10,7 @@
   import HuntDetail from './detail/HuntDetail.svelte';
   import HuntToolbar from './HuntToolbar.svelte';
   import HuntList from './list/HuntList.svelte';
+  import HuntRoute from './route/HuntRoute.svelte';
 
   interface Props {
     character: Character;
@@ -60,6 +61,8 @@
     <HuntToolbar characterId={character.id} {slotId} />
     {#if view === 'analysis'}
       <HuntAnalysis {character} {slotId} {hunts} />
+    {:else if view === 'route'}
+      <HuntRoute characterId={character.id} {slotId} {hunts} />
     {:else}
       <HuntList {character} {slotId} {hunts} />
     {/if}

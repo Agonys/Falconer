@@ -508,7 +508,7 @@ The rail's **Adventures** (view id `hunt`), after the game's Adventures window. 
 (`AdventureHeader`) stays above what scrolls, with the page tabs in the middle of the pane: **Hunts**
 ([below](#the-hunt-screen)) and **Bosses**; a narrow pane puts them under the title, and tabs that
 don't fit wrap. The chosen page's sub-tabs (`AdventureSubTabs`) are at the top left of the page's
-own first row: **List** and **Analysis** beside Hunts' search field, **Daily** beside the Bosses'
+own first row: **List**, **Analysis** and **Route** beside Hunts' search field, **Daily** beside the Bosses'
 Bosstiary button. A hunt's or a boss's details have none. A page is one entry of
 `adventurePageList`, a sub-tab one of `adventureSubTabs`.
 
@@ -607,7 +607,8 @@ one message (`core/bosses/answerBossNotice`); nothing is sent by itself.
 
 ## The Hunt screen
 
-Adventures' Hunts page, with its two sub-tabs: **List** and **Analysis** ([below](#analysis)).
+Adventures' Hunts page, with its three sub-tabs: **List**, **Analysis** ([below](#analysis)) and
+**Route** ([below](#route)).
 
 The list (`screens/hunt/list/HuntList.svelte`) is a grid of tiles, one per hunt in the game's order, each with
 the name, at most two monsters' outfits from the library (hover names them) and a "+X" for the
@@ -673,6 +674,33 @@ Clicking a row or a point selects that hunt and, like opening the details, asks 
 Cyclopedia only when none is known (the monsters' XP): at most one `cyclopedia-request` per click.
 The details' "All hunts" comes back here. Each character keeps its view, switch and selection while
 the app runs (`stores/huntAnalyses`).
+
+### Route
+
+`screens/hunt/route/HuntRoute.svelte`, the game's "Hunt route" tab (FAL-141). The route is the
+server's: `hunt-route { stops: [{ huntId, tier }], active }` comes by itself after `authenticate`
+(`active`: the running route's stop), `hunt-route-run` while one runs (`run.leader` names whose
+route a party member follows). Opening the page sends nothing.
+
+- **Two columns:** the ten places (1–5, then 6–10; the first five are required), each with its
+  hunt's face, difficulty and Remove; and every hunt not on the route, one click adding it at its
+  last open difficulty, as the game does. Under 36rem of pane they stack. The toolbar's search
+  filters the hunts.
+- **Order for the bestiary** (`rankBestiaryHunts.ts`): the sum, over the monsters of the
+  difficulty the hunt would be added with, of the kills to the next stage the count hasn't
+  reached (`bestiaryStage`, as the Character screen's window counts), fewest first. Kills come in
+  `bestiary-progress`; a monster's `killsRequired` from the Cyclopedia when the app has it, else
+  the message's. **It isn't a time:** nothing says how fast a hunt's monsters die.
+- **Messages, one a click** (`main/game/hunt/createHuntRouteMessage.ts`; the shapes are from the
+  game's code, no recording has them): every add, remove or difficulty change sends the whole
+  `set-hunt-route { stops }`, taken as made; `start-hunt-route`; `stop-hunt-route`.
+- **Start route** is off, saying why, as in the game (`shared/huntEntry/readRouteStartBlock.ts`):
+  not premium, under five hunts, a party member, or out of the city and not on one of the route's
+  hunts.
+- **While it runs** the route is locked and the button is "Stop route". The game also lets a
+  running route be edited and saved; we don't yet, nor reorder by dragging, nor "Add to route" on
+  a hunt's details.
+- A start has no warnings for blessings or gold, as [Starting a hunt](#starting-a-hunt).
 
 ## The Map screen
 

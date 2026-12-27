@@ -1,4 +1,4 @@
-export type HuntView = 'list' | 'analysis';
+export type HuntView = 'list' | 'analysis' | 'route';
 export type HuntMode = 'solo' | 'party';
 
 interface HuntAnalysis {

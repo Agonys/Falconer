@@ -4,6 +4,7 @@ import type { DailyRewardChoice } from './DailyReward';
 import type { GuildView } from './Guild';
 import type { HuntEntryView } from './HuntEntry';
 import type { HuntingView } from './Hunting';
+import type { HuntRouteView } from './HuntRoute';
 import type { HuntSummary } from './HuntSummary';
 import type { ImbuingView } from './Imbuing';
 import type { MarketCatalogView, MarketView, TradersView } from './Market';
@@ -40,6 +41,8 @@ export interface OwnViews {
   huntEntry: HuntEntryView;
   /** The character's favourite hunts. */
   huntFavorites: string[];
+  /** The character's hunt route, for Adventures' Route page. */
+  huntRoute: HuntRouteView;
   /** The hunt catalog, for the Hunt screen: kept once the socket closed. */
   huntCatalog: HuntSummary[];
 }

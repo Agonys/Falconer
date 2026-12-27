@@ -26,6 +26,7 @@ import type { GameViewPlacement } from '@shared/views/GameViewPlacement';
 import type { GuildAction } from '@shared/views/Guild';
 import type { HuntAction, HuntEntryAnswer } from '@shared/views/HuntEntry';
 import type { BattleClick } from '@shared/views/Hunting';
+import type { HuntRouteAction } from '@shared/views/HuntRoute';
 import type { HuntSummary } from '@shared/views/HuntSummary';
 import type { ImbuingAction } from '@shared/views/Imbuing';
 import type { ItemClickRequest } from '@shared/views/ItemClick';
@@ -134,6 +135,12 @@ export interface InvokeChannels {
   /** One `start-hunt`, `change-hunt` or `leave-hunt`: only on the player's click. */
   'game-views:hunt-action': {
     request: { slotId: string; huntId: string; tier: number; action: HuntAction };
+    response: undefined;
+  };
+
+  /** At most one message: only on the player's click on the Route page. */
+  'game-views:hunt-route': {
+    request: { slotId: string; action: HuntRouteAction };
     response: undefined;
   };
 

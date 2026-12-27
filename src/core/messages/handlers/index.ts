@@ -47,6 +47,7 @@ import {
   transferOffered,
 } from './huntEntry';
 import { huntFavorites } from './huntFavorites';
+import { huntRoute } from './huntRoute';
 import { huntRouteRun } from './huntRouteRun';
 import {
   creatureHit,
@@ -134,6 +135,7 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   accountChestUpdate,
   ammoRules,
   huntCatalog,
+  huntRoute,
   huntRouteRun,
   huntFavorites,
   cyclopediaCatalog,
