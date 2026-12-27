@@ -190,6 +190,7 @@
               <div class="flex gap-1">
                 <input
                   type="search"
+                  data-search-field
                   class="min-h-8 min-w-0 flex-1 rounded-md border border-line bg-surface-sunken px-2"
                   placeholder="Search…"
                   aria-label="Search"

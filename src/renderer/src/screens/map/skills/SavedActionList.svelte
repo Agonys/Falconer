@@ -50,6 +50,7 @@
   <h5 class="border-b border-line pb-1 font-semibold">Configured</h5>
   <input
     type="search"
+    data-search-field
     class="h-7 rounded-md border border-line-strong bg-surface-sunken px-2"
     placeholder="Search configured"
     aria-label="Search configured"

@@ -641,8 +641,7 @@ top while the rest scrolls. The search keeps the hunts whose name, or any monste
 behind "+X" too), has what was typed, whatever the case (`filterHunts`), in both views, and says
 "No hunts match." when none does. Each character keeps its own query until its next switch to minimal
 (`stores/huntSearches`). The map's Space doesn't count while typing there. Ctrl+F (rebindable, shown at the
-field's end) focuses it and selects its text, only in the focused pane's Hunt screen and not under
-Settings; Escape clears it, and leaves it once empty. Each view keeps its own scroll: switching
+field's end) focuses it and selects its text ([layout.md](layout.md#search)); Escape clears it, and leaves it once empty. Each view keeps its own scroll: switching
 away and back, or coming back from a hunt's details, shows it where it was left.
 
 The data is `hunt-catalog`, which the server sends by itself 1–2.5 s after `authenticate` (seen

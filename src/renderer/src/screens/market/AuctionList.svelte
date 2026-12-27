@@ -67,6 +67,7 @@
     />
     <input
       type="search"
+      data-search-field
       class="{FIELD_CLASSES} pl-6"
       placeholder="Search items…"
       aria-label="Search items"

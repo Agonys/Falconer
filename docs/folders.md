@@ -175,7 +175,8 @@ ids, `MarketSpots`, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlac
 `index.html` (main window), `update.html`, `overlay.html`. Under `src/`:
 
 - `navigation/`: minimal mode's Back and Forward: `ScreenHistory`, what a place is
-  (`ScreenLocation`, `readScreenLocation`, `showScreenLocation`) and the steps (`navigateScreens`).
+  (`ScreenLocation`, `readScreenLocation`, `showScreenLocation`) and the steps (`navigateScreens`);
+  `focusSearchField`, what Ctrl+F does.
 - `shell/`: `topBar/` (tiles, a boss room's line `describeBoss`, update badge, layout picker), `rail/` (rail, party panel), `panes/` (with minimal mode's `DailyRewardDialog`, `DailyRewardButton`, `TrainingPanel` and `LeaveCharacterDialog` with its `listLogoutChoices`; `sortForDom` keeps the panes' elements from moving),
   `notices/` (minimal mode's cards at the top right; `InAppNoticeCard`, `noticePaneFor`)
   ([layout.md](layout.md)).

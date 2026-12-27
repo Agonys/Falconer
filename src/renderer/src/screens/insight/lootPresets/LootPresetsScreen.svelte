@@ -144,6 +144,7 @@
     </fieldset>
     <input
       type="search"
+      data-search-field
       class="ml-auto min-w-48 rounded-md border border-line-strong bg-surface-sunken px-2 py-1 text-sm"
       placeholder="Search any hunt's items"
       aria-label="Search any hunt's items"

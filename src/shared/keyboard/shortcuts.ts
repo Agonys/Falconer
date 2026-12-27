@@ -11,7 +11,11 @@ export const SHORTCUTS = [
   { id: 'back-to-layout', group: 'Full size', label: 'Back to the layout' },
   { id: 'back-to-layout-other', group: 'Full size', label: 'Back to the layout, second key' },
   { id: 'reload', group: 'Screens', label: "Reload the selected tile's game page" },
-  { id: 'hunt-search', group: 'Screens', label: 'Search hunts (minimal mode, Hunt screen)' },
+  {
+    id: 'hunt-search',
+    group: 'Screens',
+    label: 'Go to the search field (minimal mode and Insight)',
+  },
   { id: 'map-follow', group: 'Screens', label: 'Map follows your character again' },
 ] as const;
 

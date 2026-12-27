@@ -119,6 +119,7 @@
 <div class="flex flex-wrap items-center gap-2">
   <input
     type="search"
+    data-search-field
     class="{FIELD_CLASSES} flex-1 basis-32"
     placeholder="Search both…"
     aria-label="Search items"

@@ -41,6 +41,7 @@
 >
   <input
     type="search"
+    data-search-field
     class="h-9 w-full min-w-0 flex-none rounded-lg border border-line bg-surface-raised px-3 text-sm @max-[520px]:flex-1"
     placeholder="Search monsters"
     aria-label="Search monsters"

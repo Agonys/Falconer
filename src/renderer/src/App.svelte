@@ -1,5 +1,6 @@
 <script lang="ts">
   import { shownFrameRate } from '@features/frameRate/renderer';
+  import { focusSearchField } from '@renderer/navigation/focusSearchField';
   import { navigateScreens } from '@renderer/navigation/navigateScreens';
   import { readButtonStep } from '@renderer/navigation/readNavigationStep';
   import { recordScreenLocations } from '@renderer/navigation/recordScreenLocations';
@@ -24,6 +25,7 @@
   import { workspace } from '@renderer/stores/workspace.svelte';
   import { Logger } from '@renderer/utils/Logger';
   import { playSound } from '@renderer/utils/playSound';
+  import { matchesChord } from '@shared/keyboard/matchesChord';
   import { toKeyPress } from '@shared/keyboard/toKeyPress';
   import { readShellShortcut, type ShellShortcut } from '@shared/views/readShellShortcut';
 
@@ -179,6 +181,12 @@
       return;
     }
 
+
+    // The window alone reads it: a game page keeps its own Ctrl+F.
+    if (matchesChord(keyBindings.current['hunt-search'], toKeyPress(event))) {
+      if (!settingsStore.isOpen && focusSearchField(document)) event.preventDefault();
+      return;
+    }
 
     const shortcut = readShellShortcut(toKeyPress(event), keyBindings.current);
     if (!shortcut) return;

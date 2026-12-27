@@ -35,6 +35,7 @@
     isFocused ? 'border-focus' : 'border-line',
   ]}
   onpointerdown={() => workspace.focusSlot(slot.id)}
+  data-search-scope={workspace.selectedSlotId === slot.id ? '' : undefined}
   {@attach overlayLayer.trackPane(slot.id)}
 >
   {#if !character}

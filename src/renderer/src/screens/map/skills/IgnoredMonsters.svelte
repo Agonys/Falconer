@@ -91,6 +91,7 @@
     {:else}
       <input
         type="search"
+        data-search-field
         class="h-7 rounded-md border border-line-strong bg-surface-sunken px-2"
         placeholder="Type a creature's name…"
         aria-label="Ignore a monster"

@@ -42,6 +42,7 @@
   <div class="flex flex-wrap items-center gap-2">
     <input
       type="search"
+      data-search-field
       class="flex-1 basis-40 {INPUT}"
       placeholder="Search member"
       aria-label="Search member"

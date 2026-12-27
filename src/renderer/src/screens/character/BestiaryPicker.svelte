@@ -37,6 +37,7 @@
 {:else}
   <input
     type="search"
+    data-search-field
     class="min-h-8 w-full rounded-md border border-line-strong bg-surface-sunken px-2 text-xs"
     placeholder="Search monsters"
     aria-label="Search monsters"
