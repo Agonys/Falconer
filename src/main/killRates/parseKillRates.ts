@@ -1,4 +1,4 @@
-import type { HuntKillRate, HuntKillRates } from '@shared/views/HuntKillRates';
+import type { HuntKillRate, HuntKillRates, HuntLaps } from '@shared/views/HuntKillRates';
 
 /** By character name. */
 export type StoredKillRates = Record<string, HuntKillRates>;
@@ -7,15 +7,28 @@ function isCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0;
 }
 
-function parseRate(stored: unknown): HuntKillRate | null {
-  const { countedMs, kills } = Object(stored);
-  if (!isCount(countedMs)) return null;
-
-  const counts = Object.entries(Object(kills)).filter((entry): entry is [string, number] =>
+function parseKills(stored: unknown): Record<string, number> {
+  const counts = Object.entries(Object(stored)).filter((entry): entry is [string, number] =>
     isCount(entry[1]),
   );
 
-  return { countedMs, kills: Object.fromEntries(counts) };
+  return Object.fromEntries(counts);
+}
+
+function parseLaps(stored: unknown): HuntLaps | null {
+  const { tier, count, ms, kills } = Object(stored);
+  if (!isCount(count) || !isCount(ms) || count === 0) return null;
+
+  return { tier: isCount(tier) ? tier : null, count, ms, kills: parseKills(kills) };
+}
+
+function parseRate(stored: unknown): HuntKillRate | null {
+  const { countedMs, kills, laps } = Object(stored);
+  if (!isCount(countedMs)) return null;
+
+  const read = parseLaps(laps);
+
+  return { countedMs, kills: parseKills(kills), ...(read && { laps: read }) };
 }
 
 /** `kill-rates.json`; a hunt that is wrong goes alone. null: not the file. */

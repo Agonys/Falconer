@@ -55,13 +55,16 @@ describe('createHuntRouteMessage', () => {
     expect(start(route(), entry({ isInCity: false, huntId: 'six' }))).toBeNull();
   });
 
-  it('saves the whole route, and only while it isn’t running', () => {
+  it('saves the whole route, running or not, a running one with five hunts at least', () => {
     const save = { type: 'save', stops: stopsOf(6) } as const;
     expect(createHuntRouteMessage(route(), entry(), HUNTS, save)).toEqual({
       type: 'set-hunt-route',
       stops: stopsOf(6),
     });
-    expect(createHuntRouteMessage(route({ activeIndex: 1 }), entry(), HUNTS, save)).toBeNull();
+    const running = route({ activeIndex: 1 });
+    expect(createHuntRouteMessage(running, entry(), HUNTS, save)).not.toBeNull();
+    const short = { type: 'save', stops: stopsOf(4) } as const;
+    expect(createHuntRouteMessage(running, entry(), HUNTS, short)).toBeNull();
   });
 
   it('saves no hunt twice, nor one or a difficulty the list lacks', () => {

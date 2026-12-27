@@ -685,33 +685,43 @@ server's: `hunt-route { stops: [{ huntId, tier }], active }` comes by itself aft
 (`active`: the running route's stop), `hunt-route-run` while one runs (`run.leader` names whose
 route a party member follows). Opening the page sends nothing.
 
-- **The route on top:** the ten places as two rows of five cards (1–5, 6–10; the first five are
-  required), each with its hunt's face, name, difficulty and Remove. Under 34rem of pane they wrap
-  to three a row, under 22rem to two. **Under it** every hunt not on the route, one click adding
-  it at its last open difficulty, as the game does; two a row from 52rem. The toolbar's search
-  filters them.
+- **Two columns from 48rem of pane**, else one over the other. **The route:** the ten places as
+  two rows of five cards (1–5, 6–10; the first five are required), each with its hunt's face,
+  name, difficulty and Remove; a narrow column wraps them to three a row, or two. **The hunts:**
+  every one not on the route, one click adding it at its last open difficulty, as the game does;
+  a row says why it can't be added (closed by the operators, or the route is full). The toolbar's
+  search filters them.
 - **Order for the bestiary** (`rankBestiaryHunts.ts`): the sum, over the monsters of the
   difficulty the hunt would be added with, of the kills to the next stage the count hasn't
   reached (`bestiaryStage`, as the Character screen's window counts), fewest first. Kills come in
   `bestiary-progress`; a monster's `killsRequired` from the Cyclopedia when the app has it, else
   the message's. The order is by kills, not time.
-- **Times** (`~2h 15m`) per monster and per hunt, from the character's own rate in that hunt
-  (below): a monster's needs 5 minutes counted there (`MIN_RATE_MS`) and one kill of it; a hunt's
-  is its slowest monster's (they die side by side) and needs all of them. None: nothing is shown.
-- **The rate** (`main/killRates/KillRateKeeper`): while a hunt's tally runs, in either mode, the
-  bestiary counts that rose over the time heard there, by character, hunt and species, in
-  `kill-rates.json`. Past 2 hours in a hunt the older kills weigh less. Read with
-  `hunt-rates:view`; nothing is sent to the game. **It's rough:** difficulties, solo and party,
-  and level, gear and bonuses are all one figure; only hunts played with this app count.
-- **Messages, one a click** (`main/game/hunt/createHuntRouteMessage.ts`; the shapes are from the
-  game's code, no recording has them): every add, remove or difficulty change sends the whole
-  `set-hunt-route { stops }`, taken as made; `start-hunt-route`; `stop-hunt-route`.
+- **Times** (`~2h 15m`) per monster and per hunt, the hunt's being its slowest monster's (they
+  die side by side) and needing all of them; none: nothing is shown. Only the hunting on that map
+  counts, not the rest of the route.
+  - From **measured laps** where the hunt has some: kills left ÷ kills a lap, rounded up, times a
+    lap's time. Said as `~2h 15m · 41 laps`.
+  - Else from the kills over the time spent there, after 5 minutes counted (`MIN_RATE_MS`).
+- **Laps** (`main/killRates/LapCounter`): only a route tells them: `hunt-route-run`'s `lapAt` of
+  `lapTotal`, then `changing`. A lap counts when heard from its start to its end, without a minute
+  of silence; `changing` partway round (the route edited) doesn't. A hunt walked outside a route
+  has no lap, so only the minutes. The last 20 weigh most; another difficulty starts afresh.
+- **The rate** (`main/killRates/KillRateKeeper`): while hunting, in either mode, the bestiary
+  counts that rose over the time heard there (and over each lap), by character, hunt and species,
+  in `kill-rates.json`. Past 2 hours in a hunt the older kills weigh less. Read with
+  `hunt-rates:view`; nothing is sent to the game. **It's rough:** solo and party, level, gear and
+  bonuses are all one figure, as are difficulties in the minutes; only what this app heard counts.
+- **Messages, one a click** (`main/game/hunt/createHuntRouteMessage.ts`): every add, remove or
+  difficulty change sends the whole `set-hunt-route { stops }`, taken as made; the server answers
+  with `hunt-route`. `start-hunt-route` (both shapes also in recordings); `stop-hunt-route` (from
+  the game's code).
 - **Start route** is off, saying why, as in the game (`shared/huntEntry/readRouteStartBlock.ts`):
   not premium, under five hunts, a party member, or out of the city and not on one of the route's
   hunts.
-- **While it runs** the route is locked and the button is "Stop route". The game also lets a
-  running route be edited and saved; we don't yet, nor reorder by dragging, nor "Add to route" on
-  a hunt's details.
+- **While it runs** it is edited as in the game: changes stay here until **Save route** (one
+  `set-hunt-route`) or Discard, it keeps five hunts at least, and removing the hunt being walked
+  says that saving moves the route on. Without changes the button is "Stop route". We don't
+  reorder by dragging, nor have "Add to route" on a hunt's details.
 - A start has no warnings for blessings or gold, as [Starting a hunt](#starting-a-hunt).
 
 ## The Map screen

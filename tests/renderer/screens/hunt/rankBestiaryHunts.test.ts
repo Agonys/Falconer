@@ -65,4 +65,17 @@ describe('rankBestiaryHunts', () => {
 
     expect(times).toEqual({ both: 6_000_000, orcs: null, rats: null });
   });
+
+  it('counts whole laps where a route measured them', () => {
+    const laps = { tier: 2, count: 2, ms: 400_000, kills: { rat: 50 } };
+    const ranked = rankBestiaryHunts(
+      [hunt('rats', 'rat')],
+      BESTIARY,
+      {},
+      // 25 a lap of 200 s: 60 left take 3 laps.
+      { rats: { countedMs: 0, kills: {}, laps } },
+    );
+
+    expect(ranked[0]).toMatchObject({ laps: 3, timeMs: 600_000 });
+  });
 });

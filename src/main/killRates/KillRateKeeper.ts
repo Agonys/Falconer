@@ -2,6 +2,7 @@ import type { SessionState } from '@core/session/SessionState';
 import { Logger } from '@main/logging/Logger';
 import type { BackedUpJsonFile } from '@main/stores/BackedUpJsonFile';
 import type { HuntKillRate, HuntKillRates } from '@shared/views/HuntKillRates';
+import { type CountedLap, LapCounter } from './LapCounter';
 import type { StoredKillRates } from './parseKillRates';
 
 /** Counted in steps: a message comes many times a second. */
@@ -10,6 +11,8 @@ export const COUNT_STEP_MS = 5000;
 export const MAX_GAP_MS = 60_000;
 /** Past this much time in a hunt, the older kills weigh less: the character gets stronger. */
 export const MAX_KEPT_MS = 2 * 60 * 60_000;
+/** Past this many laps of a hunt, the older ones weigh less. */
+export const MAX_KEPT_LAPS = 20;
 export const SAVE_DELAY_MS = 30_000;
 
 /** Where a character's count stands: the hunt, when it was last read and its tally then. */
@@ -40,18 +43,43 @@ function addStep(
   for (const [species, count] of Object.entries(now)) {
     kills[species] = (kills[species] ?? 0) + Math.max(0, count - (before[species] ?? 0));
   }
-  const scaled = Object.entries(kills).map(([species, count]) => [species, count * scale]);
+  return { ...rate, countedMs: countedMs * scale, kills: scaleKills(kills, scale) };
+}
 
-  return { countedMs: countedMs * scale, kills: Object.fromEntries(scaled) };
+function scaleKills(kills: Record<string, number>, scale: number): Record<string, number> {
+  return Object.fromEntries(
+    Object.entries(kills).map(([species, count]) => [species, count * scale]),
+  );
+}
+
+/** `rate` with one more lap. Laps of another difficulty are dropped: they aren't comparable. */
+function addLap(rate: HuntKillRate, lap: CountedLap): HuntKillRate {
+  const kept = rate.laps?.tier === lap.tier ? rate.laps : null;
+  const count = (kept?.count ?? 0) + 1;
+  const scale = Math.min(1, MAX_KEPT_LAPS / count);
+  const kills = { ...kept?.kills };
+  for (const [species, killed] of Object.entries(lap.kills)) {
+    kills[species] = (kills[species] ?? 0) + killed;
+  }
+  const laps = {
+    tier: lap.tier,
+    count: count * scale,
+    ms: ((kept?.ms ?? 0) + lap.ms) * scale,
+    kills: scaleKills(kills, scale),
+  };
+
+  return { ...rate, laps };
 }
 
 /**
  * How fast each character kills in each hunt, from its own hunts heard by this app: the bestiary
- * counts that rose over the time spent there. Kept in `kill-rates.json`; it sends nothing.
+ * counts that rose over the time spent there, and, on a hunt route, over each whole lap. Kept in
+ * `kill-rates.json`; it sends nothing.
  */
 export class KillRateKeeper {
   private rates: StoredKillRates = {};
   private readonly marks = new Map<string, Mark>();
+  private readonly laps = new LapCounter();
   private file: BackedUpJsonFile<StoredKillRates> | null = null;
   private saveTimer: NodeJS.Timeout | null = null;
 
@@ -65,11 +93,18 @@ export class KillRateKeeper {
     return this.rates[character] ?? {};
   }
 
-  /** Every change of a session: adds what happened since the last step in the same hunt. */
+  /** Every change of a session. */
   hear(state: SessionState): void {
     const { name } = state.player;
     if (!name) return;
 
+    const lap = this.laps.hear(name, state);
+    if (lap) this.change(name, lap.huntId, (rate) => addLap(rate, lap));
+    this.hearTime(name, state);
+  }
+
+  /** Adds what happened since the last step in the same hunt. */
+  private hearTime(name: string, state: SessionState): void {
     const running = runningHunt(state);
     if (!running) {
       this.marks.delete(name);
@@ -86,10 +121,15 @@ export class KillRateKeeper {
     this.marks.set(name, { key, at: now, kills: { ...running.kills } });
     if (!isGoingOn) return;
 
+    this.change(name, running.huntId, (rate) =>
+      addStep(rate, now - mark.at, mark.kills, running.kills),
+    );
+  }
+
+  private change(name: string, huntId: string, add: (rate: HuntKillRate) => HuntKillRate): void {
     this.rates[name] ??= {};
     const hunts = this.rates[name];
-    const rate = hunts[running.huntId] ?? { countedMs: 0, kills: {} };
-    hunts[running.huntId] = addStep(rate, now - mark.at, mark.kills, running.kills);
+    hunts[huntId] = add(hunts[huntId] ?? { countedMs: 0, kills: {} });
     if (this.file) this.saveTimer ??= setTimeout(() => this.flush(), SAVE_DELAY_MS);
   }
 

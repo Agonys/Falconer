@@ -102,7 +102,17 @@ export class HuntService {
     if (!sendClick(this.slots, slotId, message) || action.type !== 'save') return;
 
     // The game takes the change as made and may not send it back: the next click builds on it.
-    playing.state.huntRoute = { stops: action.stops, active: null };
+    const { activeIndex, stops } = route;
+    const walkedId = stops[activeIndex ?? -1]?.huntId;
+    const found = action.stops.findIndex(({ huntId }) => huntId === walkedId);
+    // Where a running route moves to is the server's to say; until then, the nearest place.
+    const active =
+      activeIndex === null
+        ? null
+        : found >= 0
+          ? found
+          : Math.min(activeIndex, action.stops.length - 1);
+    playing.state.huntRoute = { stops: action.stops, active };
     playing.changed();
   }
 

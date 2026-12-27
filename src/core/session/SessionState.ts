@@ -418,7 +418,19 @@ export interface SessionState {
   /** Where the player is: `main-city`, or a hunt's id (`rat-hunt`). */
   scenarioId: string | null;
   /** The hunt route being run; null without one. `current` is the stop the run is at. */
-  huntRouteRun: { huntIds: string[]; current: number; leaderName: string | null } | null;
+  huntRouteRun: {
+    huntIds: string[];
+    current: number;
+    leaderName: string | null;
+    /** The current stop's difficulty. */
+    tier: number | null;
+    /** Where on its lap the walk is, from 0; null unsaid. */
+    lapAt: number | null;
+    /** The lap's length, in the same steps; null unsaid. */
+    lapTotal: number | null;
+    /** The party moves on to the next stop: the lap is over, or the route was changed. */
+    isChanging: boolean;
+  } | null;
   /** The saved hunt route (`hunt-route`); `active` is the running one's stop. null until said. */
   huntRoute: { stops: { huntId: string; tier: number }[]; active: number | null } | null;
   /** The boss room the character is in; null anywhere else. */

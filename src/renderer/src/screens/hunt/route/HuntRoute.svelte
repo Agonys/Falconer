@@ -3,6 +3,7 @@
   import { filterHunts } from '@renderer/screens/hunt/list/filterHunts';
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
+  import { huntRouteDrafts } from '@renderer/stores/huntRouteDrafts.svelte';
   import { huntSearches } from '@renderer/stores/huntSearches.svelte';
   import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { Logger } from '@renderer/utils/Logger';
@@ -36,9 +37,16 @@
   const route = $derived(ownViews.get(slotId, 'huntRoute'));
   const entry = $derived(ownViews.get(slotId, 'huntEntry'));
   const bestiary = $derived(ownViews.get(slotId, 'sheet')?.bestiary ?? null);
-  const stops = $derived(route?.stops ?? []);
+  const saved = $derived(route?.stops ?? []);
   const isRunning = $derived(route !== null && route.activeIndex !== null);
-  const canEdit = $derived(route !== null && entry !== null && !isRunning);
+  // A running route is changed here first and sent by "Save", as in the game.
+  const draft = $derived(isRunning ? huntRouteDrafts.get(characterId) : null);
+  const stops = $derived(draft ?? saved);
+  const canEdit = $derived(route !== null && entry !== null);
+  const walkedId = $derived(saved[route?.activeIndex ?? -1]?.huntId);
+  const isLeavingWalked = $derived(
+    draft !== null && !draft.some(({ huntId }) => huntId === walkedId),
+  );
   const startBlock = $derived(route && entry ? readRouteStartBlock(route, entry) : null);
   const candidates = $derived(
     filterHunts(hunts, huntSearches.get(characterId)).filter(
@@ -65,8 +73,23 @@
       .catch((error: unknown) => Logger.error('kill rates not read', error));
   });
 
+  function isSame(one: HuntRouteStop[], other: HuntRouteStop[]): boolean {
+    return (
+      one.length === other.length &&
+      one.every(({ huntId, tier }, i) => huntId === other[i]?.huntId && tier === other[i]?.tier)
+    );
+  }
+
+  // Saved, undone by hand or the route stopped: nothing is left to save.
+  $effect(() => {
+    if (!route) return;
+    const kept = huntRouteDrafts.get(characterId);
+    if (kept && (!isRunning || isSame(kept, saved))) huntRouteDrafts.reset(characterId);
+  });
+
   function save(changed: HuntRouteStop[]): void {
-    huntRouteClicks.save(slotId, changed);
+    if (isRunning) huntRouteDrafts.set(characterId, changed);
+    else huntRouteClicks.save(slotId, changed);
   }
 
   function chooseTier(huntId: string, tier: number): void {
@@ -84,14 +107,31 @@
 
 <div class="@container">
   {#if route}
-    <div class="flex flex-col gap-4">
-      <section class="flex min-w-0 flex-col gap-2" aria-label="Hunt route">
+    <!-- Two columns where five cards and the list fit side by side; else one over the other. -->
+    <div class="grid items-start gap-4 @min-[48rem]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <section class="@container flex min-w-0 flex-col gap-2" aria-label="Hunt route">
         <p class="text-sm text-ink-muted">
           Pick at least {MIN_ROUTE_HUNTS} hunts, up to {MAX_ROUTE_HUNTS}. The character walks one
           full lap of each and moves on to the next, round and round, until you leave the hunt.
         </p>
         <div class="flex flex-wrap items-center gap-2">
-          {#if isRunning}
+          {#if draft}
+            <button
+              type="button"
+              class="rounded-lg border border-focus px-3 py-1.5 text-sm font-bold enabled:hover:bg-surface-raised disabled:border-line disabled:opacity-60"
+              disabled={draft.length < MIN_ROUTE_HUNTS}
+              onclick={() => huntRouteClicks.save(slotId, draft)}
+            >
+              Save route
+            </button>
+            <button
+              type="button"
+              class="rounded-lg border border-line-strong px-3 py-1.5 text-sm hover:border-focus"
+              onclick={() => huntRouteDrafts.reset(characterId)}
+            >
+              Discard
+            </button>
+          {:else if isRunning}
             <button
               type="button"
               class="rounded-lg border border-line-strong px-3 py-1.5 text-sm hover:border-focus"
@@ -110,17 +150,24 @@
             </button>
           {/if}
           <p class="min-w-40 flex-1 text-xs text-ink-muted">
-            {#if route.leaderName}
+            {#if draft && draft.length < MIN_ROUTE_HUNTS}
+              A running route needs at least {MIN_ROUTE_HUNTS} hunts. Add one, or discard and stop
+              the route.
+            {:else if isLeavingWalked}
+              Saving moves the route on from {hunts.find(({ id }) => id === walkedId)?.name} now.
+            {:else if draft}
+              Unsaved changes: the running route stays as it was until you save.
+            {:else if route.leaderName}
               {route.leaderName}'s route. The party follows the leader.
             {:else if route.activeIndex !== null}
-              Running: hunt {route.activeIndex + 1} of {stops.length}. Stop the route to change it.
+              Running: hunt {route.activeIndex + 1} of {stops.length}.
             {:else}
               {startBlock ?? `${stops.length} hunts on the route.`}
             {/if}
           </p>
         </div>
-        <!-- Two rows, 1 to 5 and 6 to 10; a narrow pane wraps them. -->
-        <ol class="grid grid-cols-2 gap-1.5 @min-[22rem]:grid-cols-3 @min-[34rem]:grid-cols-5">
+        <!-- Two rows, 1 to 5 and 6 to 10; a narrow column wraps them. -->
+        <ol class="grid grid-cols-2 gap-1.5 @min-[18rem]:grid-cols-3 @min-[28rem]:grid-cols-5">
           {#each PLACES as index (index)}
             {@const stop = stops[index]}
             <RouteSlot
@@ -128,7 +175,7 @@
               {stop}
               hunt={hunts.find(({ id }) => id === stop?.huntId)}
               isRequired={index < MIN_ROUTE_HUNTS}
-              isRunningHere={route.activeIndex === index}
+              isRunningHere={isRunning && stop?.huntId === walkedId}
               {canEdit}
               onChooseTier={(tier) => stop && chooseTier(stop.huntId, tier)}
               onRemove={() => stop && remove(stop.huntId)}
@@ -141,14 +188,15 @@
         <p class="text-sm text-ink-muted">
           {#if bestiary}
             Fewest kills left first: each monster's kills to its next bestiary stage. Times (~) are
-            rough, from your own kills in that hunt; none is shown where this app saw none.
+            rough, from your own hunting there; none is shown where this app saw none.
           {:else}
             No bestiary counts yet: the hunts are in the game's order.
           {/if}
         </p>
         <BestiaryHuntList
           {ranked}
-          canAdd={canEdit && stops.length < MAX_ROUTE_HUNTS}
+          {canEdit}
+          isRouteFull={stops.length >= MAX_ROUTE_HUNTS}
           onAdd={({ hunt }) => add(hunt)}
         />
       </section>

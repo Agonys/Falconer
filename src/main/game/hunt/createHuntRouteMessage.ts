@@ -1,5 +1,9 @@
 import type { GameMessage } from '@core/protocol/messageTypes';
-import { MAX_ROUTE_HUNTS, readRouteStartBlock } from '@shared/huntEntry/readRouteStartBlock';
+import {
+  MAX_ROUTE_HUNTS,
+  MIN_ROUTE_HUNTS,
+  readRouteStartBlock,
+} from '@shared/huntEntry/readRouteStartBlock';
 import type { HuntEntryView } from '@shared/views/HuntEntry';
 import type { HuntRouteAction, HuntRouteStop, HuntRouteView } from '@shared/views/HuntRoute';
 import type { HuntSummary } from '@shared/views/HuntSummary';
@@ -24,8 +28,8 @@ function canSaveStops(
 }
 
 /**
- * The message of one click on the Route page; null when the game wouldn't take it. As the game's
- * page, every change saves the whole route; a running route isn't changed here, only stopped.
+ * The message of one click on the Route page; null when the game wouldn't take it. A save is the
+ * whole route, as the game's page sends it; a running one keeps at least the fewest hunts.
  */
 export function createHuntRouteMessage(
   route: HuntRouteView,
@@ -35,8 +39,8 @@ export function createHuntRouteMessage(
 ): GameMessage | null {
   switch (action.type) {
     case 'save': {
-      const canSave = route.activeIndex === null && canSaveStops(route.stops, hunts, action.stops);
-      if (!canSave) return null;
+      const isTooShort = route.activeIndex !== null && action.stops.length < MIN_ROUTE_HUNTS;
+      if (isTooShort || !canSaveStops(route.stops, hunts, action.stops)) return null;
 
       const stops = action.stops.map(({ huntId, tier }) => ({ huntId, tier }));
 

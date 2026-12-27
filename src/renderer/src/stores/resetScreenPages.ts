@@ -4,6 +4,7 @@ import { bestiaryPages } from './bestiaryPages.svelte';
 import { huntAnalyses } from './huntAnalyses.svelte';
 import { huntFilters } from './huntFilters.svelte';
 import { huntPages } from './huntPages.svelte';
+import { huntRouteDrafts } from './huntRouteDrafts.svelte';
 import { huntSearches } from './huntSearches.svelte';
 import { imbuingWindows } from './imbuingWindows.svelte';
 import { mapCameras } from './mapCameras';
@@ -14,6 +15,7 @@ export function resetScreenPages(characterId: string): void {
   adventurePages.reset(characterId);
   bestiaryPages.reset(characterId);
   huntAnalyses.reset(characterId);
+  huntRouteDrafts.reset(characterId);
   huntFilters.reset(characterId);
   huntPages.reset(characterId);
   huntSearches.reset(characterId);

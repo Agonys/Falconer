@@ -14,6 +14,8 @@ export interface MonsterKillsLeft {
   left: number;
   /** Rough time to kill those at the character's own rate in this hunt; null without one. */
   timeMs: number | null;
+  /** The whole laps that takes, when the rate is of measured laps; null otherwise. */
+  laps: number | null;
 }
 
 export interface RankedHunt {
@@ -23,6 +25,8 @@ export interface RankedHunt {
   killsLeft: number | null;
   /** Rough time until every one of `monsters` got there; null while any has no rate. */
   timeMs: number | null;
+  /** The laps of this hunt until then; null without measured laps. */
+  laps: number | null;
 }
 
 /** The monsters of the difficulty the hunt would be added with; all of them when none are said. */
@@ -33,11 +37,31 @@ function monstersOf(hunt: HuntSummary): HuntMonster[] {
   return found.length > 0 ? found : hunt.monsters;
 }
 
-function estimateMs(rate: HuntKillRate | undefined, species: string, left: number): number | null {
-  const kills = rate?.kills[species] ?? 0;
-  if (!rate || rate.countedMs < MIN_RATE_MS || kills <= 0) return null;
+/**
+ * From the hunt's measured laps where there are any: the laps still needed times a lap's time.
+ * Else from the kills over the time spent there.
+ */
+function estimate(
+  rate: HuntKillRate | undefined,
+  species: string,
+  left: number,
+): Pick<MonsterKillsLeft, 'timeMs' | 'laps'> {
+  const none = { timeMs: null, laps: null };
+  if (!rate) return none;
 
-  return (left / kills) * rate.countedMs;
+  if (rate.laps) {
+    const perLap = (rate.laps.kills[species] ?? 0) / rate.laps.count;
+    if (perLap <= 0) return none;
+
+    const laps = Math.ceil(left / perLap);
+
+    return { laps, timeMs: (laps * rate.laps.ms) / rate.laps.count };
+  }
+
+  const kills = rate.kills[species] ?? 0;
+  if (rate.countedMs < MIN_RATE_MS || kills <= 0) return none;
+
+  return { laps: null, timeMs: (left / kills) * rate.countedMs };
 }
 
 function countKillsLeft(
@@ -56,7 +80,7 @@ function countKillsLeft(
     const kills = bestiary.kills[bestiaryId] ?? 0;
     const stage = bestiaryStage(kills, killsRequired, bestiary.stages[bestiaryId] ?? 0);
     const left = stage.size - stage.progress;
-    counted.set(bestiaryId, { name, left, timeMs: estimateMs(rate, bestiaryId, left) });
+    counted.set(bestiaryId, { name, left, ...estimate(rate, bestiaryId, left) });
   }
 
   return [...counted.values()];
@@ -87,6 +111,10 @@ export function rankBestiaryHunts(
         monsters,
         killsLeft: monsters.length > 0 ? total : null,
         timeMs: isTimed ? Math.max(...times) : null,
+        laps:
+          isTimed && rates[hunt.id]?.laps
+            ? Math.max(...monsters.map(({ laps }) => laps ?? 0))
+            : null,
       };
     })
     .sort((first, second) => (first.killsLeft ?? Infinity) - (second.killsLeft ?? Infinity));
