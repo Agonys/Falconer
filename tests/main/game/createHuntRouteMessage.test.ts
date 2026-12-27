@@ -25,7 +25,14 @@ const HUNTS = ['one', 'two', 'three', 'four', 'five', 'six'].map(hunt);
 const stopsOf = (count: number) => HUNTS.slice(0, count).map(({ id }) => ({ huntId: id, tier: 2 }));
 
 function route(changes: Partial<HuntRouteView> = {}): HuntRouteView {
-  return { stops: stopsOf(5), activeIndex: null, leaderName: null, isPremium: true, ...changes };
+  return {
+    stops: stopsOf(5),
+    activeIndex: null,
+    lap: null,
+    leaderName: null,
+    isPremium: true,
+    ...changes,
+  };
 }
 
 function entry(place: Partial<HuntEntryView['place']> = {}): HuntEntryView {

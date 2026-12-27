@@ -17,9 +17,11 @@
   import type { HuntSummary } from '@shared/views/HuntSummary';
   import BestiaryTable from './BestiaryTable.svelte';
   import { listBestiaryRows } from './listBestiaryRows';
+  import { listRouteTimes } from './listRouteTimes';
   import { moveStop } from './moveStop';
   import { pickDefaultTier } from './pickDefaultTier';
   import RouteSlot from './RouteSlot.svelte';
+  import RouteTimeline from './RouteTimeline.svelte';
 
   interface Props {
     characterId: string;
@@ -132,13 +134,13 @@
   }
 </script>
 
-<div class="@container">
+<div class="@container/page">
   {#if route}
     <!-- A third for the route and two for the table; narrower, the route over the table. -->
     <div
       class="grid grid-cols-1 items-start gap-4 @min-[94rem]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
     >
-      <section class="@container flex min-w-0 flex-col gap-2" aria-label="Hunt route">
+      <section class="flex min-w-0 flex-col gap-2" aria-label="Hunt route">
         <p class="text-sm text-ink-muted">
           Pick at least {MIN_ROUTE_HUNTS} hunts, up to {MAX_ROUTE_HUNTS}. The character walks one
           full lap of each and moves on to the next, round and round, until you leave the hunt.
@@ -195,27 +197,42 @@
             {/if}
           </p>
         </div>
-        <!-- Two rows, 1 to 5 and 6 to 10; a very narrow pane wraps them. -->
-        <ol
-          bind:this={list}
-          class="grid grid-cols-2 gap-1.5 @min-[18rem]:grid-cols-3 @min-[31rem]:grid-cols-5"
+        <!-- The lap times: under the cards in the 1/3 column, right of them when stacked. Around a
+             1280px window (56 to 72rem) the cards stand in two columns, 1 to 5 and 6 to 10. -->
+        <div
+          class="grid grid-cols-1 items-start gap-2 @min-[43rem]/page:grid-cols-[minmax(0,1fr)_15rem] @min-[56rem]/page:@max-[72rem]/page:grid-cols-[14rem_minmax(0,1fr)] @min-[72rem]/page:grid-cols-[minmax(0,1fr)_20rem] @min-[94rem]/page:grid-cols-1"
         >
-          {#each PLACES as index (index)}
-            {@const stop = stops[index]}
-            <RouteSlot
-              position={index + 1}
-              {stop}
-              hunt={hunts.find(({ id }) => id === stop?.huntId)}
-              isRequired={index < MIN_ROUTE_HUNTS}
-              isRunningHere={isRunning && stop?.huntId === walkedId}
-              {canEdit}
-              onChooseTier={(tier) => stop && chooseTier(stop.huntId, tier)}
-              onRemove={() => stop && remove(stop.huntId)}
-              onDropStop={(huntId) => move(huntId, index)}
-              onStep={(by) => step(list?.children[index + by] as HTMLElement | undefined, index, by)}
+          <div class="@container">
+            <!-- Two rows, 1 to 5 and 6 to 10; a very narrow pane wraps them. -->
+            <ol
+              bind:this={list}
+              class="grid grid-cols-2 gap-1.5 @min-[18rem]:grid-cols-3 @min-[26rem]:grid-cols-5 @min-[56rem]/page:@max-[72rem]/page:grid-flow-col @min-[56rem]/page:@max-[72rem]/page:grid-rows-5"
+            >
+              {#each PLACES as index (index)}
+                {@const stop = stops[index]}
+                <RouteSlot
+                  position={index + 1}
+                  {stop}
+                  hunt={hunts.find(({ id }) => id === stop?.huntId)}
+                  isRequired={index < MIN_ROUTE_HUNTS}
+                  isRunningHere={isRunning && stop?.huntId === walkedId}
+                  {canEdit}
+                  onChooseTier={(tier) => stop && chooseTier(stop.huntId, tier)}
+                  onRemove={() => stop && remove(stop.huntId)}
+                  onDropStop={(huntId) => move(huntId, index)}
+                  onStep={(by) => step(list?.children[index + by] as HTMLElement | undefined, index, by)}
+                />
+              {/each}
+            </ol>
+          </div>
+          {#if stops.length > 0}
+            <RouteTimeline
+              times={listRouteTimes(stops, hunts, rates)}
+              walkedId={isRunning ? walkedId : undefined}
+              lap={route.lap}
             />
-          {/each}
-        </ol>
+          {/if}
+        </div>
       </section>
 
       <section class="flex min-w-0 flex-col gap-2" aria-label="Hunts for the bestiary">

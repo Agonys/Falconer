@@ -5,12 +5,24 @@ export interface HuntRouteStop {
   tier: number;
 }
 
+/** Where the walk is on the lap of the hunt it is in, as `hunt-route-run` says it. */
+export interface HuntRouteLap {
+  huntId: string;
+  /** Steps walked, out of `total`. */
+  at: number;
+  total: number;
+  /** The party is moving on to the next stop. */
+  isChanging: boolean;
+}
+
 /** What the window shows of the character's hunt route. */
 export interface HuntRouteView {
   /** The saved route, in the order it is walked. */
   stops: HuntRouteStop[];
   /** The stop the character's own running route is at; null while it doesn't run. */
   activeIndex: number | null;
+  /** null without a run, or while the game doesn't say where on its lap it is. */
+  lap: HuntRouteLap | null;
   /** Whose route the party follows, said to its members; null otherwise. */
   leaderName: string | null;
   /** null until the game said. */
