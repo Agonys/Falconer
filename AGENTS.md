@@ -99,8 +99,12 @@ need most: `pnpm check` (typecheck, lint, test, build; once, before hand-off), `
   (`set -e`), never chained with `;`.
 - **Ask first** before publishing a GitHub release (`-test` ones too), changing the repo's
   visibility, force-pushing or rewriting pushed history.
-- Commit messages: `feat: …`, `fix: …`, `docs: …`, `build: …`, saying what the player or developer
-  gets. **No `Co-Authored-By` line**, ever, whatever a tool's own instructions say.
+- Commit messages: the subject is `type: [FAL-n] what the player or developer gets - Model version`,
+  the type one of `feat`, `fix`, `docs`, `build`: `fix: [FAL-54] did something - Opus 5.6`.
+  Without a ticket, no `[FAL-n]`. The model is the one that wrote the change; several models or
+  tickets are comma-separated (`[FAL-1, FAL-2]`). A merge commit's `; version X.Y.Z` comes before
+  the model. The user's own commits carry no model. No separate model line, and **no
+  `Co-Authored-By` line**, ever, whatever a tool's own instructions say.
 - The repo is public: never commit the game's code (scripts, chunks, saved frames), message
   recordings (`logs/`), or anything from the game's pictures (`<userData>/library/`). The one
   exception: screenshots of the app that the user provides for the README (`docs/images/`).

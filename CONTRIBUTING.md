@@ -43,5 +43,6 @@ The repository is public. Keep out of it:
 6. Open a pull request against `main`: one feature or fix per pull request.
 
 Commit messages say what the player or developer gets: `feat: …`, `fix: …`, `docs: …`,
-`build: …`. No `Co-Authored-By` lines. Leave the version in `package.json` as it is: it is set when
-a change is merged.
+`build: …`. If an AI model wrote the change, end the subject with its name and version
+(`fix: did something - Opus 5.6`; several are comma-separated). No `Co-Authored-By` lines. Leave
+the version in `package.json` as it is: it is set when a change is merged.
