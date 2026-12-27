@@ -4,6 +4,7 @@
   import { describeDrop } from '@renderer/screens/character/itemDrag/describeDrop';
   import { SKILL_LOOKS } from '@renderer/screens/character/skillLooks';
   import { dispatchLoot } from '@renderer/stores/dispatchLoot.svelte';
+  import { imbuingWindows } from '@renderer/stores/imbuingWindows.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { CharacterSheet, SheetItem } from '@shared/views/CharacterSheet';
   import type { DispatchDestination } from '@shared/views/DispatchLoot';
@@ -73,6 +74,19 @@
 
   function trainedSkill(skill: string): string {
     return SKILL_LOOKS[skill as keyof typeof SKILL_LOOKS]?.label ?? skill;
+  }
+
+  /** Opens the shrine on the item's first empty slot, or its first one. */
+  function imbue(): void {
+    const characterId = workspace.slots.find((slot) => slot.id === slotId)?.character?.id;
+    const taken = item.imbuements?.filter((entry) => entry.remainingMs > 0) ?? [];
+    const free = Array.from({ length: item.stats.imbuementSlots }, (_, index) => index).find(
+      (index) => !taken.some((entry) => entry.slot === index),
+    );
+    if (characterId && item.uid !== undefined) {
+      imbuingWindows.open(characterId, slotId, { uid: item.uid, slot: free ?? 0 });
+    }
+    onClose();
   }
 
   function transfer(): void {
@@ -180,6 +194,15 @@
         onclick={equip}
       >
         {offer.equipLabel}
+      </button>
+    {/if}
+    {#if offer.canImbue}
+      <button
+        type="button"
+        class="min-h-7 rounded border border-line-strong px-2 hover:border-focus"
+        onclick={imbue}
+      >
+        Imbue
       </button>
     {/if}
     {#if offer.use}

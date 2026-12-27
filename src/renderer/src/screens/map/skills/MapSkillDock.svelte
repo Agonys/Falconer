@@ -130,6 +130,7 @@
       catalog={actionBars.catalog}
       selected={null}
       isOffStriped
+      isSpellFilled
       cooldowns={running}
       onSelect={clickSlot}
       onHover={(next) => (hovered = next)}

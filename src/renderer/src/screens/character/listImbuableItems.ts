@@ -18,7 +18,7 @@ function rankOf(gearSlot: string): number {
 }
 
 /** An imbuement with no time left has faded: its slot is empty, as in the game. */
-function toSlots(item: SheetItem): (SheetImbuement | null)[] {
+export function toImbuementSlots(item: SheetItem): (SheetImbuement | null)[] {
   return Array.from(
     { length: item.stats.imbuementSlots },
     (_, slot) =>
@@ -32,7 +32,9 @@ export function listImbuableItems(
 ): ImbuableItem[] {
   return Object.entries(equipment)
     .flatMap(([gearSlot, item]) =>
-      item && item.stats.imbuementSlots > 0 ? [{ gearSlot, item, imbuements: toSlots(item) }] : [],
+      item && item.stats.imbuementSlots > 0
+        ? [{ gearSlot, item, imbuements: toImbuementSlots(item) }]
+        : [],
     )
     .sort((first, second) => rankOf(first.gearSlot) - rankOf(second.gearSlot));
 }

@@ -101,6 +101,21 @@ class MarketPages {
     marketRequests.send(slotId, { type: 'browse', itemId: selected.itemId });
   }
 
+  /** The offers of one item, filters off, for a link from elsewhere. Sends nothing. */
+  showItem(characterId: string, itemId: number): void {
+    const page = this.ensure(characterId);
+    Object.assign(page, { tab: 'auction', listingTab: 'offers', selected: { itemId, tier: 0 } });
+    Object.assign(page, { search: '', category: null, isOwnedOnly: false, offerSide: null });
+    this.keep(characterId);
+  }
+
+  /** Both traders, searched for one item, for a link from elsewhere. Sends nothing. */
+  showTraders(characterId: string, traderSearch: string): void {
+    const page = this.ensure(characterId);
+    Object.assign(page, { tab: 'traders', side: 'buy', traderSearch, traderCategory: '' });
+    this.keep(characterId);
+  }
+
   /** Back to the list, in a narrow pane. */
   deselect(characterId: string): void {
     this.ensure(characterId).selected = null;

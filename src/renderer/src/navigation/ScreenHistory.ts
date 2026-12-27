@@ -33,6 +33,16 @@ export class ScreenHistory {
     history.forward = [];
   }
 
+  /** The player closed a popup that is a step: a step back, when `to` is where it came from. */
+  leave(characterId: string, to: ScreenLocation): void {
+    const history = this.histories[characterId];
+    if (!history || JSON.stringify(history.back.at(-1)) !== JSON.stringify(to)) return;
+
+    history.back.pop();
+    history.current = to;
+    history.forward = [];
+  }
+
   /** The place to show, one step back (-1) or forward (1); null: there is none. */
   step(characterId: string, direction: -1 | 1): ScreenLocation | null {
     const history = this.histories[characterId];

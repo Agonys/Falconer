@@ -1,4 +1,4 @@
-import { toImbuements } from '@core/messages/toImbuements';
+import { toImbuable, toImbuements } from '@core/messages/toImbuements';
 import { toItemStats } from '@core/messages/toItemStats';
 import type { CarriedItem, ItemDuration } from '@core/session/SessionState';
 import { isFiniteNumber, isRecord, isString } from '@core/utils/validators';
@@ -30,6 +30,8 @@ export function toCarriedItem(item: unknown, isWorn: boolean): CarriedItem | nul
   if (isFiniteNumber(uid)) carried.uid = uid;
   const imbuements = toImbuements(item.imbuements);
   if (imbuements.length > 0) carried.imbuements = imbuements;
+  const imbuable = toImbuable(item.imbuable);
+  if (imbuable.length > 0) carried.imbuable = imbuable;
   if (isFiniteNumber(tier) && tier > 0) carried.tier = tier;
   if (isFiniteNumber(chargesTotal) && chargesTotal > 0) carried.chargesTotal = chargesTotal;
   const duration = readDuration(item.duration);

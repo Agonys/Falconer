@@ -2,6 +2,7 @@ import { adventurePages } from '@renderer/stores/adventurePages.svelte';
 import { bestiaryPages } from '@renderer/stores/bestiaryPages.svelte';
 import { huntAnalyses } from '@renderer/stores/huntAnalyses.svelte';
 import { huntPages } from '@renderer/stores/huntPages.svelte';
+import { imbuingWindows } from '@renderer/stores/imbuingWindows.svelte';
 import type { ScreenLocation } from './ScreenLocation';
 
 /**
@@ -23,6 +24,8 @@ export function readScreenLocation(characterId: string, viewId: string): ScreenL
 
     return { viewId, tab, monsterId: tab === 'bestiary' ? monsterId : null };
   }
+
+  if (viewId === 'character') return { viewId, isImbuing: imbuingWindows.isOpen(characterId) };
 
   return { viewId };
 }

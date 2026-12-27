@@ -60,14 +60,14 @@ the character list: Reconnect got no ticket without it, or the character switche
 ## Back and Forward
 
 The mouse's side buttons step through what the focused character looked at: screens, and the pages
-inside them (a hunt's details and Analysis, the Bosses sub-tab and a boss,
+inside them (a hunt's details and Analysis, the Bosses page and a boss,
 Bestiary or Bosstiary and a monster), jumps by link included (`src/renderer/src/navigation/`).
 
 - The history is per character, for this run, and starts over when the character switches to
   minimal mode. Every change of place is recorded as it happens, so a new link needs nothing.
 - A step sends at most what a click to that page does: one message, or none. It never repeats or
   undoes an action.
-- With the depot or Dispatch open, Back closes it and goes nowhere. Popups are no step.
+- With the depot or Dispatch open, Back closes it and goes nowhere. Popups are no step, but the [imbuement shrine](#the-imbuement-shrine) is.
 - A new screen with pages of its own needs them in `readScreenLocation` and `showScreenLocation`.
 
 ## A window that loads again
@@ -404,8 +404,8 @@ or satchel. What each entry sends and when it shows are read from the game's own
 - A click outside only closes it; so do Escape and leaving the window. It stays within the pane.
 - A worn ring's `itemId` is its worn look (`equippedItemId`): messages, prices and lists go by
   `kindId`.
-- **Left out:** "Imbue" and "View on auction" (they open the shrine and the market, which minimal
-  mode doesn't have), "Open" and "Use" (`open-item`, on a few items; what they give is shown in a window of the game's).
+- "Imbue" opens the [imbuement shrine](#the-imbuement-shrine); it sends `imbuement-open` only.
+- **Left out:** "View on auction", "Open" and "Use" (`open-item`, on a few items; what they give is shown in a window of the game's).
 
 **Dragging an item** (`itemDrag/`): within a bag, between the bags, to and from the equipment and,
 in the depot window, the depot.
@@ -438,7 +438,8 @@ icon, name, power (Basic, Intricate, Powerful) and the hunting time left (red un
 whole, as the game marks it), what it gives on hover; an empty one as a dashed square. A faded one
 (no time left) is an empty slot. All from the items of `player-inventory` and `inventory-delta`
 (`imbuements`): the time left is what the last of those said, the window counts nothing down.
-Carried items that aren't worn are not listed.
+Carried items that aren't worn are not listed. "Imbue" and an empty slot open the
+[imbuement shrine](#the-imbuement-shrine).
 
 **Bestiary** (`BestiaryWindow.svelte`): on a hunt, its monsters (`hunt-catalog` and the scenario);
 running a hunt route, the [route bestiary](#route-bestiary) under them;
@@ -469,12 +470,51 @@ Rows as above without the time left; the header counts those with a stage unlock
 section. Folding is kept per character for this run (the game keeps it in its window layout).
 Opening the window or the section sends nothing.
 
+## The imbuement shrine
+
+A window of ours over the Character screen (`screens/character/imbuing/`, FAL-151), in the place of
+the game's shrine. It opens from "Imbue" on the Imbuements window, a click on an empty slot there,
+and "Imbue" in the menu of a worn or carried item with imbuement slots (on its first free slot).
+Items: worn, backpack and satchel.
+
+**In the city only**, as in the game, whose page refuses it elsewhere; the server answers nothing
+there. Outside it the window says so and nothing is sent.
+
+**Three messages, each only by a click** (`core/imbuing/createImbuementMessage`, which checks the
+item is still at its place): `imbuement-open` (opening the window, or coming back to it),
+`imbuement-apply { ref, slot, imbuementId, protect, useGoldTokens, durationMultiplier }` and
+`imbuement-clear { ref, slot }`. Both of the last ask first, with Cancel focused. "Add hours" is
+the same `imbuement-apply` on the filled slot with the imbuement it holds.
+
+- **The steps:** the items and their slots; a slot's imbuements, by tier; the chosen one's bill
+  (20, 40 or 60 hours, Materials or Tokens, Protection, success chance, price, and why the button
+  is off). A filled slot shows what it holds, with "Add hours" and "Remove".
+- **The bill** is the offer times the duration (price, protection, materials and gold tokens), as
+  the game's page counts it. "Add hours" offers only what fits under the most a slot holds.
+- **What's owned** is `imbuement-shrine`'s `available` (the depot included), moved by what the
+  character carries changes while the window is open (`countOwned`). The depot changing alone
+  shows with the next shrine message.
+- **A material** (click or right click): "Market" opens the Market on it (the gold token: "NPC &
+  Valuables"); "Cyclopedia" is disabled. Buying there isn't part of this.
+- **The window is a step of Back and Forward:** Back from the Market brings it with the same item,
+  slot, imbuement, duration, payment and protection, and asks `imbuement-open` again.
+- The answer is `imbuement-shrine` and `imbuement-result` (`state.imbuing`, the `imbuing` view).
+  With none in 10 s (`IMBUING_WAIT_MS`) the window stops waiting and offers "Try again". Nothing is
+  sent again by itself.
+
 ## The Adventures screen
 
-The rail's **Adventures** (view id `hunt`), after the game's Adventures window: two sub-tabs in the
-header, **Hunts** ([below](#the-hunt-screen)) and **Bosses**. Each character keeps its sub-tab while
-the app runs (`stores/adventurePages`); opening a hunt from elsewhere lands on Hunts. The game's
-Quests, Arena, Tower and Training aren't here.
+The rail's **Adventures** (view id `hunt`), after the game's Adventures window. Its header
+(`AdventureHeader`) stays above what scrolls, with the page tabs in the middle of the pane: **Hunts**
+([below](#the-hunt-screen)) and **Bosses**; a narrow pane puts them under the title, and tabs that
+don't fit wrap. The chosen page's sub-tabs (`AdventureSubTabs`) are at the top left of the page's
+own first row: **List** and **Analysis** beside Hunts' search field, **Daily** beside the Bosses'
+Bosstiary button. A hunt's or a boss's details have none. A page is one entry of
+`adventurePageList`, a sub-tab one of `adventureSubTabs`.
+
+A page tab comes back to what the page showed. Each character keeps its page while the app runs
+(`stores/adventurePages`); opening a hunt from elsewhere lands on Hunts. The game's Quests, Arena,
+Tower and Training aren't here.
 
 ### Bosses
 
@@ -567,8 +607,7 @@ one message (`core/bosses/answerBossNotice`); nothing is sent by itself.
 
 ## The Hunt screen
 
-Adventures' Hunts sub-tab. Under the line saying where the character is, a switch between its two views: **List** and
-**Analysis** ([below](#analysis)).
+Adventures' Hunts page, with its two sub-tabs: **List** and **Analysis** ([below](#analysis)).
 
 The list (`screens/hunt/list/HuntList.svelte`) is a grid of tiles, one per hunt in the game's order, each with
 the name, at most two monsters' outfits from the library (hover names them) and a "+X" for the
@@ -597,7 +636,7 @@ to minimal (`stores/huntFilters`), and nothing is sent to the game.
 Above it, while the character is in a hunt, a bar names it (`CurrentHunt`) and opens its details,
 where "Leave hunt" is.
 
-One bar (`HuntToolbar`) holds the List / Analysis switch and the search field, and stays at the
+One bar (`HuntToolbar`) holds the List / Analysis sub-tabs and the search field, and stays at the
 top while the rest scrolls. The search keeps the hunts whose name, or any monster's name (the ones
 behind "+X" too), has what was typed, whatever the case (`filterHunts`), in both views, and says
 "No hunts match." when none does. Each character keeps its own query until its next switch to minimal
@@ -679,7 +718,9 @@ known.
 
 The **skill dock** (shown by default) is the window's slot bar at the bottom of the map, "Dispatch
 loot" above it, Follow and the zoom buttons beside it; a map narrower than 28rem gives it the whole
-width, under them. It shows once the terrain and the action bar are known. A slot whose rule is off
+width, under them. It shows once the terrain and the action bar are known. A spell's picture fills
+its slot, with the slot number written over it (FAL-152; runes and potions keep their item's size,
+and the skills window is unchanged). A slot whose rule is off
 is dimmed, with a gray diagonal stripe across it (the window's bar only dims it). A click on a slot
 opens the skills window on it and sends nothing to the game. **Shift + click** on an action turns it
 on or off instead, as one `set-action-slot` with the rule otherwise unchanged; on an empty slot, a

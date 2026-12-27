@@ -4,6 +4,7 @@
   import { bestiaryPages } from '@renderer/stores/bestiaryPages.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { DailyBosses } from '@shared/views/DailyBosses';
+  import AdventureSubTabs from './AdventureSubTabs.svelte';
   import BoostedBoss from './BoostedBoss.svelte';
   import BossTile from './BossTile.svelte';
   import { describeBossState } from './describeBossState';
@@ -30,7 +31,7 @@
 </script>
 
 <div class="flex flex-none items-center justify-between gap-2">
-  <h4 class="font-bold">Daily bosses</h4>
+  <AdventureSubTabs {characterId} />
   <button
     type="button"
     class="h-8 rounded-md border border-line-strong bg-surface px-3 text-xs hover:border-focus"

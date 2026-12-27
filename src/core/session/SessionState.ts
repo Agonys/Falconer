@@ -19,6 +19,7 @@ import type { DepotState } from '@core/depot/DepotState';
 import { createDispatchState, type DispatchState } from '@core/dispatch/DispatchState';
 import type { GuildChatLine, GuildDetails, GuildLogEntry, GuildNotice } from '@core/guild/Guild';
 import { createHuntEntry, type HuntEntry } from '@core/hunt/HuntEntry';
+import type { Imbuing } from '@core/imbuing/ImbuementShrine';
 import { createMarketState, type MarketState } from '@core/market/Market';
 import type { Prey, PreyResult } from '@core/prey/Prey';
 import { createSocial, type Social } from '@core/social/Social';
@@ -76,6 +77,8 @@ export interface CarriedItem {
   stats: ItemStats;
   /** Absent: none. */
   imbuements?: Imbuement[];
+  /** Which imbuement categories it takes, up to which tier; absent: none said. */
+  imbuable?: { category: string; maxTier: number }[];
   /** The forge's tier (T1 up); absent: none. */
   tier?: number;
   /** What's left of its duration, 0 to 1; absent: all of it, or it has none. */
@@ -486,6 +489,8 @@ export interface SessionState {
   /** The account's Twitch link (`twitch-state`); null until said, or with no Twitch at all. */
   twitch: { isLinked: boolean; isBroadcasting: boolean } | null;
   dispatch: DispatchState;
+  /** The shrine as last answered, for minimal mode's window. */
+  imbuing: Imbuing;
   /** The items imbuements take (`imbuement-materials`). */
   imbuementMaterialIds: number[];
   /** The creature products among the market's items (`market-items`). */
@@ -762,6 +767,7 @@ export function createSessionState(): SessionState {
     guildBonusPercent: null,
     twitch: null,
     dispatch: createDispatchState(),
+    imbuing: { shrine: null, carriedThen: {}, answers: 0, result: null },
     imbuementMaterialIds: [],
     creatureProductIds: [],
     itemRequirements: {},

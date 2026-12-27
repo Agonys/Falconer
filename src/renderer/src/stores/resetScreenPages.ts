@@ -5,6 +5,7 @@ import { huntAnalyses } from './huntAnalyses.svelte';
 import { huntFilters } from './huntFilters.svelte';
 import { huntPages } from './huntPages.svelte';
 import { huntSearches } from './huntSearches.svelte';
+import { imbuingWindows } from './imbuingWindows.svelte';
 import { mapCameras } from './mapCameras';
 import { marketPages } from './marketPages.svelte';
 
@@ -16,6 +17,7 @@ export function resetScreenPages(characterId: string): void {
   huntFilters.reset(characterId);
   huntPages.reset(characterId);
   huntSearches.reset(characterId);
+  imbuingWindows.reset(characterId);
   mapCameras.reset(characterId);
   marketPages.reset(characterId);
   screenHistory.reset(characterId);

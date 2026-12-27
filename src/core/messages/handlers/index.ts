@@ -59,6 +59,7 @@ import {
   lootDrop,
   projectileMove,
 } from './huntTally';
+import { imbuementResult, imbuementShrine } from './imbuing';
 import { instanceEnter } from './instanceEnter';
 import { imbuementMaterials, marketItems } from './itemMaterials';
 import { itemRequirements } from './itemRequirements';
@@ -88,6 +89,8 @@ import { welcome } from './welcome';
 /** Every handler a session runs. A new one goes here too. */
 export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   welcome,
+  imbuementShrine,
+  imbuementResult,
   dailyRewardOffer,
   dailyRewardClaimed,
   trainingUpdate,

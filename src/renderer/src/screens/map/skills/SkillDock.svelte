@@ -29,6 +29,8 @@
     onDropSaved?: (key: string, slot: number) => void;
     /** Draws a diagonal stripe across the slots whose rule is off. */
     isOffStriped?: boolean;
+    /** Spell pictures fill their slot. */
+    isSpellFilled?: boolean;
     /** By slot: what its action still waits for. */
     cooldowns?: (RunningCooldown | null)[];
   }
@@ -45,6 +47,7 @@
     onMove,
     onDropSaved,
     isOffStriped = false,
+    isSpellFilled = false,
     cooldowns,
   }: Props = $props();
 
@@ -101,6 +104,7 @@
 <div class="grid grid-cols-10 gap-1">
   {#each slots as rule, slot (slot)}
     {@const iconUrl = rule && getActionIconUrl(toPickedAction(rule), catalog)}
+    {@const isFilled = isSpellFilled && rule !== null && toPickedAction(rule).kind === 'spell'}
     <button
       type="button"
       class={[
@@ -133,7 +137,10 @@
         <span class={['grid size-full place-items-center', rule.enabled === false && 'opacity-35']}>
           {#if iconUrl}
             <img
-              class="pointer-events-none size-8 max-w-full object-contain [image-rendering:pixelated]"
+              class={[
+                'pointer-events-none object-contain [image-rendering:pixelated]',
+                isFilled ? 'absolute inset-0 size-full' : 'size-8 max-w-full',
+              ]}
               src={iconUrl}
               alt=""
             />
@@ -147,7 +154,14 @@
       {#if isOffStriped && rule?.enabled === false}
         <span class="pointer-events-none absolute inset-0 bg-off-stripe" aria-hidden="true"></span>
       {/if}
-      <span class="absolute top-0 left-0.5 text-[9px] text-ink-muted">{slot + 1}</span>
+      <span
+        class={[
+          'absolute top-0 left-0.5 text-[9px]',
+          isFilled ? 'text-white text-shadow-cooldown' : 'text-ink-muted',
+        ]}
+      >
+        {slot + 1}
+      </span>
       {#if cooldowns?.[slot]}
         <SkillCooldown cooldown={cooldowns[slot]} />
       {/if}

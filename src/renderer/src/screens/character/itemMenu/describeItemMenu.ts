@@ -19,6 +19,8 @@ export interface ItemMenuOffer {
   canLock: boolean;
   /** Coins are always picked up and never dispatched. */
   isCoin: boolean;
+  /** It has imbuement slots, is worn or carried, and the depot is closed. */
+  canImbue: boolean;
   /** Its kind in the same bag, when there is more of it than this stack; null: there isn't. */
   wholeKind: { count: number; bag: 'backpack' | 'satchel' } | null;
 }
@@ -82,6 +84,7 @@ export function describeItemMenu(
     use: describeUse(inventory, item, place, isInTown),
     canLock: place.container !== 'satchel' && !isStored && !item.isBound,
     isCoin: COIN_ITEM_IDS.has(item.kindId),
+    canImbue: !isStored && !inventory.depot && item.stats.imbuementSlots > 0,
     wholeKind: findWholeKind(inventory, item, place),
   };
 }

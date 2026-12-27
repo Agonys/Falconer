@@ -1,8 +1,7 @@
 <script lang="ts">
-  import HuntScreen from '@renderer/screens/hunt/HuntScreen.svelte';
   import { adventurePages } from '@renderer/stores/adventurePages.svelte';
   import type { Character } from '@renderer/types/character';
-  import BossesView from './BossesView.svelte';
+  import { adventurePageList } from './adventurePageList';
 
   interface Props {
     character: Character;
@@ -10,10 +9,12 @@
   }
 
   let { character, slotId }: Props = $props();
+
+  const page = $derived(
+    adventurePageList.find(({ id }) => id === adventurePages.tab(character.id)),
+  );
 </script>
 
-{#if adventurePages.tab(character.id) === 'bosses'}
-  <BossesView {character} {slotId} />
-{:else}
-  <HuntScreen {character} />
+{#if page}
+  <page.screen {character} {slotId} />
 {/if}

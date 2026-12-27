@@ -5,6 +5,7 @@ import type { GuildView } from './Guild';
 import type { HuntEntryView } from './HuntEntry';
 import type { HuntingView } from './Hunting';
 import type { HuntSummary } from './HuntSummary';
+import type { ImbuingView } from './Imbuing';
 import type { MarketCatalogView, MarketView, TradersView } from './Market';
 import type { PreyView } from './Prey';
 import type { SocialView } from './Social';
@@ -29,6 +30,8 @@ export interface OwnViews {
   marketCatalog: MarketCatalogView;
   /** The NPC shop and the Valuables trader, for the Market screen. */
   traders: TradersView;
+  /** The imbuement shrine, for the Character screen's window. */
+  imbuing: ImbuingView;
   /** The guild, for the Guild screen. */
   guild: GuildView;
   /** The outfit and inventory, for the Character screen. */

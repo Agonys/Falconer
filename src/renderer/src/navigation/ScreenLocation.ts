@@ -7,4 +7,6 @@ export type ScreenLocation =
   | { viewId: 'hunt'; tab: AdventureTab; bossId: string | null }
   | { viewId: 'hunt'; tab: 'hunts'; huntView: HuntView; huntId: string | null }
   | { viewId: 'bestiary'; tab: BestiaryTab; monsterId: string | null }
+  /** `isImbuing`: with the imbuement shrine window over it. */
+  | { viewId: 'character'; isImbuing: boolean }
   | { viewId: string };

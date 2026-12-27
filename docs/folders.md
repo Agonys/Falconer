@@ -61,6 +61,8 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `social/`: `Social` (friends and ignored names), `SocialAction`, `createSocialMessage` (what a
   click on the Social screen sends), `isSocialRefusal`, `readReferralSummary` (the site's
   `/api/referrals` answer) (minimal mode's Social screen).
+- `imbuing/`: `ImbuementShrine` (the shrine's offers), `ImbuingAction`,
+  `createImbuementMessage` (what a click in the shrine window sends), `countCarried`.
 - `market/`: `Market` (the auction house and both traders), `MarketAction`,
   `createMarketMessage` (what a click on the Market screen asks).
 - `hunt/`: `HuntEntry` (a hunt about to start), `answerHuntEntry`, `huntRefusals`.
@@ -112,6 +114,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
     - `hunt/`: `HuntService`, `toHuntEntryView`, `stampHuntNotices`, `createHuntActionMessage`,
       `createHuntFavoritesMessage`.
     - `inventory/`: `ItemService` (items and training).
+    - `imbuing/`: `ImbuingService` (the shrine window's view and clicks).
     - `social/`: `SocialService`, `toPartyCard`, `askReferrals` (the referral window's call).
     - `market/`: `MarketService` (the Market screen's views and clicks), `countSellable`.
     - `twitch/`: `TwitchService` (the two Twitch clicks that send a message).
@@ -158,7 +161,7 @@ game views (`falconerGame.saveWindowSpot`, `showPortrait`); `keepTwitchPlaying.t
 
 `ipc/` (channel contract, `FalconerApi`, allowlists), `logging/`, `workspace/` (tracked monsters, string lists, layout and slot
 ids, `MarketSpots`, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readShellShortcut`,
-`GameViewCharacter`, `CharacterSheet`, `ItemClick`, `OwnViews` and its names, `isOwnViewName`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`, `keyboardBindings`), `sounds/`, `notifications/` (the in-app kinds),
+`GameViewCharacter`, `CharacterSheet`, `ItemClick`, `Imbuing`, `OwnViews` and its names, `isOwnViewName`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`, `keyboardBindings`), `sounds/`, `notifications/` (the in-app kinds),
 `keyboard/` (a key with its modifiers, the rebindable `shortcuts`, `checkKeyChord`, `formatKeyChord`),
 `time/` (`clockTime`: a notification's HH:MM), `twitch/`, `lootColors/` (`pickItemValue`, `getLootColorShadow`),
 `actionBar/` (`isActionLocked`, `isSameSavedAction`), `dispatchLoot/` (which items can go where, totals, the hunt's loot preset rows, `planLootCopy`),
@@ -175,14 +178,14 @@ ids, `MarketSpots`, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlac
 - `shell/`: `topBar/` (tiles, a boss room's line `describeBoss`, update badge, layout picker), `rail/` (rail, party panel), `panes/` (with minimal mode's `DailyRewardDialog`, `DailyRewardButton`, `TrainingPanel` and `LeaveCharacterDialog` with its `listLogoutChoices`; `sortForDom` keeps the panes' elements from moving),
   `notices/` (minimal mode's cards at the top right; `InAppNoticeCard`, `noticePaneFor`)
   ([layout.md](layout.md)).
-- `screens/`: what a pane shows (`character/` with its windows, the overview's `CharacterSwitcher`, `ItemBoard` (the cells items are dragged and right-clicked in; `chooseClickAction` says what a left click does), an item's menu in `itemMenu/`, dragging in `itemDrag/`, the depot window in `depot/` (with `AccountChest`, its second tab), the static layout in `StaticWindows` with the overview's `Static*` parts, Adventures in `adventures/` (`AdventuresScreen`, its sub-tabs, `BossesView` with `BossList`, `BossDetail` and its rooms, `BossRoom` with its `BossRoom*` parts and `StartFightDialog`) with its Hunts in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,
+- `screens/`: what a pane shows (`character/` with its windows, the overview's `CharacterSwitcher`, `ItemBoard` (the cells items are dragged and right-clicked in; `chooseClickAction` says what a left click does), an item's menu in `itemMenu/`, dragging in `itemDrag/`, the imbuement shrine in `imbuing/`, the depot window in `depot/` (with `AccountChest`, its second tab), the static layout in `StaticWindows` with the overview's `Static*` parts, Adventures in `adventures/` (`AdventuresScreen`, its `AdventureHeader` with `adventurePageList` of `AdventurePage`s, `AdventureSubTabs` with `adventureSubTabs`, `BossesView` with `BossList`, `BossDetail` and its rooms, `BossRoom` with its `BossRoom*` parts and `StartFightDialog`) with its Hunts in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,
   `analysis/`, `detail/` and `loot/`, `map/` (with the skill window in `map/skills/`: `allowedChecks` is what each action may check, `getCooldownGroups`, `findCooldown` and `SkillCooldown` the dock's cooldowns, and the panels beside the dock in `map/hunting/`: `MapVitals`, `HuntingControls`, `describeTargets`), `prey/`, `bestiary/` (with the Bosstiary), `social/`, `market/` (the NPC & Valuables tab and the auction house: offers, my listings, history), `guild/` with `members/`, `offerings/` and `manage/`, `insight/` with `overview/` (party panel, cards, their models), `drops/` and `lootPresets/`, placeholders, the loading panel in `loading/`).
 - `overlay/`: `Overlay.svelte`, `SettingsDialog` and `settings/` pages (Keyboard with `fixedKeys`), `ArrangeCovers`,
   `ExitDialog`.
 - `updateWindow/`: the update window.
 - `stores/`: `$state` stores (`workspace`, `arrangement`, `settings`, `gameViewAreas`,
-  `overlayLayer`, `ownConnections`, `ownViews` (every view of minimal mode's sockets, one `SlotViewRecord` each), `huntSearches`, `huntFilters`, `huntPages`, `adventurePages`, `marketPages`, `marketRequests` (its reads on their way), `huntAnalyses`, `mapCameras`, `cyclopedia`, `bestiaryPages`, `dailyRewards`, `actionBars`, `savedActions`, `lootSetups`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`, `leaveRequests`; `resetScreenPages`, which the switch to minimal calls).
-- `clicks/`: a screen's clicks that keep nothing (`preyClicks`, `marketClicks`, `socialClicks`, `guildClicks`, `huntEntryClicks`, `huntFavoriteClicks`).
+  `overlayLayer`, `ownConnections`, `ownViews` (every view of minimal mode's sockets, one `SlotViewRecord` each), `huntSearches`, `huntFilters`, `huntPages`, `adventurePages`, `marketPages`, `marketRequests` (its reads on their way), `imbuingWindows` (the shrine window's choices), `huntAnalyses`, `mapCameras`, `cyclopedia`, `bestiaryPages`, `dailyRewards`, `actionBars`, `savedActions`, `lootSetups`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`, `leaveRequests`; `resetScreenPages`, which the switch to minimal calls).
+- `clicks/`: a screen's clicks that keep nothing (`preyClicks`, `imbuingClicks`, `marketClicks`, `socialClicks`, `guildClicks`, `huntEntryClicks`, `huntFavoriteClicks`).
 - `components/` (no app state; `LoadingSpinner`, the one spinner for anything loading; `ContextMenu`, a menu at the pointer; `closeOnBackdropClick`, the close of a window by the dark area around it; `ChatBox`, a chat's lines and field, the guild's and a boss room's; `AmountInput` in `amountInput/`, every field an amount is typed in, grouped by thousands), `definitions/` (`layouts`, `views`), `types/`, `game/`
   (vocations, health colours), `library/` (icon URLs, item names and descriptions), `utils/` (`Logger`,
   `SwitchTiming`, `playSound`, `formatCompactNumber`), `assets/`.

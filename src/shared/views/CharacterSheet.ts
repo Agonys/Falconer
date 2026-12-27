@@ -32,6 +32,8 @@ export interface SheetItem {
   stats: ItemStats;
   /** Absent: none. */
   imbuements?: SheetImbuement[];
+  /** Which imbuement categories it takes, up to which tier; absent: none said. */
+  imbuable?: { category: string; maxTier: number }[];
   /** The forge's tier (T1 up); absent: none. */
   tier?: number;
   /** What's left of its duration, 0 to 1; absent: all of it, or it has none. */

@@ -2,6 +2,7 @@
   import { setWearer } from '@renderer/components/itemTooltip/wearerContext';
   import { characterWindows } from '@renderer/stores/characterWindows.svelte';
   import { dispatchLoot } from '@renderer/stores/dispatchLoot.svelte';
+  import { imbuingWindows } from '@renderer/stores/imbuingWindows.svelte';
   import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import type { Character } from '@renderer/types/character';
@@ -10,6 +11,7 @@
   import { CHARACTER_WINDOWS } from './characterWindows';
   import DispatchDialog from './DispatchDialog.svelte';
   import DepotDialog from './depot/DepotDialog.svelte';
+  import ImbuingDialog from './imbuing/ImbuingDialog.svelte';
   import StaticLayoutToggle from './StaticLayoutToggle.svelte';
   import StaticWindows from './StaticWindows.svelte';
 
@@ -31,6 +33,7 @@
   const isDispatching = $derived(dispatchLoot.openCharacterId === character.id);
   /** Kept by main until the player closes it: it is there again on the way back. */
   const isDepotOpen = $derived(Boolean(sheet?.depot));
+  const isImbuing = $derived(imbuingWindows.isOpen(character.id));
   const openWindows = $derived(
     windows.filter(({ id }) => characterWindows.isOpen(character.id, id)),
   );
@@ -46,13 +49,19 @@
   onMount(() => {
     if (slotId) ownViews.load(slotId, 'sheet');
 
-    // Left open on another screen, it would be there on the way back.
-    return () => dispatchLoot.close();
+    const characterId = character.id;
+
+    // Left open on another screen, they would be there on the way back. Back brings the shrine's
+    // window back by itself.
+    return () => {
+      dispatchLoot.close();
+      imbuingWindows.hide(characterId);
+    };
   });
 </script>
 
 <!-- Nothing behind an open window of ours takes a click or the keyboard. -->
-<div class="contents" inert={isDispatching || isDepotOpen}>
+<div class="contents" inert={isDispatching || isDepotOpen || isImbuing}>
   <fieldset class="flex flex-none flex-wrap gap-1" aria-label="Windows">
     {#each windows as { id, label, icon: Icon } (id)}
       {@const isOpen = characterWindows.isOpen(character.id, id)}
@@ -86,4 +95,7 @@
 {/if}
 {#if slotId && sheet && isDepotOpen}
   <DepotDialog {slotId} {sheet} />
+{/if}
+{#if slotId && sheet && isImbuing}
+  <ImbuingDialog characterId={character.id} {slotId} {sheet} />
 {/if}

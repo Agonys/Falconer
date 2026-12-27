@@ -3,6 +3,7 @@ import { bestiaryPages } from '@renderer/stores/bestiaryPages.svelte';
 import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
 import { huntAnalyses } from '@renderer/stores/huntAnalyses.svelte';
 import { huntPages } from '@renderer/stores/huntPages.svelte';
+import { imbuingWindows } from '@renderer/stores/imbuingWindows.svelte';
 import { workspace } from '@renderer/stores/workspace.svelte';
 import type { ScreenLocation } from './ScreenLocation';
 
@@ -16,6 +17,12 @@ export function showScreenLocation(
   location: ScreenLocation,
 ): void {
   workspace.openView(characterId, location.viewId);
+
+  if ('isImbuing' in location) {
+    if (location.isImbuing) imbuingWindows.restore(characterId, slotId);
+    else imbuingWindows.hide(characterId);
+    return;
+  }
 
   if ('bossId' in location) {
     adventurePages.show(characterId, location.tab);

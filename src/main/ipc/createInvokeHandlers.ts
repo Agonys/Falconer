@@ -20,6 +20,7 @@ import { createDepotHandlers } from './handlers/createDepotHandlers';
 import { createGameViewHandlers } from './handlers/createGameViewHandlers';
 import { createGuildHandlers } from './handlers/createGuildHandlers';
 import { createHuntHandlers } from './handlers/createHuntHandlers';
+import { createImbuingHandlers } from './handlers/createImbuingHandlers';
 import { createItemHandlers } from './handlers/createItemHandlers';
 import { createLootHandlers } from './handlers/createLootHandlers';
 import { createMarketHandlers } from './handlers/createMarketHandlers';
@@ -76,6 +77,7 @@ export function createInvokeHandlers(
     ...createDailyRewardHandlers(services.dailyReward),
     ...createGuildHandlers(services.guild),
     ...createSocialHandlers(services.social),
+    ...createImbuingHandlers(services.imbuing),
     ...createMarketHandlers(services.market),
     ...createTwitchHandlers(services.twitch),
     ...createDepotHandlers(services.depot),

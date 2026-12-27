@@ -27,6 +27,7 @@ import type { GuildAction } from '@shared/views/Guild';
 import type { HuntAction, HuntEntryAnswer } from '@shared/views/HuntEntry';
 import type { BattleClick } from '@shared/views/Hunting';
 import type { HuntSummary } from '@shared/views/HuntSummary';
+import type { ImbuingAction } from '@shared/views/Imbuing';
 import type { ItemClickRequest } from '@shared/views/ItemClick';
 import type { LootSetup } from '@shared/views/LootSetup';
 import type { MarketAction } from '@shared/views/Market';
@@ -222,6 +223,12 @@ export interface InvokeChannels {
   'shell:save-action': { request: { change: ActionChange }; response: SavedAction[] };
   'shell:remove-saved-action': { request: { key: string }; response: SavedAction[] };
   /** One `market-browse`, `shop-open`…, which only read: a click, or the screen loading. */
+  /** At most one message: only on the player's click in the shrine window (or Back to it). */
+  'game-views:imbuing-action': {
+    request: { slotId: string; action: ImbuingAction };
+    response: undefined;
+  };
+
   'game-views:market-action': {
     request: { slotId: string; action: MarketAction };
     response: undefined;

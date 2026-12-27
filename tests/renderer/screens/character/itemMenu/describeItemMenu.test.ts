@@ -8,7 +8,7 @@ import type { SheetItem } from '@shared/views/CharacterSheet';
 import { describe, expect, it } from 'vitest';
 
 const item = (uid: number, kindId: number, extra: Partial<SheetItem> = {}) =>
-  ({ uid, kindId, itemId: kindId, count: 1, ...extra }) as SheetItem;
+  ({ uid, kindId, itemId: kindId, count: 1, stats: { imbuementSlots: 0 }, ...extra }) as SheetItem;
 
 const RING = item(1, 3098, { itemId: 3100, slot: 'ring' });
 const STACK = item(2, 5877, { count: 100 });
@@ -22,6 +22,14 @@ const inventory = {
 };
 
 describe('describeItemMenu', () => {
+  it('offers "Imbue" on an item with slots, not while the depot is open', () => {
+    const boots = item(8, 9001, { stats: { imbuementSlots: 1 } } as Partial<SheetItem>);
+    const place = { container: 'backpack' as const, index: 0 };
+
+    expect(describeItemMenu(inventory, boots, place).canImbue).toBe(true);
+    expect(describeItemMenu({ ...inventory, depot: [] }, boots, place).canImbue).toBe(false);
+  });
+
   it('takes off what is worn, and has no whole kind for it', () => {
     const offer = describeItemMenu(inventory, RING, { container: 'equipment', slot: 'ring' });
 
@@ -31,6 +39,7 @@ describe('describeItemMenu', () => {
       use: null,
       canLock: true,
       isCoin: false,
+      canImbue: false,
       wholeKind: null,
     });
   });
@@ -44,6 +53,7 @@ describe('describeItemMenu', () => {
       use: null,
       canLock: true,
       isCoin: false,
+      canImbue: false,
       wholeKind: { count: 120, bag: 'backpack' },
     });
     expect(describeItemMenu(inventory, HELMET, inBackpack(3))).toMatchObject({

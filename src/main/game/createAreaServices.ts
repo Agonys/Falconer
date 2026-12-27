@@ -7,6 +7,7 @@ import { DepotService } from './depot/DepotService';
 import { type LootChoices, type LootPages, LootService } from './dispatch/LootService';
 import { GuildService } from './guild/GuildService';
 import { type HuntPages, HuntService } from './hunt/HuntService';
+import { ImbuingService } from './imbuing/ImbuingService';
 import { ItemService } from './inventory/ItemService';
 import { MarketService } from './market/MarketService';
 import type { InGameSlots } from './own/InGameSlots';
@@ -27,6 +28,7 @@ export interface AreaServices {
   depot: DepotService;
   guild: GuildService;
   hunts: HuntService;
+  imbuing: ImbuingService;
   items: ItemService;
   loot: LootService;
   market: MarketService;
@@ -49,6 +51,7 @@ export function createAreaServices(
     depot: new DepotService(connections),
     guild: new GuildService(connections),
     hunts: new HuntService(connections, pages),
+    imbuing: new ImbuingService(connections),
     items: new ItemService(connections),
     loot: new LootService(connections, pages, lootChoices),
     market: new MarketService(connections),

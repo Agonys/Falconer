@@ -207,7 +207,7 @@
     {/if}
     {#if levelPercent !== null}
       <div class="col-span-full">
-        <VitalMeter label="Level {(character.level ?? 0) + 1}" value="({remainingTimeToLevelUp}) {levelPercent.toFixed(1)}%">
+        <VitalMeter label="Level {(character.level ?? 0) + 1}" value={` ${remainingTimeToLevelUp ? `(${remainingTimeToLevelUp}) ` : ""}${levelPercent.toFixed(1)}%`}>
           <VitalBar
             percent={levelPercent}
             color="var(--color-experience)"

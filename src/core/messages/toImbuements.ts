@@ -25,3 +25,16 @@ export function toImbuements(value: unknown): Imbuement[] {
 
   return value.flatMap((imbuement) => toImbuement(imbuement) ?? []);
 }
+
+/** An item's `imbuable`: the categories it takes. */
+export function toImbuable(value: unknown): { category: string; maxTier: number }[] {
+  if (!Array.isArray(value)) return [];
+
+  return value.flatMap((entry) => {
+    if (!isRecord(entry)) return [];
+
+    const { category, maxTier } = entry;
+
+    return isString(category) && isFiniteNumber(maxTier) ? [{ category, maxTier }] : [];
+  });
+}

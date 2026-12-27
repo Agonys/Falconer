@@ -12,6 +12,7 @@ export const OWN_VIEW_NAMES: Record<OwnViewName, true> = {
   marketCatalog: true,
   traders: true,
   guild: true,
+  imbuing: true,
   sheet: true,
   huntEntry: true,
   huntFavorites: true,

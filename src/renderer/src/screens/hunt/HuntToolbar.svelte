@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { type HuntView, huntAnalyses } from '@renderer/stores/huntAnalyses.svelte';
-  import { huntPages } from '@renderer/stores/huntPages.svelte';
+  import AdventureSubTabs from '@renderer/screens/adventures/AdventureSubTabs.svelte';
+  import { huntAnalyses } from '@renderer/stores/huntAnalyses.svelte';
   import { huntSearches } from '@renderer/stores/huntSearches.svelte';
   import { keyBindings } from '@renderer/stores/keyBindings.svelte';
   import { settingsStore } from '@renderer/stores/settings.svelte';
@@ -20,17 +20,7 @@
 
   const view = $derived(huntAnalyses.get(characterId).view);
   const mode = $derived(huntAnalyses.get(characterId).mode);
-  let bar = $state<HTMLDivElement>();
   let searchField = $state<HTMLInputElement>();
-
-  // Each view comes back where it was left.
-  function chooseView(chosen: HuntView): void {
-    const top = bar?.closest('[data-screen-scroll]')?.scrollTop ?? 0;
-    if (view === 'list') huntPages.keepListScroll(characterId, top);
-    else huntAnalyses.keepScroll(characterId, top);
-
-    huntAnalyses.change(characterId, { view: chosen });
-  }
 
   // Only the focused pane’s Hunt screen: in a game page the key stays the page’s.
   function focusSearch(event: KeyboardEvent): void {
@@ -54,17 +44,8 @@
 <!-- Stays at the top of the pane while the rest scrolls: its offsets undo the pane's padding. -->
 <div
   class="sticky -top-4 z-10 -my-2 flex flex-wrap items-center gap-2 bg-surface py-2 @max-[520px]:-top-2.5"
-  bind:this={bar}
 >
-  <HuntSwitch
-    label="Hunt view"
-    options={[
-      { value: 'list', text: 'List' },
-      { value: 'analysis', text: 'Analysis' },
-    ]}
-    chosen={view}
-    onChoose={chooseView}
-  />
+  <AdventureSubTabs {characterId} />
   {#if view === 'analysis'}
     <HuntSwitch
       label="Records"
