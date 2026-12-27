@@ -76,9 +76,5 @@
       </span>
       <span>{lap.done === null ? '' : `${Math.round(lap.done * 100)}%`}</span>
     </p>
-    <p class="flex flex-wrap justify-between gap-x-2 text-sm text-ink-muted tabular-nums">
-      <span>Started at {show(lap.startsAtMs)}</span>
-      <span>Est. finish {show(lap.endsAtMs)}</span>
-    </p>
   {/if}
 </li>

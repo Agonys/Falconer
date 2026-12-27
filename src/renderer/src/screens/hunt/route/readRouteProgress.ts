@@ -11,9 +11,6 @@ export interface CurrentLap {
   elapsedMs: number | null;
   /** `elapsedMs` is from `done` of the measured lap: its start wasn't heard. */
   isElapsedRough: boolean;
-  /** When it starts and should end, counted from the first stop's start. */
-  startsAtMs: number | null;
-  endsAtMs: number | null;
 }
 
 export interface RouteProgress {
@@ -39,10 +36,6 @@ function sum(times: (number | null)[]): number | null {
   );
 }
 
-function add(one: number | null, other: number | null): number | null {
-  return sum([one, other]);
-}
-
 function readDone(lap: HuntRouteLap | null): number | null {
   if (!lap) return null;
 
@@ -64,7 +57,7 @@ export function readRouteProgress(
   const estimate = stop.lapMs !== null && done !== null ? stop.lapMs * done : null;
   const startedAt = walk?.startedAt ?? null;
   const elapsedMs = startedAt === null ? estimate : Math.max(0, now - startedAt);
-  const startsAtMs = sum(stops.slice(0, currentIndex).map(({ lapMs }) => lapMs));
+  const beforeMs = sum(stops.slice(0, currentIndex).map(({ lapMs }) => lapMs));
   const leftOfLap = stop.lapMs !== null && done !== null ? stop.lapMs * (1 - done) : null;
   const after = sum(stops.slice(currentIndex + 1).map(({ lapMs }) => lapMs));
 
@@ -75,10 +68,8 @@ export function readRouteProgress(
       isChanging: walk?.isChanging === true,
       elapsedMs,
       isElapsedRough: startedAt === null,
-      startsAtMs,
-      endsAtMs: add(startsAtMs, stop.lapMs),
     },
-    elapsedMs: add(startsAtMs, elapsedMs),
-    leftMs: add(leftOfLap, after),
+    elapsedMs: sum([beforeMs, elapsedMs]),
+    leftMs: sum([leftOfLap, after]),
   };
 }

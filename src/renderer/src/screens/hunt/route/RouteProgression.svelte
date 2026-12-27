@@ -1,5 +1,6 @@
 <script lang="ts">
   import Repeat from '@lucide/svelte/icons/repeat';
+  import { formatClockTime } from './formatClockTime';
   import type { RouteTimes } from './listRouteTimes';
   import RouteProgressionRow from './RouteProgressionRow.svelte';
   import { type RouteProgress, stateOfStop } from './readRouteProgress';
@@ -11,10 +12,11 @@
 
   let { times, progress }: Props = $props();
 
-  const counts = $derived(
-    progress
-      ? `${progress.currentIndex} done · 1 active · ${times.stops.length - progress.currentIndex - 1} pending`
-      : `${times.stops.length} stops`,
+  /** Into the loop, of the whole loop. */
+  const loopTime = $derived(
+    [progress?.elapsedMs, times.roundMs]
+      .map((ms) => (ms === null || ms === undefined ? '—' : formatClockTime(ms)))
+      .join(' / '),
   );
 </script>
 
@@ -22,7 +24,9 @@
   <div class="rounded-lg border border-line bg-surface-raised">
     <p class="flex flex-wrap justify-between gap-x-2 border-b border-line px-2.5 py-1.5">
       <span class="font-bold">Route progression</span>
-      <span class="text-sm text-ink-muted">{counts}</span>
+      <span class="text-sm text-ink-muted tabular-nums" title="Elapsed / total of the loop">
+        {loopTime}
+      </span>
     </p>
     <ol class="divide-y divide-line" aria-label="Route progression">
       {#each times.stops as stop, index (stop.huntId)}

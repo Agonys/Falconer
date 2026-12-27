@@ -21,12 +21,7 @@
 </script>
 
 <div class="flex flex-col gap-1.5 rounded-lg border border-line bg-surface-raised p-2.5">
-  <p class="flex flex-wrap justify-between gap-x-2 text-sm">
-    <span class="font-bold uppercase">Overview</span>
-    <span class="text-ink-muted">
-      {times.roundMs === null ? 'Equal until every lap is measured' : 'Width = share of the time'}
-    </span>
-  </p>
+  <p class="text-sm font-bold uppercase">Overview</p>
   <!-- The list under it says the same in words. -->
   <div class="flex gap-0.5" aria-hidden="true">
     {#each times.stops as { huntId, lapMs, share }, index (huntId)}

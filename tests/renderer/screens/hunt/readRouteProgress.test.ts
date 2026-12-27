@@ -31,8 +31,6 @@ describe('readRouteProgress', () => {
       done: 0.25,
       elapsedMs: 12_000,
       isElapsedRough: false,
-      startsAtMs: 60_000,
-      endsAtMs: 100_000,
     });
     expect(progress?.elapsedMs).toBe(72_000);
     expect(progress?.leftMs).toBe(50_000);

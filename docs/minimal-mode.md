@@ -696,7 +696,7 @@ route a party member follows). Opening the page sends nothing.
   - `RouteOverview`: a segment a stop, as wide as its share of the loop, the done ones filled and
     the walked one filled to `lapAt`/`lapTotal`.
   - `RouteProgression`: the stops with done, current or pending, picture, share and time; the
-    walked one opened with its bar, time elapsed, and when in the loop it started and should end.
+    walked one opened with its bar and time elapsed. Its header says elapsed / total of the loop.
     A stop's lap is the one this app measured on its difficulty; unmeasured it shows "—", no loop
     total or share is said, and the segments are equal. The walked lap's elapsed time counts from its
     start (`lapStartedAt`, set when `hunt-route-run` is heard at `lapAt` 2 or less); joined half way
