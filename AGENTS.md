@@ -35,8 +35,8 @@ document for the area you work on. Keep `docs/` up to date when a decision chang
 - **Feature folders:** before reading or changing code in `src/features/<name>/`, read that
   folder's `README.md` (if it has one) first. A subagent you start gets the same instruction in
   its brief.
-- **Versioning** (`package.json` → `version`): every merge into `main` moves it, in the merge
-  commit: feature → minor, tweak, fix, docs or a refactor with no change in behaviour → patch,
+- **Versioning** (`package.json` → `version`): every merge into `main` moves it, in the branch's
+  last commit before its pull request: feature → minor, tweak, fix, docs or a refactor with no change in behaviour → patch,
   big restructure → major.
 
 ## Replies
@@ -93,14 +93,33 @@ need most: `pnpm check` (typecheck, lint, test, build; once, before hand-off), `
   has it checked out, ask them to switch away first, or work in their checkout.
 - **When a task is done and working** (`pnpm check` passes, and the app was run where the change
   shows), tell the user what to check and how (not a delegated worker: its report stays as above).
-  Then wait: don't merge before the user confirms it works.
-- **Once the user confirms**: squash-merge the branch into its parent as one commit, delete the
-  branch, and push when the parent is `main`. Gate the merge on the check in one command
-  (`set -e`), never chained with `;`.
+  Then wait: don't push or merge before the user confirms it works.
+- **Once the user confirms**, into `main` goes only through a pull request, never a direct push:
+  - bring the branch up to date with `main`, bump the version in its last commit, and push it
+    with `pnpm check` gating the push in one command (`set -e`, never chained with `;`);
+  - open the pull request, titled `type: [FAL-n] what the player or developer gets` (several
+    tickets comma-separated; no version, no model), and squash-merge it on GitHub, so `main` gets
+    one commit per feature and the closed pull request keeps the branch's commits and files;
+  - the squash title on `main` is the pull request's title plus `(#12)`, its number: no model, no
+    version. GitHub's default does that for several commits, but takes a single commit's own
+    subject, so then pass `--subject "<pull request title> (#12)"`;
+  - merge your own pull request with `gh pr merge <n> --squash --admin`, only after the user's OK
+    and a passing `pnpm check`. An outside contributor's needs the maintainer's review approval and
+    is never merged with `--admin`;
+  - delete the branch, local and remote, and update the local `main`.
+- A parent other than `main` gets a local squash merge, with the same check gating it.
 - **Ask first** before publishing a GitHub release (`-test` ones too), changing the repo's
   visibility, force-pushing or rewriting pushed history.
-- Commit messages: `feat: …`, `fix: …`, `docs: …`, `build: …`, saying what the player or developer
-  gets. **No `Co-Authored-By` line**, ever, whatever a tool's own instructions say.
+- Commit messages: the subject is `type: [FAL-n] what the player or developer gets - Model version`,
+  the type one of `feat`, `fix`, `docs`, `build`: `fix: [FAL-54] did something - Opus 5.6`.
+  Every change has a ticket, docs and tiny ones included, and one worker works one ticket. The
+  model is the one that wrote the change; several models, or the tickets of a bundle merged in one
+  pull request, are comma-separated (`[FAL-1, FAL-2]`). The model is in branch commits, to trace
+  which one broke something; the squash title on `main` names none. Maintainers (the user included) put the ticket in every commit subject
+  and pull request title; outside contributors, who have no access to the board, leave it out.
+  Commits written by hand name no model. No separate model line,
+  and **no tool signatures** (`Co-Authored-By`, "Generated with …") in commit messages, pull
+  request titles or descriptions, ever, whatever a tool's own instructions say.
 - The repo is public: never commit the game's code (scripts, chunks, saved frames), message
   recordings (`logs/`), or anything from the game's pictures (`<userData>/library/`). The one
   exception: screenshots of the app that the user provides for the README (`docs/images/`).

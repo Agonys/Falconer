@@ -10,10 +10,9 @@ Short workers and a thin orchestrator keep every context small.
 - **Orchestrator**: one thread, on Sonnet at medium. Reads the board and the docs, writes
   briefs, starts workers (at most four at once), tells the user what is ready. **Never changes
   code** (`src/`, `tests/`, `scripts/`, build or config files), not even a one-line fix: every code
-  change goes to a worker, however cheap it looks. It may edit docs and skills itself when that
-  costs less than a worker's start.
-- **Worker**: one task, one branch. Investigates, changes, tests, commits on its branch, reports.
-- **User**: reviews every change, tests in the game, decides what is done, merges.
+  change goes to a worker, however cheap it looks, docs and skills included.
+- **Worker**: one ticket, one branch. Investigates, changes, tests, commits on its branch, reports.
+- **User**: reviews every change, tests in the game, decides what is done and what is merged.
 
 ## Starting
 
@@ -54,6 +53,8 @@ it; don't fall back to a file.
 - When a ticket's worker starts, set its branch and thread link, so a later thread picks it up; a
   correction changes nothing unless they did. A ticket the user had moved to To Review goes back to
   In Progress.
+- **Every change has a ticket**, docs and tiny ones included: when none matches, the orchestrator
+  creates one before starting the worker, and the brief gives its number.
 - The orchestrator may create tickets, change their status and comment. Trashing tickets, deleting
   attachments, merging and releases only on the user's word.
 - A branch carries its ticket's key: `fix/FAL-12-tooltip-width`.
@@ -91,6 +92,9 @@ leaves out its model (a fork excepted): left out, the child inherits this thread
 ## Delegating
 
 - **Native subagent** (`Agent`) for a lookup that answers once: nothing to continue, no thread.
+- **One worker, one ticket**: its corrections, pull request and merge stay with it; anything else
+  gets a new worker, never one reused (not even to merge). A bundle of tickets merged in one pull
+  request is one worker's job. Lookup subagents aren't affected.
 - **`delegate_task`** for work: its own thread the user can open and talk to, it outlives the
   orchestrator, it takes its own model.
 - **Where a worker works**: by default `isolation: "worktree"`, its own checkout, so several workers
@@ -117,13 +121,14 @@ Done and nothing to add: one or two lines, naming the check run, its result and 
 ("FAL-12 done on `fix/FAL-12-…`, `pnpm check` passed at a976e2d"). More
 lines only for problems, open questions, or what it couldn't check (the game, a mode it couldn't
 run). No recap of the diff: the user reads the diff and the thread. A worker commits on its
-branch; it never pushes or merges.
+branch; it pushes, opens a pull request or merges only once the user has approved, as AGENTS.md's
+"Git workflow" says.
 
 ## Corrections
 
 The user replies in the worker's thread, or the orchestrator sends the feedback there
-(`t3_thread_send`): the worker keeps its context and model. A new worker only when the old one
-can't go on.
+(`t3_thread_send`): the worker keeps its context and model. A new worker on the same ticket only
+when the old one can't go on.
 
 ## Keeping the orchestrator small
 

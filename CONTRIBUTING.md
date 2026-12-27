@@ -40,8 +40,15 @@ The repository is public. Keep out of it:
    your change makes wrong.
 4. Run `pnpm check` (types, lint, tests, build). It must pass without new warnings.
 5. Try it in the app. Say in the pull request what you tried and what you couldn't.
-6. Open a pull request against `main`: one feature or fix per pull request.
+6. Open a pull request against `main`: one feature or fix per pull request, titled
+   `fix: what the player or developer gets` (no version or model). It is squash-merged
+   into one commit under that title, after the maintainer's review approval.
 
 Commit messages say what the player or developer gets: `feat: …`, `fix: …`, `docs: …`,
-`build: …`. No `Co-Authored-By` lines. Leave the version in `package.json` as it is: it is set when
-a change is merged.
+`build: …`. If an AI model wrote the change, end the subject with its name and version
+(`fix: did something - Opus 5.6`; several are comma-separated); a commit written by hand names no
+model. Maintainers put the ticket in every commit subject and pull request title
+(`fix: [FAL-54] did something`); outside contributors, who have no access to the board, leave it
+out. No tool signatures (`Co-Authored-By`, "Generated with …") in commit messages, pull request
+titles or descriptions. Leave
+the version in `package.json` as it is: the maintainer sets it before merging.
