@@ -702,10 +702,10 @@ route a party member follows). Opening the page sends nothing.
     start (`lapStartedAt`, set when `hunt-route-run` is heard at `lapAt` 2 or less); joined half way
     it is "~" from the measured lap. A party member sees the leader's run, with their own lap
     times. Nothing is sent.
-  - Placed under the cards in the side-by-side layout; stacked, right of the cards (progression under
-    the overview). From 56 to 72rem of pane (a window of about 1180 to 1440px, so 1280x720) the cards
-    are two columns of five (1–5, 6–10), then the summary and overview, then the progression. Under
-    43rem it all goes under the cards.
+  - The three are always one column, in that order. Placed under the cards in the side-by-side
+    layout; stacked, right of the cards. From 56 to 72rem of pane (a window of about 1180 to
+    1440px, so 1280x720) the cards are two columns of five (1–5, 6–10) and the lap times take the
+    rest. Under 43rem they go under the cards.
 - **The table** (`BestiaryTable`), a row a monster of every hunt: picture,
   name over its hunt (a green dot on the one being hunted), progress ("4 ★ → 5 ★", with the Bestiary's star, the kills
   into that step out of its size as the Character screen's window counts, a bar), **In hunt** and

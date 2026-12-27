@@ -33,13 +33,9 @@
   });
 </script>
 
-<!-- Around a 1280px window the list stands beside the summary. -->
-<div class="flex min-w-0 flex-col gap-2 @min-[56rem]/page:@max-[72rem]/page:flex-row @min-[56rem]/page:@max-[72rem]/page:items-start">
-  <div class="flex min-w-0 flex-col gap-2 @min-[56rem]/page:@max-[72rem]/page:w-80 @min-[56rem]/page:@max-[72rem]/page:shrink-0">
-    <RouteSummary {times} {progress} {leaderName} />
-    <RouteOverview {times} {progress} />
-  </div>
-  <div class="min-w-0 @min-[56rem]/page:@max-[72rem]/page:flex-1">
-    <RouteProgression {times} {progress} />
-  </div>
+<!-- One column at every width: the summary, the overview, the list. -->
+<div class="flex min-w-0 flex-col gap-2">
+  <RouteSummary {times} {progress} {leaderName} />
+  <RouteOverview {times} {progress} />
+  <RouteProgression {times} {progress} />
 </div>
