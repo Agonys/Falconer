@@ -691,10 +691,9 @@ route a party member follows). Opening the page sends nothing.
   - From 1796px (94rem of pane): the route a third, never under four cards, the table beside it;
     the lap times under the cards. Four cards a row, five from 2480px.
   - 1268 to 1795px: the table below; cards and lap times in halves (3 a row, 4 from 1456px).
-  - 1124 to 1267px: cards in two columns (1–5, 6–10), then summary and overview, then the
-    progression.
-  - 772 to 1123px: the two columns of cards, the lap times in one column beside them. Narrower
-    (a small pane), one over the other.
+  - 772 to 1267px: cards in two columns (1–5, 6–10), the lap times in one column beside them.
+    Narrower (a small pane), one over the other.
+  - The lap times' three parts are one column at every width, in that order.
 - **Lap times** (`RouteTimeline`), in three parts; a "loop" is one lap of every stop added up.
   - `RouteSummary`: whether it runs, the loop's time, stops out of 10, and while running the time
     elapsed and left in the loop.

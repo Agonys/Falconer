@@ -33,13 +33,9 @@
   });
 </script>
 
-<!-- One column, but just under the halved layout (52 to 61rem of pane) the list has its own. -->
-<div
-  class="flex min-w-0 flex-col gap-2 @min-[52rem]/page:@max-[61rem]/page:grid @min-[52rem]/page:@max-[61rem]/page:grid-cols-[20rem_minmax(0,1fr)] @min-[52rem]/page:@max-[61rem]/page:items-start"
->
-  <div class="flex min-w-0 flex-col gap-2">
-    <RouteSummary {times} {progress} {leaderName} />
-    <RouteOverview {times} {progress} />
-  </div>
+<!-- One column at every width: the summary, the overview, the list. -->
+<div class="flex min-w-0 flex-col gap-2">
+  <RouteSummary {times} {progress} {leaderName} />
+  <RouteOverview {times} {progress} />
   <RouteProgression {times} {progress} />
 </div>
