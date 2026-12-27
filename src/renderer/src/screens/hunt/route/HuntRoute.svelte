@@ -208,7 +208,7 @@
              a stacked pane from 61rem, and under that the cards in two columns, 1 to 5 and 6 to
              10, with the lap times beside them. -->
         <div
-          class="grid grid-cols-1 items-start gap-2 @min-[30rem]/page:grid-cols-[14rem_minmax(0,1fr)] @min-[61rem]/page:grid-cols-2 @min-[94rem]/page:grid-cols-1"
+          class="grid grid-cols-1 items-start gap-2 @min-[30rem]/page:grid-cols-[24rem_minmax(0,1fr)] @min-[61rem]/page:grid-cols-2 @min-[94rem]/page:grid-cols-1"
         >
           <div>
             <!-- As many cards a row as fit, five at most. -->
