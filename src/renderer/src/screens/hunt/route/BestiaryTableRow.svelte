@@ -1,0 +1,94 @@
+<script lang="ts">
+  import Skull from '@lucide/svelte/icons/skull';
+  import GameIcon from '@renderer/components/GameIcon.svelte';
+  import { outfitIconUrl } from '@renderer/library/iconUrls';
+  import { formatFreeIn } from '@renderer/screens/prey/formatPreyTime';
+  import type { BestiaryHuntRow } from './listBestiaryRows';
+
+  interface Props {
+    row: BestiaryHuntRow;
+    isHuntingNow: boolean;
+    /** Why the hunt can't be added; null when it can. */
+    reason: string | null;
+    isGrayed: boolean;
+    canAdd: boolean;
+    onAdd: () => void;
+  }
+
+  let { row, isHuntingNow, reason, isGrayed, canAdd, onAdd }: Props = $props();
+
+  const { hunt, monster, step, inHuntMs, laps, onRouteMs } = $derived(row);
+
+  function format(count: number): string {
+    return count.toLocaleString('en-US');
+  }
+</script>
+
+<li>
+  <!-- Narrow: the progress goes under the name. Grayed by colour and a dashed line, not faded. -->
+  <button
+    type="button"
+    class={[
+      'grid w-full grid-cols-[4rem_minmax(0,1fr)_4.5rem_5.5rem] items-center gap-x-3 rounded-lg border px-2 py-1 text-left enabled:hover:border-focus @min-[44rem]:grid-cols-[4rem_minmax(0,2fr)_minmax(0,3fr)_5rem_7rem]',
+      isGrayed ? 'border-dashed border-line text-ink-muted' : 'border-line bg-surface-raised',
+    ]}
+    disabled={!canAdd}
+    onclick={onAdd}
+  >
+    <span class={['row-span-2 flex @min-[44rem]:row-span-1', isGrayed && 'opacity-60 grayscale']}>
+      <GameIcon
+        src={outfitIconUrl(monster.outfitId, monster.outfitColors ?? undefined)}
+        fallback={Skull}
+        size={64}
+      />
+    </span>
+    <span class="min-w-0">
+      <span class="block text-base font-bold wrap-break-word">{monster.name}</span>
+      <span class="flex items-center gap-1.5 text-sm text-ink-muted">
+        {#if isHuntingNow}
+          <span class="size-2.5 shrink-0 rounded-full bg-gain" title="Hunting here now"></span>
+          <span class="sr-only">Hunting here now:</span>
+        {/if}
+        <span class="truncate" title={hunt.name}>{hunt.name}</span>
+      </span>
+      {#if reason}
+        <span class="block text-sm font-bold">{reason}</span>
+      {/if}
+    </span>
+    <span
+      class="col-span-3 col-start-2 row-start-2 min-w-0 @min-[44rem]:col-span-1 @min-[44rem]:col-start-3 @min-[44rem]:row-start-1"
+    >
+      {#if step}
+        <span class="flex flex-wrap justify-between gap-x-3 text-sm tabular-nums">
+          <span>Tier {step.tier} to {step.tier + 1}</span>
+          <span class="text-ink-muted">{format(step.progress)} / {format(step.size)}</span>
+        </span>
+        <span class="mt-1 block h-1.5 overflow-hidden rounded-full bg-line">
+          <span
+            class={['block h-full', isGrayed ? 'bg-ink-muted' : 'bg-mana']}
+            style:width="{Math.min(100, (step.progress / step.size) * 100)}%"
+          ></span>
+        </span>
+      {/if}
+    </span>
+    <span
+      class="col-start-3 row-start-1 text-right text-sm tabular-nums @min-[44rem]:col-start-4"
+      title={laps === null
+        ? 'Rough: from your own kills per minute in this hunt'
+        : 'Rough: from your own laps of this hunt on a route'}
+    >
+      {#if inHuntMs !== null}
+        ~{formatFreeIn(inHuntMs)}
+        {#if laps !== null}
+          <span class="block text-ink-muted">{format(laps)} laps</span>
+        {/if}
+      {/if}
+    </span>
+    <span
+      class="col-start-4 row-start-1 text-right text-lg font-bold tabular-nums @min-[44rem]:col-start-5"
+      title="Rough: from your own laps of every stop on the route"
+    >
+      {onRouteMs === null ? '' : `~${formatFreeIn(onRouteMs)}`}
+    </span>
+  </button>
+</li>

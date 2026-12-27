@@ -15,10 +15,10 @@
   import type { HuntKillRates } from '@shared/views/HuntKillRates';
   import type { HuntRouteStop } from '@shared/views/HuntRoute';
   import type { HuntSummary } from '@shared/views/HuntSummary';
-  import BestiaryHuntList from './BestiaryHuntList.svelte';
+  import BestiaryTable from './BestiaryTable.svelte';
+  import { listBestiaryRows } from './listBestiaryRows';
   import { pickDefaultTier } from './pickDefaultTier';
   import RouteSlot from './RouteSlot.svelte';
-  import { rankBestiaryHunts } from './rankBestiaryHunts';
 
   interface Props {
     characterId: string;
@@ -48,15 +48,23 @@
     draft !== null && !draft.some(({ huntId }) => huntId === walkedId),
   );
   const startBlock = $derived(route && entry ? readRouteStartBlock(route, entry) : null);
-  const routeTiers = $derived(new Map(stops.map(({ huntId, tier }) => [huntId, tier])));
-  const ranked = $derived(
-    rankBestiaryHunts(
+  const routeIds = $derived(new Set(stops.map(({ huntId }) => huntId)));
+  const rows = $derived(
+    listBestiaryRows(
       filterHunts(hunts, huntSearches.get(characterId)),
       bestiary,
       cyclopedia.all?.monsters ?? {},
       rates,
-      routeTiers,
+      stops,
     ),
+  );
+  /** The route's stops without a measured lap: "On route" waits for them. */
+  const unmeasured = $derived(
+    stops.filter(({ huntId, tier }) => {
+      const laps = rates[huntId]?.laps;
+
+      return !laps || (laps.tier !== null && laps.tier !== tier);
+    }).length,
   );
 
   // The server sends all of these by itself: nothing is asked of the game.
@@ -109,8 +117,7 @@
 
 <div class="@container">
   {#if route}
-    <!-- Two columns where five cards and the list fit side by side; else one over the other. -->
-    <div class="grid items-start gap-4 @min-[56rem]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div class="flex flex-col gap-4">
       <section class="@container flex min-w-0 flex-col gap-2" aria-label="Hunt route">
         <p class="text-sm text-ink-muted">
           Pick at least {MIN_ROUTE_HUNTS} hunts, up to {MAX_ROUTE_HUNTS}. The character walks one
@@ -189,18 +196,23 @@
       <section class="flex min-w-0 flex-col gap-2" aria-label="Hunts for the bestiary">
         <p class="text-sm text-ink-muted">
           {#if bestiary}
-            Fewest kills left first: each monster's kills to its next bestiary stage. Times (~) are
-            rough, from your own hunting there; none is shown where this app saw none.
+            The shortest time to the next bestiary tier first, then the fewest kills left. Times are
+            rough, from your own hunting; none is shown where this app saw none.
+            {#if unmeasured > 0}
+              "On route" waits for a measured lap of {unmeasured} of the route's {stops.length}
+              hunts.
+            {/if}
           {:else}
             No bestiary counts yet: the hunts are in the game's order.
           {/if}
         </p>
-        <BestiaryHuntList
-          {ranked}
+        <BestiaryTable
+          {rows}
           {canEdit}
-          {routeTiers}
+          {routeIds}
+          huntingId={entry?.place.huntId}
           isRouteFull={stops.length >= MAX_ROUTE_HUNTS}
-          onAdd={({ hunt }) => add(hunt)}
+          onAdd={add}
         />
       </section>
     </div>
