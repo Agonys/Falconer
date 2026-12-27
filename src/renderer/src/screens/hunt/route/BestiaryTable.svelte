@@ -22,7 +22,6 @@
   }
 
   function whyNot(hunt: HuntSummary): string | null {
-    if (routeIds.has(hunt.id)) return 'Selected';
     if (isShut(hunt)) return "Closed by the game's operators";
 
     return isRouteFull ? 'Route full: remove a hunt to add this one' : null;
@@ -41,13 +40,15 @@
   </div>
   <ul class="flex flex-col gap-1">
     {#each rows as row (`${row.hunt.id}:${row.monster.bestiaryId ?? row.monster.name}`)}
-      {@const reason = whyNot(row.hunt)}
+      {@const isSelected = routeIds.has(row.hunt.id)}
+      {@const reason = isSelected ? null : whyNot(row.hunt)}
       <BestiaryTableRow
         {row}
+        {isSelected}
         {reason}
         isHuntingNow={row.hunt.id === huntingId}
-        isGrayed={routeIds.has(row.hunt.id) || isShut(row.hunt)}
-        canAdd={canEdit && reason === null}
+        isGrayed={isSelected || isShut(row.hunt)}
+        canAdd={canEdit && !isSelected && reason === null}
         onAdd={() => onAdd(row.hunt)}
       />
     {:else}

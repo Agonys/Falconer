@@ -9,14 +9,16 @@
   interface Props {
     row: BestiaryHuntRow;
     isHuntingNow: boolean;
-    /** Why the hunt can't be added; null when it can. */
+    /** The hunt is on the route. */
+    isSelected: boolean;
+    /** Why else the hunt can't be added; null when nothing stops it. */
     reason: string | null;
     isGrayed: boolean;
     canAdd: boolean;
     onAdd: () => void;
   }
 
-  let { row, isHuntingNow, reason, isGrayed, canAdd, onAdd }: Props = $props();
+  let { row, isHuntingNow, isSelected, reason, isGrayed, canAdd, onAdd }: Props = $props();
 
   const { hunt, monster, step, inHuntMs, laps, onRouteMs } = $derived(row);
 
@@ -51,7 +53,12 @@
       />
     </span>
     <span class="min-w-0">
-      <span class="block text-base font-bold wrap-break-word">{monster.name}</span>
+      <span class="block text-base font-bold wrap-break-word">
+        {monster.name}
+        {#if isSelected}
+          <span class="mx-1" aria-hidden="true">·</span><span class="text-sm">Selected</span>
+        {/if}
+      </span>
       <span class="flex items-center gap-1.5 text-sm text-ink-muted">
         {#if isHuntingNow}
           <span class="size-2.5 shrink-0 rounded-full bg-gain" title="Hunting here now"></span>
