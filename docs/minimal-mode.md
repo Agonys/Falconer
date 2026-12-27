@@ -685,11 +685,11 @@ server's: `hunt-route { stops: [{ huntId, tier }], active }` comes by itself aft
 (`active`: the running route's stop), `hunt-route-run` while one runs (`run.leader` names whose
 route a party member follows). Opening the page sends nothing.
 
-- **Two columns, side by side:** the route a third, the monster table two thirds (the route's column
-  never under 16rem). They stack only under 40rem of pane (a window of about 930px). The ten places
-  (the first five required), each with its hunt's face, name, difficulty and Remove, are cards, five a
-  row (1–5, 6–10), where the route's column has 31rem (a window of about 1800px up: 1920 and 2560);
-  narrower, they are rows in one column, still beside the table.
+- **Layout:** where a third of the pane holds five cards (from 94rem, a window of about 1800px:
+  1920 and 2560), the route's cards are a third and the monster table two thirds, side by side.
+  Narrower, the route is over the table, both at full width. The ten places (the first five
+  required), each with its hunt's face, name, difficulty and Remove, are two rows of five (1–5,
+  6–10); a very narrow pane wraps them to three a row, or two.
 - **The table** (`BestiaryTable`), a row a monster of every hunt: picture,
   name over its hunt (a green dot on the one being hunted), progress ("4 ★ → 5 ★", with the Bestiary's star, the kills
   into that step out of its size as the Character screen's window counts, a bar), **In hunt** and
