@@ -32,12 +32,12 @@
 
 <li
   class={[
-    'relative flex min-h-28 min-w-0 flex-col items-center justify-center gap-1 rounded-lg border p-1.5',
+    'relative flex min-h-40 min-w-0 flex-col items-center justify-center gap-1 rounded-lg border p-1.5',
     !stop && 'border-dashed border-line',
     stop && (isRunningHere ? 'border-focus bg-surface-raised' : 'border-line bg-surface-raised'),
   ]}
 >
-  <span class="absolute top-1.5 left-2 text-xs text-ink-muted">{position}</span>
+  <span class="absolute top-1.5 left-2 text-sm text-ink-muted">{position}</span>
   {#if stop}
     <button
       type="button"
@@ -47,13 +47,13 @@
       disabled={!canEdit}
       onclick={onRemove}
     >
-      <X size={14} aria-hidden="true" />
+      <X size={16} aria-hidden="true" />
     </button>
-    <RoutePortrait {hunt} />
-    <span class="line-clamp-2 text-center text-xs wrap-break-word" title={name}>{name}</span>
+    <RoutePortrait {hunt} size={64} />
+    <span class="line-clamp-2 text-center text-sm font-bold wrap-break-word" title={name}>{name}</span>
     {#if hunt}
       <select
-        class="h-7 w-full min-w-0 rounded-md border border-line bg-surface px-1 text-xs disabled:opacity-60"
+        class="h-8 w-full min-w-0 rounded-md border border-line bg-surface px-1 text-sm disabled:opacity-60"
         aria-label="Difficulty of {name}"
         value={stop.tier}
         disabled={!canEdit}
@@ -65,6 +65,6 @@
       </select>
     {/if}
   {:else}
-    <p class="text-center text-xs text-ink-muted">{isRequired ? 'Required' : 'Optional'}</p>
+    <p class="text-center text-sm text-ink-muted">{isRequired ? 'Required' : 'Optional'}</p>
   {/if}
 </li>

@@ -10,6 +10,9 @@ export const MIN_RATE_MS = 5 * 60_000;
 
 export interface MonsterKillsLeft {
   name: string;
+  /** Kills into the stage the count has reached, out of its size, as the game's tracker says. */
+  progress: number;
+  size: number;
   /** Kills to the next bestiary stage its count hasn't reached. */
   left: number;
   /** Rough time to kill those at the character's own rate in this hunt; null without one. */
@@ -79,8 +82,10 @@ function countKillsLeft(
 
     const kills = bestiary.kills[bestiaryId] ?? 0;
     const stage = bestiaryStage(kills, killsRequired, bestiary.stages[bestiaryId] ?? 0);
-    const left = stage.size - stage.progress;
-    counted.set(bestiaryId, { name, left, ...estimate(rate, bestiaryId, left) });
+    const { progress, size } = stage;
+    const left = size - progress;
+    const estimated = estimate(rate, bestiaryId, left);
+    counted.set(bestiaryId, { name, progress, size, left, ...estimated });
   }
 
   return [...counted.values()];

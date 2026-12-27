@@ -685,10 +685,11 @@ server's: `hunt-route { stops: [{ huntId, tier }], active }` comes by itself aft
 (`active`: the running route's stop), `hunt-route-run` while one runs (`run.leader` names whose
 route a party member follows). Opening the page sends nothing.
 
-- **Two columns from 48rem of pane**, else one over the other. **The route:** the ten places as
+- **Two columns from 56rem of pane**, else one over the other. **The route:** the ten places as
   two rows of five cards (1–5, 6–10; the first five are required), each with its hunt's face,
   name, difficulty and Remove; a narrow column wraps them to three a row, or two. **The hunts:**
   every one not on the route, one click adding it at its last open difficulty, as the game does;
+  each with a line a monster (kills into the stage out of its size, kills left, time);
   a row says why it can't be added (closed by the operators, or the route is full). The toolbar's
   search filters them.
 - **Order for the bestiary** (`rankBestiaryHunts.ts`): the sum, over the monsters of the

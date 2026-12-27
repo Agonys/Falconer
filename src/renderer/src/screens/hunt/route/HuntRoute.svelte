@@ -108,7 +108,7 @@
 <div class="@container">
   {#if route}
     <!-- Two columns where five cards and the list fit side by side; else one over the other. -->
-    <div class="grid items-start gap-4 @min-[48rem]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div class="grid items-start gap-4 @min-[56rem]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <section class="@container flex min-w-0 flex-col gap-2" aria-label="Hunt route">
         <p class="text-sm text-ink-muted">
           Pick at least {MIN_ROUTE_HUNTS} hunts, up to {MAX_ROUTE_HUNTS}. The character walks one
@@ -149,7 +149,7 @@
               Start route
             </button>
           {/if}
-          <p class="min-w-40 flex-1 text-xs text-ink-muted">
+          <p class="min-w-40 flex-1 text-sm text-ink-muted">
             {#if draft && draft.length < MIN_ROUTE_HUNTS}
               A running route needs at least {MIN_ROUTE_HUNTS} hunts. Add one, or discard and stop
               the route.
@@ -167,7 +167,7 @@
           </p>
         </div>
         <!-- Two rows, 1 to 5 and 6 to 10; a narrow column wraps them. -->
-        <ol class="grid grid-cols-2 gap-1.5 @min-[18rem]:grid-cols-3 @min-[28rem]:grid-cols-5">
+        <ol class="grid grid-cols-2 gap-1.5 @min-[22rem]:grid-cols-3 @min-[32rem]:grid-cols-5">
           {#each PLACES as index (index)}
             {@const stop = stops[index]}
             <RouteSlot
