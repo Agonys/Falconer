@@ -27,6 +27,18 @@ describe('readShellShortcut', () => {
     });
   });
 
+  it.each([
+    { case: 'Ctrl+Tab', shift: false, step: 1 },
+    { case: 'Ctrl+Shift+Tab', shift: true, step: -1 },
+  ])('$case cycles the characters by $step', ({ shift, step }) => {
+    const keyPress = press({ key: 'Tab', code: 'Tab', control: true, shift });
+
+    expect(readShellShortcut(keyPress, DEFAULT_KEY_BINDINGS)).toEqual({
+      action: 'cycle-character',
+      step,
+    });
+  });
+
   it('Ctrl with the digit key reads the physical key, whatever the layout types', () => {
     const keyPress = press({ key: 'é', code: 'Digit2', control: true });
 
