@@ -40,7 +40,8 @@ The repository is public. Keep out of it:
    your change makes wrong.
 4. Run `pnpm check` (types, lint, tests, build). It must pass without new warnings.
 5. Try it in the app. Say in the pull request what you tried and what you couldn't.
-6. Open a pull request against `main`: one feature or fix per pull request. It is squash-merged
+6. Open a pull request against `main`: one feature or fix per pull request, titled
+   `fix: what the player or developer gets` (no version or model). It is squash-merged
    into one commit.
 
 Commit messages say what the player or developer gets: `feat: …`, `fix: …`, `docs: …`,

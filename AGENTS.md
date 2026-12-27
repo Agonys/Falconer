@@ -97,9 +97,10 @@ need most: `pnpm check` (typecheck, lint, test, build; once, before hand-off), `
 - **Once the user confirms**, into `main` goes only through a pull request, never a direct push:
   - bring the branch up to date with `main`, bump the version in its last commit, and push it
     with `pnpm check` gating the push in one command (`set -e`, never chained with `;`);
-  - open the pull request and squash-merge it on GitHub, so `main` gets one commit per feature and
-    the closed pull request keeps the branch's commits and files;
-  - set the squash title yourself, not GitHub's default:
+  - open the pull request, titled `type: [FAL-n] what the player or developer gets` (several
+    tickets comma-separated; no version, no model), and squash-merge it on GitHub, so `main` gets
+    one commit per feature and the closed pull request keeps the branch's commits and files;
+  - set the squash title yourself at the merge, not GitHub's default, with the version and model:
     `feat: [FAL-7] …; version 0.84.0 - Opus 5.6 (#12)`, `(#12)` being the pull request;
   - delete the branch, local and remote, and update the local `main`.
 - A parent other than `main` gets a local squash merge, with the same check gating it.
