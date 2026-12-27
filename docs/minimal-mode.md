@@ -691,7 +691,7 @@ route a party member follows). Opening the page sends nothing.
   row (1–5, 6–10), where the route's column has 31rem (a window of about 1800px up: 1920 and 2560);
   narrower, they are rows in one column, still beside the table.
 - **The table** (`BestiaryTable`), a row a monster of every hunt: picture,
-  name over its hunt (a green dot on the one being hunted), progress ("Tier 4 to 5", the kills
+  name over its hunt (a green dot on the one being hunted), progress ("4 ★ → 5 ★", with the Bestiary's star, the kills
   into that step out of its size as the Character screen's window counts, a bar), **In hunt** and
   **On route**. Under 38rem of its own column the progress goes under the name. A click adds the
   row's hunt at its last open difficulty; the row says why it can't ("Selected" when on the route, closed by the

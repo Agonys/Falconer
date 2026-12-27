@@ -1,5 +1,6 @@
 <script lang="ts">
   import Skull from '@lucide/svelte/icons/skull';
+  import Star from '@lucide/svelte/icons/star';
   import GameIcon from '@renderer/components/GameIcon.svelte';
   import { outfitIconUrl } from '@renderer/library/iconUrls';
   import { formatFreeIn } from '@renderer/screens/prey/formatPreyTime';
@@ -18,6 +19,13 @@
   let { row, isHuntingNow, reason, isGrayed, canAdd, onAdd }: Props = $props();
 
   const { hunt, monster, step, inHuntMs, laps, onRouteMs } = $derived(row);
+
+  /** As the Bestiary's badge draws it: filled and gold once a tier is reached. */
+  function starClass(tier: number): string {
+    if (tier === 0) return 'text-ink-muted';
+
+    return isGrayed ? 'fill-current' : 'fill-current text-gold';
+  }
 
   function format(count: number): string {
     return count.toLocaleString('en-US');
@@ -60,7 +68,14 @@
     >
       {#if step}
         <span class="flex flex-wrap justify-between gap-x-3 text-sm tabular-nums">
-          <span>Tier {step.tier} to {step.tier + 1}</span>
+          <span class="sr-only">Tier {step.tier} to {step.tier + 1}</span>
+          <span class="flex items-center gap-1" aria-hidden="true">
+            {step.tier}
+            <Star size={14} class={starClass(step.tier)} />
+            →
+            {step.tier + 1}
+            <Star size={14} class={starClass(step.tier + 1)} />
+          </span>
           <span class="text-ink-muted">{format(step.progress)} / {format(step.size)}</span>
         </span>
         <span class="mt-1 block h-1.5 overflow-hidden rounded-full bg-line">
