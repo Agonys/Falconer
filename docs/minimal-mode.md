@@ -208,6 +208,9 @@ The button in Equipment's title bar puts the satchel and backpack beside the equ
 under it (`isEquipmentSideBySide` in `workspace.json`, one for all characters); beside it the bags
 have as many cells in a row as the window leaves them.
 
+The satchel's and backpack's item pictures are still (the first frame): hundreds of animated ones
+dropped the frame rate. Worn items, and pictures elsewhere (the depot window's bags too), animate.
+
 **Dispatch loot** (`DispatchDialog.svelte`, opened from Equipment and from the
 [Map](#the-map-screen); over the pane only), as the game's window, read from its code:
 
