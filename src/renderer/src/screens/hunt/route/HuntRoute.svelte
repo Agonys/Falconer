@@ -48,13 +48,15 @@
     draft !== null && !draft.some(({ huntId }) => huntId === walkedId),
   );
   const startBlock = $derived(route && entry ? readRouteStartBlock(route, entry) : null);
-  const candidates = $derived(
-    filterHunts(hunts, huntSearches.get(characterId)).filter(
-      ({ id }) => !stops.some((stop) => stop.huntId === id),
-    ),
-  );
+  const routeTiers = $derived(new Map(stops.map(({ huntId, tier }) => [huntId, tier])));
   const ranked = $derived(
-    rankBestiaryHunts(candidates, bestiary, cyclopedia.all?.monsters ?? {}, rates),
+    rankBestiaryHunts(
+      filterHunts(hunts, huntSearches.get(characterId)),
+      bestiary,
+      cyclopedia.all?.monsters ?? {},
+      rates,
+      routeTiers,
+    ),
   );
 
   // The server sends all of these by itself: nothing is asked of the game.
@@ -196,6 +198,7 @@
         <BestiaryHuntList
           {ranked}
           {canEdit}
+          {routeTiers}
           isRouteFull={stops.length >= MAX_ROUTE_HUNTS}
           onAdd={({ hunt }) => add(hunt)}
         />

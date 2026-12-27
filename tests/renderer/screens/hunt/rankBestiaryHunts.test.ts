@@ -78,4 +78,18 @@ describe('rankBestiaryHunts', () => {
 
     expect(ranked[0]).toMatchObject({ laps: 3, timeMs: 600_000 });
   });
+
+  it('counts a hunt on the route on its own difficulty', () => {
+    const both = hunt('both', 'rat', 'troll');
+    both.tiers = [0, 1].map((index) => ({
+      index,
+      name: `Tier ${index}`,
+      monsterCount: 1,
+      monsterIndexes: index === 0 ? [0] : [0, 1],
+      loot: [],
+    }));
+    const [ranked] = rankBestiaryHunts([both], BESTIARY, {}, {}, new Map([['both', 0]]));
+
+    expect(ranked?.killsLeft).toBe(60);
+  });
 });

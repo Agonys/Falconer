@@ -8,15 +8,21 @@
     /** Whether the route can be changed at all right now. */
     canEdit: boolean;
     isRouteFull: boolean;
+    /** The hunts on the route, by id. */
+    routeTiers: ReadonlyMap<string, number>;
     onAdd: (ranked: RankedHunt) => void;
   }
 
-  let { ranked, canEdit, isRouteFull, onAdd }: Props = $props();
+  let { ranked, canEdit, isRouteFull, routeTiers, onAdd }: Props = $props();
+
+  function isShut({ isClosed, tiers }: RankedHunt['hunt']): boolean {
+    return isClosed === true || (tiers.length > 0 && tiers.every((tier) => tier.isClosed));
+  }
 
   /** Why this hunt can't be added; null when it can. */
-  function whyNot({ isClosed, tiers }: RankedHunt['hunt']): string | null {
-    if (isClosed || (tiers.length > 0 && tiers.every((tier) => tier.isClosed)))
-      return "Closed by the game's operators";
+  function whyNot(hunt: RankedHunt['hunt']): string | null {
+    if (routeTiers.has(hunt.id)) return 'Already on the route';
+    if (isShut(hunt)) return "Closed by the game's operators";
 
     return isRouteFull ? 'Route full: remove a hunt to add this one' : null;
   }
@@ -30,15 +36,22 @@
   {#each ranked as entry (entry.hunt.id)}
     {@const { hunt, monsters, killsLeft, timeMs, laps } = entry}
     {@const reason = whyNot(hunt)}
+    <!-- Grayed by colour and a flat, dashed card, so the figures stay readable. -->
+    {@const isGrayed = routeTiers.has(hunt.id) || isShut(hunt)}
     <li>
       <button
         type="button"
-        class="flex w-full flex-col gap-1.5 rounded-lg border border-line bg-surface-raised px-3 py-2 text-left enabled:hover:border-focus"
+        class={[
+          'flex w-full flex-col gap-1.5 rounded-lg border border-line px-3 py-2 text-left enabled:hover:border-focus',
+          isGrayed ? 'border-dashed bg-surface text-ink-muted' : 'bg-surface-raised',
+        ]}
         disabled={!canEdit || reason !== null}
         onclick={() => onAdd(entry)}
       >
         <span class="flex w-full items-center gap-3">
-          <RoutePortrait {hunt} size={64} />
+          <span class={['flex', isGrayed && 'opacity-60 grayscale']}>
+            <RoutePortrait {hunt} size={64} />
+          </span>
           <span class="min-w-0 flex-1">
             <span class="block text-base font-bold wrap-break-word">{hunt.name}</span>
             {#if reason}

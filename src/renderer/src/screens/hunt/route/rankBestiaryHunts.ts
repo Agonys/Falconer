@@ -32,9 +32,9 @@ export interface RankedHunt {
   laps: number | null;
 }
 
-/** The monsters of the difficulty the hunt would be added with; all of them when none are said. */
-function monstersOf(hunt: HuntSummary): HuntMonster[] {
-  const tier = hunt.tiers.find(({ index }) => index === pickDefaultTier(hunt));
+/** The monsters of a difficulty; all of the hunt's when none are said. */
+function monstersOf(hunt: HuntSummary, tierIndex: number): HuntMonster[] {
+  const tier = hunt.tiers.find(({ index }) => index === tierIndex);
   const found = tier?.monsterIndexes.flatMap((index) => hunt.monsters[index] ?? []) ?? [];
 
   return found.length > 0 ? found : hunt.monsters;
@@ -72,9 +72,10 @@ function countKillsLeft(
   bestiary: CharacterSheet['bestiary'],
   stats: Record<string, MonsterStats>,
   rate: HuntKillRate | undefined,
+  tierIndex: number,
 ): MonsterKillsLeft[] {
   const counted = new Map<string, MonsterKillsLeft>();
-  for (const { bestiaryId, name } of monstersOf(hunt)) {
+  for (const { bestiaryId, name } of monstersOf(hunt, tierIndex)) {
     if (!bestiary || !bestiaryId) continue;
 
     const killsRequired = stats[bestiaryId]?.killsRequired ?? bestiary.killsRequired;
@@ -101,10 +102,13 @@ export function rankBestiaryHunts(
   bestiary: CharacterSheet['bestiary'],
   stats: Record<string, MonsterStats>,
   rates: HuntKillRates,
+  /** The difficulty of each hunt on the route; another is counted as it would be added. */
+  routeTiers: ReadonlyMap<string, number> = new Map(),
 ): RankedHunt[] {
   return hunts
     .map((hunt) => {
-      const monsters = countKillsLeft(hunt, bestiary, stats, rates[hunt.id]);
+      const tierIndex = routeTiers.get(hunt.id) ?? pickDefaultTier(hunt);
+      const monsters = countKillsLeft(hunt, bestiary, stats, rates[hunt.id], tierIndex);
       const total = monsters.reduce((sum, { left }) => sum + left, 0);
 
       const times = monsters.flatMap(({ timeMs }) => timeMs ?? []);

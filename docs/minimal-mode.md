@@ -688,10 +688,11 @@ route a party member follows). Opening the page sends nothing.
 - **Two columns from 56rem of pane**, else one over the other. **The route:** the ten places as
   two rows of five cards (1–5, 6–10; the first five are required), each with its hunt's face,
   name, difficulty and Remove; a narrow column wraps them to three a row, or two. **The hunts:**
-  every one not on the route, one click adding it at its last open difficulty, as the game does;
+  all of them, one click adding one at its last open difficulty, as the game does;
   each with a line a monster (kills into the stage out of its size, kills left, time);
-  a row says why it can't be added (closed by the operators, or the route is full). The toolbar's
-  search filters them.
+  a row says why it can't be added (already on the route, closed by the operators, or the route
+  is full). Those on the route and closed ones are grayed; one on the route is counted on its
+  difficulty there, its times shown like any other's. The toolbar's search filters them.
 - **Order for the bestiary** (`rankBestiaryHunts.ts`): the sum, over the monsters of the
   difficulty the hunt would be added with, of the kills to the next stage the count hasn't
   reached (`bestiaryStage`, as the Character screen's window counts), fewest first. Kills come in
