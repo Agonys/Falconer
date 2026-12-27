@@ -42,7 +42,7 @@ The repository is public. Keep out of it:
 5. Try it in the app. Say in the pull request what you tried and what you couldn't.
 6. Open a pull request against `main`: one feature or fix per pull request, titled
    `fix: what the player or developer gets` (no version or model). It is squash-merged
-   into one commit.
+   into one commit under that title, after the maintainer's review approval.
 
 Commit messages say what the player or developer gets: `feat: …`, `fix: …`, `docs: …`,
 `build: …`. If an AI model wrote the change, end the subject with its name and version

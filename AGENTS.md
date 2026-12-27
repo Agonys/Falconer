@@ -100,8 +100,12 @@ need most: `pnpm check` (typecheck, lint, test, build; once, before hand-off), `
   - open the pull request, titled `type: [FAL-n] what the player or developer gets` (several
     tickets comma-separated; no version, no model), and squash-merge it on GitHub, so `main` gets
     one commit per feature and the closed pull request keeps the branch's commits and files;
-  - set the squash title yourself at the merge, not GitHub's default, with the version and model:
-    `feat: [FAL-7] …; version 0.84.0 - Opus 5.6 (#12)`, `(#12)` being the pull request;
+  - the squash title on `main` is the pull request's title plus `(#12)`, its number: no model, no
+    version. GitHub's default does that for several commits, but takes a single commit's own
+    subject, so then pass `--subject "<pull request title> (#12)"`;
+  - merge your own pull request with `gh pr merge <n> --squash --admin`, only after the user's OK
+    and a passing `pnpm check`. An outside contributor's needs the maintainer's review approval and
+    is never merged with `--admin`;
   - delete the branch, local and remote, and update the local `main`.
 - A parent other than `main` gets a local squash merge, with the same check gating it.
 - **Ask first** before publishing a GitHub release (`-test` ones too), changing the repo's
@@ -110,8 +114,8 @@ need most: `pnpm check` (typecheck, lint, test, build; once, before hand-off), `
   the type one of `feat`, `fix`, `docs`, `build`: `fix: [FAL-54] did something - Opus 5.6`.
   Every change has a ticket, docs and tiny ones included, and one worker works one ticket. The
   model is the one that wrote the change; several models, or the tickets of a bundle merged in one
-  pull request, are comma-separated (`[FAL-1, FAL-2]`). On a squash into `main`, `; version X.Y.Z`
-  comes before the model. Maintainers (the user included) put the ticket in every commit subject
+  pull request, are comma-separated (`[FAL-1, FAL-2]`). The model is in branch commits, to trace
+  which one broke something; the squash title on `main` names none. Maintainers (the user included) put the ticket in every commit subject
   and pull request title; outside contributors, who have no access to the board, leave it out.
   Commits written by hand name no model. No separate model line,
   and **no tool signatures** (`Co-Authored-By`, "Generated with …") in commit messages, pull
