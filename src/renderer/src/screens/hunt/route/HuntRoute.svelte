@@ -20,7 +20,7 @@
   import { listRouteTimes } from './listRouteTimes';
   import { moveStop } from './moveStop';
   import { pickDefaultTier } from './pickDefaultTier';
-  import RouteSlot from './RouteSlot.svelte';
+  import RouteSlots from './RouteSlots.svelte';
   import RouteTimeline from './RouteTimeline.svelte';
 
   interface Props {
@@ -33,10 +33,6 @@
   let { characterId, characterName, slotId, hunts }: Props = $props();
 
   let rates = $state.raw<HuntKillRates>({});
-  let list = $state<HTMLOListElement>();
-
-  /** The route's places, from 0. */
-  const PLACES = [...Array(MAX_ROUTE_HUNTS).keys()];
 
   const route = $derived(ownViews.get(slotId, 'huntRoute'));
   const entry = $derived(ownViews.get(slotId, 'huntEntry'));
@@ -107,9 +103,12 @@
     if (kept && (!isRunning || isSame(kept, saved))) huntRouteDrafts.reset(characterId);
   });
 
-  function save(changed: HuntRouteStop[]): void {
-    if (isRunning) huntRouteDrafts.set(characterId, changed);
-    else huntRouteClicks.save(slotId, changed);
+  function save(changed: HuntRouteStop[]): Promise<void> {
+    if (!isRunning) return huntRouteClicks.save(slotId, changed);
+
+    huntRouteDrafts.set(characterId, changed);
+
+    return Promise.resolve();
   }
 
   function chooseTier(huntId: string, tier: number): void {
@@ -125,18 +124,10 @@
   }
 
   /** One drop or arrow press: the whole route once, as any other change; none if nothing moved. */
-  function move(huntId: string, to: number): void {
+  function move(huntId: string, to: number): Promise<void> {
     const moved = moveStop(stops, huntId, to);
-    if (moved !== stops) save(moved);
-  }
 
-  function step(card: HTMLElement | undefined, from: number, by: -1 | 1): void {
-    const huntId = stops[from]?.huntId;
-    if (!huntId || !stops[from + by]) return;
-
-    // The places stay where they are, so the focus goes to the one the hunt moves to.
-    card?.focus();
-    move(huntId, from + by);
+    return moved === stops ? Promise.resolve() : save(moved);
   }
 </script>
 
@@ -211,27 +202,15 @@
           class="grid grid-cols-1 items-start gap-2 @min-[30rem]/page:grid-cols-[24rem_minmax(0,1fr)] @min-[61rem]/page:grid-cols-2 @min-[94rem]/page:grid-cols-1"
         >
           <div>
-            <!-- As many cards a row as fit, five at most. -->
-            <ol
-              bind:this={list}
-              class="grid grid-cols-[repeat(auto-fill,minmax(max(8.75rem,calc((100%-1.5rem)/5)),1fr))] gap-1.5 @min-[30rem]/page:@max-[61rem]/page:grid-flow-col @min-[30rem]/page:@max-[61rem]/page:grid-cols-2 @min-[30rem]/page:@max-[61rem]/page:grid-rows-5"
-            >
-              {#each PLACES as index (index)}
-                {@const stop = stops[index]}
-                <RouteSlot
-                  position={index + 1}
-                  {stop}
-                  hunt={hunts.find(({ id }) => id === stop?.huntId)}
-                  isRequired={index < MIN_ROUTE_HUNTS}
-                  isRunningHere={isRunning && stop?.huntId === walkedId}
-                  {canEdit}
-                  onChooseTier={(tier) => stop && chooseTier(stop.huntId, tier)}
-                  onRemove={() => stop && remove(stop.huntId)}
-                  onDropStop={(huntId) => move(huntId, index)}
-                  onStep={(by) => step(list?.children[index + by] as HTMLElement | undefined, index, by)}
-                />
-              {/each}
-            </ol>
+            <RouteSlots
+              {stops}
+              {hunts}
+              walkedId={isRunning ? walkedId : undefined}
+              {canEdit}
+              onChooseTier={chooseTier}
+              onRemove={remove}
+              onMove={move}
+            />
           </div>
           {#if timedStops.length > 0}
             <RouteTimeline

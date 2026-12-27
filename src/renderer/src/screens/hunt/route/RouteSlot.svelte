@@ -9,14 +9,16 @@
     /** From 1. */
     position: number;
     stop: HuntRouteStop | undefined;
+    /** The empty spot where the dragged card would drop. */
+    isGap: boolean;
     hunt: HuntSummary | undefined;
     isRequired: boolean;
     isRunningHere: boolean;
     canEdit: boolean;
     onChooseTier: (tier: number) => void;
     onRemove: () => void;
-    /** Another stop was dropped here. */
-    onDropStop: (huntId: string) => void;
+    onDragStart: (huntId: string) => void;
+    onDragEnd: (event: DragEvent) => void;
     /** An arrow key on the focused card: one place back or on. */
     onStep: (step: -1 | 1) => void;
   }
@@ -24,13 +26,15 @@
   let {
     position,
     stop,
+    isGap,
     hunt,
     isRequired,
     isRunningHere,
     canEdit,
     onChooseTier,
     onRemove,
-    onDropStop,
+    onDragStart,
+    onDragEnd,
     onStep,
   }: Props = $props();
 
@@ -38,38 +42,15 @@
 
   const canDrag = $derived(canEdit && stop !== undefined);
 
-  let isDragged = $state(false);
-  let isDropTarget = $state(false);
-
-  function startDrag(event: DragEvent): void {
+  function startDrag(event: DragEvent & { currentTarget: HTMLElement }): void {
     if (!stop || !event.dataTransfer) return;
 
     event.dataTransfer.effectAllowed = 'move';
     event.dataTransfer.setData(ROUTE_STOP_DRAG_TYPE, stop.huntId);
-    isDragged = true;
-  }
-
-  function dragOver(event: DragEvent): void {
-    if (!canEdit || !event.dataTransfer?.types.includes(ROUTE_STOP_DRAG_TYPE)) return;
-
-    event.preventDefault();
-    isDropTarget = true;
-  }
-
-  function dragLeave(event: DragEvent & { currentTarget: HTMLElement }): void {
-    // Moving onto the card's own picture or name is no leaving.
-    if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
-
-    isDropTarget = false;
-  }
-
-  function drop(event: DragEvent): void {
-    isDropTarget = false;
-    const huntId = event.dataTransfer?.getData(ROUTE_STOP_DRAG_TYPE);
-    if (!canEdit || !huntId) return;
-
-    event.preventDefault();
-    onDropStop(huntId);
+    // The whole card follows the cursor, held where it was taken.
+    const { left, top } = event.currentTarget.getBoundingClientRect();
+    event.dataTransfer.setDragImage(event.currentTarget, event.clientX - left, event.clientY - top);
+    onDragStart(stop.huntId);
   }
 
   function pressKey(event: KeyboardEvent): void {
@@ -84,28 +65,29 @@
   }
 </script>
 
+<!-- A picture dragged by itself would be all that follows the cursor. -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <li
   class={[
-    'relative flex min-h-40 min-w-0 flex-col items-center justify-center gap-1 rounded-lg border p-1.5',
+    'relative flex min-h-40 min-w-0 flex-col items-center justify-center gap-1 rounded-lg border p-1.5 [&_img]:[-webkit-user-drag:none]',
     !stop && 'border-dashed border-line',
-    stop && (isRunningHere ? 'border-focus bg-surface-raised' : 'border-line bg-surface-raised'),
+    isGap && 'border-dashed border-focus',
+    stop &&
+      !isGap &&
+      (isRunningHere ? 'border-focus bg-surface-raised' : 'border-line bg-surface-raised'),
     canDrag && 'cursor-grab active:cursor-grabbing',
-    isDragged && 'opacity-40',
-    isDropTarget && 'outline-2 outline-focus',
   ]}
   draggable={canDrag}
   tabindex={canDrag ? 0 : undefined}
   aria-label={stop ? `Stop ${position}: ${name}` : undefined}
   ondragstart={startDrag}
-  ondragend={() => (isDragged = false)}
-  ondragover={dragOver}
-  ondragleave={dragLeave}
-  ondrop={drop}
+  ondragend={onDragEnd}
   onkeydown={pressKey}
 >
   <span class="absolute top-1.5 left-2 text-sm text-ink-muted">{position}</span>
-  {#if stop}
+  {#if isGap}
+    <!-- Nothing: the dragged card would land here. -->
+  {:else if stop}
     <button
       type="button"
       class="absolute top-1 right-1 flex size-6 items-center justify-center rounded-md text-ink-muted enabled:hover:bg-surface enabled:hover:text-ink disabled:opacity-40"

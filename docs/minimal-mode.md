@@ -746,8 +746,11 @@ route a party member follows). Opening the page sends nothing.
   says that saving moves the route on. Without changes the button is "Stop route".
   We don't have "Add to route" on a hunt's details.
 - **Order of the stops:** a card is dragged to another place, or moved by the arrow keys while
-  focused (`moveStop.ts`), the ones between shifting over, as in the game. One drop or key press is
-  one `set-hunt-route`; while running it waits for Save route. The server keeps the hunt being
+  focused (`moveStop.ts`), the ones between shifting over, as in the game. While dragging, the
+  whole card follows the cursor and the cards show the order a drop would give, with an empty spot
+  where the held one lands (`listRoutePlaces.ts`, `RouteSlots.svelte`). The route has no holes, so
+  over an empty place the spot is at the end; off the cards the old order is back. One drop or key
+  press is one `set-hunt-route`; while running it waits for Save route. The server keeps the hunt being
   walked and answers with its new place, so only what comes after it changes (seen in recordings
   after removals, not after a pure reorder).
 - A start has no warnings for blessings or gold, as [Starting a hunt](#starting-a-hunt).
