@@ -3,7 +3,8 @@ import { protocol } from 'electron';
 import type { GameLibrary, IconRequest, SpriteKind } from './GameLibrary';
 
 /**
- * `falconer-icon://item/3428`, `falconer-icon://outfit/130?colors=114.82.114.114`,
+ * `falconer-icon://item/3428`, `falconer-icon://item/3428?still=1` (its first frame only),
+ * `falconer-icon://outfit/130?colors=114.82.114.114`,
  * `falconer-icon://character/129?colors=0.1.2.3&addons=3&mount=387&mounted=1&walking=1`,
  * `falconer-icon://character/129?addons=3&portrait=1` (framed like the game's header portrait),
  * `falconer-icon://spell/front-sweep`, `falconer-icon://imbuement/vampirism-1`,
@@ -48,7 +49,11 @@ export function readIconUrl(url: string): IconRequest | null {
     colors:
       colors?.length === 4 ? ([colors[0], colors[1], colors[2], colors[3]] as const) : undefined,
   };
-  if (isSprite) return { kind: kind as SpriteKind, ...picture };
+  if (isSprite) {
+    const isStill = kind === 'item' && parsed.searchParams.has('still');
+
+    return { kind: kind as SpriteKind, ...picture, ...(isStill && { isStill }) };
+  }
 
   const mount = parsed.searchParams.get('mount') ?? '';
 

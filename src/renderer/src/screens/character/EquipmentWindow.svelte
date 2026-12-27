@@ -114,6 +114,7 @@
                 <div {...markCell({ container, index })}>
                   <ItemCell
                     {item}
+                    isStill
                     onMenu={(clicked, point) => openMenu({ container, index }, clicked, point)}
                   />
                 </div>
