@@ -1,6 +1,8 @@
 import { isDeepStrictEqual } from 'node:util';
 import { createMarketMessage } from '@core/market/createMarketMessage';
+import { createTradeMessage } from '@core/market/createTradeMessage';
 import type { MarketAction } from '@core/market/MarketAction';
+import type { TraderTrade } from '@core/market/TraderTrade';
 import type { SessionState } from '@core/session/SessionState';
 import type { PlayingSlots } from '@main/game/own/PlayingSlots';
 import { sendClick } from '@main/game/own/sendClick';
@@ -15,7 +17,7 @@ function keepUnchanged<View extends object>(view: View, previous: View | null): 
   return isUnchanged ? previous : view;
 }
 
-/** The Market screen's views and requests (each one message, all of them reading). */
+/** The Market screen's views, reads and the traders' trades: each request is one message. */
 export class MarketService {
   static buildView(state: SessionState, previous: MarketView | null): MarketView | null {
     const { summary, book, ownOffers, history, coins } = state.market;
@@ -63,5 +65,10 @@ export class MarketService {
   /** A click, or the screen loading: one message. The server answers it. */
   act(slotId: string, action: MarketAction): void {
     sendClick(this.slots, slotId, createMarketMessage(action));
+  }
+
+  /** The player's confirmed buy or sale: one message. */
+  trade(slotId: string, trade: TraderTrade): void {
+    sendClick(this.slots, slotId, createTradeMessage(trade));
   }
 }

@@ -30,7 +30,7 @@
   />
 </div>
 <div class="flex min-w-0 flex-wrap items-center justify-end gap-x-3 text-xs tabular-nums">
-  {#if market?.summary}
+  {#if page.tab === 'auction' && market?.summary}
     <span class="whitespace-nowrap text-ink-muted" title="Your offers running">
       <span class="@max-[560px]:hidden">Offers</span>
       <strong class="text-ink">{market.summary.myOfferCount} / {market.summary.offerLimit}</strong>
