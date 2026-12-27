@@ -32,30 +32,28 @@
 
 <li
   class={[
-    'flex min-h-18 flex-col justify-center gap-1 rounded-lg border p-1.5',
+    'relative flex min-h-28 min-w-0 flex-col items-center justify-center gap-1 rounded-lg border p-1.5',
     !stop && 'border-dashed border-line',
     stop && (isRunningHere ? 'border-focus bg-surface-raised' : 'border-line bg-surface-raised'),
   ]}
 >
+  <span class="absolute top-1.5 left-2 text-xs text-ink-muted">{position}</span>
   {#if stop}
-    <div class="flex items-center gap-1.5">
-      <span class="w-4 shrink-0 text-center text-xs text-ink-muted">{position}</span>
-      <RoutePortrait {hunt} />
-      <span class="min-w-0 flex-1 truncate text-sm" title={name}>{name}</span>
-      <button
-        type="button"
-        class="flex size-6 shrink-0 items-center justify-center rounded-md text-ink-muted enabled:hover:bg-surface enabled:hover:text-ink disabled:opacity-40"
-        aria-label="Remove {name} from the route"
-        title="Remove from route"
-        disabled={!canEdit}
-        onclick={onRemove}
-      >
-        <X size={14} aria-hidden="true" />
-      </button>
-    </div>
+    <button
+      type="button"
+      class="absolute top-1 right-1 flex size-6 items-center justify-center rounded-md text-ink-muted enabled:hover:bg-surface enabled:hover:text-ink disabled:opacity-40"
+      aria-label="Remove {name} from the route"
+      title="Remove from route"
+      disabled={!canEdit}
+      onclick={onRemove}
+    >
+      <X size={14} aria-hidden="true" />
+    </button>
+    <RoutePortrait {hunt} />
+    <span class="line-clamp-2 text-center text-xs wrap-break-word" title={name}>{name}</span>
     {#if hunt}
       <select
-        class="h-7 w-full rounded-md border border-line bg-surface px-1 text-xs disabled:opacity-60"
+        class="h-7 w-full min-w-0 rounded-md border border-line bg-surface px-1 text-xs disabled:opacity-60"
         aria-label="Difficulty of {name}"
         value={stop.tier}
         disabled={!canEdit}
@@ -67,8 +65,6 @@
       </select>
     {/if}
   {:else}
-    <p class="text-center text-xs text-ink-muted">
-      {position} · {isRequired ? 'Required' : 'Optional'}
-    </p>
+    <p class="text-center text-xs text-ink-muted">{isRequired ? 'Required' : 'Optional'}</p>
   {/if}
 </li>

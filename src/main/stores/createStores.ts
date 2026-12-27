@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import { sanitizeWindowSpots } from '@features/windowPositions/main';
 import type { WindowSpots } from '@features/windowPositions/shared';
 import { DropFiles } from '@main/drops/DropFiles';
+import { parseKillRates, type StoredKillRates } from '@main/killRates/parseKillRates';
 import { parseSavedActions } from '@main/savedActions/parseSavedActions';
 import { sanitizeAppSettings } from '@main/settings/sanitizeAppSettings';
 import type { AppSettings } from '@shared/settings/AppSettings';
@@ -18,6 +19,7 @@ export interface Stores {
   windowSpots: JsonFileStore<WindowSpots>;
   savedActions: BackedUpJsonFile<SavedAction[]>;
   drops: DropFiles;
+  killRates: BackedUpJsonFile<StoredKillRates>;
 }
 
 /** Every file the app keeps in its data folder. */
@@ -40,5 +42,10 @@ export function createStores(dataFolder: string): Stores {
       () => [],
     ),
     drops: new DropFiles(dataFolder),
+    killRates: new BackedUpJsonFile(
+      join(dataFolder, 'kill-rates.json'),
+      parseKillRates,
+      () => ({}),
+    ),
   };
 }

@@ -61,6 +61,7 @@ const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
   'game-views:twitch-open': true,
   'game-views:twitch-broadcast': true,
   'twitch-player:states': true,
+  'hunt-rates:view': true,
   'drops:view': true,
   'library:item-names': true,
   'library:item-descriptions': true,

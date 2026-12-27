@@ -62,7 +62,12 @@
     {#if view === 'analysis'}
       <HuntAnalysis {character} {slotId} {hunts} />
     {:else if view === 'route'}
-      <HuntRoute characterId={character.id} {slotId} {hunts} />
+      <HuntRoute
+        characterId={character.id}
+        characterName={character.name}
+        {slotId}
+        {hunts}
+      />
     {:else}
       <HuntList {character} {slotId} {hunts} />
     {/if}

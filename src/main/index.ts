@@ -6,6 +6,7 @@ import { configureApp } from './configureApp';
 import { DropHistoryKeeper } from './drops/DropHistoryKeeper';
 import { createInvokeHandlers } from './ipc/createInvokeHandlers';
 import { registerInvokeHandlers } from './ipc/registerInvokeHandlers';
+import { killRates } from './killRates/KillRateKeeper';
 import { GameLibrary } from './library/GameLibrary';
 import { serveLibrary } from './library/registerLibraryProtocol';
 import { Logger } from './logging/Logger';
@@ -83,9 +84,14 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
     net.fetch(url),
   );
   serveLibrary(library);
+  killRates.use(stores.killRates);
   const drops = new DropHistoryKeeper(stores.drops);
-  window.on('closed', () => drops.flush());
+  window.on('closed', () => {
+    drops.flush();
+    killRates.flush();
+  });
   quitOnSignals(() => {
+    killRates.flush();
     drops.flush();
 
     return MessageRecorder.close();

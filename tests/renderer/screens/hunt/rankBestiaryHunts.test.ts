@@ -33,7 +33,7 @@ const BESTIARY = {
 describe('rankBestiaryHunts', () => {
   it('orders by the kills all of a hunt’s monsters still need, the ones without any last', () => {
     const hunts = [hunt('nothing'), hunt('both', 'rat', 'troll'), hunt('orcs', 'orc')];
-    const ranked = rankBestiaryHunts(hunts, BESTIARY, {});
+    const ranked = rankBestiaryHunts(hunts, BESTIARY, {}, {});
 
     expect(ranked.map(({ hunt: { id }, killsLeft }) => [id, killsLeft])).toEqual([
       ['orcs', 10],
@@ -43,8 +43,26 @@ describe('rankBestiaryHunts', () => {
   });
 
   it('keeps the game’s order while the counts aren’t known', () => {
-    const ranked = rankBestiaryHunts([hunt('b', 'rat'), hunt('a', 'orc')], null, {});
+    const ranked = rankBestiaryHunts([hunt('b', 'rat'), hunt('a', 'orc')], null, {}, {});
 
     expect(ranked.map(({ hunt: { id } }) => id)).toEqual(['b', 'a']);
+  });
+
+  it('estimates from the kills seen in that hunt, the slowest monster’s', () => {
+    const hunts = [hunt('both', 'rat', 'troll'), hunt('orcs', 'orc'), hunt('rats', 'rat')];
+    const ranked = rankBestiaryHunts(
+      hunts,
+      BESTIARY,
+      {},
+      {
+        // 10 minutes: 6 rats (60 left: 100 minutes), 2 trolls (10 left: 50 minutes).
+        both: { countedMs: 600_000, kills: { rat: 6, troll: 2 } },
+        // Too short a count.
+        orcs: { countedMs: 60_000, kills: { orc: 9 } },
+      },
+    );
+    const times = Object.fromEntries(ranked.map(({ hunt: { id }, timeMs }) => [id, timeMs]));
+
+    expect(times).toEqual({ both: 6_000_000, orcs: null, rats: null });
   });
 });

@@ -122,6 +122,8 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
     - `twitch/`: `TwitchService` (the two Twitch clicks that send a message).
 - `savedActions/`: `SavedActions` (the skill window's configured actions), `parseSavedActions`,
   `isActionChange`.
+- `killRates/`: `KillRateKeeper` (how fast each character kills in each hunt, `kill-rates.json`)
+  and `parseKillRates`.
 - `drops/`: `DropHistoryKeeper` (every character's loot), `DropFiles` (`drop-history.json` and
   `item-catalog.json`), `DropData`, `convertLegacyDropHistory`, `parseDropCounts`,
   `parseItemCatalog`, `toCatalogItem`, `DropSink`;

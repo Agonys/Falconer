@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { formatFreeIn } from '@renderer/screens/prey/formatPreyTime';
   import RoutePortrait from './RoutePortrait.svelte';
   import type { RankedHunt } from './rankBestiaryHunts';
 
@@ -13,11 +14,18 @@
   function format(count: number): string {
     return count.toLocaleString('en-US');
   }
+
+  /** `Rat 1,203 (~2h 5m)`; without a rate, no time. */
+  function describe({ name, left, timeMs }: RankedHunt['monsters'][number]): string {
+    const time = timeMs === null ? '' : ` (~${formatFreeIn(timeMs)})`;
+
+    return `${name} ${format(left)}${time}`;
+  }
 </script>
 
-<ul class="flex flex-col gap-1">
+<ul class="grid gap-1 @min-[52rem]:grid-cols-2">
   {#each ranked as entry (entry.hunt.id)}
-    {@const { hunt, monsters, killsLeft } = entry}
+    {@const { hunt, monsters, killsLeft, timeMs } = entry}
     <li>
       <button
         type="button"
@@ -32,7 +40,7 @@
           </span>
           <span class="block text-xs text-ink-muted">
             {#if monsters.length > 0}
-              {monsters.map(({ name, left }) => `${name} ${format(left)}`).join(' · ')}
+              {monsters.map(describe).join(' · ')}
             {:else}
               {hunt.monsters.map(({ name }) => name).join(' · ')}
             {/if}
@@ -41,6 +49,11 @@
         {#if killsLeft !== null}
           <span class="shrink-0 text-right text-sm tabular-nums">
             {format(killsLeft)}<span class="block text-[11px] text-ink-muted">kills left</span>
+            {#if timeMs !== null}
+              <span class="block text-xs" title="Rough: from your own kills in this hunt">
+                ~{formatFreeIn(timeMs)}
+              </span>
+            {/if}
           </span>
         {/if}
       </button>

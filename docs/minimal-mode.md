@@ -685,15 +685,24 @@ server's: `hunt-route { stops: [{ huntId, tier }], active }` comes by itself aft
 (`active`: the running route's stop), `hunt-route-run` while one runs (`run.leader` names whose
 route a party member follows). Opening the page sends nothing.
 
-- **Two columns:** the ten places (1–5, then 6–10; the first five are required), each with its
-  hunt's face, difficulty and Remove; and every hunt not on the route, one click adding it at its
-  last open difficulty, as the game does. Under 36rem of pane they stack. The toolbar's search
-  filters the hunts.
+- **The route on top:** the ten places as two rows of five cards (1–5, 6–10; the first five are
+  required), each with its hunt's face, name, difficulty and Remove. Under 34rem of pane they wrap
+  to three a row, under 22rem to two. **Under it** every hunt not on the route, one click adding
+  it at its last open difficulty, as the game does; two a row from 52rem. The toolbar's search
+  filters them.
 - **Order for the bestiary** (`rankBestiaryHunts.ts`): the sum, over the monsters of the
   difficulty the hunt would be added with, of the kills to the next stage the count hasn't
   reached (`bestiaryStage`, as the Character screen's window counts), fewest first. Kills come in
   `bestiary-progress`; a monster's `killsRequired` from the Cyclopedia when the app has it, else
-  the message's. **It isn't a time:** nothing says how fast a hunt's monsters die.
+  the message's. The order is by kills, not time.
+- **Times** (`~2h 15m`) per monster and per hunt, from the character's own rate in that hunt
+  (below): a monster's needs 5 minutes counted there (`MIN_RATE_MS`) and one kill of it; a hunt's
+  is its slowest monster's (they die side by side) and needs all of them. None: nothing is shown.
+- **The rate** (`main/killRates/KillRateKeeper`): while a hunt's tally runs, in either mode, the
+  bestiary counts that rose over the time heard there, by character, hunt and species, in
+  `kill-rates.json`. Past 2 hours in a hunt the older kills weigh less. Read with
+  `hunt-rates:view`; nothing is sent to the game. **It's rough:** difficulties, solo and party,
+  and level, gear and bonuses are all one figure; only hunts played with this app count.
 - **Messages, one a click** (`main/game/hunt/createHuntRouteMessage.ts`; the shapes are from the
   game's code, no recording has them): every add, remove or difficulty change sends the whole
   `set-hunt-route { stops }`, taken as made; `start-hunt-route`; `stop-hunt-route`.
