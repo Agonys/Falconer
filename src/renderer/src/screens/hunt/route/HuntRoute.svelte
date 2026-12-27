@@ -142,9 +142,10 @@
 
 <div class="@container/page">
   {#if route}
-    <!-- A third for the route and two for the table; narrower, the route over the table. -->
+    <!-- The layout follows the user's pictures, by the pane's width. From 94rem the route is a
+         third (never under four cards, 37.625rem) and the table two; under it the table is below. -->
     <div
-      class="grid grid-cols-1 items-start gap-4 @min-[94rem]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+      class="grid grid-cols-1 items-start gap-4 @min-[94rem]:grid-cols-[minmax(37.625rem,1fr)_minmax(0,2fr)]"
     >
       <section class="flex min-w-0 flex-col gap-2" aria-label="Hunt route">
         <p class="text-sm text-ink-muted">
@@ -203,16 +204,17 @@
             {/if}
           </p>
         </div>
-        <!-- The lap times: under the cards in the 1/3 column, right of them when stacked. Around a
-             1280px window (56 to 72rem) the cards stand in two columns, 1 to 5 and 6 to 10. -->
+        <!-- The cards and the lap times: one over the other in the side-by-side column, halves of
+             a stacked pane from 61rem, and under that the cards in two columns, 1 to 5 and 6 to
+             10, with the lap times beside them. -->
         <div
-          class="grid grid-cols-1 items-start gap-2 @min-[43rem]/page:grid-cols-[minmax(0,1fr)_15rem] @min-[56rem]/page:@max-[72rem]/page:grid-cols-[14rem_minmax(0,1fr)] @min-[72rem]/page:grid-cols-[minmax(0,1fr)_20rem] @min-[94rem]/page:grid-cols-1"
+          class="grid grid-cols-1 items-start gap-2 @min-[30rem]/page:grid-cols-[14rem_minmax(0,1fr)] @min-[61rem]/page:grid-cols-2 @min-[94rem]/page:grid-cols-1"
         >
-          <div class="@container">
-            <!-- Two rows, 1 to 5 and 6 to 10; a very narrow pane wraps them. -->
+          <div>
+            <!-- As many cards a row as fit, five at most. -->
             <ol
               bind:this={list}
-              class="grid grid-cols-2 gap-1.5 @min-[18rem]:grid-cols-3 @min-[26rem]:grid-cols-5 @min-[56rem]/page:@max-[72rem]/page:grid-flow-col @min-[56rem]/page:@max-[72rem]/page:grid-rows-5"
+              class="grid grid-cols-[repeat(auto-fill,minmax(max(8.75rem,calc((100%-1.5rem)/5)),1fr))] gap-1.5 @min-[30rem]/page:@max-[61rem]/page:grid-flow-col @min-[30rem]/page:@max-[61rem]/page:grid-cols-2 @min-[30rem]/page:@max-[61rem]/page:grid-rows-5"
             >
               {#each PLACES as index (index)}
                 {@const stop = stops[index]}

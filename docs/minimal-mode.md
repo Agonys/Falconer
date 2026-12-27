@@ -685,11 +685,16 @@ server's: `hunt-route { stops: [{ huntId, tier }], active }` comes by itself aft
 (`active`: the running route's stop), `hunt-route-run` while one runs (`run.leader` names whose
 route a party member follows). Opening the page sends nothing.
 
-- **Layout:** where a third of the pane holds five cards (from 94rem, a window of about 1800px:
-  1920 and 2560), the route's cards are a third and the monster table two thirds, side by side.
-  Narrower, the route is over the table, both at full width. The ten places (the first five
-  required), each with its hunt's face, name, difficulty and Remove, are two rows of five (1–5,
-  6–10); a very narrow pane wraps them to three a row, or two.
+- **Layout** (the user's pictures; by the window's width, the nav open): the route is the ten places
+  (the first five required, each with its hunt's face, name, difficulty and Remove) and the lap
+  times. Cards are as many a row as fit at 8.75rem, five at most.
+  - From 1796px (94rem of pane): the route a third, never under four cards, the table beside it;
+    the lap times under the cards. Four cards a row, five from 2480px.
+  - 1268 to 1795px: the table below; cards and lap times in halves (3 a row, 4 from 1456px).
+  - 1124 to 1267px: cards in two columns (1–5, 6–10), then summary and overview, then the
+    progression.
+  - 772 to 1123px: the two columns of cards, the lap times in one column beside them. Narrower
+    (a small pane), one over the other.
 - **Lap times** (`RouteTimeline`), in three parts; a "loop" is one lap of every stop added up.
   - `RouteSummary`: whether it runs, the loop's time, stops out of 10, and while running the time
     elapsed and left in the loop.
@@ -702,10 +707,6 @@ route a party member follows). Opening the page sends nothing.
     start (`lapStartedAt`, set when `hunt-route-run` is heard at `lapAt` 2 or less); joined half way
     it is "~" from the measured lap. A party member sees the leader's run, with their own lap
     times. Nothing is sent.
-  - The three are always one column, in that order. Placed under the cards in the side-by-side
-    layout; stacked, right of the cards. From 56 to 72rem of pane (a window of about 1180 to
-    1440px, so 1280x720) the cards are two columns of five (1–5, 6–10) and the lap times take the
-    rest. Under 43rem they go under the cards.
 - **The table** (`BestiaryTable`), a row a monster of every hunt: picture,
   name over its hunt (a green dot on the one being hunted), progress ("4 ★ → 5 ★", with the Bestiary's star, the kills
   into that step out of its size as the Character screen's window counts, a bar), **In hunt** and
