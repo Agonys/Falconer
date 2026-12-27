@@ -29,13 +29,13 @@
   <button
     type="button"
     class={[
-      'grid w-full grid-cols-[4rem_minmax(0,1fr)_4.5rem_5.5rem] items-center gap-x-3 rounded-lg border px-2 py-1 text-left enabled:hover:border-focus @min-[44rem]:grid-cols-[4rem_minmax(0,2fr)_minmax(0,3fr)_5rem_7rem]',
+      'grid w-full grid-cols-[4rem_minmax(0,1fr)_4.5rem_5.5rem] items-center gap-x-3 rounded-lg border px-2 py-1 text-left enabled:hover:border-focus @min-[38rem]:grid-cols-[4rem_minmax(0,2fr)_minmax(0,3fr)_5rem_7rem]',
       isGrayed ? 'border-dashed border-line text-ink-muted' : 'border-line bg-surface-raised',
     ]}
     disabled={!canAdd}
     onclick={onAdd}
   >
-    <span class={['row-span-2 flex @min-[44rem]:row-span-1', isGrayed && 'opacity-60 grayscale']}>
+    <span class={['row-span-2 flex @min-[38rem]:row-span-1', isGrayed && 'opacity-60 grayscale']}>
       <GameIcon
         src={outfitIconUrl(monster.outfitId, monster.outfitColors ?? undefined)}
         fallback={Skull}
@@ -56,7 +56,7 @@
       {/if}
     </span>
     <span
-      class="col-span-3 col-start-2 row-start-2 min-w-0 @min-[44rem]:col-span-1 @min-[44rem]:col-start-3 @min-[44rem]:row-start-1"
+      class="col-span-3 col-start-2 row-start-2 min-w-0 @min-[38rem]:col-span-1 @min-[38rem]:col-start-3 @min-[38rem]:row-start-1"
     >
       {#if step}
         <span class="flex flex-wrap justify-between gap-x-3 text-sm tabular-nums">
@@ -72,7 +72,7 @@
       {/if}
     </span>
     <span
-      class="col-start-3 row-start-1 text-right text-sm tabular-nums @min-[44rem]:col-start-4"
+      class="col-start-3 row-start-1 text-right text-sm tabular-nums @min-[38rem]:col-start-4"
       title={laps === null
         ? 'Rough: from your own kills per minute in this hunt'
         : 'Rough: from your own laps of this hunt on a route'}
@@ -85,7 +85,7 @@
       {/if}
     </span>
     <span
-      class="col-start-4 row-start-1 text-right text-lg font-bold tabular-nums @min-[44rem]:col-start-5"
+      class="col-start-4 row-start-1 text-right text-lg font-bold tabular-nums @min-[38rem]:col-start-5"
       title="Rough: from your own laps of every stop on the route"
     >
       {onRouteMs === null ? '' : `~${formatFreeIn(onRouteMs)}`}

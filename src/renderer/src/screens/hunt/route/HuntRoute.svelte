@@ -117,7 +117,10 @@
 
 <div class="@container">
   {#if route}
-    <div class="flex flex-col gap-4">
+    <!-- The cards beside the table from 38rem, in as many columns as leave the table room. -->
+    <div
+      class="grid grid-cols-1 items-start gap-4 @min-[38rem]:grid-cols-[13.5rem_minmax(0,1fr)] @min-[52rem]:grid-cols-[20.5rem_minmax(0,1fr)] @min-[60rem]:grid-cols-[33rem_minmax(0,1fr)]"
+    >
       <section class="@container flex min-w-0 flex-col gap-2" aria-label="Hunt route">
         <p class="text-sm text-ink-muted">
           Pick at least {MIN_ROUTE_HUNTS} hunts, up to {MAX_ROUTE_HUNTS}. The character walks one
@@ -176,7 +179,7 @@
           </p>
         </div>
         <!-- Two rows, 1 to 5 and 6 to 10; a narrow column wraps them. -->
-        <ol class="grid grid-cols-2 gap-1.5 @min-[22rem]:grid-cols-3 @min-[32rem]:grid-cols-5">
+        <ol class="grid grid-cols-2 gap-1.5 @min-[18rem]:grid-cols-3 @min-[32rem]:grid-cols-5">
           {#each PLACES as index (index)}
             {@const stop = stops[index]}
             <RouteSlot

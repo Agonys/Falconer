@@ -685,13 +685,16 @@ server's: `hunt-route { stops: [{ huntId, tier }], active }` comes by itself aft
 (`active`: the running route's stop), `hunt-route-run` while one runs (`run.leader` names whose
 route a party member follows). Opening the page sends nothing.
 
-- **The route on top:** the ten places as two rows of five cards (1–5, 6–10; the first five are
-  required), each with its hunt's face, name, difficulty and Remove; a narrow pane wraps them to
-  three a row, or two.
-- **Under it, at full width, a table** (`BestiaryTable`), a row a monster of every hunt: picture,
+- **Two columns, side by side:** the route's cards in the first, the monster table in the second.
+  They stack only under 38rem of pane (below a window of about 900px). The ten cards (the first five
+  required), each with its hunt's face, name, difficulty and Remove, take as many a row as leave
+  the table room: two from 38rem, three from 52rem, five (1–5, 6–10) from 60rem, as in a 1280px
+  window. Stacked, three or five.
+- **The table** (`BestiaryTable`), a row a monster of every hunt: picture,
   name over its hunt (a green dot on the one being hunted), progress ("Tier 4 to 5", the kills
   into that step out of its size as the Character screen's window counts, a bar), **In hunt** and
-  **On route**. Under 44rem of pane the progress goes under the name. A click adds the row's hunt
+  **On route**. Under 38rem of its own column the progress goes under the name. A click adds the
+  row's hunt
   at its last open difficulty; the row says why it can't (already on the route, closed by the
   operators, or the route is full), those on the route and closed ones grayed. A route hunt is
   counted on its difficulty there. The toolbar's search keeps the hunts matching it.
