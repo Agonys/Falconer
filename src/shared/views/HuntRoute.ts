@@ -13,6 +13,15 @@ export interface HuntRouteLap {
   total: number;
   /** The party is moving on to the next stop. */
   isChanging: boolean;
+  /** When the lap was started; null when the app didn't hear its start. */
+  startedAt: number | null;
+}
+
+/** The route of a party's leader, as its run says it; a difficulty unsaid is -1. */
+export interface LeaderRoute {
+  stops: HuntRouteStop[];
+  /** The stop the run is at. */
+  current: number;
 }
 
 /** What the window shows of the character's hunt route. */
@@ -25,6 +34,8 @@ export interface HuntRouteView {
   lap: HuntRouteLap | null;
   /** Whose route the party follows, said to its members; null otherwise. */
   leaderName: string | null;
+  /** null unless the party follows a leader's route. */
+  leaderRoute: LeaderRoute | null;
   /** null until the game said. */
   isPremium: boolean | null;
 }

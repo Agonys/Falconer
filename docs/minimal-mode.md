@@ -690,18 +690,22 @@ route a party member follows). Opening the page sends nothing.
   Narrower, the route is over the table, both at full width. The ten places (the first five
   required), each with its hunt's face, name, difficulty and Remove, are two rows of five (1–5,
   6–10); a very narrow pane wraps them to three a row, or two.
-- **Lap times** (`RouteTimeline`, `RouteLoop`): a loop of our own, a rounded square with a piece a
-  stop, its picture and number by it, the round's time in the middle, and a list of number, hunt, share
-  and lap. A lap is the one this app measured on the stop's difficulty. A piece is as long as its
-  share of the round, none under 7% so ten stay readable; while any lap is unknown the pieces are
-  alike, the unknown one dashed with "—", and no round total or share is said. While the character's
-  own route runs, the walked stop is lit and filled to `lapAt`/`lapTotal` (`hunt-route-run`), with
-  "Stop n of m", the lap's percent and the time left by the measured lap. Nothing is sent.
-  A party member following a leader has no highlight.
-  - Placed under the cards in the side-by-side layout; stacked, right of the cards (the list under
-    the loop). From 56 to 72rem of pane (a window of about 1180 to 1440px, so 1280x720) the cards
-    are two columns of five (1–5, 6–10), then the loop, then its list. Under 43rem it goes under
-    the cards.
+- **Lap times** (`RouteTimeline`), in three parts; a "loop" is one lap of every stop added up.
+  - `RouteSummary`: whether it runs, the loop's time, stops out of 10, and while running the time
+    elapsed and left in the loop.
+  - `RouteOverview`: a segment a stop, as wide as its share of the loop, the done ones filled and
+    the walked one filled to `lapAt`/`lapTotal`.
+  - `RouteProgression`: the stops with done, current or pending, picture, share and time; the
+    walked one opened with its bar, time elapsed, and when in the loop it started and should end.
+    A stop's lap is the one this app measured on its difficulty; unmeasured it shows "—", no loop
+    total or share is said, and the segments are equal. The walked lap's elapsed time counts from its
+    start (`lapStartedAt`, set when `hunt-route-run` is heard at `lapAt` 2 or less); joined half way
+    it is "~" from the measured lap. A party member sees the leader's run, with their own lap
+    times. Nothing is sent.
+  - Placed under the cards in the side-by-side layout; stacked, right of the cards (progression under
+    the overview). From 56 to 72rem of pane (a window of about 1180 to 1440px, so 1280x720) the cards
+    are two columns of five (1–5, 6–10), then the summary and overview, then the progression. Under
+    43rem it all goes under the cards.
 - **The table** (`BestiaryTable`), a row a monster of every hunt: picture,
   name over its hunt (a green dot on the one being hunted), progress ("4 ★ → 5 ★", with the Bestiary's star, the kills
   into that step out of its size as the Character screen's window counts, a bar), **In hunt** and

@@ -420,6 +420,8 @@ export interface SessionState {
   /** The hunt route being run; null without one. `current` is the stop the run is at. */
   huntRouteRun: {
     huntIds: string[];
+    /** Each stop's difficulty; null unsaid. */
+    tiers: (number | null)[];
     current: number;
     leaderName: string | null;
     /** The current stop's difficulty. */
@@ -430,6 +432,8 @@ export interface SessionState {
     lapTotal: number | null;
     /** The party moves on to the next stop: the lap is over, or the route was changed. */
     isChanging: boolean;
+    /** When this lap was started; null when the start wasn't heard. */
+    lapStartedAt: number | null;
   } | null;
   /** The saved hunt route (`hunt-route`); `active` is the running one's stop. null until said. */
   huntRoute: { stops: { huntId: string; tier: number }[]; active: number | null } | null;

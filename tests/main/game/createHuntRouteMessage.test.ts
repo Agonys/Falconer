@@ -30,6 +30,7 @@ function route(changes: Partial<HuntRouteView> = {}): HuntRouteView {
     activeIndex: null,
     lap: null,
     leaderName: null,
+    leaderRoute: null,
     isPremium: true,
     ...changes,
   };

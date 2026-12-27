@@ -62,6 +62,12 @@
       stops,
     ),
   );
+  // What the lap indicator times: a member's is the leader's run, not their own saved route.
+  const timedStops = $derived(route?.leaderRoute?.stops ?? (isRunning ? saved : stops));
+  const walkedIndex = $derived(
+    route?.leaderRoute?.current ?? (isRunning ? (route?.activeIndex ?? -1) : -1),
+  );
+
   /** The route's stops without a measured lap: "On route" waits for them. */
   const unmeasured = $derived(
     stops.filter(({ huntId, tier }) => {
@@ -225,11 +231,12 @@
               {/each}
             </ol>
           </div>
-          {#if stops.length > 0}
+          {#if timedStops.length > 0}
             <RouteTimeline
-              times={listRouteTimes(stops, hunts, rates)}
-              walkedId={isRunning ? walkedId : undefined}
-              lap={route.lap}
+              times={listRouteTimes(timedStops, hunts, rates)}
+              {walkedIndex}
+              lap={route.lap ?? null}
+              leaderName={route.leaderRoute ? route.leaderName : null}
             />
           {/if}
         </div>
