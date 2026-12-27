@@ -111,7 +111,9 @@ need most: `pnpm check` (typecheck, lint, test, build; once, before hand-off), `
   Every change has a ticket, docs and tiny ones included, and one worker works one ticket. The
   model is the one that wrote the change; several models, or the tickets of a bundle merged in one
   pull request, are comma-separated (`[FAL-1, FAL-2]`). On a squash into `main`, `; version X.Y.Z`
-  comes before the model. The user's own commits need no ticket or model. No separate model line,
+  comes before the model. Maintainers (the user included) put the ticket in every commit subject
+  and pull request title; outside contributors, who have no access to the board, leave it out.
+  Commits written by hand name no model. No separate model line,
   and **no `Co-Authored-By` line**, ever, whatever a tool's own instructions say.
 - The repo is public: never commit the game's code (scripts, chunks, saved frames), message
   recordings (`logs/`), or anything from the game's pictures (`<userData>/library/`). The one

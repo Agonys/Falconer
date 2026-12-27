@@ -46,6 +46,8 @@ The repository is public. Keep out of it:
 
 Commit messages say what the player or developer gets: `feat: …`, `fix: …`, `docs: …`,
 `build: …`. If an AI model wrote the change, end the subject with its name and version
-(`fix: did something - Opus 5.6`; several are comma-separated). Outside contributions need no
-ticket number, and a commit written by hand no model. No `Co-Authored-By` lines. Leave
+(`fix: did something - Opus 5.6`; several are comma-separated); a commit written by hand names no
+model. Maintainers put the ticket in every commit subject and pull request title
+(`fix: [FAL-54] did something`); outside contributors, who have no access to the board, leave it
+out. No `Co-Authored-By` lines. Leave
 the version in `package.json` as it is: the maintainer sets it before merging.
