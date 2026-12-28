@@ -1,5 +1,6 @@
 <script lang="ts">
   import { shownFrameRate } from '@features/frameRate/renderer';
+  import { focusSearchField } from '@renderer/navigation/focusSearchField';
   import { navigateScreens } from '@renderer/navigation/navigateScreens';
   import { readButtonStep } from '@renderer/navigation/readNavigationStep';
   import { recordScreenLocations } from '@renderer/navigation/recordScreenLocations';
@@ -19,11 +20,13 @@
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
   import { ownConnections } from '@renderer/stores/ownConnections.svelte';
   import { ownViews } from '@renderer/stores/ownViews.svelte';
+  import { searchTarget } from '@renderer/stores/searchTarget.svelte';
   import { settingsStore } from '@renderer/stores/settings.svelte';
   import { twitchPlayers } from '@renderer/stores/twitchPlayers.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
   import { Logger } from '@renderer/utils/Logger';
   import { playSound } from '@renderer/utils/playSound';
+  import { matchesChord } from '@shared/keyboard/matchesChord';
   import { toKeyPress } from '@shared/keyboard/toKeyPress';
   import { readShellShortcut, type ShellShortcut } from '@shared/views/readShellShortcut';
 
@@ -45,6 +48,8 @@
   $effect(() => lootSetups.follow());
   $effect(() => lootColors.follow());
   $effect(() => keyBindings.follow());
+  // Which search field Ctrl+F goes to: it shows the key.
+  $effect(() => searchTarget.follow());
   $effect(() => shownFrameRate.follow());
   $effect(() => mapOverlays.load());
   $effect(() => cyclopedia.follow());
@@ -184,6 +189,12 @@
       return;
     }
 
+
+    // The window alone reads it: a game page keeps its own Ctrl+F.
+    if (matchesChord(keyBindings.current['hunt-search'], toKeyPress(event))) {
+      if (!settingsStore.isOpen && focusSearchField(document)) event.preventDefault();
+      return;
+    }
 
     const shortcut = readShellShortcut(toKeyPress(event), keyBindings.current);
     if (!shortcut) return;

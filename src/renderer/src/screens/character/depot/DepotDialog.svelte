@@ -2,6 +2,7 @@
   import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
   import X from '@lucide/svelte/icons/x';
   import { closeOnBackdropClick } from '@renderer/components/closeOnBackdropClick';
+  import SearchField from '@renderer/navigation/SearchField.svelte';
   import ItemBoard, { type BoardChest, type ItemCells } from '@renderer/screens/character/ItemBoard.svelte';
   import ItemCell from '@renderer/screens/character/ItemCell.svelte';
   import type { ItemContainers } from '@renderer/screens/character/ItemContainers';
@@ -188,9 +189,9 @@
             {:else}
               <DepotCategories active={category} onChoose={(chosen) => (category = chosen)} />
               <div class="flex gap-1">
-                <input
-                  type="search"
-                  class="min-h-8 min-w-0 flex-1 rounded-md border border-line bg-surface-sunken px-2"
+                <SearchField
+                  class="min-w-0 flex-1"
+                  inputClass="min-h-8 rounded-md border border-line bg-surface-sunken px-2"
                   placeholder="Search…"
                   aria-label="Search"
                   bind:value={search}

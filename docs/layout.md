@@ -73,8 +73,8 @@ pane at a time has the **focus**: a coloured frame, and the same colour on its t
   behind. A tile drag or an Alt swap meanwhile shows in the layout it goes back to.
 - **Ctrl+R** loads the selected tile's game page again (the physical key counts). Nothing while
   an Insight page is open, since no tile is selected then.
-- **Ctrl+F** focuses the hunt search of the focused pane, when it shows the Hunt screen
-  ([minimal-mode.md](minimal-mode.md)). The window alone reads it: a game page keeps its own Ctrl+F.
+- **Ctrl+F** goes to the search field of what is in front and selects its text
+  ([Search](#search)). The window alone reads it: a game page keeps its own Ctrl+F.
 - Like F1–F4, Ctrl+Tab, Ctrl+R and the full-size keys work wherever the keyboard is (game views and the
   overlay pass them on), but
   not while Settings is open. One shared function reads them (`readShellShortcut`). The game
@@ -91,7 +91,7 @@ a keyboard layout can't change it; Ctrl with a key that types `` ` `` also goes 
 - **Read everywhere** (the window, game views, the overlay): the tile, character, full-size and
   back-to-layout keys and reload. A key bound to one of them no longer reaches the game page. Not under Settings:
   there the overlay keeps every key, so a new one can be recorded.
-- **Read by the window alone:** hunt search, the map's follow key. A game page
+- **Read by the window alone:** search, the map's follow key. A game page
   keeps its own Ctrl+F.
 - **What can be bound** (`checkKeyChord`): an F key (not F12), or any key with Ctrl or Alt, so
   nothing swallows typing. Not Ctrl+Alt (AltGr types with it), not the text fields' editing keys
@@ -103,6 +103,23 @@ a keyboard layout can't change it; Ctrl with a key that types `` ` `` also goes 
   Shift+click on a skill slot, Up/Down in an amount field, Esc, Enter, the mouse's side
   buttons. Alt and Ctrl are held modifiers, read from page events and mouse drags: rebinding them
   would touch the arranging covers and the item drags, so they stay.
+
+### Search
+
+One handler for every screen (`navigation/focusSearchField`): a field is marked
+`data-search-field`; the focused pane, or an open Insight page, `data-search-scope`.
+
+- **Which fields:** hunts (list and analysis), Bestiary monsters, guild members, Social's friends
+  and ignored, the Market's items and traders, the depot, the Character screen's "Add monster",
+  the skill window's lists and ignored monsters, Insight's drops and loot presets.
+- **An open dialog wins:** its field, or nothing if it has none; the screen behind is never
+  reached.
+- **Several fields:** the one already typed in keeps the keyboard; else the first (Friends, the
+  skill list, loot presets' item search). A hidden one (a narrow pane) doesn't count.
+- Nothing without a field, under Settings, or in a regular pane.
+- **The key at the field's end:** only on the field Ctrl+F would go to now, so it moves with the
+  focused pane, an open dialog and the field typed in. A new search field is a
+  `navigation/SearchField`, which has the mark and the key.
 
 ## Switching without flicker
 

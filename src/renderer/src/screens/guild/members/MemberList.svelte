@@ -1,5 +1,6 @@
 <script lang="ts">
   import ContextMenu from '@renderer/components/ContextMenu.svelte';
+  import SearchField from '@renderer/navigation/SearchField.svelte';
   import { CARD, INPUT } from '@renderer/screens/guild/classes';
   import type { GuildClicks } from '@renderer/screens/guild/guildPrompt';
   import { matchesSearch } from '@renderer/screens/social/matchesSearch';
@@ -40,9 +41,9 @@
 
 <section class="flex flex-col gap-2 {CARD}" aria-label="Members">
   <div class="flex flex-wrap items-center gap-2">
-    <input
-      type="search"
-      class="flex-1 basis-40 {INPUT}"
+    <SearchField
+      class="min-w-0 flex-1 basis-40"
+      inputClass={INPUT}
       placeholder="Search member"
       aria-label="Search member"
       spellcheck="false"

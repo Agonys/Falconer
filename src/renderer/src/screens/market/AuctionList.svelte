@@ -4,6 +4,7 @@
   import Search from '@lucide/svelte/icons/search';
   import GameIcon from '@renderer/components/GameIcon.svelte';
   import { itemIconUrl } from '@renderer/library/iconUrls';
+  import SearchField from '@renderer/navigation/SearchField.svelte';
   import { type AuctionSort, marketPages } from '@renderer/stores/marketPages.svelte';
   import type { MarketCatalogView, MarketSummary } from '@shared/views/Market';
   import type { AuctionSelection, TradeSide } from '@shared/workspace/MarketSpots';
@@ -59,20 +60,20 @@
 </script>
 
 <div class="flex min-h-0 flex-1 flex-col gap-1">
-  <label class="relative flex flex-col">
-    <Search
-      class="pointer-events-none absolute top-2 left-2 text-ink-muted"
-      size={12}
-      aria-hidden="true"
-    />
-    <input
-      type="search"
-      class="{FIELD_CLASSES} pl-6"
-      placeholder="Search items…"
-      aria-label="Search items"
-      bind:value={page.search}
-    />
-  </label>
+  <SearchField
+    inputClass="{FIELD_CLASSES} pl-6"
+    placeholder="Search items…"
+    aria-label="Search items"
+    bind:value={page.search}
+  >
+    {#snippet icon()}
+      <Search
+        class="pointer-events-none absolute top-2 left-2 text-ink-muted"
+        size={12}
+        aria-hidden="true"
+      />
+    {/snippet}
+  </SearchField>
   <CategoryPicker
     {categories}
     chosen={page.category}
