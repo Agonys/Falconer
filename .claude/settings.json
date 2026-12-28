@@ -30,7 +30,9 @@
       "Bash(git push * -f*)",
       "Bash(pnpm release*)",
       "Bash(gh release *)",
-      "Bash(gh repo edit*)"
+      "Bash(gh repo edit*)",
+      "mcp__taskora-fal__trash_ticket",
+      "mcp__taskora-fal__delete_attachment"
     ],
     "deny": ["Bash(pnpm dev)", "Bash(pnpm dev *)", "Bash(pnpm start)", "Bash(pnpm start *)"]
   }
