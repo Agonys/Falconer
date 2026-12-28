@@ -47,7 +47,6 @@ function sortByCategory(
 export function sortBestiaryRows(
   rows: BestiaryHuntRow[],
   { sortBy, direction, isRouteOnTop }: RouteSortSettings,
-  /** The hunts of the running route, by id; none while it doesn't run. */
   runningIds: ReadonlySet<string>,
 ): BestiaryHuntRow[] {
   const sorted = sortBy === 'default' ? rows : sortByCategory(rows, sortBy, direction);

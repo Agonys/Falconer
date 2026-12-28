@@ -22,9 +22,7 @@ export type RouteSortDirection = keyof typeof ROUTE_SORT_DIRECTION_LABELS;
 
 export interface RouteSortSettings {
   sortBy: RouteSortCategory;
-  /** Not read by `default`, which is one fixed order. */
   direction: RouteSortDirection;
-  /** The running route's hunts come before the others, each group in the chosen order. */
   isRouteOnTop: boolean;
 }
 
