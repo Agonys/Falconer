@@ -79,7 +79,7 @@
   {/if}
 
   {#if slotId && hunts}
-    <HuntToolbar characterId={character.id} {slotId} />
+    <HuntToolbar characterId={character.id} />
     {#if view === 'analysis'}
       <HuntAnalysis {character} {slotId} {hunts} />
     {:else if view === 'route'}

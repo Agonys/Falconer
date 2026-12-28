@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SearchField from '@renderer/navigation/SearchField.svelte';
   import { RARITY_CLASSES } from '@renderer/screens/hunt/loot/rarityClasses';
   import { RARITY_ORDER } from '@renderer/screens/hunt/loot/rarityOrder';
   import { workspace } from '@renderer/stores/workspace.svelte';
@@ -153,9 +154,9 @@
       </button>
     {/each}
   </fieldset>
-  <input
-    type="search"
-    class="ml-auto min-w-48 rounded-md border border-line-strong bg-surface-sunken px-2 py-1 text-sm"
+  <SearchField
+    class="ml-auto min-w-48"
+    inputClass="rounded-md border border-line-strong bg-surface-sunken px-2 py-1 text-sm"
     placeholder="Search items"
     aria-label="Search items"
     bind:value={query}

@@ -28,7 +28,7 @@ Each of your characters runs in one of two modes, chosen per character and switc
 **Up to 4 characters side by side**
 
 - 1, 2 or 4 panes, one tile per character with level and activity.
-- `F1`–`F4` to switch, `Ctrl+1`–`4` for full size, drag to rearrange.
+- `F1`–`F4` or `Ctrl+Tab` to switch, `Ctrl+1`–`4` for full size, drag to rearrange.
 - A party list for all of them.
 
 **Overview across characters**

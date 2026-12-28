@@ -6,6 +6,7 @@ import type { KeyboardBindings } from '@shared/settings/keyboardBindings';
 export type ShellShortcut =
   | { action: 'focus-tile'; tileIndex: number }
   | { action: 'full-size'; tileIndex: number }
+  | { action: 'cycle-character'; step: 1 | -1 }
   | { action: 'back-to-layout' }
   | { action: 'reload' };
 
@@ -31,6 +32,8 @@ export function readShellShortcut(
   const fullSizeIndex = FULL_SIZE_IDS.findIndex(isPressed);
   if (fullSizeIndex >= 0) return { action: 'full-size', tileIndex: fullSizeIndex };
 
+  if (isPressed('next-character')) return { action: 'cycle-character', step: 1 };
+  if (isPressed('previous-character')) return { action: 'cycle-character', step: -1 };
   if (BACK_IDS.some(isPressed)) return { action: 'back-to-layout' };
   if (isPressed('reload')) return { action: 'reload' };
 

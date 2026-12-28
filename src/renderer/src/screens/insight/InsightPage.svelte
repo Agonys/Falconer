@@ -21,7 +21,10 @@
   An Insight view: a page of its own in place of the panes, about every character at once. The
   game pages stay loaded and hidden behind it; a tile, F1–F4, a Game item or × goes back.
 -->
-<main class="@container relative flex min-h-0 min-w-0 flex-col p-pane-gap [grid-area:panes]">
+<main
+  data-search-scope
+  class="@container relative flex min-h-0 min-w-0 flex-col p-pane-gap [grid-area:panes]"
+>
   <!-- Item tooltips stay within the element marked as the screen's scroll. -->
   <div
     data-screen-scroll

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SearchField from '@renderer/navigation/SearchField.svelte';
   import type {
     ActionCatalog,
     ActionIdKind,
@@ -53,9 +54,8 @@
       </button>
     {/each}
   </div>
-  <input
-    type="search"
-    class="h-7 rounded-md border border-line-strong bg-surface-sunken px-2"
+  <SearchField
+    inputClass="h-7 rounded-md border border-line-strong bg-surface-sunken px-2"
     placeholder="Search"
     aria-label="Search"
     bind:value={search}

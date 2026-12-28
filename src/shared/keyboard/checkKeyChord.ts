@@ -3,8 +3,8 @@ import type { ShortcutId } from './shortcuts';
 
 const MODIFIER_CODES = /^(Control|Alt|Shift|Meta|OS)(Left|Right)?$|^(AltGraph|CapsLock|NumLock)$/;
 const FUNCTION_KEY = /^F([1-9]|1\d|2[0-4])$/;
-/** Esc, Enter and F12 keep their own jobs; Tab moves between fields and buttons. */
-const FIXED_CODES = ['Escape', 'Enter', 'NumpadEnter', 'Tab', 'F12'];
+/** Esc, Enter and F12 keep their own jobs. */
+const FIXED_CODES = ['Escape', 'Enter', 'NumpadEnter', 'F12'];
 /** Ctrl with these selects, copies, pastes and undoes in a text field. */
 const EDIT_LETTERS = ['a', 'c', 'v', 'x', 'y', 'z'];
 /** Ctrl with these jumps and deletes by words in a text field. */
@@ -38,7 +38,11 @@ function isTextEditing(chord: KeyChord, typed: string): boolean {
 export function checkKeyChord(id: ShortcutId, chord: KeyChord, typed = ''): string | null {
   const { code, control, alt, meta } = chord;
   if (!code || MODIFIER_CODES.test(code)) return 'Press a key together with the modifiers.';
-  if (FIXED_CODES.includes(code)) return 'Esc, Enter, Tab and F12 can’t be bound.';
+  // Tab alone or with Shift moves between fields and buttons.
+  const isFieldTab = code === 'Tab' && !control;
+  if (FIXED_CODES.includes(code) || isFieldTab) {
+    return 'Esc, Enter and F12 can’t be bound, and Tab only with Ctrl.';
+  }
   if (meta) return 'The Super / Windows key belongs to the system.';
   if (alt && (code === 'F4' || code === 'Space')) return 'The system uses that one.';
   if (FUNCTION_KEY.test(code)) return null;
