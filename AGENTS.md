@@ -53,8 +53,8 @@ document for the area you work on. Keep `docs/` up to date when a decision chang
 ## Code style
 
 Biome formats and lints. Beyond that: full descriptive names, small functions, early returns, one
-main function or class per file named after the file, units in tunable names (`POLL_MS`). Spacing
-rules and Tailwind-only styling: [docs/guides/code-style.md](docs/guides/code-style.md), read before
+main function or class per file named after the file, units in tunable names (`POLL_MS`). Guards
+and Tailwind-only styling: [docs/guides/code-style.md](docs/guides/code-style.md), read before
 writing code.
 
 ## Tools
