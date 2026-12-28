@@ -1,7 +1,7 @@
 # Hunt return notifications (prototype)
 
 A system notification when a character heads back to the city from a hunt. The daily reward's
-([minimal-mode.md](minimal-mode.md#the-daily-reward)) is shown the same way
+([minimal-mode/daily-reward.md](minimal-mode/daily-reward.md#the-daily-reward)) is shown the same way
 (`main/notifications/showAppNotification.ts`), with its own switch and sound. Every system
 notification ends its body with the time it was raised (HH:MM, local, 24 h; `shared/time/clockTime`).
 
@@ -46,7 +46,7 @@ notification ends its body with the time it was raised (HH:MM, local, 24 h; `sha
   route ended, You left the hunt (`youLeft`) and Party left the hunt (`left`, id
   `partyMemberLeft`), and the daily reward (`dailyReward`). On by default: capacity, death, party left;
   the rest start off (the daily reward only for new installs: an older one keeps it on, see
-  [minimal-mode.md](minimal-mode.md#the-daily-reward)). Each event has a switch, its own volume, a preview
+  [minimal-mode/daily-reward.md](minimal-mode/daily-reward.md#the-daily-reward)). Each event has a switch, its own volume, a preview
   and its sound; a master volume multiplies them all (`soundVolume`: master × own, linear).
 - **Sounds:** the app's (`information-block.ogg`, "Information_Block" from akx/Notifications,
   CC0 or CC BY 3.0, credited in `renderer/src/assets/sounds/CREDITS.md`) or the player's own: the

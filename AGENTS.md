@@ -6,7 +6,7 @@ the game's own page (regular mode) or in a light view of our own over the game's
 
 The plan and every decision are in [docs/](docs/README.md): read its index, then only the
 document for the area you work on. Keep `docs/` up to date when a decision changes, and
-[docs/folders.md](docs/folders.md) when you add, move or rename files.
+[docs/folders.md](docs/folders.md) when you add, move or rename folders.
 
 ## Rules
 

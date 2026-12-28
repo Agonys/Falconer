@@ -62,9 +62,9 @@ Sets up loot for every open character from one page, without switching character
   in a narrow window), each with its first
   monster and the number of items its preset lists, and the chosen hunt's loot preset, with every difficulty's items at once
   (no difficulty tabs here; a hunt's details keep theirs): the same component and
-  messages as under a hunt's details ([minimal-mode.md](minimal-mode.md#loot-preset)).
+  messages as under a hunt's details ([minimal-mode/hunt-details.md](minimal-mode/hunt-details.md#loot-preset)).
 - **Stars:** each hunt of the list has the character's favourite star, as minimal mode's Hunt
-  screen ([minimal-mode.md](minimal-mode.md#the-hunt-screen)); a regular character's goes through
+  screen ([minimal-mode/hunt.md](minimal-mode/hunt.md)); a regular character's goes through
   the game's `setHuntFavorite`. The dropdown only marks them.
 - **Filters:** the depot's categories (an item's `slot` comes from the Cyclopedia; potions, ammunition
   and creature products as the depot has them) and imbuement materials. The bulk buttons act on the

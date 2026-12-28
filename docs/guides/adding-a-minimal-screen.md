@@ -2,7 +2,7 @@
 
 A minimal-mode screen is drawn by us from the game's messages, with no game page. The data flows:
 server message → handler (`src/core`) → `SessionState` / `WorldMap` → main pushes it to the window
-→ a store → a Svelte screen. Decisions and the Map as built: [minimal-mode.md](../minimal-mode.md).
+→ a store → a Svelte screen. Decisions and the Map as built: [minimal-mode/](../minimal-mode/README.md).
 Both modes feed the same handlers, so what a handler computes works in regular mode too.
 
 **Never:** send a game message from a handler or a timer, other than the few that send themselves

@@ -11,7 +11,7 @@ and numbers are as measured on `main` at 570db0f4, 2026-12-28, before those chan
 - **Text alone fails where it matters least to the agent.** 21% of sessions edited files with
   Python after the rule against it. 40% of the worktree sessions that committed ran the required
   detach.
-- **The biggest repo text is read on demand:** `docs/minimal-mode.md` (88 KB) and
+- **The biggest repo text is read on demand:** `minimal-mode.md` (88 KB) and
   `docs/folders.md` (18 KB) are over a third of all doc text agents took in.
 - **The one-click safety test has a gap today:** 4 clicks that send a message aren't in it.
 - **The history is a ready test bench:** 20 of 20 past changes tried fail their own tests before
@@ -59,7 +59,7 @@ The nine long comments are script usage or explain their own file, so they stay.
 
 | Document                         | Sessions that opened it | Characters taken in |
 | -------------------------------- | ----------------------- | ------------------- |
-| `docs/minimal-mode.md`           | 145                     | 1,193,000           |
+| `minimal-mode.md`           | 145                     | 1,193,000           |
 | `docs/folders.md`                | 136                     | 736,000             |
 | `docs/where-to-look.md`          | 127                     | 197,000             |
 | `docs/guides/running-the-app.md` | 110                     | 396,000             |
@@ -100,7 +100,7 @@ more than every cut to `AGENTS.md`, but it is the user's setup (question 5).
   (`scripts/contextSizeHook.mts:9`). 183 such errors in local sessions. → Return quietly when the
   file is missing, with a test.
 - **`client-ready`** is on the list of messages sent by themselves (`AGENTS.md:14`), but no code
-  sends it, and `docs/minimal-mode.md:17` says we don't. → Remove it. This makes the rule
+  sends it, and `minimal-mode.md:17` says we don't. → Remove it. This makes the rule
   stricter.
 - **The safety rule in different versions.** `docs/guides/adding-a-minimal-screen.md` says never
   from a handler or timer, with no exceptions. `docs/guides/adding-a-page-tweak.md` says a tweak

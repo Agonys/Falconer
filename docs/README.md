@@ -27,7 +27,7 @@ Decisions and how things work:
 - [guides/orchestrator-tools.md](guides/orchestrator-tools.md): the orchestrator's tool names and call shapes.
 - [stored-data.md](stored-data.md): the files in the data folder, versions, what is never lost.
 - [sessions-and-modes.md](sessions-and-modes.md): sign-in, the slot lifecycle, switching modes.
-- [minimal-mode.md](minimal-mode.md): minimal mode as built: our socket, the page, the Map.
+- [minimal-mode/](minimal-mode/README.md): minimal mode as built, one file per screen.
 - [skill-configurator.md](skill-configurator.md): the action bar in minimal mode (FAL-60): what is
   built, what the messages hold, what is left.
 - [layout.md](layout.md): the window: panes, focus, tiles, rail, switching without flicker.

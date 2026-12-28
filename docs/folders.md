@@ -1,6 +1,8 @@
 # Folders
 
-Where things are. Update this when you add, move or rename a folder or a main file. The layers
+One line per folder. A folder's files: `git ls-files <folder>`; what a file does: the comment at
+its top. Update this when you add, move or rename a folder (a test checks that each has a line).
+The layers
 (who may import whom) are enforced by Biome's `noRestrictedImports` (`biome.json`, `overrides`),
 whose messages say why, and by the plugins in `lint/`. Imports across folders use an alias, `./` only
 within a folder, never `../` (lint checks it): `@renderer/`, `@main/`, `@core/`, `@shared/`, `@page/`, `@features/`, `@tests/`,
@@ -30,176 +32,120 @@ within a folder, never `../` (lint checks it): `@renderer/`, `@main/`, `@core/`,
   [guides/commands.md](guides/commands.md)), and the helpers and tests that go with them
   (`tests/scripts/`). Never part of the app.
 - `tests/`: Vitest, mirroring `src/`, plus `tests/docs/` (feature READMEs have their headings; paths
-  and links in the docs lead somewhere); builders in `tests/<area>/support/`
+  and links in the docs lead somewhere; every folder has its line here); builders in `tests/<area>/support/`
   ([guides/testing.md](guides/testing.md)).
 
 ## `src/core/`: game logic, no Electron, DOM or Svelte
 
 Its `package.json` marks it as ES modules, so scripts run its files with node.
 
-- `protocol/`: `FrameCodec` (mask, deflate, batches, `[code, fields]`), `xorMask`, `ProtocolTables`
-  (read from the site at runtime, never built in), `extractProtocol` (from the site's scripts, by
-  shape).
-- `messages/`: `MessageRouter`, `defineHandler`, `MessageProblems` (messages that failed or could
-  not be read, counted), `isNoneRead`, one handler per message type in `handlers/`.
-- `session/`: `GameSession` (one entry into the game, from a `MessageSource`), `SessionState`, `rebaseDurations` (worn items' time left as the place changes).
-- `connection/`: `OwnSocket` (minimal mode's socket), `UnaskedMessage` (what it may send
-  without a click), `TwitchWatching`, `BossLeaving`.
-- `map/`: `WorldMap`, `readFloorChanges` (minimal mode's Map screen).
-- `dispatch/`: `DispatchState`, `dispatchMessages` (minimal mode's "Dispatch loot"), `LootClick`,
-  `createLootClickMessage`, `applySentLootMessage` (the loot choices, both modes).
-- `depot/`: `DepotState`, `depotMessages` (opening and sorting minimal mode's depot),
-  `AccountChestState`, `createAccountChestMessage`, `accountChestPrices` (its Account chest).
-- `inventory/`: `ItemClick`, `createItemMessage` (what a click in an item's menu sends),
-  `createMoveMessage` (what a drop sends), `createDepotTransferMessage` ("Store" and "Withdraw"),
-  `findItem`, `toMessagePlace`, `ItemContainers`.
-- `prey/`: `readPrey` (`prey-state`), `rebasePrey`, `isHunting` (minimal mode's Prey screen).
-- `dailyReward/`: `DailyRewardOffer` (the day's training weapon, until claimed).
-- `training/`: `isInTown` (where training can start), `readSkillPercents` (how far each skill is
-  into its level).
-- `actionBar/`: `ActionBar` (the bar's and the cooldowns' types), `getActionId`, `readCooldowns` (what a message says is cooling down), `readActionCatalog` (the game's list of actions and which
-  are of which kind, from the site's scripts), `readActionTexts` (their descriptions).
-- `bosses/`: `DailyBosses` (the daily bosses), `DailyBossRoom` (their rooms, chat and refusals), `createBossRoomMessage` (a click in a room), `DailyBossNotices` (the invitation and "Everyone is ready": `followStartCall` when to ask, `answerBossNotice` a click on one), `dailyBossName`, `dailyBossSeats` and `dailyBossRoomSeats` (what the messages lack), `readRoomBossName` (a boss room's boss).
-- `bosstiary/`: `Bosstiary` (its bosses), `createBossDefaultMessage` (a boss's "Default" on the
-  Bestiary screen).
-- `social/`: `Social` (friends and ignored names), `SocialAction`, `createSocialMessage` (what a
-  click on the Social screen sends), `isSocialRefusal`, `readReferralSummary` (the site's
-  `/api/referrals` answer) (minimal mode's Social screen).
-- `imbuing/`: `ImbuementShrine` (the shrine's offers), `ImbuingAction`,
-  `createImbuementMessage` (what a click in the shrine window sends), `countCarried`.
-- `market/`: `Market` (the auction house and both traders), `MarketAction`,
-  `createMarketMessage` (what the Market screen reads), `TraderTrade`, `createTradeMessage` (a
-  confirmed buy or sale with a trader).
-- `hunt/`: `HuntEntry` (a hunt about to start), `answerHuntEntry`, `huntRefusals`.
-- `guild/`: `Guild`, `GuildAction`, `guildPermissions` (which rank does what, the only place),
-  `createGuildMessage` (what a click on the Guild screen sends), `readGuildDetails` and
-  `readGuildOfferings` (`guild-info`), `readGuildNotice`, `guildGrowth`, `altarRules`,
-  `describePerk`, `describeLogEntry` (minimal mode's Guild screen); `readExpeditionFamilies`
-  (which monsters each expedition counts, from the site's scripts).
+- `actionBar/`: the action bar, its cooldowns, and the game's list of actions.
+- `bosses/`: the daily bosses, their rooms and notices.
+- `bosstiary/`: the Bosstiary's bosses and a boss's "Default".
+- `connection/`: minimal mode's socket, and what may be sent without a click (`UnaskedMessage`).
+- `dailyReward/`: the day's training weapon.
+- `depot/`: the depot and the Account chest, with the chest's prices.
+- `dispatch/`: "Dispatch loot" and the loot choices, both modes.
+- `guild/`: the guild, its log and expeditions; `guildPermissions` alone says which rank does what.
+- `hunt/`: a hunt about to start and why one is refused.
+- `imbuing/`: the imbuement shrine.
+- `inventory/`: what a click on an item, or a drop, sends.
 - `library/`: decoders for the game's pictures ([library.md](library.md)).
+- `map/`: `WorldMap` and floor changes.
+- `market/`: the auction house and both traders.
+- `messages/`: `MessageRouter`, and one handler per message type in `handlers/`.
+- `prey/`: reads the Prey slots.
+- `protocol/`: `FrameCodec`, and the tables read from the site at runtime, never built in.
+- `session/`: `GameSession` (one entry into the game) and its `SessionState`.
+- `social/`: friends, ignored names, referrals.
+- `training/`: where training can start, how far each skill is.
 - `utils/`: validators.
 
 ## `src/main/`: Electron main process
 
-- Top level: `configureApp` (data folder, debug switches only from source, `FALCONER_DEBUG_PORT`,
-  `--enable-low-end-device-mode` unless turned off, read from settings.json directly), single
-  instance, the window.
-- `ipc/`: one handler per invoke channel, each checking its request, grouped by the page that may
-  send it (`createInvokeHandlers`, `handlers/createUpdateWindowHandlers`,
-  `handlers/createOverlayHandlers`; the clicks of a game area in `handlers/create<Area>Handlers`);
-  `createInvokeListener` refuses other senders;
-  `listenToGamePages` for the game pages' one message; `sendEvent`, the one way to push a message to
-  a window.
-- `game/`: reading the game. `PageTap` (regular mode: the page's socket through the DevTools
-  protocol), `CharacterReporter`, `followCharacter`, `toInGameCharacter`, `toCharacterSheet`, `toSheetExpeditions`, `toSheetMonsters`, `toSheetRouteMonsters`,
-  `ExpeditionFamiliesCatalog`, `CyclopediaCatalog`, `createSiteAccess` (the site's API through a
-  slot's page), `askSiteWithoutPage` (the same once that page is closed), `NeedsSiteError` (the
-  site wants its own page), `ticketAnswers` (reads a ticket refusal), `readCharacterNames` /
-  `readLastPlayedName` (the site's character list), `MessageRecorder`, `runPageTweaks`.
-  - `own/`: minimal mode's sockets. `OwnConnections` (which connection each slot has),
-    `OwnConnection` (one connect: status, socket, `GameSession`; alone here sends by itself, with
-    `OwnTwitch`), `SiteTickets` (a connect's ticket, through the slot's page or without it),
-    `MapFeed` and `FloorChanges` (the Map, and its stairs read once a run), `OwnTwitch`,
-    `createNodeSocket`, `ConnectionViews` and `SlotView` (what minimal mode's screens are told,
-    and were last told).
-  - One folder per game area, with its `<Area>Service`: the whole of what the window can do there,
-    built by `createAreaServices`. A service clicks through `own/PlayingSlots` (`own/sendClick`)
-    and gets what else it needs as the other small interfaces in `own/` (`SlotSiteAccess`, `SlotCharacters`, `InGameSlots`).
-    - `battle/`: `BattleService`, `createBattleSettings` (a click on the Map's hunting controls),
-      `toHuntingView`.
-    - `actionBar/`: `ActionBarService`, `toActionBarView`, `ActionCatalogReader`,
-      `createActionBarMessage`, `createActionSetMessage` (a click on the action sets),
-      `createImportActionBarMessage`.
-    - `bestiary/`: `BestiaryService` (with the Bosstiary), `createBestiaryUnlockMessage`.
-    - `bosses/`: `BossService`. `prey/`: `PreyService`. `depot/`: `DepotService`.
-    - `dailyReward/`: `DailyRewardService`, `createDailyRewardClaim`.
-    - `dispatch/`: `LootService` (the loot choices of both modes, and Dispatch), `LootFeed`,
-      `LootSetups`, `toLootSetup`.
-    - `guild/`: `GuildService`, `GuildFeed` and `toGuildSummary` (the Guild screen's view).
-    - `hunt/`: `HuntService`, `toHuntEntryView`, `stampHuntNotices`, `createHuntActionMessage`,
-      `createHuntFavoritesMessage`,
-      `toHuntRouteView`, `createHuntRouteMessage`.
-    - `inventory/`: `ItemService` (items and training).
-    - `imbuing/`: `ImbuingService` (the shrine window's view and clicks).
-    - `social/`: `SocialService`, `toPartyCard`, `askReferrals` (the referral window's call).
-    - `market/`: `MarketService` (the Market screen's views, reads and trades), `countSellable`.
-    - `twitch/`: `TwitchService` (the two Twitch clicks that send a message).
-- `savedActions/`: `SavedActions` (the skill window's configured actions), `parseSavedActions`,
-  `isActionChange`.
-- `killRates/`: `KillRateKeeper` (how fast each character kills in each hunt, `kill-rates.json`),
-  `LapCounter` (whole laps of a route)
-  and `parseKillRates`.
-- `drops/`: `DropHistoryKeeper` (every character's loot), `DropFiles` (`drop-history.json` and
-  `item-catalog.json`), `DropData`, `convertLegacyDropHistory`, `parseDropCounts`,
-  `parseItemCatalog`, `toCatalogItem`, `DropSink`;
-  [insight.md](insight.md#drops).
-- `views/`: the native views over the window's page, built by `createPageLayers`: `GameViews`
-  (one per regular character; placing, standby, covers), `createGameView`, `openPagePopups` (with
-  `isSignInUrl`: Google's sign-in in a child window, other links to the browser), `Overlay` /
-  `createOverlayView`, `createPaneCovers`, `shellKeys` (the window's shortcuts and Alt, taken to
-  the window), `TwitchPlayers`(minimal mode's players),`askBeforeClosing`,
-  `restartCrashedPage`, `SlotSummaries` (what the window is told of each slot, again after a reload).
-- `quitOnSignals` (beside `index.ts`): a Linux signal quits without asking.
-- `library/`: `GameLibrary`, built on the player's machine ([library.md](library.md)).
-- `notifications/`: hunt return notices, `DailyRewardNotices`, `InAppNotices` (the app's own
-  cards: `raise`), `showAppNotification` (the system's
-  notification) and custom sounds ([hunt-return-notifications.md](hunt-return-notifications.md)).
-- `logging/`: `LogFile`, `Logger`, failure and console hooks, `startLogging`.
-- `stores/` ([stored-data.md](stored-data.md)): `JsonFileStore` (versioned, sanitised read),
-  `BackedUpJsonFile` (with a copy), `writeDurably`, `isEverythingKept`, `migrations` (`Migration`),
-  `createStores`: `workspace.json`,
-  `settings.json`, `drop-history.json`, `item-catalog.json`, `saved-actions.json`, `window-spots.json` (its code: `src/features/windowPositions/`); `writeFirstSettings` (the first `settings.json`).
-- `settings/`: `Settings` (applied, then saved), `sanitizeAppSettings`, `isAppSettings`.
-- `updates/`: start-up update window and background updates ([updates.md](updates.md)).
+Beside the folders: `index.ts`, `configureApp` (data folder, debug switches) and `quitOnSignals`.
+
+- `drops/`: every character's loot ([insight.md](insight.md#drops)).
+- `game/`: reading the game. `PageTap` for regular mode; the site's answers and names; what the
+  window is told of a character.
+  - `own/`: minimal mode's sockets: `OwnConnections`, `OwnConnection` (one connect; it and
+    `OwnTwitch` alone send by themselves), and `ConnectionViews`, what its screens are told.
+  - One folder per game area (`battle/`, `market/`, …) with its `<Area>Service`: the whole of what
+    the window can do there. `createAreaServices` builds them; a click goes out by `own/sendClick`.
+- `ipc/`: one handler per invoke channel, each checking its request; `sendEvent`, the one way to
+  push a message to a window ([guides/ipc.md](guides/ipc.md)).
+- `killRates/`: how fast each character kills in each hunt.
+- `library/`: the game's pictures, built on the player's machine ([library.md](library.md)).
+- `logging/`: log files, and failure and console hooks ([guides/logging.md](guides/logging.md)).
+- `notifications/`: the system's and the app's own notices
+  ([hunt-return-notifications.md](hunt-return-notifications.md)).
+- `savedActions/`: the skill window's saved actions.
+- `settings/`: the settings, checked, applied, then saved.
+- `stores/`: the files in the data folder: versions, migrations, backups
+  ([stored-data.md](stored-data.md)).
+- `updates/`: the start-up update window and background updates ([updates.md](updates.md)).
+- `views/`: the native views over the window's page: game views, overlay, Twitch players, the
+  window's shortcuts ([layout.md](layout.md)).
 
 ## `src/preload/`
 
-`window.falconer` (`invoke`, `subscribe`, only the channels in `shared/ipc`); `game.ts` for the
-game views (`falconerGame.saveWindowSpot`, `showPortrait`); `keepTwitchPlaying.ts` and
-`twitchPlayer.ts` for Twitch frames. Each preload is one self-contained file.
+`window.falconer` (`invoke`, `subscribe`, only the channels in `src/shared/ipc/`), `game.ts` for the
+game views, and two for Twitch frames. Each preload is one self-contained file.
 
-## `src/page/` and `src/features/`
+## `src/page/`: the game page's runtime
 
-- `src/page/`: the game page's runtime, one script run in each game view
-  ([page-tweaks.md](page-tweaks.md)): `main.ts`, `BaseController`, `Registry`, `PageSettings`,
-  `Logger`; `game/` (finding game code by shape, `GameSceneHook`, `GameStateHook`, `sendLootMessage`), `frames/`
-  (`FrameMonitor`), `dom/` (`addStyles`, `DomObserver`, `setStyle`, `getMapRect`).
-- `src/features/<feature>/page/`: one page tweak each ([features.md](features.md)).
+One script run in each game view ([page-tweaks.md](page-tweaks.md)).
+
+- `dom/`: styles and watching the page's elements.
+- `frames/`: `FrameMonitor`.
+- `game/`: finds the game's code by shape, hooks its scene and state, `sendLootMessage`.
+
+## `src/features/`
+
+One folder per feature, `page/` in it for a page tweak, with a `README.md`
+([features.md](features.md)).
 
 ## `src/shared/`: used by both sides
 
-`ipc/` (channel contract, `FalconerApi`, allowlists), `logging/`, `workspace/` (tracked monsters, string lists, layout and slot
-ids, `MarketSpots`, `WorkspacePreferences`), `updates/`, `views/` (`GameViewPlacement`, `readShellShortcut`,
-`GameViewCharacter`, `CharacterSheet`, `ItemClick`, `Imbuing`, `OwnViews` and its names, `isOwnViewName`), `overlay/`, `settings/` (`AppSettings`, `restartSettings`, `keyboardBindings`), `sounds/`, `notifications/` (the in-app kinds),
-`keyboard/` (a key with its modifiers, the rebindable `shortcuts`, `checkKeyChord`, `formatKeyChord`),
-`time/` (`clockTime`: a notification's HH:MM), `twitch/`, `lootColors/` (`pickItemValue`, `getLootColorShadow`),
-`actionBar/` (`isActionLocked`, `isSameSavedAction`), `dispatchLoot/` (which items can go where, totals, the hunt's loot preset rows, `planLootCopy`),
-`huntEntry/` (`readHuntAction`: what a hunt's button does now; `readRouteStartBlock`: a route's limits and why it can't start),
-`lootCode/` (the game's loot code: `encodeLootCode`, `decodeLootCode`),
-`bestiary/` (`killsThrough`, `bestiaryUnlockCost`: the stages' kills and price).
+- `actionBar/`: which actions are locked or the same.
+- `bestiary/`: the stages' kills and price.
+- `dispatchLoot/`: which items can go where, totals, the loot preset's rows.
+- `huntEntry/`: what a hunt's button does now, a route's limits.
+- `ipc/`: the channels' contract and allowlists, `FalconerApi`.
+- `keyboard/`: a key with its modifiers, the rebindable shortcuts.
+- `logging/`: how a log line writes its details and its window.
+- `lootCode/`: the game's loot code.
+- `lootColors/`: an item's value and its colour.
+- `notifications/`: the kinds of in-app notice.
+- `overlay/`: what the overlay page is told.
+- `settings/`: `AppSettings`.
+- `sounds/`: the request to play a sound.
+- `time/`: a notification's HH:MM.
+- `twitch/`: Twitch's logo and web origins.
+- `updates/`: the update's state.
+- `views/`: what the window is told: the character sheet, `OwnViews`, game view placement.
+- `workspace/`: what `workspace.json` holds: layout, slot ids, tracked monsters.
 
-## `src/renderer/`: the windows' pages (Svelte 5)
+## `src/renderer/src/`: the windows' pages (Svelte 5)
 
-`index.html` (main window), `update.html`, `overlay.html`. Under `src/`:
+The pages themselves are `index.html`, `overlay.html` and `update.html`, one folder up.
 
-- `navigation/`: minimal mode's Back and Forward: `ScreenHistory`, what a place is
-  (`ScreenLocation`, `readScreenLocation`, `showScreenLocation`) and the steps (`navigateScreens`);
-  `focusSearchField`, what Ctrl+F does, `findSearchField`, the field it goes to, and `SearchField`,
-  every search field, which shows the key.
-- `shell/`: `topBar/` (tiles, a boss room's line `describeBoss`, update badge, layout picker), `rail/` (rail, party panel), `panes/` (with minimal mode's `DailyRewardDialog`, `DailyRewardButton`, `TrainingPanel` and `LeaveCharacterDialog` with its `listLogoutChoices`; `sortForDom` keeps the panes' elements from moving),
-  `notices/` (minimal mode's cards at the top right; `InAppNoticeCard`, `noticePaneFor`)
-  ([layout.md](layout.md)).
-- `screens/`: what a pane shows (`character/` with its windows, the overview's `CharacterSwitcher`, `ItemBoard` (the cells items are dragged and right-clicked in; `chooseClickAction` says what a left click does), an item's menu in `itemMenu/`, dragging in `itemDrag/`, the imbuement shrine in `imbuing/`, the depot window in `depot/` (with `AccountChest`, its second tab), the static layout in `StaticWindows` with the overview's `Static*` parts, Adventures in `adventures/` (`AdventuresScreen`, its `AdventureHeader` with `adventurePageList` of `AdventurePage`s, `AdventureSubTabs` with `adventureSubTabs`, `BossesView` with `BossList`, `BossDetail` and its rooms, `BossRoom` with its `BossRoom*` parts and `StartFightDialog`) with its Hunts in `hunt/`: `HuntScreen`, `CurrentHunt`, `HuntToolbar` and `HuntSwitch` with `list/`,
-  `analysis/`, `detail/`, `loot/` and `route/` (the hunt route and the bestiary table of hunts), `map/` (with the skill window in `map/skills/`: `allowedChecks` is what each action may check, `getCooldownGroups`, `findCooldown` and `SkillCooldown` the dock's cooldowns, and the panels beside the dock in `map/hunting/`: `MapVitals`, `HuntingControls`, `describeTargets`), `prey/`, `bestiary/` (with the Bosstiary), `social/`, `market/` (the NPC & Valuables tab and the auction house: offers, my listings, history), `guild/` with `members/`, `offerings/` and `manage/`, `insight/` with `overview/` (party panel, cards, their models), `drops/` and `lootPresets/`, placeholders, the loading panel in `loading/`).
-- `overlay/`: `Overlay.svelte`, `SettingsDialog` and `settings/` pages (Keyboard with `fixedKeys`), `ArrangeCovers`,
-  `ExitDialog`.
+- `assets/`: the logo and the sounds.
+- `clicks/`: a screen's clicks that keep nothing.
+- `components/`: parts with no app state: `LoadingSpinner`, `ContextMenu`, `ChatBox`, `AmountInput`,
+  the item tooltip. Look here before making one.
+- `definitions/`: the layouts and views there are.
+- `game/`: vocations, health colours.
+- `library/`: icon addresses, item names and descriptions.
+- `navigation/`: minimal mode's Back and Forward, and the search field Ctrl+F goes to.
+- `overlay/`: the overlay page, with the Settings window's pages in `settings/`.
+- `screens/`: what a pane shows, one folder per screen. Hunts are in `hunt/` (`list/`, `analysis/`,
+  `detail/`, `route/`, `loot/`), bosses in `adventures/`, the skill window in `map/skills/`.
+- `shell/`: around the panes: `topBar/`, `rail/`, `panes/`, `notices/` ([layout.md](layout.md)).
+- `stores/`: `$state` stores, one per subject.
+- `types/`: types only the window uses.
 - `updateWindow/`: the update window.
-- `stores/`: `$state` stores (`workspace`, `arrangement`, `settings`, `gameViewAreas`,
-  `overlayLayer`, `ownConnections`, `ownViews` (every view of minimal mode's sockets, one `SlotViewRecord` each), `huntSearches`, `huntFilters`, `huntPages`, `adventurePages`, `searchTarget` (the field Ctrl+F would go to), `marketPages`, `marketRequests` (its reads on their way), `imbuingWindows` (the shrine window's choices), `huntAnalyses`, `huntRouteDrafts`, `huntKillRates` (the measured laps as last read), `mapCameras`, `cyclopedia`, `bestiaryPages`, `dailyRewards`, `actionBars`, `savedActions`, `lootSetups`, `characterWindows`, `lootColors`, `twitchPlayers`, `updateStatus`, `leaveRequests`; `resetScreenPages`, which the switch to minimal calls).
-- `clicks/`: a screen's clicks that keep nothing (`preyClicks`, `imbuingClicks`, `marketClicks`, `socialClicks`, `guildClicks`, `huntEntryClicks`, `huntFavoriteClicks`, `huntRouteClicks`).
-- `components/` (no app state; `LoadingSpinner`, the one spinner for anything loading; `ContextMenu`, a menu at the pointer; `closeOnBackdropClick`, the close of a window by the dark area around it; `ChatBox`, a chat's lines and field, the guild's and a boss room's; `AmountInput` in `amountInput/`, every field an amount is typed in, grouped by thousands), `definitions/` (`layouts`, `views`), `types/`, `game/`
-  (vocations, health colours), `library/` (icon URLs, item names and descriptions), `utils/` (`Logger`,
-  `SwitchTiming`, `playSound`, `formatCompactNumber`), `assets/`.
+- `utils/`: `Logger`, sounds, number formats.
 
 ## Where a new file goes
 
