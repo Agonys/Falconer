@@ -66,9 +66,9 @@ writing code.
   personal data before it is committed.
 - Read: `Read` with `offset`/`limit` after a search; a whole file only under about 200 lines.
   Long docs: `rg -n '^#' <doc>` first.
-- Change one file with `Edit`, a new file with `Write`. Many files the same way: `sed -i`, then
-  `git diff --stat`. No `python3` heredoc or `perl -pi` edits: a miss changes nothing and says
-  nothing.
+- Change one file with `Edit`, a new file with `Write`. Many files the same way: `sed -i` or a script.
+  After a scripted edit, check that it changed what you meant (`git diff`); a script stops if the
+  text it expects is missing.
 - Check while working: `pnpm vitest run <file>`, `pnpm typecheck`; `pnpm check` once, before
   hand-off. Run your own copy only headless. The user's running app, when its debug port is open,
   you read freely for what needs the real game, and change nothing in it without asking
