@@ -6,10 +6,10 @@ Exact names and call shapes, so a thread loads only these and searches for none.
 ## Load
 
 When a request first needs them, by exact name:
-`ToolSearch` with `select:mcp__taskora__list_tickets,mcp__taskora__get_ticket,…`
+`ToolSearch` with `select:mcp__taskora-fal__list_tickets,mcp__taskora-fal__get_ticket,…`
 
-- Board: `mcp__taskora__list_tickets`, `get_ticket`, `create_ticket`, `update_ticket`,
-  `add_comment` (each with the `mcp__taskora__` prefix).
+- Board: `mcp__taskora-fal__list_tickets`, `get_ticket`, `create_ticket`, `update_ticket`,
+  `add_comment` (each with the `mcp__taskora-fal__` prefix).
 - Workers: `mcp__t3-code__orchestrator_capabilities` (once, before the first `delegate_task`),
   `mcp__t3-code__delegate_task`.
 - A correction: `mcp__t3-code__t3_thread_send`.
