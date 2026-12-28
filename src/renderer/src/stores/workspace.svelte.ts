@@ -356,6 +356,25 @@ export class Workspace {
   }
 
   /**
+   * Ctrl+Tab: picks the next tile with a logged-in character from the focused one, in tile order
+   * and wrapping around (`step` -1: the previous). Nothing with fewer than two of them.
+   */
+  cycleCharacter(step: 1 | -1): void {
+    const isLoggedIn = (slot: Slot): boolean => slot.character !== null && slot.isLoggedIn;
+    if (this.slots.filter(isLoggedIn).length < 2) return;
+
+    const count = this.slots.length;
+    const from = this.slots.findIndex((slot) => slot.id === this.focusedSlotId);
+    for (let distance = 1; distance < count; distance += 1) {
+      const slot = this.slots[(from + step * distance + count) % count];
+      if (isLoggedIn(slot)) {
+        this.pickTile(slot.id);
+        return;
+      }
+    }
+  }
+
+  /**
    * Ctrl+1–4: the Nth tile's slot alone, in one pane, focused. The layout it came from is kept
    * for Ctrl+`; another Ctrl+N meanwhile only changes the slot shown.
    */
