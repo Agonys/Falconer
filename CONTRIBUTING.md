@@ -38,7 +38,8 @@ The repository is public. Keep out of it:
    the [code style](docs/guides/code-style.md). A feature folder's `README.md` comes first.
 3. Add tests for new logic ([docs/guides/testing.md](docs/guides/testing.md)) and update the docs
    your change makes wrong.
-4. Run `pnpm check` (types, lint, tests, build). It must pass without new warnings.
+4. Run `pnpm check` (types, lint, tests, build). It must pass without warnings;
+   GitHub runs it on your pull request too.
 5. Try it in the app. Say in the pull request what you tried and what you couldn't.
 6. Open a pull request against `main`: one feature or fix per pull request, titled
    `fix: what the player or developer gets` (no version or model). It is squash-merged
