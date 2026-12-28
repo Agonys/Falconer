@@ -2,6 +2,7 @@ import { toLootRarity } from '@core/messages/toLootRarity';
 import { isCharacterLayouts } from '@shared/workspace/CharacterLayouts';
 import { isStringList } from '@shared/workspace/isStringList';
 import { isLayoutId } from '@shared/workspace/layoutIds';
+import { sanitizeMarketFavorites } from '@shared/workspace/MarketFavorites';
 import { sanitizeMarketSpots } from '@shared/workspace/MarketSpots';
 import { sanitizeTrackedMonsters } from '@shared/workspace/TrackedMonsters';
 import { isTileOrder } from '@shared/workspace/tileOrder';
@@ -15,7 +16,7 @@ export function sanitizeWorkspacePreferences(stored: unknown): WorkspacePreferen
   const fields = Object(stored) as Record<string, unknown>;
   const { layoutId, isRailCollapsed, tileOrder, characterLayouts } = fields;
   const { isEquipmentSideBySide, trackedMonsters, notableRarity } = fields;
-  const { staticLayoutCharacterIds, marketSpots } = fields;
+  const { staticLayoutCharacterIds, marketSpots, marketFavorites } = fields;
 
   return {
     layoutId: isLayoutId(layoutId) ? layoutId : DEFAULT_WORKSPACE_PREFERENCES.layoutId,
@@ -34,5 +35,6 @@ export function sanitizeWorkspacePreferences(stored: unknown): WorkspacePreferen
     trackedMonsters: sanitizeTrackedMonsters(trackedMonsters),
     notableRarity: toLootRarity(notableRarity) ?? DEFAULT_WORKSPACE_PREFERENCES.notableRarity,
     marketSpots: sanitizeMarketSpots(marketSpots),
+    marketFavorites: sanitizeMarketFavorites(marketFavorites),
   };
 }

@@ -1170,7 +1170,11 @@ line (`system-message`), a refusal included, isn't shown yet: gold and counts ar
 **Where it was left** is kept per character in `workspace.json` (`marketSpots`): both tabs, the
 traders' Buy/Sell and the picked item (Huntera Coins until one is). Search, filters and sort last only while the app runs.
 
-**Offers** (`AuctionTab`). Left: search, category, "All items | Owned" and, apart from it, "Buy
+**Favorites** (FAL-166): the star beside the picked item's name keeps the item, all its tiers, or
+Huntera Coins in `workspace.json` (`marketFavorites`, by character id). Nothing is sent, and the
+list is apart from the one the game's own window keeps.
+
+**Offers** (`AuctionTab`). Left: search, category, "All | Owned | Favorites" and, apart from it, "Buy
 offers | Sell offers" (both apply; the chosen one clicked again is off), sort by name or level,
 one line per item and tier, under category headings while every category is listed. Right: the
 item with its tooltip's numbers as badges in a row or two (`describeCompactStats`; one row in a

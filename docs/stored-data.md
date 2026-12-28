@@ -41,6 +41,10 @@ The sanitiser drops only what is wrong where it can: one bad tracked monster goe
 `marketSpots` in `workspace.json` is kept by character id: the tabs and the item its minimal
 Market screen was left on. A spot that is wrong goes alone.
 
+`marketFavorites`, beside it, holds by character id the items starred in that screen (null:
+Huntera Coins). It is Falconer's own list: the game's page keeps another in its `localStorage`,
+which isn't read or written. A list that is wrong goes alone.
+
 ## Tracked monsters
 
 `trackedMonsters` in `workspace.json` is kept by character name. Files up to 0.70 kept it by slot
