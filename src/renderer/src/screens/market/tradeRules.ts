@@ -72,3 +72,21 @@ export function findCrossedPrice(
 
   return isCrossed ? best : null;
 }
+
+/** A new offer the game would list: whole numbers within the limits, crossing no one's. */
+export function isOfferAllowed(offer: {
+  amount: number;
+  piecePrice: number;
+  /** The most of it: what is owned or affordable, up to the limit; null: not known yet. */
+  maxAmount: number | null;
+  crossedPrice: number | null;
+  isFull: boolean;
+  isShortOfGold: boolean;
+}): boolean {
+  const { amount, piecePrice, maxAmount, crossedPrice, isFull, isShortOfGold } = offer;
+  const isWhole = (value: number): boolean => Number.isSafeInteger(value) && value > 0;
+  if (!isWhole(amount) || !isWhole(piecePrice) || piecePrice > MAX_PIECE_PRICE) return false;
+  if (maxAmount === null || amount > maxAmount) return false;
+
+  return crossedPrice === null && !isFull && !isShortOfGold;
+}

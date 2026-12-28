@@ -3,6 +3,7 @@ import {
   findListingFee,
   findMaxBuyAmount,
   findMaxTaken,
+  isOfferAllowed,
 } from '@renderer/screens/market/tradeRules';
 import type { MarketOffer } from '@shared/views/Market';
 import { describe, expect, test } from 'vitest';
@@ -37,5 +38,34 @@ describe('tradeRules', () => {
     expect(findCrossedPrice('sell', 90, buys, [])).toBe(90);
     expect(findCrossedPrice('sell', 91, buys, [])).toBeNull();
     expect(findCrossedPrice('buy', 50, buys, [offer('sell', 50)])).toBe(50);
+  });
+});
+
+describe('isOfferAllowed', () => {
+  const offer = {
+    amount: 2,
+    piecePrice: 50,
+    maxAmount: 5,
+    crossedPrice: null,
+    isFull: false,
+    isShortOfGold: false,
+  };
+
+  test('takes whole numbers within the limits', () => {
+    expect(isOfferAllowed(offer)).toBe(true);
+  });
+
+  test.each([
+    { amount: 0 },
+    { amount: 6 },
+    { amount: 1.5 },
+    { piecePrice: 0 },
+    { piecePrice: 1_000_000_000 },
+    { maxAmount: null },
+    { crossedPrice: 50 },
+    { isFull: true },
+    { isShortOfGold: true },
+  ])('refuses %o', (change) => {
+    expect(isOfferAllowed({ ...offer, ...change })).toBe(false);
   });
 });

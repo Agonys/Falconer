@@ -33,7 +33,7 @@ import type { HuntSummary } from '@shared/views/HuntSummary';
 import type { ImbuingAction } from '@shared/views/Imbuing';
 import type { ItemClickRequest } from '@shared/views/ItemClick';
 import type { LootSetup } from '@shared/views/LootSetup';
-import type { MarketAction, TraderTrade } from '@shared/views/Market';
+import type { MarketAction, OfferDraft, TraderTrade } from '@shared/views/Market';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
 import type { OwnViewName, OwnViews } from '@shared/views/OwnViews';
 import type { ReferralsView } from '@shared/views/Referrals';
@@ -240,6 +240,11 @@ export interface InvokeChannels {
 
   'game-views:market-action': {
     request: { slotId: string; action: MarketAction };
+    response: undefined;
+  };
+  /** One `market-create-offer`: only on the player's "Create offer". */
+  'game-views:market-offer': {
+    request: { slotId: string; offer: OfferDraft };
     response: undefined;
   };
   /** One `shop-buy`, `shop-sell` or `valuables-buy`: only on the player's confirmation. */

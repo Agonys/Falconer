@@ -61,6 +61,15 @@ export interface MarketHistoryEntry {
   at: number;
 }
 
+export interface MarketResult {
+  /** Counts the answers, so the same words said again are a new one. */
+  seq: number;
+  /** `create`, `accept` or `cancel`. */
+  action: string;
+  isDone: boolean;
+  message: string;
+}
+
 export interface TraderOffer {
   itemId: number;
   /** What the player pays; null: not sold to them. */
@@ -85,6 +94,8 @@ export interface MarketView {
   gold: number | null;
   /** null until said. */
   isPremium: boolean | null;
+  /** The last answer to a listing or a trade. */
+  result: MarketResult | null;
 }
 
 export interface MarketCatalogView {
@@ -109,4 +120,17 @@ export interface TraderTrade {
   type: 'shop-buy' | 'shop-sell' | 'valuables-buy';
   itemId: number;
   amount: number;
+}
+
+/** A new offer of the auction house: only the player's "Create offer" makes one. */
+export interface OfferDraft {
+  /** A sell offer or a buy order. */
+  kind: 'sell' | 'buy';
+  /** null: Huntera Coins. */
+  itemId: number | null;
+  /** 0: none. */
+  tier: number;
+  amount: number;
+  piecePrice: number;
+  isAnonymous: boolean;
 }

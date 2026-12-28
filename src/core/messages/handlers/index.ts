@@ -73,6 +73,7 @@ import {
   marketHistory,
   marketOwned,
   marketOwnOffers,
+  marketResult,
   shopOffers,
   valuablesOffers,
 } from './market';
@@ -173,6 +174,7 @@ export const MESSAGE_HANDLERS: readonly MessageHandler[] = [
   marketBrowseResult,
   marketOwnOffers,
   marketHistory,
+  marketResult,
   coins,
   shopOffers,
   valuablesOffers,

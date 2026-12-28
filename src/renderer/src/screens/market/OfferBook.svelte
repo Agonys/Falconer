@@ -1,11 +1,21 @@
 <script lang="ts">
-  import type { MarketBook, MarketOffer, MarketSummary } from '@shared/views/Market';
+  import { marketClicks } from '@renderer/clicks/marketClicks';
+  import { workspace } from '@renderer/stores/workspace.svelte';
+  import type {
+    MarketBook,
+    MarketOffer,
+    MarketResult,
+    MarketSummary,
+  } from '@shared/views/Market';
+  import { untrack } from 'svelte';
   import AcceptPanel from './AcceptPanel.svelte';
   import CreatePanel from './CreatePanel.svelte';
   import OfferTable from './OfferTable.svelte';
   import { findAmountLimit } from './tradeRules';
 
   interface Props {
+    slotId: string;
+    result: MarketResult | null;
     book: MarketBook;
     tier: number;
     name: string;
@@ -16,7 +26,7 @@
     owned: number | null;
   }
 
-  let { book, tier, name, summary, gold, isPremium, owned }: Props = $props();
+  let { slotId, result, book, tier, name, summary, gold, isPremium, owned }: Props = $props();
 
   type Side = MarketOffer['kind'];
 
@@ -44,7 +54,22 @@
     return null;
   }
 
+  /** The answers from before this item or form aren't about it. */
+  let seenSeq = $state(untrack(() => result?.seq ?? 0));
+  const answer = $derived(result?.action === 'create' && result.seq > seenSeq ? result : null);
+  const isInCity = $derived(workspace.inGame[slotId]?.isInCity ?? false);
+
+  /** The player's "Create offer": one message, and the form closes, as the traders' panel. */
+  function create(
+    kind: Side,
+    offer: { amount: number; piecePrice: number; isAnonymous: boolean },
+  ): void {
+    marketClicks.createOffer(slotId, { ...offer, kind, itemId: book.itemId, tier });
+    dock = null;
+  }
+
   function toggleForm(side: Side): void {
+    seenSeq = result?.seq ?? 0;
     const isOpen = dock?.side === side && dock.offerId === null;
     dock = isOpen ? null : { side, offerId: null };
   }
@@ -59,7 +84,12 @@
   Side by side from 560 px, else one over the other; there an open panel takes the whole height,
   as neither card would have room beside it.
 -->
-<div class="@container flex min-h-0 flex-1 flex-col">
+<div class="@container flex min-h-0 flex-1 flex-col gap-1.5">
+  {#if answer}
+    <p class={['flex-none text-xs', answer.isDone ? 'text-gain' : 'text-loss']} role="status">
+      {answer.message}
+    </p>
+  {/if}
   <div class="flex min-h-0 flex-1 flex-col gap-1.5 @min-[560px]:flex-row">
     {#each sides as { side, title, who, dot, offers } (side)}
       {@const locked = lockedReason(side)}
@@ -107,6 +137,8 @@
                   {gold}
                   {isPremium}
                   {owned}
+                  {isInCity}
+                  onConfirm={(offer) => create(side, offer)}
                   onCancel={() => (dock = null)}
                 />
               {/key}
