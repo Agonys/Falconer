@@ -39,6 +39,10 @@ working, in order of cost: `pnpm vitest run <file>` (about 1 s), `pnpm typecheck
 
 - `scripts/modelChoiceHook.mts`: not run by hand; Claude Code runs it before every agent start and
   blocks a model or effort outside the list ([orchestrator.md](orchestrator.md)).
+- `scripts/toolCallHook.mts`: not run by hand; Claude Code runs it before every shell command and
+  file read. It refuses searches from the repo root, the whole message catalog, the app on the
+  user's screen and kills by name, and asks before a change to the user's running app. What to do
+  instead is in its answer. Its rules: `scripts/checkToolCall.mts`.
 - `scripts/contextSizeHook.mts`: not run by hand; Claude Code runs it on every message and warns
   an orchestrator thread whose context is past 150k, so it hands over to a new one ([orchestrator.md](orchestrator.md)).
 

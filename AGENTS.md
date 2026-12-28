@@ -13,10 +13,11 @@ document for the area you work on. Keep `docs/` up to date when a decision chang
 - **Display aid only.** One click of the player sends at most one game message. No automation.
   The only messages sent by themselves are `authenticate`, `ping`, `twitch-watching` while
   minimal mode's Twitch player really plays, and minimal mode's `leave-hunt` once a boss is
-  defeated (the player asked for it). One more exception, asked for by the player and only for minimal mode's Market: what its open screen lacks, it asks for itself
-  with its reads (`shop-open`, `valuables-open`, `market-open`, `market-browse`,
-  `market-my-offers`, `market-my-history`), each once. Nothing that buys, sells, creates or
-  changes anything is ever sent by itself.
+  defeated (the player asked for it). One more exception, asked for by the player and only for
+  minimal mode's Market: what its open screen lacks, it asks for itself with its reads
+  (`shop-open`, `valuables-open`, `market-open`, `market-browse`, `market-my-offers`,
+  `market-my-history`), each once. Nothing that buys, sells, creates or changes anything is ever
+  sent by itself.
 - **Never more than 4 slots**: the game's per-person limit.
 - **Testing in the game: only the most recently active character**, the top of the character
   list, unless the user names another. Entering with any other logs the one in game off wherever
@@ -59,16 +60,15 @@ writing code.
 
 ## Tools
 
-- Find: `rg -n <pattern> src tests | head -40` or `git ls-files | rg <Name>`. Never `grep -r` or
-  `find` from the repo root (`logs/`, `release/` are gigabytes). Never read
-  `docs/protocol/messages.md` whole: read it with `pnpm find-message <type>`, and never edit it
-  by hand. `pnpm message-catalog` writes it, only when the user asks, and its diff is read for
-  personal data before it is committed.
+- Find: `rg -n <pattern> src tests | head -40` or `git ls-files | rg <Name>`, not
+  `grep -r` or `find` from the root. A game message: `pnpm find-message <type>`. Its catalog is
+  never edited by hand: `pnpm message-catalog` writes it, only when the user asks, and its diff is
+  read for personal data before it is committed.
 - Read: `Read` with `offset`/`limit` after a search; a whole file only under about 200 lines.
   Long docs: `rg -n '^#' <doc>` first.
-- Change one file with `Edit`, a new file with `Write`. Many files the same way: `sed -i` or a script.
-  After a scripted edit, check that it changed what you meant (`git diff`); a script stops if the
-  text it expects is missing.
+- Change one file with `Edit`, a new file with `Write`. Many files the same way: `sed -i` or a
+  script. After a scripted edit, check that it changed what you meant (`git diff`); a script stops
+  if the text it expects is missing.
 - Check while working: `pnpm vitest run <file>`, `pnpm typecheck`; `pnpm check` once, before
   hand-off. Run your own copy only headless. The user's running app, when its debug port is open,
   you read freely for what needs the real game, and change nothing in it without asking

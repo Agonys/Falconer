@@ -9,6 +9,15 @@
             "command": "node \"$CLAUDE_PROJECT_DIR/scripts/modelChoiceHook.mts\""
           }
         ]
+      },
+      {
+        "matcher": "Bash|Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/toolCallHook.mts\""
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [

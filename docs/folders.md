@@ -9,7 +9,8 @@ within a folder, never `../` (lint checks it): `@renderer/`, `@main/`, `@core/`,
 ## Repository
 
 - `.claude/skills/orchestrator/`: `/orchestrator`, which starts the orchestrator.
-- `.claude/settings.json`: Claude Code hooks and permissions: the hooks, the blocked
+- `.claude/settings.json`: Claude Code hooks and permissions: the hooks (what each does:
+  [guides/commands.md](guides/commands.md)), the blocked
   `pnpm dev` / `start`, and ask-first for force push, releases and Taskora deletions
   ([guides/orchestrator.md](guides/orchestrator.md)).
 - `README.md`, `CONTRIBUTING.md`, `LICENSE`: the project's front page, its rules for contributors
