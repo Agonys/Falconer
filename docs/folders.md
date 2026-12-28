@@ -9,8 +9,8 @@ within a folder, never `../`: `@renderer/`, `@main/`, `@core/`, `@shared/`, `@pa
 ## Repository
 
 - `.claude/skills/orchestrator/`: `/orchestrator`, which starts the orchestrator.
-- `.claude/settings.json`: Claude Code hooks and permissions: the model hook, the blocked Linear
-  tools and `pnpm dev` / `start`, and ask-first for force push and releases
+- `.claude/settings.json`: Claude Code hooks and permissions: the hooks, the blocked
+  `pnpm dev` / `start`, and ask-first for force push and releases
   ([guides/orchestrator.md](guides/orchestrator.md)).
 - `README.md`, `CONTRIBUTING.md`, `LICENSE`: the project's front page, its rules for contributors
   and its licence (PolyForm Noncommercial);

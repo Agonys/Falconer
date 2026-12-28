@@ -11,10 +11,9 @@ document for the area you work on. Keep `docs/` up to date when a decision chang
 ## Rules
 
 - **Display aid only.** One click of the player sends at most one game message. No automation.
-  The only messages sent by themselves are `authenticate`, `ping`, `client-ready`,
-  `twitch-watching` while minimal mode's Twitch player really plays, and minimal mode's
-  `leave-hunt` once a boss is defeated (the player asked for it). One more exception, asked for by
-  the player and only for minimal mode's Market: what its open screen lacks, it asks for itself
+  The only messages sent by themselves are `authenticate`, `ping`, `twitch-watching` while
+  minimal mode's Twitch player really plays, and minimal mode's `leave-hunt` once a boss is
+  defeated (the player asked for it). One more exception, asked for by the player and only for minimal mode's Market: what its open screen lacks, it asks for itself
   with its reads (`shop-open`, `valuables-open`, `market-open`, `market-browse`,
   `market-my-offers`, `market-my-history`), each once. Nothing that buys, sells, creates or
   changes anything is ever sent by itself.
@@ -54,9 +53,9 @@ document for the area you work on. Keep `docs/` up to date when a decision chang
 ## Code style
 
 Biome formats and lints. Beyond that: full descriptive names, small functions, early returns, one
-main function or class per file named after the file, units in tunable names (`POLL_MS`), lines up
-to 100 characters. Spacing rules and Tailwind-only styling:
-[docs/guides/code-style.md](docs/guides/code-style.md), read before writing code.
+main function or class per file named after the file, units in tunable names (`POLL_MS`). Spacing
+rules and Tailwind-only styling: [docs/guides/code-style.md](docs/guides/code-style.md), read before
+writing code.
 
 ## Tools
 

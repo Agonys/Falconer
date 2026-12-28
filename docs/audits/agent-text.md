@@ -1,6 +1,7 @@
-# Agent text audit (FAL-165, phase 1)
+# Agent text audit (FAL-165)
 
-Audit and plan only: nothing here is built yet. Measured on `main` at 570db0f4, 2026-12-28.
+**Done so far:** step 2, and the Linear part of step 1. The rest waits for the user's word. Findings
+and numbers are as measured on `main` at 570db0f4, 2026-12-28, before those changes.
 
 ## The result
 
@@ -18,8 +19,8 @@ Audit and plan only: nothing here is built yet. Measured on `main` at 570db0f4, 
 
 | Step | What                                            | Text it removes                     | Risk   |
 | ---- | ----------------------------------------------- | ----------------------------------- | ------ |
-| 1    | Settings that contradict or outlived the rules  | 41 dead rules, one contradiction    | low    |
-| 2    | Delete stale and repeated text                  | about 1,500 characters              | low    |
+| 1    | Settings (Linear done, rest open)               | 41 dead rules, one contradiction    | low    |
+| 2    | Delete stale and repeated text (done)           | about 1,500 characters              | low    |
 | 3    | Stricter lint and link checks                   | import, naming and warning rules    | low    |
 | 4    | Safety rules guarded by types and tests         | none: the rules stay, copies go     | low    |
 | 5    | A hook that stops bad shell commands            | most of "Tools" in `AGENTS.md`      | medium |
@@ -161,11 +162,11 @@ had an older `AGENTS.md`. Fixes and merges legitimately rerun `pnpm check`.
 
 Each is its own ticket and pull request. Any can be skipped unless it names another.
 
-**Step 1. Settings.** Empty `attribution`, drop the Linear rules, ask before Taskora deletions,
+**Step 1. Settings (Linear part done; the rest open).** Empty `attribution`, drop the Linear rules, ask before Taskora deletions,
 fix the context hook. _Gain:_ 800 tokens per auto-mode session, no contradiction, no hook errors.
 _Risk:_ Linear tools would no longer be blocked if that server were connected again.
 
-**Step 2. Dead text.** Every "delete" above that needs no new check. _Gain:_ one wording per rule.
+**Step 2. Dead text (done).** Every "delete" above that needs no new check. _Gain:_ one wording per rule.
 _Risk:_ low; the diff is all prose.
 
 **Step 3. Lint and docs tests.**

@@ -1,8 +1,9 @@
 # Page tweaks (regular mode)
 
 Changes we make inside a game view's page, carried over from Multiview one at a time
-(Taskora, label `module-review`). They are a display aid only: they change what the page
-draws, never what it sends.
+(Taskora, label `module-review`). They are a display aid: they change what the page
+draws, and send nothing but one message for one click of the player ([AGENTS.md](../AGENTS.md),
+"Rules").
 
 ## How they get into the page
 

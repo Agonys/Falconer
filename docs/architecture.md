@@ -56,8 +56,7 @@ Where things are: [folders.md](folders.md). The code is in layers (`src/core/`, 
 `src/renderer/`, `src/shared/`), with one folder per game area in each layer that needs one,
 named the same (`core/guild/`, `renderer/src/screens/guild/`). Page tweaks and their own parts
 are feature folders instead (`src/features/<name>/`, with only the parts they need: `shared/`,
-`main/`, `renderer/`, `page/`; [features.md](features.md)). Biome's `noRestrictedImports`
-enforces who may import whom, in the layers and the features (`biome.json`, `overrides`).
+`main/`, `renderer/`, `page/`; [features.md](features.md)).
 
 ## State to the window
 

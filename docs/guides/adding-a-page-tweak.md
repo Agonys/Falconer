@@ -4,8 +4,9 @@ A tweak changes what the game's own page draws, in regular mode. It runs inside 
 (one script, injected by main), so it can reach the game's code and DOM, and nothing else.
 How the runtime works: [page-tweaks.md](../page-tweaks.md).
 
-**Never:** send a game message (display aid only), call the game's methods that act, or import
-anything from `main/` or `renderer/`. The page has `src/page/` and `@shared/` types, nothing else.
+**Never:** send a game message or call the game's methods that act, other than one message for one
+click of the player ([AGENTS.md](../../AGENTS.md), "Rules"; the friend invite button is one), or
+import anything from `main/` or `renderer/`. The page has `src/page/` and `@shared/` types, nothing else.
 
 ## Files, in order
 

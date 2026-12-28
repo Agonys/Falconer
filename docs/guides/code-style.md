@@ -1,8 +1,7 @@
 # Code style
 
-How we write code. Biome formats and lints; beyond that: full, descriptive names (no abbreviations, no one-letter
-variables), small functions, early returns, one main function or class per file named after the
-file, tunable numbers with the unit in the name (`POLL_MS`), lines up to 100 characters.
+The basics are in [AGENTS.md](../../AGENTS.md), "Code style". Full, descriptive names
+means no abbreviations and no one-letter variables. Beyond that:
 
 - A guard sits right under the value it checks, with no blank line between them.
 - A `return` with a value has a blank line before it, unless the line above only builds that

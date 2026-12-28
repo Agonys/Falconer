@@ -6,8 +6,7 @@ working, in order of cost: `pnpm vitest run <file>` (about 1 s), `pnpm typecheck
 
 ## Everyday
 
-- `pnpm dev`: the app with hot reload, on the user's display. Don't run it unasked; use
-  `pnpm run:headless`.
+- `pnpm dev`: the app with hot reload, on the user's display.
 - `pnpm build`: into `out/`. `pnpm start` runs the built app, also on the user's display.
 - `pnpm typecheck`: `tsc` for the node side, `svelte-check` for the window (warnings fail it).
 - `pnpm lint`: Biome. `pnpm format` also fixes what it can, Markdown included (it pads tables).
