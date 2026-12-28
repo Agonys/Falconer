@@ -51,6 +51,9 @@ pane at a time has the **focus**: a coloured frame, and the same colour on its t
   clicking it; not while Settings is open). A game page may have the keyboard, so in the real
   app F1–F4 is also watched
   on every view's `before-input-event`, like Alt.
+- **Ctrl+Tab** and **Ctrl+Shift+Tab** click the next or previous tile with a logged-in character,
+  from the focused one, wrapping around. Other tiles are skipped; with fewer than two such
+  characters nothing happens.
 - Clicking the tile of a slot **on screen** only moves the focus.
 - Clicking the tile of a slot **off screen** replaces the focused slot on screen, instantly, and
   focuses it. The tiles don't move; in 2 panes the two sides may trade places to keep tile order.
@@ -72,7 +75,7 @@ pane at a time has the **focus**: a coloured frame, and the same colour on its t
   an Insight page is open, since no tile is selected then.
 - **Ctrl+F** goes to the search field of what is in front and selects its text
   ([Search](#search)). The window alone reads it: a game page keeps its own Ctrl+F.
-- Like F1–F4, Ctrl+R and the full-size keys work wherever the keyboard is (game views and the
+- Like F1–F4, Ctrl+Tab, Ctrl+R and the full-size keys work wherever the keyboard is (game views and the
   overlay pass them on), but
   not while Settings is open. One shared function reads them (`readShellShortcut`). The game
   itself uses none of the defaults. Ctrl+5 (Multiview's Live page) has no counterpart yet. All of
@@ -85,14 +88,14 @@ is `shared/keyboard/shortcuts.ts`, the defaults `shared/settings/keyboardBinding
 named elsewhere in these docs are the defaults. A binding is a physical key with its modifiers, so
 a keyboard layout can't change it; Ctrl with a key that types `` ` `` also goes back to the layout.
 
-- **Read everywhere** (the window, game views, the overlay): the tile, full-size and back-to-layout
-  keys and reload. A key bound to one of them no longer reaches the game page. Not under Settings:
+- **Read everywhere** (the window, game views, the overlay): the tile, character, full-size and
+  back-to-layout keys and reload. A key bound to one of them no longer reaches the game page. Not under Settings:
   there the overlay keeps every key, so a new one can be recorded.
 - **Read by the window alone:** search, the map's follow key. A game page
   keeps its own Ctrl+F.
 - **What can be bound** (`checkKeyChord`): an F key (not F12), or any key with Ctrl or Alt, so
   nothing swallows typing. Not Ctrl+Alt (AltGr types with it), not the text fields' editing keys
-  (Ctrl+A/C/V/X/Y/Z, Ctrl with arrows, Home, End, Delete, Backspace), not Esc, Enter, Tab or the
+  (Ctrl+A/C/V/X/Y/Z, Ctrl with arrows, Home, End, Delete, Backspace), not Esc, Enter, Tab without Ctrl or the
   Super key. Only the map's key may be a plain one: it is never read in a text field.
 - **Two shortcuts never share keys:** the page says which one has them and saves nothing. Restore
   defaults puts every key back.

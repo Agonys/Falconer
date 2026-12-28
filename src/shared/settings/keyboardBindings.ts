@@ -19,6 +19,8 @@ export const DEFAULT_KEY_BINDINGS: KeyboardBindings = {
   'focus-tile-2': plain('F2'),
   'focus-tile-3': plain('F3'),
   'focus-tile-4': plain('F4'),
+  'next-character': ctrl('Tab'),
+  'previous-character': { ...ctrl('Tab'), shift: true },
   'full-size-1': ctrl('Digit1'),
   'full-size-2': ctrl('Digit2'),
   'full-size-3': ctrl('Digit3'),

@@ -153,6 +153,11 @@
       case 'full-size':
         workspace.showFullSize(shortcut.tileIndex);
         return;
+      case 'cycle-character':
+        // As a click on the tile does: a text field left behind doesn't keep the typing.
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        workspace.cycleCharacter(shortcut.step);
+        return;
       case 'back-to-layout':
         workspace.backToLayout();
         return;
