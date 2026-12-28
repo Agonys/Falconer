@@ -33,6 +33,7 @@ describe('isAppSettings', () => {
       isAppSettings({
         general: GENERAL,
         mapOverlays: { skillDock: true, dispatchLoot: true },
+        routeSort: { sortBy: 'default', direction: 'ascending' },
         gameViews: VALID_GAME_VIEWS,
         notifications: NOTIFICATIONS,
         devMode: DEV_MODE,
@@ -73,6 +74,7 @@ describe('isAppSettings', () => {
       isAppSettings({
         general: GENERAL,
         mapOverlays: { skillDock: true, dispatchLoot: true },
+        routeSort: { sortBy: 'default', direction: 'ascending' },
         gameViews,
         notifications: NOTIFICATIONS,
         devMode: DEV_MODE,
@@ -94,6 +96,7 @@ describe('isAppSettings', () => {
       isAppSettings({
         general: { askBeforeClosing: 'yes' },
         mapOverlays: { skillDock: true, dispatchLoot: true },
+        routeSort: { sortBy: 'default', direction: 'ascending' },
         gameViews: VALID_GAME_VIEWS,
         notifications: NOTIFICATIONS,
         devMode: DEV_MODE,
@@ -104,6 +107,7 @@ describe('isAppSettings', () => {
       isAppSettings({
         general: { askBeforeClosing: true },
         mapOverlays: { skillDock: true, dispatchLoot: true },
+        routeSort: { sortBy: 'default', direction: 'ascending' },
         gameViews: VALID_GAME_VIEWS,
         notifications: NOTIFICATIONS,
         devMode: DEV_MODE,
@@ -133,6 +137,7 @@ describe('isAppSettings', () => {
       isAppSettings({
         general: GENERAL,
         mapOverlays: { skillDock: true, dispatchLoot: true },
+        routeSort: { sortBy: 'default', direction: 'ascending' },
         gameViews: VALID_GAME_VIEWS,
         notifications,
         devMode: DEV_MODE,
@@ -146,6 +151,7 @@ describe('isAppSettings', () => {
       isAppSettings({
         general: GENERAL,
         mapOverlays: { skillDock: true, dispatchLoot: true },
+        routeSort: { sortBy: 'default', direction: 'ascending' },
         gameViews: VALID_GAME_VIEWS,
         notifications: NOTIFICATIONS,
         keyboard: DEFAULT_KEY_BINDINGS,

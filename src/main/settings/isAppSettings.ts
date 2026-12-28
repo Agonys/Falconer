@@ -7,6 +7,7 @@ import { isKeyboardBindings } from '@shared/settings/keyboardBindings';
 import { isLootColorSettings } from '@shared/settings/lootColors';
 import { isMapOverlaySettings } from '@shared/settings/mapOverlays';
 import { isNotificationSettings } from '@shared/settings/notificationSettings';
+import { isRouteSortSettings } from '@shared/settings/routeSort';
 import { isTopBarSettings } from '@shared/settings/topBarItems';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -19,6 +20,7 @@ export function isAppSettings(value: unknown): value is AppSettings {
   if (typeof value.general.askBeforeClosing !== 'boolean') return false;
   if (typeof value.general.lowEndDeviceMode !== 'boolean') return false;
   if (!isMapOverlaySettings(value.mapOverlays)) return false;
+  if (!isRouteSortSettings(value.routeSort)) return false;
   if (!isNotificationSettings(value.notifications)) return false;
   if (!isKeyboardBindings(value.keyboard)) return false;
   if (!isRecord(value.devMode) || typeof value.devMode.debugLog !== 'boolean') return false;
