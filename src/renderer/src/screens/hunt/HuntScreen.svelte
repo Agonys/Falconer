@@ -1,6 +1,7 @@
 <script lang="ts">
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
   import { huntAnalyses } from '@renderer/stores/huntAnalyses.svelte';
+  import { huntKillRates } from '@renderer/stores/huntKillRates.svelte';
   import { huntPages } from '@renderer/stores/huntPages.svelte';
   import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
@@ -10,6 +11,7 @@
   import HuntDetail from './detail/HuntDetail.svelte';
   import HuntToolbar from './HuntToolbar.svelte';
   import HuntList from './list/HuntList.svelte';
+  import HuntRoute from './route/HuntRoute.svelte';
 
   interface Props {
     character: Character;
@@ -24,6 +26,26 @@
   const openHunt = $derived(hunts?.find((hunt) => hunt.id === openId));
   const currentId = $derived(slotId ? ownViews.get(slotId, 'huntEntry')?.place.huntId : null);
   const currentHunt = $derived(hunts?.find((hunt) => hunt.id === currentId));
+
+  const characterId = $derived(character.id);
+  const characterName = $derived(character.name);
+  const bestiary = $derived(slotId ? ownViews.get(slotId, 'sheet')?.bestiary : undefined);
+
+  // What the Route page draws from, read before it is opened so it is never drawn without them.
+  // The server sends the views by itself: nothing is asked of the game.
+  $effect(() => {
+    if (!slotId) return;
+
+    for (const name of ['huntRoute', 'huntEntry', 'sheet'] as const) {
+      if (!ownViews.get(slotId, name)) ownViews.load(slotId, name);
+    }
+  });
+
+  // Read again as the counts move; the app's own figures, nothing goes to the game.
+  $effect(() => {
+    void bestiary;
+    huntKillRates.load(characterId, characterName);
+  });
 
   // The server sends the list by itself after `authenticate`: nothing is asked of the game.
   $effect(() => {
@@ -60,6 +82,8 @@
     <HuntToolbar characterId={character.id} />
     {#if view === 'analysis'}
       <HuntAnalysis {character} {slotId} {hunts} />
+    {:else if view === 'route'}
+      <HuntRoute characterId={character.id} {slotId} {hunts} />
     {:else}
       <HuntList {character} {slotId} {hunts} />
     {/if}

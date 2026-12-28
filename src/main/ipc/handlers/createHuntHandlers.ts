@@ -4,6 +4,7 @@ import {
   isHuntActionRequest,
   isHuntAnswerRequest,
   isHuntFavoriteRequest,
+  isHuntRouteRequest,
 } from './isHuntEntryRequest';
 import { isSlotRequest } from './isSlotRequest';
 
@@ -11,6 +12,7 @@ type HuntChannel =
   | 'game-views:set-hunt-favorite'
   | 'game-views:cyclopedia'
   | 'game-views:hunt-action'
+  | 'game-views:hunt-route'
   | 'game-views:hunt-entry-answer';
 
 export function createHuntHandlers(hunts: HuntService): InvokeHandlers<HuntChannel> {
@@ -27,6 +29,14 @@ export function createHuntHandlers(hunts: HuntService): InvokeHandlers<HuntChann
       isValidRequest: isHuntActionRequest,
       handle: ({ slotId, huntId, tier, action }) => {
         hunts.act(slotId, huntId, tier, action);
+
+        return undefined;
+      },
+    },
+    'game-views:hunt-route': {
+      isValidRequest: isHuntRouteRequest,
+      handle: ({ slotId, action }) => {
+        hunts.actOnRoute(slotId, action);
 
         return undefined;
       },

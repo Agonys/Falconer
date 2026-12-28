@@ -7,19 +7,24 @@ import { sendClick } from '@main/game/own/sendClick';
 import { Logger } from '@main/logging/Logger';
 import type { CyclopediaAnswer } from '@shared/views/Cyclopedia';
 import type { HuntAction, HuntEntryAnswer } from '@shared/views/HuntEntry';
+import type { HuntRouteAction } from '@shared/views/HuntRoute';
 import type { HuntSummary } from '@shared/views/HuntSummary';
 import { createHuntActionMessage } from './createHuntActionMessage';
 import { createHuntFavoritesMessage } from './createHuntFavoritesMessage';
+import { createHuntRouteMessage } from './createHuntRouteMessage';
 import { toHuntEntryView } from './toHuntEntryView';
+import { toHuntRouteView } from './toHuntRouteView';
 
 /** The slot's game page, for a hunt's star in regular mode. */
 export interface HuntPages {
   setHuntFavorite(slotId: string, huntId: string, isFavorite: boolean): boolean | Promise<boolean>;
 }
 
-/** The hunt catalog, the favourites and the hunt about to start, each click at most one message. */
+/** The hunt catalog, favourites, route and the hunt about to start: a click, one message at most. */
 export class HuntService {
   static readonly buildEntryView = toHuntEntryView;
+
+  static readonly buildRouteView = toHuntRouteView;
 
   static buildFavoritesView(state: SessionState): string[] | null {
     return state.huntFavorites;
@@ -78,6 +83,37 @@ export class HuntService {
     if (message) sendClick(this.slots, slotId, message);
     else
       Logger.info(`${slotId}: ${action} ${huntId} not sent, the character isn't as it was clicked`);
+  }
+
+  /** A click on the Route page: one `set-hunt-route`, `start-hunt-route` or `stop-hunt-route`. */
+  actOnRoute(slotId: string, action: HuntRouteAction): void {
+    const playing = this.slots.playing(slotId);
+    const route = playing?.views.viewOf('huntRoute');
+    const entry = playing?.views.viewOf('huntEntry');
+    const hunts = playing?.views.viewOf('huntCatalog');
+    if (!playing || !route || !entry || !hunts) return;
+
+    const message = createHuntRouteMessage(route, entry, hunts, action);
+    if (!message) {
+      Logger.info(`${slotId}: route ${action.type} not sent, the game would not take it now`);
+
+      return;
+    }
+    if (!sendClick(this.slots, slotId, message) || action.type !== 'save') return;
+
+    // The game takes the change as made and may not send it back: the next click builds on it.
+    const { activeIndex, stops } = route;
+    const walkedId = stops[activeIndex ?? -1]?.huntId;
+    const found = action.stops.findIndex(({ huntId }) => huntId === walkedId);
+    // Where a running route moves to is the server's to say; until then, the nearest place.
+    const active =
+      activeIndex === null
+        ? null
+        : found >= 0
+          ? found
+          : Math.min(activeIndex, action.stops.length - 1);
+    playing.state.huntRoute = { stops: action.stops, active };
+    playing.changed();
   }
 
   /** The click on a notice about a hunt or a party: at most one message. */

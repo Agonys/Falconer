@@ -99,6 +99,7 @@ export class ConnectionViews {
       ),
       huntEntry: new SlotView(HuntService.buildEntryView, tell('huntEntry')),
       huntFavorites: new SlotView(HuntService.buildFavoritesView, tell('huntFavorites')),
+      huntRoute: new SlotView(HuntService.buildRouteView, tell('huntRoute')),
       huntCatalog: new SlotView(HuntService.buildCatalogView, tell('huntCatalog'), {
         isKept: true,
       }),

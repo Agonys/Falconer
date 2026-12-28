@@ -1,4 +1,5 @@
 import type { HuntAction, HuntChoice, HuntEntryAnswer } from '@shared/views/HuntEntry';
+import type { HuntRouteAction } from '@shared/views/HuntRoute';
 
 const ANSWERS: Record<HuntEntryAnswer, true> = {
   'accept-party': true,
@@ -53,4 +54,21 @@ export function isHuntFavoriteRequest(
   return (
     typeof slotId === 'string' && typeof huntId === 'string' && typeof isFavorite === 'boolean'
   );
+}
+
+function isRouteStop(value: unknown): boolean {
+  const { huntId, tier } = toRecord(value);
+
+  return typeof huntId === 'string' && Number.isSafeInteger(tier) && (tier as number) >= 0;
+}
+
+export function isHuntRouteRequest(
+  request: unknown,
+): request is { slotId: string; action: HuntRouteAction } {
+  const { slotId, action } = toRecord(request);
+  const { type, stops } = toRecord(action);
+  if (typeof slotId !== 'string') return false;
+  if (type === 'start' || type === 'stop') return true;
+
+  return type === 'save' && Array.isArray(stops) && stops.every(isRouteStop);
 }

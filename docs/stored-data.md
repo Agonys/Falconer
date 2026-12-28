@@ -20,6 +20,10 @@ file (`BackedUpJsonFile`):
 held: when it has an older (or newer) version, or when the sanitiser drops or changes a value. The
 name comes from the content, so the same original is copied once. Nothing deletes these copies.
 
+`kill-rates.json` holds, per character name and hunt, the time counted and the kills by species, and the measured
+route laps
+([minimal-mode.md](minimal-mode.md#route)). A hunt that is wrong goes alone.
+
 ## Versions
 
 `workspace.json` and `settings.json` have a `version` field; a file without one is version 0. To

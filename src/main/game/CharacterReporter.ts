@@ -1,5 +1,6 @@
 import type { HuntReturn, SessionState } from '@core/session/SessionState';
 import type { DropSink } from '@main/drops/DropSink';
+import { killRates } from '@main/killRates/KillRateKeeper';
 import { Logger } from '@main/logging/Logger';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import { cyclopediaCatalog } from './CyclopediaCatalog';
@@ -78,6 +79,7 @@ export class CharacterReporter {
 
     return (state) => {
       followDrops(state);
+      killRates.hear(state);
       // The offer can come before the character's name: told once both are known.
       if (!state.dailyReward) hasToldOfReward = false;
       else if (!hasToldOfReward && state.player.name) {

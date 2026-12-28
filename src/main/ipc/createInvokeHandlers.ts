@@ -1,5 +1,6 @@
 import type { DropHistoryKeeper } from '@main/drops/DropHistoryKeeper';
 import { createAreaServices } from '@main/game/createAreaServices';
+import { killRates } from '@main/killRates/KillRateKeeper';
 import type { GameLibrary } from '@main/library/GameLibrary';
 import { SavedActions } from '@main/savedActions/SavedActions';
 import type { Settings } from '@main/settings/Settings';
@@ -88,6 +89,11 @@ export function createInvokeHandlers(
     'drops:view': {
       isValidRequest: (request): request is null => request === null,
       handle: () => drops.view(),
+    },
+    'hunt-rates:view': {
+      isValidRequest: (request): request is { character: string } =>
+        typeof Object(request).character === 'string',
+      handle: ({ character }) => killRates.view(character),
     },
     'shell:set-overlay': createSetOverlayHandler(overlay),
     'shell:loot-colors': {

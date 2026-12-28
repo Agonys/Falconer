@@ -18,7 +18,8 @@ export function keepHuntScroll(characterId: string, scrollTop: number): void {
 
   if (huntAnalyses.get(characterId).view === 'list')
     huntPages.keepListScroll(characterId, scrollTop);
-  else huntAnalyses.keepScroll(characterId, scrollTop);
+  else if (huntAnalyses.get(characterId).view === 'analysis')
+    huntAnalyses.keepScroll(characterId, scrollTop);
 }
 
 function huntSubTab(view: HuntView, title: string): AdventureSubTab {
@@ -35,7 +36,11 @@ function huntSubTab(view: HuntView, title: string): AdventureSubTab {
 
 /** Each page's sub-tabs in their order: a new one is one entry here. */
 export const adventureSubTabs: Record<AdventureTab, AdventureSubTab[]> = {
-  hunts: [huntSubTab('list', 'List'), huntSubTab('analysis', 'Analysis')],
+  hunts: [
+    huntSubTab('list', 'List'),
+    huntSubTab('analysis', 'Analysis'),
+    huntSubTab('route', 'Route'),
+  ],
   bosses: [
     {
       id: 'daily',

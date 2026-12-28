@@ -16,6 +16,7 @@ export const OWN_VIEW_NAMES: Record<OwnViewName, true> = {
   sheet: true,
   huntEntry: true,
   huntFavorites: true,
+  huntRoute: true,
   huntCatalog: true,
 };
 
