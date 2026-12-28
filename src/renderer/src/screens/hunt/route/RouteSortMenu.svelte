@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Switch from '@renderer/overlay/settings/Switch.svelte';
   import MenuChoices from '@renderer/screens/hunt/MenuChoices.svelte';
   import ToolbarMenu from '@renderer/screens/hunt/ToolbarMenu.svelte';
   import { routeSort } from '@renderer/stores/routeSort.svelte';
@@ -10,6 +11,7 @@
   } from '@shared/settings/routeSort';
 
   const sort = $derived(routeSort.current);
+  const isChanged = $derived(sort.sortBy !== 'default' || !sort.isRouteOnTop);
 
   const CATEGORIES = (Object.keys(ROUTE_SORT_LABELS) as RouteSortCategory[]).map((value) => ({
     value,
@@ -20,7 +22,7 @@
   );
 </script>
 
-<ToolbarMenu label="Sort the table" isActive={sort.sortBy !== 'default'}>
+<ToolbarMenu label="Sort the table" isActive={isChanged}>
   {#snippet icon()}
     <path d="M7 4v16m0 0-4-4m4 4 4-4M17 20V4m0 0-4 4m4-4 4 4" stroke-linejoin="round" />
   {/snippet}
@@ -37,4 +39,12 @@
     isDisabled={sort.sortBy === 'default'}
     onChoose={(direction) => routeSort.change({ direction })}
   />
+  <div class="flex items-center justify-between gap-2 border-t border-line pt-2">
+    <span aria-hidden="true">Running route on top</span>
+    <Switch
+      label="Running route on top"
+      isOn={sort.isRouteOnTop}
+      onToggle={(isRouteOnTop) => routeSort.change({ isRouteOnTop })}
+    />
+  </div>
 </ToolbarMenu>
