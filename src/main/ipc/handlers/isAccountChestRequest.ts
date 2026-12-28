@@ -1,4 +1,5 @@
 import type { AccountChestAction } from '@shared/views/AccountChestAction';
+import { isSlotId } from '@shared/workspace/isSlotId';
 
 function toRecord(value: unknown): Record<string, unknown> {
   return Object(value) as Record<string, unknown>;
@@ -50,5 +51,5 @@ export function isAccountChestRequest(
 ): request is { slotId: string; action: AccountChestAction } {
   const { slotId, action } = toRecord(request);
 
-  return typeof slotId === 'string' && isAction(action);
+  return isSlotId(slotId) && isAction(action);
 }

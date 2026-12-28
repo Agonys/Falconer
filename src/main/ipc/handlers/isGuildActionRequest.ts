@@ -1,4 +1,5 @@
 import type { GuildAction } from '@shared/views/Guild';
+import { isSlotId } from '@shared/workspace/isSlotId';
 
 const MAX_NAME_LENGTH = 40;
 /** The game's own limits are shorter; past this a text isn't one the screen lets type. */
@@ -63,7 +64,7 @@ export function isGuildActionRequest(
   const { slotId, action: given } = Object(request) as { slotId?: unknown; action?: unknown };
   const action = Object(given) as Record<string, unknown>;
   const { type } = action;
-  if (typeof slotId !== 'string' || typeof type !== 'string') return false;
+  if (!isSlotId(slotId) || typeof type !== 'string') return false;
   if (!Object.hasOwn(ACTION_FIELDS, type)) return false;
 
   const fields = ACTION_FIELDS[type as GuildAction['type']];

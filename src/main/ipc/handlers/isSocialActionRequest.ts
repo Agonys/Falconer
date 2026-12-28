@@ -1,4 +1,5 @@
 import type { SocialAction } from '@shared/views/Social';
+import { isSlotId } from '@shared/workspace/isSlotId';
 
 const MAX_NAME_LENGTH = 40;
 
@@ -32,7 +33,7 @@ export function isSocialActionRequest(
   const { slotId, action: given } = Object(request) as { slotId?: unknown; action?: unknown };
   const action = Object(given) as Record<string, unknown>;
   const { type } = action;
-  if (typeof slotId !== 'string' || typeof type !== 'string') return false;
+  if (!isSlotId(slotId) || typeof type !== 'string') return false;
 
   return (
     Object.hasOwn(ACTION_FIELDS, type) &&

@@ -1,3 +1,4 @@
+import { PING_INTERVAL_MS } from '@core/connection/OwnSocket';
 import { messageProblems } from '@core/messages/MessageProblems';
 import type { GameMessage } from '@core/protocol/messageTypes';
 import type { SessionState } from '@core/session/SessionState';
@@ -68,6 +69,14 @@ function fillState(state: SessionState): void {
   state.cooldowns = { groups: { healing: 1 }, actions: {} } as unknown as SessionState['cooldowns'];
   state.huntFavorites = [];
   state.hunts = [HUNT];
+  state.isPremium = true;
+  state.huntRoute = {
+    stops: ['rat', 'bat', 'orc', 'elf', 'troll'].map((name) => ({
+      huntId: `${name}-hunt`,
+      tier: 0,
+    })),
+    active: null,
+  };
   state.huntEntry = {
     ...state.huntEntry,
     partyInvite: { fromId: 2, fromName: 'Aster', members: [] },
@@ -106,132 +115,274 @@ function fillState(state: SessionState): void {
   state.dispatch = { ...state.dispatch, preview: {} as never };
 }
 
-type Click = (game: AreaServices) => unknown;
+type AreaClicks<Area extends keyof AreaServices> = `${Area}.${keyof AreaServices[Area] & string}`;
+/** Every public method of every area's service. */
+type ClickName = { [Area in keyof AreaServices]: AreaClicks<Area> }[keyof AreaServices];
 
-/** Every click: the message it sends for the character above, or none. */
-const CLICKS: Array<[name: string, sends: string | null, click: Click]> = [
-  [
-    'requestCyclopedia',
-    'cyclopedia-request',
-    (game) => {
-      const get = vi.spyOn(cyclopediaCatalog, 'get').mockReturnValue(null);
-      game.hunts.requestCyclopedia('slot-1');
-      get.mockRestore();
+interface Click {
+  /** Which of the method's cases, when it has several. */
+  situation?: string;
+  /** The message it sends for the character above, or none. */
+  sends: string | null;
+  click(game: AreaServices): unknown;
+}
+
+/**
+ * One click of the player sends at most one message (AGENTS.md, "Rules"). A service's new method
+ * doesn't compile without its row here; one that only reads says it sends nothing.
+ */
+const CLICKS: Record<ClickName, Click[]> = {
+  'actionBar.catalogOf': [{ sends: null, click: (game) => game.actionBar.catalogOf('slot-1') }],
+  'actionBar.clickSet': [
+    {
+      sends: 'select-action-bar-preset',
+      click: (game) =>
+        game.actionBar.clickSet('slot-1', { kind: 'switch', index: 0, name: 'Default' }),
     },
   ],
-  ['claimDailyReward', 'claim-daily-reward', (game) => game.dailyReward.claim('slot-1', 1)],
-  [
-    'editActionBar',
-    'set-action-slot',
-    (game) => game.actionBar.edit('slot-1', { slot: 0, actionId: 'test-heal', change: null }),
+  'actionBar.edit': [
+    {
+      sends: 'set-action-slot',
+      click: (game) =>
+        game.actionBar.edit('slot-1', { slot: 0, actionId: 'test-heal', change: null }),
+    },
   ],
-  [
-    'clickActionSet',
-    'select-action-bar-preset',
-    (game) => game.actionBar.clickSet('slot-1', { kind: 'switch', index: 0, name: 'Default' }),
+  'actionBar.saveOrder': [
+    {
+      sends: 'import-action-bar',
+      click: (game) =>
+        game.actionBar.saveOrder('slot-1', {
+          setName: 'Bosses',
+          actionIds: ['test-heal', null],
+          order: [null, 0],
+        }),
+    },
   ],
-  [
-    'clickBattle',
-    'battle-settings',
-    (game) => game.battle.click('slot-1', { kind: 'stance', stance: 'defensive' }),
+  'battle.click': [
+    {
+      sends: 'battle-settings',
+      click: (game) => game.battle.click('slot-1', { kind: 'stance', stance: 'defensive' }),
+    },
   ],
-  [
-    'saveActionBarOrder',
-    'import-action-bar',
-    (game) =>
-      game.actionBar.saveOrder('slot-1', {
-        setName: 'Bosses',
-        actionIds: ['test-heal', null],
-        order: [null, 0],
-      }),
+  'bestiary.openBosstiary': [
+    { sends: 'bosstiary-request', click: (game) => game.bestiary.openBosstiary('slot-1') },
   ],
-  ['actOnSocial', 'party-leave', (game) => game.social.act('slot-1', { type: 'party-leave' })],
-  [
-    'actOnGuild',
-    'guild-chat-history-request',
-    (game) => game.guild.act('slot-1', { type: 'read-chat' }),
+  'bestiary.setBossDefault': [
+    {
+      sends: 'bosstiary-pattern',
+      click: (game) => game.bestiary.setBossDefault('slot-1', 'jaul', 1),
+    },
   ],
-  ['openBosstiary', 'bosstiary-request', (game) => game.bestiary.openBosstiary('slot-1')],
-  ['openDailyBosses', 'daily-boss-open', (game) => game.bosses.openList('slot-1')],
-  ['createBossRoom', 'daily-boss-create', (game) => game.bosses.createRoom('slot-1', 'jaul', true)],
-  ['joinBossRoom', 'daily-boss-join', (game) => game.bosses.joinRoom('slot-1', 'jaul', 'room')],
-  ['leaveBossRoom', 'daily-boss-leave', (game) => game.bosses.leaveRoom('slot-1')],
-  [
-    'askBossRoom',
-    'daily-boss-ready',
-    (game) => game.bosses.askRoom('slot-1', { type: 'ready', isReady: true }),
+  'bestiary.unlockStage': [
+    { sends: 'bestiary-unlock', click: (game) => game.bestiary.unlockStage('slot-1', 'rat') },
   ],
-  [
-    'answerBossNotice, join',
-    'daily-boss-join',
-    (game) => game.bosses.answerNotice('slot-1', 'join-invite'),
+  'bosses.answerNotice': [
+    {
+      situation: 'join',
+      sends: 'daily-boss-join',
+      click: (game) => game.bosses.answerNotice('slot-1', 'join-invite'),
+    },
+    {
+      situation: 'dismissed',
+      sends: null,
+      click: (game) => game.bosses.answerNotice('slot-1', 'decline-invite'),
+    },
   ],
-  [
-    'answerBossNotice, dismissed',
-    null,
-    (game) => game.bosses.answerNotice('slot-1', 'decline-invite'),
+  'bosses.askRoom': [
+    {
+      sends: 'daily-boss-ready',
+      click: (game) => game.bosses.askRoom('slot-1', { type: 'ready', isReady: true }),
+    },
   ],
-  [
-    'setBossDefault',
-    'bosstiary-pattern',
-    (game) => game.bestiary.setBossDefault('slot-1', 'jaul', 1),
+  'bosses.createRoom': [
+    { sends: 'daily-boss-create', click: (game) => game.bosses.createRoom('slot-1', 'jaul', true) },
   ],
-  ['unlockBestiaryStage', 'bestiary-unlock', (game) => game.bestiary.unlockStage('slot-1', 'rat')],
-  ['pickPrey', 'prey-pick', (game) => game.prey.pick('slot-1', 0, 0)],
-  ['rerollPreyList', 'prey-list-reroll', (game) => game.prey.rerollList('slot-1', 0)],
-  [
-    'clickItem',
-    'set-sell-lock',
-    (game) =>
-      game.items.click(
-        'slot-1',
-        { place: { container: 'backpack', index: 0 }, uid: 5 },
-        { type: 'lock-sell', isLocked: true },
-      ),
+  'bosses.joinRoom': [
+    { sends: 'daily-boss-join', click: (game) => game.bosses.joinRoom('slot-1', 'jaul', 'room') },
   ],
-  ['leaveTraining', 'leave-training', (game) => game.items.leaveTraining('slot-1')],
-  ['openDepot', 'depot-open', (game) => game.depot.open('slot-1')],
-  ['closeDepot', 'depot-close', (game) => game.depot.close('slot-1')],
-  ['sortDepot', 'sort-depot', (game) => game.depot.sort('slot-1', [])],
-  [
-    'clickAccountChest',
-    'account-chest',
-    (game) => game.depot.clickAccountChest('slot-1', { type: 'open' }),
+  'bosses.leaveRoom': [
+    { sends: 'daily-boss-leave', click: (game) => game.bosses.leaveRoom('slot-1') },
   ],
-  [
-    'clickLoot',
-    'quick-sell-configure',
-    (game) => game.loot.click('slot-1', { type: 'mark', itemId: 1, destination: null }),
+  'bosses.openList': [
+    { sends: 'daily-boss-open', click: (game) => game.bosses.openList('slot-1') },
   ],
-  ['dispatchLoot', 'shop-quick-sell', (game) => game.loot.dispatch('slot-1')],
-  ['skipHuntSell', 'hunt-sell-skip', (game) => game.loot.skipHuntSell('slot-1')],
-  [
-    'setSellRules',
-    'set-hunt-sell-rules',
-    (game) => game.loot.setSellRules('slot-1', { onCapacityFull: true, everyHalfHour: false }),
+  'dailyReward.claim': [
+    { sends: 'claim-daily-reward', click: (game) => game.dailyReward.claim('slot-1', 1) },
   ],
-  [
-    'setHuntFavorite',
-    'set-hunt-favorites',
-    (game) => game.hunts.setFavorite('slot-1', 'rat-hunt', true),
+  'depot.clickAccountChest': [
+    {
+      sends: 'account-chest',
+      click: (game) => game.depot.clickAccountChest('slot-1', { type: 'open' }),
+    },
   ],
-  ['actOnHunt', 'start-hunt', (game) => game.hunts.act('slot-1', 'rat-hunt', 0, 'start')],
-  [
-    'answerHuntEntry, accepted',
-    'party-respond',
-    (game) => game.hunts.answerEntry('slot-1', 'accept-party'),
+  'depot.close': [{ sends: 'depot-close', click: (game) => game.depot.close('slot-1') }],
+  'depot.open': [{ sends: 'depot-open', click: (game) => game.depot.open('slot-1') }],
+  'depot.sort': [{ sends: 'sort-depot', click: (game) => game.depot.sort('slot-1', []) }],
+  'guild.act': [
+    {
+      sends: 'guild-chat-history-request',
+      click: (game) => game.guild.act('slot-1', { type: 'read-chat' }),
+    },
   ],
-  [
-    'answerHuntEntry, dismissed',
-    null,
-    (game) => game.hunts.answerEntry('slot-1', 'dismiss-refusal'),
+  'hunts.act': [
+    { sends: 'start-hunt', click: (game) => game.hunts.act('slot-1', 'rat-hunt', 0, 'start') },
   ],
-  ['openTwitch', 'twitch-open', (game) => game.twitch.open('slot-1')],
-  ['setTwitchBroadcast', 'twitch-broadcast', (game) => game.twitch.setBroadcast('slot-1', true)],
-];
+  'hunts.actOnRoute': [
+    {
+      situation: 'save',
+      sends: 'set-hunt-route',
+      click: (game) =>
+        game.hunts.actOnRoute('slot-1', { type: 'save', stops: [{ huntId: 'rat-hunt', tier: 0 }] }),
+    },
+    {
+      situation: 'start',
+      sends: 'start-hunt-route',
+      click: (game) => game.hunts.actOnRoute('slot-1', { type: 'start' }),
+    },
+    {
+      situation: 'stop, none running',
+      sends: null,
+      click: (game) => game.hunts.actOnRoute('slot-1', { type: 'stop' }),
+    },
+  ],
+  'hunts.answerEntry': [
+    {
+      situation: 'accepted',
+      sends: 'party-respond',
+      click: (game) => game.hunts.answerEntry('slot-1', 'accept-party'),
+    },
+    {
+      situation: 'dismissed',
+      sends: null,
+      click: (game) => game.hunts.answerEntry('slot-1', 'dismiss-refusal'),
+    },
+  ],
+  'hunts.requestCyclopedia': [
+    {
+      sends: 'cyclopedia-request',
+      click: (game) => {
+        const get = vi.spyOn(cyclopediaCatalog, 'get').mockReturnValue(null);
+        game.hunts.requestCyclopedia('slot-1');
+        get.mockRestore();
+      },
+    },
+  ],
+  'hunts.setFavorite': [
+    {
+      sends: 'set-hunt-favorites',
+      click: (game) => game.hunts.setFavorite('slot-1', 'rat-hunt', true),
+    },
+  ],
+  'imbuing.act': [
+    {
+      situation: 'open',
+      sends: 'imbuement-open',
+      click: (game) => game.imbuing.act('slot-1', { type: 'open' }),
+    },
+  ],
+  'items.click': [
+    {
+      sends: 'set-sell-lock',
+      click: (game) =>
+        game.items.click(
+          'slot-1',
+          { place: { container: 'backpack', index: 0 }, uid: 5 },
+          { type: 'lock-sell', isLocked: true },
+        ),
+    },
+  ],
+  'items.leaveTraining': [
+    { sends: 'leave-training', click: (game) => game.items.leaveTraining('slot-1') },
+  ],
+  'loot.click': [
+    {
+      sends: 'quick-sell-configure',
+      click: (game) => game.loot.click('slot-1', { type: 'mark', itemId: 1, destination: null }),
+    },
+  ],
+  'loot.dispatch': [{ sends: 'shop-quick-sell', click: (game) => game.loot.dispatch('slot-1') }],
+  'loot.setSellRules': [
+    {
+      sends: 'set-hunt-sell-rules',
+      click: (game) =>
+        game.loot.setSellRules('slot-1', { onCapacityFull: true, everyHalfHour: false }),
+    },
+  ],
+  'loot.skipHuntSell': [
+    { sends: 'hunt-sell-skip', click: (game) => game.loot.skipHuntSell('slot-1') },
+  ],
+  'loot.viewOf': [{ sends: null, click: (game) => game.loot.viewOf('slot-1') }],
+  'market.act': [
+    {
+      situation: 'open-shop',
+      sends: 'shop-open',
+      click: (game) => game.market.act('slot-1', { type: 'open-shop' }),
+    },
+    {
+      situation: 'open-valuables',
+      sends: 'valuables-open',
+      click: (game) => game.market.act('slot-1', { type: 'open-valuables' }),
+    },
+    {
+      situation: 'open-auction',
+      sends: 'market-open',
+      click: (game) => game.market.act('slot-1', { type: 'open-auction' }),
+    },
+    {
+      situation: 'browse',
+      sends: 'market-browse',
+      click: (game) => game.market.act('slot-1', { type: 'browse', itemId: 1 }),
+    },
+    {
+      situation: 'my-offers',
+      sends: 'market-my-offers',
+      click: (game) => game.market.act('slot-1', { type: 'my-offers' }),
+    },
+    {
+      situation: 'history',
+      sends: 'market-my-history',
+      click: (game) => game.market.act('slot-1', { type: 'history' }),
+    },
+  ],
+  'market.trade': [
+    {
+      situation: 'buy',
+      sends: 'shop-buy',
+      click: (game) => game.market.trade('slot-1', { type: 'shop-buy', itemId: 1, amount: 1 }),
+    },
+    {
+      situation: 'sell',
+      sends: 'shop-sell',
+      click: (game) => game.market.trade('slot-1', { type: 'shop-sell', itemId: 1, amount: 1 }),
+    },
+  ],
+  'prey.pick': [{ sends: 'prey-pick', click: (game) => game.prey.pick('slot-1', 0, 0) }],
+  'prey.rerollList': [
+    { sends: 'prey-list-reroll', click: (game) => game.prey.rerollList('slot-1', 0) },
+  ],
+  'social.act': [
+    { sends: 'party-leave', click: (game) => game.social.act('slot-1', { type: 'party-leave' }) },
+  ],
+  'social.referralsOf': [{ sends: null, click: (game) => game.social.referralsOf('slot-1') }],
+  'twitch.open': [{ sends: 'twitch-open', click: (game) => game.twitch.open('slot-1') }],
+  'twitch.setBroadcast': [
+    { sends: 'twitch-broadcast', click: (game) => game.twitch.setBroadcast('slot-1', true) },
+  ],
+};
+
+const CLICK_ROWS = Object.entries(CLICKS).flatMap(([name, clicks]) =>
+  clicks.map(({ situation, sends, click }) => ({
+    name: situation ? `${name}, ${situation}` : name,
+    sends,
+    click,
+  })),
+);
 
 /** Changes nothing a click reads: only has the views look at the state. */
 const NUDGE: GameMessage = { type: 'training-update', active: true };
+
+/** Long enough for every timer of a connection to come round. */
+const IDLE_MS = 10 * 60_000;
 
 let connections: OwnConnections;
 let services: AreaServices;
@@ -334,7 +485,7 @@ async function enterWithEverything(): Promise<FakeSocket> {
 const messagesOf = (socket: FakeSocket): string[] =>
   socket.sent.map(({ type }) => type).filter((type) => type !== 'authenticate');
 
-describe.each(CLICKS)('the click %s', (_name, sends, click) => {
+describe.each(CLICK_ROWS)('the click $name', ({ sends, click }) => {
   it('sends at most one message', async () => {
     const socket = await enterWithEverything();
 
@@ -382,6 +533,18 @@ describe.each(CLICKS)('the click %s', (_name, sends, click) => {
     expect(messagesOf(socket)).toEqual(isAllowed ? [sends] : []);
     expect(told).toEqual([]);
   });
+});
+
+it('sends nothing but its ping while nobody clicks', async () => {
+  const socket = await enterWithEverything();
+
+  for (let elapsedMs = 0; elapsedMs < IDLE_MS; elapsedMs += PING_INTERVAL_MS) {
+    vi.advanceTimersByTime(PING_INTERVAL_MS);
+    socket.receive({ type: 'pong', t: 0 });
+    socket.receive(NUDGE);
+  }
+
+  expect(new Set(messagesOf(socket))).toEqual(new Set(['ping']));
 });
 
 it('sends no order clicked on a connection replaced while the actions were read', async () => {

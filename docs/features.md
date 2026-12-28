@@ -93,6 +93,9 @@ page runtime they share.
   `<Area>Service`), in regular mode through the game's
   page (the loot choices and a hunt's star). An action regular mode has no way for isn't shown
   there.
+- `tests/main/game/OwnConnectionsSafety.test.ts` clicks every service method and counts the
+  messages: a new one needs a row there to compile. What may be sent without a click is the type
+  `UnaskedMessage`.
 
 ## Page tweaks (regular mode)
 

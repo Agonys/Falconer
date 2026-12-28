@@ -1,3 +1,5 @@
+import { isSlotId } from '@shared/workspace/isSlotId';
+
 export function isSlotRequest(request: unknown): request is { slotId: string } {
-  return typeof (Object(request) as { slotId?: unknown }).slotId === 'string';
+  return isSlotId((Object(request) as { slotId?: unknown }).slotId);
 }

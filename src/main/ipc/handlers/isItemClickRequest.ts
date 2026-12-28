@@ -1,4 +1,5 @@
 import type { ItemClickRequest } from '@shared/views/ItemClick';
+import { isSlotId } from '@shared/workspace/isSlotId';
 
 /** The game's own input takes 9 digits. */
 const MAX_OWN_VALUE = 999_999_999;
@@ -53,5 +54,5 @@ export function isItemClickRequest(request: unknown): request is ItemClickReques
   const { slotId, target, action } = toRecord(request);
   const { place, uid } = toRecord(target);
 
-  return typeof slotId === 'string' && isPlace(place) && isWhole(uid) && isAction(action);
+  return isSlotId(slotId) && isPlace(place) && isWhole(uid) && isAction(action);
 }

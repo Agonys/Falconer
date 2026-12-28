@@ -1,4 +1,5 @@
 import type { ActionBarOrder } from '@shared/views/ActionBar';
+import { isSlotId } from '@shared/workspace/isSlotId';
 
 const SLOT_COUNT = 20;
 const MAX_SET_NAME_LENGTH = 60;
@@ -16,7 +17,7 @@ export function isActionBarOrderRequest(
 ): request is { slotId: string; order: ActionBarOrder } {
   const { slotId, order: given } = Object(request);
   const { setName, actionIds, order } = Object(given);
-  if (typeof slotId !== 'string' || typeof setName !== 'string') return false;
+  if (!isSlotId(slotId) || typeof setName !== 'string') return false;
   if (setName.length > MAX_SET_NAME_LENGTH) return false;
   if (!isListOfSlots(actionIds, (id) => typeof id === 'string')) return false;
 

@@ -21,8 +21,8 @@ within a folder, never `../` (lint checks it): `@renderer/`, `@main/`, `@core/`,
   `FALCONER_APPIMAGE=` for a local build).
 - `.github/workflows/build.yml`: run by hand; checks, builds the installer and the AppImage,
   publishes them if asked (no / test / release).
-- `lint/`: Biome plugins for what its own rules can't say: no raw `webContents.send` in main, no
-  import from another feature.
+- `lint/`: Biome plugins for what its own rules can't say: no raw `webContents.send` in main, no send
+  on the game's socket outside the connection, no import from another feature.
 - `scripts/`: developer tools run through `pnpm` (what each does:
   [guides/commands.md](guides/commands.md)), and the helpers and tests that go with them
   (`tests/scripts/`). Never part of the app.
@@ -40,7 +40,8 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 - `messages/`: `MessageRouter`, `defineHandler`, `MessageProblems` (messages that failed or could
   not be read, counted), `isNoneRead`, one handler per message type in `handlers/`.
 - `session/`: `GameSession` (one entry into the game, from a `MessageSource`), `SessionState`, `rebaseDurations` (worn items' time left as the place changes).
-- `connection/`: `OwnSocket` (minimal mode's socket), `TwitchWatching`, `BossLeaving`.
+- `connection/`: `OwnSocket` (minimal mode's socket), `UnaskedMessage` (what it may send
+  without a click), `TwitchWatching`, `BossLeaving`.
 - `map/`: `WorldMap`, `readFloorChanges` (minimal mode's Map screen).
 - `dispatch/`: `DispatchState`, `dispatchMessages` (minimal mode's "Dispatch loot"), `LootClick`,
   `createLootClickMessage`, `applySentLootMessage` (the loot choices, both modes).

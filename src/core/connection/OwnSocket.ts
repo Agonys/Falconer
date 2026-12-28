@@ -3,6 +3,7 @@ import { FrameCodec } from '@core/protocol/FrameCodec';
 import type { GameMessage } from '@core/protocol/messageTypes';
 import type { ProtocolTables } from '@core/protocol/ProtocolTables';
 import type { MessageSource } from '@core/session/GameSession';
+import type { UnaskedMessage } from './UnaskedMessage';
 
 /** As the game's page: one `ping` every 5 s from the socket's opening, answered by `pong`. */
 export const PING_INTERVAL_MS = 5_000;
@@ -111,6 +112,15 @@ export class OwnSocket implements MessageSource {
 
   /** A message the player asked for. False when the socket isn't open. */
   send(message: GameMessage): boolean {
+    return this.transmit(message);
+  }
+
+  /** One of the few the player didn't click for. False when the socket isn't open. */
+  sendUnasked(message: UnaskedMessage): boolean {
+    return this.transmit(message);
+  }
+
+  private transmit(message: GameMessage): boolean {
     if (this.socket.readyState !== SOCKET_OPEN) return false;
 
     this.socket.send(this.codec.encodeMessage(message));
@@ -130,7 +140,7 @@ export class OwnSocket implements MessageSource {
 
   private handleOpen(): void {
     const { clientVersion } = this.options.tables;
-    this.send({ type: 'authenticate', clientVersion, ticket: this.options.ticket });
+    this.sendUnasked({ type: 'authenticate', clientVersion, ticket: this.options.ticket });
     this.setStatus('authenticating');
     this.pingTimer = setInterval(() => this.ping(), PING_INTERVAL_MS);
   }
@@ -141,7 +151,8 @@ export class OwnSocket implements MessageSource {
       return;
     }
 
-    if (this.send({ type: 'ping', t: this.now() - this.startedAt })) this.unansweredPings += 1;
+    if (this.sendUnasked({ type: 'ping', t: this.now() - this.startedAt }))
+      this.unansweredPings += 1;
   }
 
   /**

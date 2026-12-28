@@ -24,6 +24,21 @@ describe('sendLootMessage', () => {
     expect(state.importLootConfig).toHaveBeenCalledWith([], { total: 1 });
   });
 
+  it('calls one method, once, for one message', () => {
+    const calls = vi.fn();
+    const state = {
+      selectTradeTab: calls,
+      setAutoLootDisabledItemIds: calls,
+      configureQuickSellItem: calls,
+      importLootConfig: calls,
+      setHuntFavorite: calls,
+    } satisfies GameState;
+
+    sendLootMessage(state, { type: 'quick-sell-configure', itemId: 2, enabled: false });
+
+    expect(calls).toHaveBeenCalledTimes(1);
+  });
+
   it('says so when the game or its method isn’t there', () => {
     const message = { type: 'set-auto-loot' as const, disabledItemIds: [] };
 
