@@ -1,4 +1,8 @@
-import type { RouteSortCategory, RouteSortSettings } from '@shared/settings/routeSort';
+import type {
+  RouteSortCategory,
+  RouteSortDirection,
+  RouteSortSettings,
+} from '@shared/settings/routeSort';
 import type { BestiaryHuntRow } from './listBestiaryRows';
 
 type SortedCategory = Exclude<RouteSortCategory, 'default'>;
@@ -18,16 +22,11 @@ function compare(first: number | string, second: number | string): number {
   return first - Number(second);
 }
 
-/**
- * The rows of `listBestiaryRows` in the chosen order. Equal rows, and those without a value (last
- * in both directions), keep the default one.
- */
-export function sortBestiaryRows(
+function sortByCategory(
   rows: BestiaryHuntRow[],
-  { sortBy, direction }: RouteSortSettings,
+  sortBy: SortedCategory,
+  direction: RouteSortDirection,
 ): BestiaryHuntRow[] {
-  if (sortBy === 'default') return rows;
-
   const read = VALUES[sortBy];
   const sign = direction === 'ascending' ? 1 : -1;
 
@@ -38,4 +37,23 @@ export function sortBestiaryRows(
 
     return sign * compare(one, other);
   });
+}
+
+/**
+ * The rows of `listBestiaryRows` in the chosen order. Equal rows, and those without a value (last
+ * in both directions), keep the default one. With the setting on, the rows of the running route's
+ * hunts then come before the others, both groups staying in that order.
+ */
+export function sortBestiaryRows(
+  rows: BestiaryHuntRow[],
+  { sortBy, direction, isRouteOnTop }: RouteSortSettings,
+  /** The hunts of the running route, by id; none while it doesn't run. */
+  runningIds: ReadonlySet<string>,
+): BestiaryHuntRow[] {
+  const sorted = sortBy === 'default' ? rows : sortByCategory(rows, sortBy, direction);
+  if (!isRouteOnTop || runningIds.size === 0) return sorted;
+
+  const isOnRoute = ({ hunt }: BestiaryHuntRow) => runningIds.has(hunt.id);
+
+  return [...sorted.filter(isOnRoute), ...sorted.filter((row) => !isOnRoute(row))];
 }

@@ -11,7 +11,7 @@ describe('sanitizeAppSettings', () => {
     const stored = {
       general: { askBeforeClosing: false, lowEndDeviceMode: false },
       mapOverlays: { skillDock: false, dispatchLoot: false },
-      routeSort: { sortBy: 'name', direction: 'descending' },
+      routeSort: { sortBy: 'name', direction: 'descending', isRouteOnTop: false },
       gameViews: {
         floatingTexts: false,
         lighting: false,
@@ -129,12 +129,13 @@ describe('sanitizeAppSettings: what the map shows', () => {
 });
 
 describe('sanitizeAppSettings: how the route table is sorted', () => {
-  it.each([undefined, {}, { sortBy: 'toString', direction: 'up' }])(
+  it.each([undefined, {}, { sortBy: 'toString', direction: 'up', isRouteOnTop: 'no' }])(
     'keeps the default order for %j',
     (routeSort) => {
       expect(sanitizeAppSettings({ routeSort }).routeSort).toEqual({
         sortBy: 'default',
         direction: 'ascending',
+        isRouteOnTop: true,
       });
     },
   );

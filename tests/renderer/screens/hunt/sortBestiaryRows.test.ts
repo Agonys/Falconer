@@ -38,7 +38,9 @@ const ROWS = [
 ];
 
 const names = (sortBy: RouteSortCategory, direction: RouteSortDirection, rows = ROWS) =>
-  sortBestiaryRows(rows, { sortBy, direction }).map(({ monster }) => monster.name);
+  sortBestiaryRows(rows, { sortBy, direction, isRouteOnTop: true }, new Set()).map(
+    ({ monster }) => monster.name,
+  );
 
 describe('sortBestiaryRows', () => {
   it('leaves the default order as it is, whatever the direction', () => {
@@ -74,8 +76,41 @@ describe('sortBestiaryRows', () => {
 
   it('leaves the given rows untouched', () => {
     const rows = [...ROWS];
-    sortBestiaryRows(rows, { sortBy: 'name', direction: 'ascending' });
+    sortBestiaryRows(
+      rows,
+      { sortBy: 'name', direction: 'ascending', isRouteOnTop: true },
+      new Set(['Bat']),
+    );
 
     expect(rows).toEqual(ROWS);
+  });
+});
+
+describe('sortBestiaryRows with a running route', () => {
+  const running = new Set(['Orc', 'Cyclops', 'Ape']);
+  const onTop = (sortBy: RouteSortCategory, direction: RouteSortDirection) =>
+    sortBestiaryRows(ROWS, { sortBy, direction, isRouteOnTop: true }, running).map(
+      ({ monster }) => monster.name,
+    );
+
+  it('puts the route first in the default order, whatever the direction', () => {
+    const listed = ['Orc', 'Cyclops', 'Ape', 'Rat', 'Bat'];
+
+    expect(onTop('default', 'ascending')).toEqual(listed);
+    expect(onTop('default', 'descending')).toEqual(listed);
+  });
+
+  it('sorts each group by itself, rows without a value last in theirs', () => {
+    expect(onTop('lap', 'ascending')).toEqual(['Orc', 'Ape', 'Cyclops', 'Rat', 'Bat']);
+    expect(onTop('lap', 'descending')).toEqual(['Ape', 'Orc', 'Cyclops', 'Rat', 'Bat']);
+    expect(onTop('name', 'descending')).toEqual(['Orc', 'Cyclops', 'Ape', 'Rat', 'Bat']);
+  });
+
+  it('leaves the chosen order alone with the switch off', () => {
+    const settings = { sortBy: 'lap', direction: 'ascending', isRouteOnTop: false } as const;
+
+    expect(sortBestiaryRows(ROWS, settings, running).map(({ monster }) => monster.name)).toEqual(
+      names('lap', 'ascending'),
+    );
   });
 });
