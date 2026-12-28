@@ -7,6 +7,7 @@ import type { LootColorSettings } from '@shared/settings/lootColors';
 import type { MapOverlaySettings } from '@shared/settings/mapOverlays';
 import type { NotificationEventId, SoundChoice } from '@shared/settings/notificationSettings';
 import type { RestartSettings } from '@shared/settings/restartSettings';
+import type { RouteSortSettings } from '@shared/settings/routeSort';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import type { AccountChestAction } from '@shared/views/AccountChestAction';
@@ -348,6 +349,9 @@ export interface InvokeChannels {
   /** Minimal mode's Map "Visibility": read by the Map, saved on each of its clicks. */
   'shell:map-overlays': { request: null; response: MapOverlaySettings };
   'shell:save-map-overlays': { request: MapOverlaySettings; response: undefined };
+  /** Minimal mode's Route page sort menu: read as the window loads, saved on each of its clicks. */
+  'shell:route-sort': { request: null; response: RouteSortSettings };
+  'shell:save-route-sort': { request: RouteSortSettings; response: undefined };
   'shell:set-overlay': { request: OverlayState; response: undefined };
 
   /** The overlay page's state when it loads; changes come as `overlay:state-changed`. */

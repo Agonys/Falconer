@@ -2,6 +2,7 @@ import { DEFAULT_KEY_BINDINGS, type KeyboardBindings } from './keyboardBindings'
 import { DEFAULT_LOOT_COLORS, type LootColorSettings } from './lootColors';
 import { DEFAULT_MAP_OVERLAYS, type MapOverlaySettings } from './mapOverlays';
 import { DEFAULT_NOTIFICATIONS, type NotificationSettings } from './notificationSettings';
+import { DEFAULT_ROUTE_SORT, type RouteSortSettings } from './routeSort';
 import { DEFAULT_TOP_BAR, type TopBarSettings } from './topBarItems';
 
 /** Frame-rate limits offered in Settings; 0 leaves the game's own (60). */
@@ -68,6 +69,8 @@ export interface AppSettings {
   general: GeneralSettings;
   /** Minimal mode's Map, "Visibility": what is shown on top of the map. */
   mapOverlays: MapOverlaySettings;
+  /** Minimal mode's Route page, its sort menu: the order of the monster table. */
+  routeSort: RouteSortSettings;
   gameViews: GameViewSettings;
   /** Settings → Notifications: main shows them and the window plays their sounds. */
   notifications: NotificationSettings;
@@ -80,6 +83,7 @@ export interface AppSettings {
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   general: { askBeforeClosing: true, lowEndDeviceMode: true },
   mapOverlays: DEFAULT_MAP_OVERLAYS,
+  routeSort: DEFAULT_ROUTE_SORT,
   gameViews: {
     floatingTexts: true,
     lighting: true,

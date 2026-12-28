@@ -5,6 +5,7 @@
   import { huntSearches } from '@renderer/stores/huntSearches.svelte';
   import HuntSwitch from './HuntSwitch.svelte';
   import HuntFilterMenu from './list/HuntFilterMenu.svelte';
+  import RouteSortMenu from './route/RouteSortMenu.svelte';
 
   interface Props {
     characterId: string;
@@ -51,6 +52,8 @@
     />
     {#if view === 'list'}
       <HuntFilterMenu {characterId} />
+    {:else if view === 'route'}
+      <RouteSortMenu />
     {/if}
   </div>
 </div>
