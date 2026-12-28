@@ -35,6 +35,18 @@ working, in order of cost: `pnpm vitest run <file>` (about 1 s), `pnpm typecheck
   its first change to the repo, the whole first prompt and the whole session: calls, reads, docs read,
   tokens ([orchestrator.md](orchestrator.md)).
 
+## Commits and merging
+
+- `pnpm maintainer-setup`: once per clone, for maintainers. From then on git refuses a commit whose
+  message breaks the rules of AGENTS.md ("Git workflow"), in every worktree whose branch has
+  `.githooks/`. Outside contributors, who have no tickets, don't run it. It is off again with
+  `git config --unset core.hooksPath`.
+- `pnpm merge-pr <number>`: what merging one of our own pull requests would do; nothing changes.
+  With `--merge`, only after the user's yes, it does it: updates the branch from `main`, sets the
+  version from the title (`feat` → minor, others → patch, `--major` by hand), runs `pnpm check`,
+  pushes, squash-merges under the title plus the number, and deletes the branch. Run it in a checkout
+  of the branch with nothing uncommitted. It refuses an outside contributor's pull request.
+
 ## Hooks
 
 - `scripts/modelChoiceHook.mts`: not run by hand; Claude Code runs it before every agent start and
@@ -43,6 +55,9 @@ working, in order of cost: `pnpm vitest run <file>` (about 1 s), `pnpm typecheck
   file read. It refuses searches from the repo root, the whole message catalog, the app on the
   user's screen and kills by name, and asks before a change to the user's running app. What to do
   instead is in its answer. Its rules: `scripts/checkToolCall.mts`.
+- `.githooks/commit-msg`: not run by hand; git runs it on every commit after `pnpm
+  maintainer-setup`. It asks for the model's name only from an agent. Its rules:
+  `scripts/checkCommitMessage.mts`.
 - `scripts/contextSizeHook.mts`: not run by hand; Claude Code runs it on every message and warns
   an orchestrator thread whose context is past 150k, so it hands over to a new one ([orchestrator.md](orchestrator.md)).
 

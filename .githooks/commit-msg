@@ -1,0 +1,4 @@
+#!/bin/sh
+# Checks a commit's message (scripts/checkCommitMessage.mts). On after `pnpm maintainer-setup`.
+command -v node >/dev/null || exit 0
+exec node "$(dirname "$0")/../scripts/commitMessageHook.mts" "$1"

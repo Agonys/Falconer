@@ -22,6 +22,7 @@ within a folder, never `../` (lint checks it): `@renderer/`, `@main/`, `@core/`,
   `FALCONER_APPIMAGE=` for a local build).
 - `.github/workflows/build.yml`: run by hand; checks, builds the installer and the AppImage,
   publishes them if asked (no / test / release).
+- `.githooks/`: the check of a commit's message, on after `pnpm maintainer-setup`.
 - `lint/`: Biome plugins for what its own rules can't say: no raw `webContents.send` in main, no send
   on the game's socket outside the connection, no import from another feature.
 - `scripts/`: developer tools run through `pnpm` (what each does:

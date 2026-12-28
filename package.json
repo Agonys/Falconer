@@ -26,6 +26,8 @@
     "find-in-game": "node scripts/findInGame.mts",
     "message-catalog": "node scripts/messageCatalog.mts",
     "find-message": "node scripts/findMessage.mts",
+    "merge-pr": "node scripts/mergePullRequest.mts",
+    "maintainer-setup": "git config core.hooksPath .githooks",
     "run:headless": "node scripts/runHeadless.mts",
     "session-cost": "node scripts/sessionCost.mts"
   },

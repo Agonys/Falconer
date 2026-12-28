@@ -51,4 +51,5 @@ model. Maintainers put the ticket in every commit subject and pull request title
 (`fix: [FAL-54] did something`); outside contributors, who have no access to the board, leave it
 out. No tool signatures (`Co-Authored-By`, "Generated with …") in commit messages, pull request
 titles or descriptions. Leave
-the version in `package.json` as it is: the maintainer sets it before merging.
+the version in `package.json` as it is: the maintainer sets it when merging. `pnpm
+maintainer-setup` turns on a check of these rules that asks for a ticket, so it isn't for you.
