@@ -1,7 +1,8 @@
 # Agent text audit (FAL-165)
 
-**Done so far:** step 2, and the Linear part of step 1. The rest waits for the user's word. Findings
-and numbers are as measured on `main` at 570db0f4, 2026-12-28, before those changes.
+**Done: steps 1 to 9**, one commit each, in FAL-165; each step below says what was built and where
+it differs from the plan. **Open:** step 10, and the GitHub settings of steps 6 and 7, which the user
+runs. Findings and numbers are as measured on `main` at 570db0f4, 2026-12-28, before the changes.
 
 ## The result
 
@@ -17,20 +18,20 @@ and numbers are as measured on `main` at 570db0f4, 2026-12-28, before those chan
 - **The history is a ready test bench:** 20 of 20 past changes tried fail their own tests before
   the change and pass after it.
 
-| Step | What                                            | Text it removes                     | Risk   |
-| ---- | ----------------------------------------------- | ----------------------------------- | ------ |
-| 1    | Settings (Linear done, rest open)               | 41 dead rules, one contradiction    | low    |
-| 2    | Delete stale and repeated text (done)           | about 1,500 characters              | low    |
-| 3    | Stricter lint and link checks                   | import, naming and warning rules    | low    |
-| 4    | Safety rules guarded by types and tests         | none: the rules stay, copies go     | low    |
-| 5    | A hook that stops bad shell commands            | most of "Tools" in `AGENTS.md`      | medium |
-| 6    | A merge script, a commit check, GitHub settings | about 2,000 characters of "Git"     | medium |
-| 7    | Checks on every pull request                    | "a passing `pnpm check`" reminders  | low    |
-| 8    | Split `minimal-mode.md`, shrink `folders.md`    | about 10 KB, and less read per task | medium |
-| 9    | A spacing check                                 | half of `code-style.md`             | low    |
-| 10   | The experiment (paid)                           | whatever it shows to be idle        | cost   |
+| Step | What                                            | State                      |
+| ---- | ----------------------------------------------- | -------------------------- |
+| 1    | Settings and the context hook                   | done                       |
+| 2    | Delete stale and repeated text                  | done                       |
+| 3    | Stricter lint and link checks                   | done                       |
+| 4    | Safety rules guarded by types and tests         | done                       |
+| 5    | A hook that stops bad shell commands            | done                       |
+| 6    | A merge script, a commit check, GitHub settings | done, GitHub settings open |
+| 7    | Checks on every pull request                    | done, requiring it is open |
+| 8    | `minimal-mode.md` split, `folders.md` shrunk    | done                       |
+| 9    | Spacing                                         | done: the rule is dropped  |
+| 10   | The experiment (paid)                           | waits                      |
 
-Steps 1–6 would take `AGENTS.md` from 9,200 to about 6,000 characters (an estimate).
+`AGENTS.md` went from 9,174 to 7,734 characters, `folders.md` from 18 KB to 9 KB.
 
 ## 1. Inventory
 
@@ -59,7 +60,7 @@ The nine long comments are script usage or explain their own file, so they stay.
 
 | Document                         | Sessions that opened it | Characters taken in |
 | -------------------------------- | ----------------------- | ------------------- |
-| `minimal-mode.md`           | 145                     | 1,193,000           |
+| `minimal-mode.md`                | 145                     | 1,193,000           |
 | `docs/folders.md`                | 136                     | 736,000             |
 | `docs/where-to-look.md`          | 127                     | 197,000             |
 | `docs/guides/running-the-app.md` | 110                     | 396,000             |
@@ -81,7 +82,7 @@ All docs together: 5,468,000. The characters count only calls that touched a sin
 - the project memory: a 1,400-character index each session, and 13 notes.
 
 `skillOverrides` and `deniedMcpServers` can hide skills and servers per project. That could save
-more than every cut to `AGENTS.md`, but it is the user's setup (question 5).
+more than every cut to `AGENTS.md`, but it is the user's setup (question 1).
 
 ## 2. Findings
 
@@ -160,16 +161,18 @@ had an older `AGENTS.md`. Fixes and merges legitimately rerun `pnpm check`.
 
 ## 3. Steps
 
-Each is its own ticket and pull request. Any can be skipped unless it names another.
+Each is its own commit, so any can be reverted. The text is the plan; **Built** says what came of it.
 
-**Step 1. Settings (Linear part done; the rest open).** Empty `attribution`, drop the Linear rules, ask before Taskora deletions,
+**Step 1. Settings (done).** Empty `attribution`, drop the Linear rules, ask before Taskora deletions,
 fix the context hook. _Gain:_ 800 tokens per auto-mode session, no contradiction, no hook errors.
 _Risk:_ Linear tools would no longer be blocked if that server were connected again.
+**Built:** as planned, but the user turned attribution off in their own settings, so the project has
+none.
 
 **Step 2. Dead text (done).** Every "delete" above that needs no new check. _Gain:_ one wording per rule.
 _Risk:_ low; the diff is all prose.
 
-**Step 3. Lint and docs tests.**
+**Step 3. Lint and docs tests (done).**
 
 - `biome check --error-on-warnings` in the `lint` script, after fixing the 2 warnings.
 - `noRestrictedImports` for `tests/**`, after moving 5 imports to `@tests/`.
@@ -181,8 +184,9 @@ _Risk:_ low; the diff is all prose.
   today).
 
 _Gain:_ the naming, import and warning rules leave the text. _Risk:_ some renames.
+**Built:** as planned. Single letters allowed: a, b, h, i, w, x, y, z.
 
-**Step 4. Safety rules.** No rule is weakened; the tests come on top of the text.
+**Step 4. Safety rules (done).** No rule is weakened; the tests come on top of the text.
 
 - **One click, one message.** `tests/main/game/OwnConnectionsSafety.test.ts` already clicks
   through a hand-written list. Missing: `hunts.actOnRoute`, `imbuing.act`, `market.act`,
@@ -204,15 +208,20 @@ _Gain:_ the naming, import and warning rules leave the text. _Risk:_ some rename
 
 _Gain:_ the most important rules hold even if nobody reads them. _Risk:_ low. A type can't tell
 whether a caller was a click, so the text stays.
+**Built:** as planned; no real violation was found. Every request that names a slot is checked against
+the four (`isSlotId`), not only `isSlotRequest`. The Market's asked-once test already existed.
 
-**Step 5. A shell hook.** A new PreToolUse hook on Bash in `scripts/`, with its rules in a tested
+**Step 5. A shell hook (done).** A new PreToolUse hook on Bash in `scripts/`, with its rules in a tested
 function, like the model hook. It refuses Python and Perl file edits, recursive searches from the
 root, printing the whole catalog, starting Electron by hand and `pkill` by name. Each refusal says
 what to do instead, so the advice arrives when needed. _Gain:_ most of "Tools" leaves `AGENTS.md`.
 _Risk:_ a wrong refusal wastes a turn. Start with the few clear patterns, and replay old commands
 through the function first to count false alarms.
+**Built:** `scripts/checkToolCall.mts`, on Bash and Read. Python and Perl are allowed: the user dropped
+that rule, and `AGENTS.md` asks to check what a scripted edit changed. It asks before a command that
+changes something on port 9301. Over 12,252 past calls it stops 26, 20 of them kills by name.
 
-**Step 6. Git by script.**
+**Step 6. Git by script (done, the GitHub settings open).**
 
 - `pnpm merge-pr <n>`: updates from `main`, sets the version from the title's type (`--major` by
   hand), runs `pnpm check`, pushes, squash-merges with the right subject, deletes the branch.
@@ -226,13 +235,18 @@ through the function first to count false alarms.
 _Gain:_ the largest section of `AGENTS.md` (3,444 characters) falls to about 1,400. The user's OK
 before merging stays in text. _Risk:_ the script merges into `main`, so it needs a dry run and
 care.
+**Built:** `pnpm merge-pr <n>` only says what it would do; `--merge` does it. It has run against a
+throwaway repository, not a real pull request. The commit check covers the user's own commits, and is
+on only after `pnpm maintainer-setup`, so outside contributors never meet it. "Git workflow" is
+2,137 characters: more of it than planned is the user's consent and what must never be committed.
 
-**Step 7. Checks on pull requests.** `.github/workflows/build.yml` runs only by hand. Add a
+**Step 7. Checks on pull requests (done, requiring it open).** `.github/workflows/build.yml` runs only by hand. Add a
 `pull_request` workflow with `pnpm check`, and require it in the ruleset. _Gain:_ outside changes
 are checked before review. _Risk:_ the owner's `--admin` merge bypasses it, so step 6 still runs
 the check.
+**Built:** `.github/workflows/check.yml`.
 
-**Step 8. The two big documents.**
+**Step 8. The two big documents (done).**
 
 - Split `minimal-mode.md` by screen into its own folder. Its Character screen section alone is 21
   KB. `where-to-look.md` then names the exact file.
@@ -241,12 +255,16 @@ the check.
 
 _Gain:_ about 10 KB deleted, and less read on most minimal-mode tasks. _Risk:_ agents may search
 more instead. Measure with `pnpm session-cost` before and after.
+**Built:** `docs/minimal-mode/`, 16 files and an index, no text lost; items have their own file, so
+the Character screen's is 11 KB. `tests/docs/folders.test.ts` holds the folders. The cost is not
+measured yet.
 
-**Step 9. Spacing.** A test on the TypeScript parser for the blank line before `return`. A GritQL
+**Step 9. Spacing (done: dropped).** A test on the TypeScript parser for the blank line before `return`. A GritQL
 attempt at this didn't work. _Gain:_ about half of `code-style.md`. _Risk:_ 71 places to look at
 for a matter of taste; dropping the rule instead is just as reasonable.
+**Built:** the user chose to drop the rule.
 
-**Step 10. The experiment**, below. Best after steps 1–6, on the text that is left.
+**Step 10. The experiment (waits)**, below, on the text that is left.
 
 ## 4. Which text earns its place
 
@@ -324,10 +342,9 @@ Decided before the runs:
 
 ## 5. Questions for the user
 
-1. Which steps go ahead? My pick: 1 to 4 now, then 5 and 6, then 8.
-2. Python edits: refuse them (step 5), or drop the rule? A fifth of sessions do it anyway.
-3. May `pnpm merge-pr` set the version at merge time, so branches never touch it?
-4. Should the ticket check on commits also cover your own, or only an agent's?
-5. May the project hide skills and servers it never uses? Which do you use here?
-6. Is the pilot worth about $53, or the same share of the plan's limits?
-7. Blank line before `return`: enforce, or drop?
+Answered on 2026-12-28: all steps but 10 go ahead; Python edits are allowed; `pnpm merge-pr` sets the
+version; the commit check covers the user's own commits; the blank line before `return` is dropped.
+Open:
+
+1. May the project hide skills and servers it never uses? Which do you use here?
+2. Is the pilot worth about $53, or the same share of the plan's limits?
