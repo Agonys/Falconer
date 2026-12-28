@@ -12,7 +12,6 @@
   const groupId = $props.id();
 </script>
 
-<!-- One of the options, in a `ToolbarMenu`. -->
 <fieldset class="flex flex-col gap-2 disabled:opacity-60" disabled={isDisabled}>
   <legend class="mb-2 font-bold text-ink-muted uppercase">{legend}</legend>
   {#each options as { value, text } (value)}

@@ -1,12 +1,10 @@
 <script lang="ts">
+  import AnchoredPopover from '@renderer/components/AnchoredPopover.svelte';
   import type { Snippet } from 'svelte';
 
   interface Props {
-    /** What the button does, as its name and tooltip. */
     label: string;
-    /** Something is chosen in the menu: the button says so. */
     isActive: boolean;
-    /** The inside of the button's 24 by 24 line icon. */
     icon: Snippet;
     children: Snippet;
   }
@@ -28,7 +26,7 @@
   aria-label={title}
   {title}
 >
-  <svg viewBox="0 0 24 24" class="size-[18px] fill-none stroke-current stroke-2" aria-hidden="true">
+  <svg viewBox="0 0 24 24" class="size-4.5 fill-none stroke-current stroke-2" aria-hidden="true">
     {@render icon()}
   </svg>
   {#if isActive}
@@ -36,12 +34,6 @@
   {/if}
 </button>
 
-<!-- A native popover: a click outside and Escape close it. -->
-<div
-  id={menuId}
-  popover="auto"
-  class="fixed top-[anchor(bottom)] right-[anchor(right)] bottom-auto left-auto m-0 mt-1 w-56 flex-col gap-3 rounded-lg border border-line-strong bg-surface p-3 text-xs text-ink open:flex"
-  style:position-anchor="--{menuId}"
->
+<AnchoredPopover id={menuId} class="w-56 gap-3">
   {@render children()}
-</div>
+</AnchoredPopover>
