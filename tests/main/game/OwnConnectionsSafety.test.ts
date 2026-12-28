@@ -7,8 +7,8 @@ import { type AreaServices, createAreaServices } from '@main/game/createAreaServ
 import type { OwnConnectionEvents } from '@main/game/own/OwnConnection';
 import { OwnConnections } from '@main/game/own/OwnConnections';
 import { createGuild } from '@tests/core/guild/guildInfo';
+import { TEST_TABLES } from '@tests/core/protocol/createServerFrame';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { TEST_TABLES } from '../../core/protocol/createServerFrame';
 import { createSite, FakeSocket, onViews, type ViewListeners } from './fakeGame';
 
 vi.mock('@core/protocol/extractProtocolCached', () => ({

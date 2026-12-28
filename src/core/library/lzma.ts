@@ -72,18 +72,18 @@ class RangeDecoder {
   }
 
   bitTree(probs: Uint16Array, offset: number, numBits: number): number {
-    let m = 1;
-    for (let i = 0; i < numBits; i++) m = (m << 1) + this.decodeBit(probs, offset + m);
+    let node = 1;
+    for (let i = 0; i < numBits; i++) node = (node << 1) + this.decodeBit(probs, offset + node);
 
-    return m - (1 << numBits);
+    return node - (1 << numBits);
   }
 
   reverseBitTree(probs: Uint16Array, offset: number, numBits: number): number {
-    let m = 1;
+    let node = 1;
     let symbol = 0;
     for (let i = 0; i < numBits; i++) {
-      const bit = this.decodeBit(probs, offset + m);
-      m = (m << 1) + bit;
+      const bit = this.decodeBit(probs, offset + node);
+      node = (node << 1) + bit;
       symbol |= bit << i;
     }
 

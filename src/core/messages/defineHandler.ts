@@ -9,7 +9,7 @@ import type { SessionState } from '@core/session/SessionState';
  */
 export interface MessageHandler {
   type: string;
-  handle: (message: GameMessage, state: SessionState) => false | void;
+  handle: (message: GameMessage, state: SessionState) => false | undefined;
 }
 
 export function defineHandler(type: string, handle: MessageHandler['handle']): MessageHandler {

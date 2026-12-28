@@ -110,10 +110,10 @@
           value={shownVolume}
           aria-label="{event.label} volume"
           aria-valuetext="{shownVolume}%"
-          oninput={(e) => (dragged = { eventId: event.id, volume: e.currentTarget.valueAsNumber })}
-          onchange={(e) => {
+          oninput={(change) => (dragged = { eventId: event.id, volume: change.currentTarget.valueAsNumber })}
+          onchange={(change) => {
             dragged = null;
-            changeEvent(event.id, { volume: e.currentTarget.valueAsNumber });
+            changeEvent(event.id, { volume: change.currentTarget.valueAsNumber });
           }}
         />
         <span class="w-9 text-right text-xs text-ink tabular-nums">{shownVolume}%</span>

@@ -6,8 +6,8 @@ import type { OwnConnectionEvents } from '@main/game/own/OwnConnection';
 import { OwnConnections } from '@main/game/own/OwnConnections';
 import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
+import { TEST_TABLES } from '@tests/core/protocol/createServerFrame';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { TEST_TABLES } from '../../core/protocol/createServerFrame';
 import {
   answer,
   createSite,

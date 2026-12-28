@@ -3,8 +3,8 @@
 Where things are. Update this when you add, move or rename a folder or a main file. The layers
 (who may import whom) are enforced by Biome's `noRestrictedImports` (`biome.json`, `overrides`),
 whose messages say why, and by the plugins in `lint/`. Imports across folders use an alias, `./` only
-within a folder, never `../`: `@renderer/`, `@main/`, `@core/`, `@shared/`, `@page/`, `@features/`, `@tests/`,
-`@scripts/` (tests only).
+within a folder, never `../` (lint checks it): `@renderer/`, `@main/`, `@core/`, `@shared/`, `@page/`, `@features/`, `@tests/`,
+`@scripts/` (tests only). Scripts import with relative paths: node runs them without aliases.
 
 ## Repository
 
@@ -27,7 +27,7 @@ within a folder, never `../`: `@renderer/`, `@main/`, `@core/`, `@shared/`, `@pa
   [guides/commands.md](guides/commands.md)), and the helpers and tests that go with them
   (`tests/scripts/`). Never part of the app.
 - `tests/`: Vitest, mirroring `src/`, plus `tests/docs/` (feature READMEs have their headings; paths
-  named in the docs exist); builders in `tests/<area>/support/`
+  and links in the docs lead somewhere); builders in `tests/<area>/support/`
   ([guides/testing.md](guides/testing.md)).
 
 ## `src/core/`: game logic, no Electron, DOM or Svelte

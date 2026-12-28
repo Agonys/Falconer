@@ -38,7 +38,26 @@
       },
       "style": {
         "noNonNullAssertion": "error",
-        "useBlockStatements": "off"
+        "useBlockStatements": "off",
+        "useNamingConvention": {
+          "level": "error",
+          "options": {
+            "strictCase": false,
+            "conventions": [
+              {
+                "selector": { "kind": "variable" },
+                "match": "[abhiwxyz_]|.{2,}",
+                "formats": ["camelCase", "PascalCase", "CONSTANT_CASE", "snake_case"]
+              },
+              {
+                "selector": { "kind": "functionParameter" },
+                "match": "[abhiwxyz_]|.{2,}",
+                "formats": ["camelCase", "PascalCase", "CONSTANT_CASE", "snake_case"]
+              },
+              { "match": ".*" }
+            ]
+          }
+        }
       }
     }
   },
@@ -50,6 +69,26 @@
     }
   },
   "overrides": [
+    {
+      "includes": ["tests/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["../*", "../**"],
+                    "message": "Import across folders with an alias (@renderer/, @tests/…), never ../ (docs/folders.md)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
     {
       "includes": ["src/core/**"],
       "linter": {

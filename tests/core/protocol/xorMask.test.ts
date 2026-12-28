@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 const MASK_KEY = 1_213_550_164;
 
 /** The game client's own function (minified `We`), copied as it is, as the reference. */
-// biome-ignore-start lint/suspicious/noAssignInExpressions lint/complexity/noCommaOperator: kept exactly as the game writes it
+// biome-ignore-start lint/suspicious/noAssignInExpressions lint/complexity/noCommaOperator lint/style/useNamingConvention: kept exactly as the game writes it
 function gameMask(r: Uint8Array, e: number): void {
   let t = (e ^ MASK_KEY) >>> 0;
   t === 0 && (t = MASK_KEY);
@@ -22,7 +22,7 @@ function gameMask(r: Uint8Array, e: number): void {
     for (t ^= t << 13, t >>>= 0, t ^= t >>> 17, t ^= t << 5, t >>>= 0; s < r.length; s++)
       r[s] ^= (t >>> ((s & 3) << 3)) & 255;
 }
-// biome-ignore-end lint/suspicious/noAssignInExpressions lint/complexity/noCommaOperator: the game's code ends here
+// biome-ignore-end lint/suspicious/noAssignInExpressions lint/complexity/noCommaOperator lint/style/useNamingConvention: the game's code ends here
 
 function sampleBytes(length: number): Uint8Array {
   return Uint8Array.from({ length }, (_, index) => (index * 37 + 11) & 0xff);

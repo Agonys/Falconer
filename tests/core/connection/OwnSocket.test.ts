@@ -1,8 +1,8 @@
 import { type GameSocket, OwnSocket, type OwnSocketOptions } from '@core/connection/OwnSocket';
 import { FrameCodec } from '@core/protocol/FrameCodec';
 import type { GameMessage } from '@core/protocol/messageTypes';
+import { createServerFrame, TEST_TABLES } from '@tests/core/protocol/createServerFrame';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createServerFrame, TEST_TABLES } from '../protocol/createServerFrame';
 
 const codec = new FrameCodec(TEST_TABLES);
 

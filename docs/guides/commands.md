@@ -12,7 +12,7 @@ working, in order of cost: `pnpm vitest run <file>` (about 1 s), `pnpm typecheck
 - `pnpm lint`: Biome. `pnpm format` also fixes what it can, Markdown included (it pads tables).
 - `pnpm test`: all tests once. `pnpm test:watch` reruns on change. One file or folder:
   `pnpm vitest run tests/main/views`.
-- `pnpm check`: typecheck, lint, test and build in one. Zero warnings is the baseline.
+- `pnpm check`: typecheck, lint, test and build in one. Warnings fail it.
 
 ## Looking at the app and the game
 

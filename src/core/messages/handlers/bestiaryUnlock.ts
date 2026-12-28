@@ -48,7 +48,10 @@ export const bestiaryUnlock = defineHandler('system-message', (message, state) =
   if (!isString(text)) return false;
 
   const key = isString(template) ? template : text;
-  if (REFUSALS.has(key)) return answer(state, text, true);
+  if (REFUSALS.has(key)) {
+    answer(state, text, true);
+    return;
+  }
   if (!isRecord(params)) return;
 
   const { percent } = params;
