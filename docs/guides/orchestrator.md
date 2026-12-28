@@ -44,7 +44,7 @@ settle this thread.
 
 ## The board (Taskora)
 
-Project `FAL`, through the `taskora` MCP server. If its tools are missing, ask the user to connect
+Project `FAL`, through the `taskora-fal` MCP server. If its tools are missing, ask the user to connect
 it; don't fall back to a file.
 
 - List only the tickets a request is about; open one in full only to brief its worker.
