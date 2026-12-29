@@ -40,7 +40,7 @@
 <!-- The progress and the categories at the tiles' left; in a narrow pane, above them, the
      categories as a dropdown. -->
 <aside
-  class="flex min-h-0 w-64 flex-none flex-col gap-2 @max-[760px]:w-52 @max-[520px]:w-full"
+  class="flex min-h-0 w-70 flex-none flex-col gap-2 @max-[760px]:w-52 @max-[520px]:w-full"
   aria-label="Monster categories"
 >
   {#if progress}

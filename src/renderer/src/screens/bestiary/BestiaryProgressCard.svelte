@@ -31,11 +31,11 @@
   <div class="h-2 overflow-hidden rounded-full bg-line-strong">
     <div class="h-full bg-focus" style:width="{percent}%"></div>
   </div>
-  <ul class="flex flex-wrap gap-x-1 text-xs" aria-label="Bestiary bonus">
-    {#each bonuses as { label, value }, index (label)}
+  <ul class="flex flex-wrap gap-x-1 justify-between text-xs" aria-label="Bestiary bonus">
+    {#each bonuses as { label, value }}
       <li class="whitespace-nowrap">
         <strong class={value > 0 ? 'text-gain' : 'text-ink-muted'}>+{value}%</strong>
-        <span class="text-ink-muted">{label}{index < bonuses.length - 1 ? ',' : ''}</span>
+        <span class="text-ink-muted">{label}</span>
       </li>
     {/each}
   </ul>
