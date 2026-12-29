@@ -48,8 +48,11 @@ describe('KillRateKeeper', () => {
     const keeper = new KillRateKeeper();
     hearAfter(keeper, 0, state('rat-hunt', {}));
     hearAfter(keeper, MAX_GAP_MS + 1, state('rat-hunt', { rat: 9 }));
-    hearAfter(keeper, COUNT_STEP_MS, state('main-city', { rat: 9 }, 1));
-    hearAfter(keeper, COUNT_STEP_MS, state('rat-hunt', { rat: 9 }));
+    // Each twice: a count that started on the first would grow on the second.
+    hearAfter(keeper, COUNT_STEP_MS, state('main-city', { rat: 9 }));
+    hearAfter(keeper, COUNT_STEP_MS, state('main-city', { rat: 12 }));
+    hearAfter(keeper, COUNT_STEP_MS, state('rat-hunt', { rat: 12 }, 1));
+    hearAfter(keeper, COUNT_STEP_MS, state('rat-hunt', { rat: 15 }, 1));
 
     expect(keeper.view('Hero')).toEqual({});
   });

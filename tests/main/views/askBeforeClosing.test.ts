@@ -99,6 +99,16 @@ describe('askBeforeClosing', () => {
     expect(relaunch).toHaveBeenCalledOnce();
   });
 
+  it('keeps asking after a plain "Close"', async () => {
+    const { settings, question, close, window } = await setUp();
+    close();
+
+    question.answer({ shouldClose: true, dontAskAgain: false });
+
+    expect(window.close).toHaveBeenCalledOnce();
+    expect(settings.current.general.askBeforeClosing).toBe(true);
+  });
+
   it('closes once confirmed, and with "Don\'t ask again" never asks again', async () => {
     const { settings, question, close, window } = await setUp();
     close();

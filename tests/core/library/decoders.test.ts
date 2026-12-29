@@ -70,7 +70,7 @@ describe('outfit colours', () => {
   it('has greys every 19th, and hues between', () => {
     expect(outfitColor(0)).toEqual([255, 255, 255]);
     expect(outfitColor(114)).toEqual([36, 36, 36]);
-    expect(outfitColor(132)).toEqual(outfitColor(132));
+    expect(outfitColor(132)).toEqual([128, 0, 0]);
     expect(outfitColor(500)).toEqual([255, 255, 255]);
     const [red, green, blue] = outfitColor(82);
     expect(green).toBeGreaterThan(red);

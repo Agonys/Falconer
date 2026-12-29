@@ -43,6 +43,9 @@ describe('CreatureMotions', () => {
     const motions = new CreatureMotions();
     motions.update([creature(10, 10)], 0);
     motions.update([creature(11, 11, 6)], 1000);
+    // One tile away, on another floor.
+    expect(motions.positionOf(creature(11, 11, 6), 1000)).toEqual({ x: 11, y: 11 });
+    expect(motions.isMoving(1000)).toBe(false);
     motions.update([creature(30, 11, 6)], 2000);
 
     expect(motions.positionOf(creature(30, 11, 6), 2000)).toEqual({ x: 30, y: 11 });

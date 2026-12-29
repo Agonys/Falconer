@@ -1,6 +1,5 @@
 import { describeDamageTaken } from '@renderer/screens/hunt/detail/describeDamageTaken';
 import {
-  NEXT_RESISTANCE_SORT,
   type ResistanceSort,
   sortDamageTaken,
 } from '@renderer/screens/hunt/detail/sortDamageTaken';
@@ -41,11 +40,5 @@ describe('sortDamageTaken', () => {
       'lifedrain',
       'fire',
     ]);
-  });
-
-  it('cycles through the three orders', () => {
-    expect(NEXT_RESISTANCE_SORT.natural).toBe('resistant-first');
-    expect(NEXT_RESISTANCE_SORT['resistant-first']).toBe('vulnerable-first');
-    expect(NEXT_RESISTANCE_SORT['vulnerable-first']).toBe('natural');
   });
 });

@@ -92,11 +92,22 @@ describe('GuildFeed', () => {
     const { feed } = startFeed();
     const state = createSessionState();
     state.isGuildKnown = true;
-    state.guild = { expeditions: null, details: createGuild() };
+    const details = createGuild();
+    const offerings = details.offerings;
+    const [leaf] = offerings?.ownItems ?? [];
+    const locked = offerings?.altars[1];
+    if (!offerings || !leaf || !locked) throw new Error('the guild has no offerings');
+    // A product the character holds that only the locked altar asks for.
+    offerings.ownItems = [leaf, { ...leaf, itemId: 200 }];
+    locked.items = locked.items.map((item) => ({ ...item, itemId: 200 }));
+    state.guild = { expeditions: null, details };
     feed.follow(state);
 
     expect(feed.view?.guild?.offerings).toMatchObject({
-      ownItems: [{ itemId: 100, count: 20, inBank: 500, isAskedFor: true }],
+      ownItems: [
+        { itemId: 100, count: 20, inBank: 500, isAskedFor: true },
+        { itemId: 200, isAskedFor: false },
+      ],
       altars: [{ items: [{ gathered: 500, isCovered: true }, { gathered: 500 }] }, {}],
     });
   });

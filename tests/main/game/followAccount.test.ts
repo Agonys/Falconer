@@ -82,6 +82,9 @@ describe('followAccount', () => {
 
   it('says signed out on the login page, once', () => {
     const { accounts, changeRoute } = setUp();
+    changeRoute('https://huntera.com.br/characters');
+    expect(accounts).toEqual([]);
+
     changeRoute('https://huntera.com.br/login');
     changeRoute('https://huntera.com.br/');
     changeRoute('https://huntera.com.br/characters');

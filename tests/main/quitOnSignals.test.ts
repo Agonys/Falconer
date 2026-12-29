@@ -17,15 +17,19 @@ afterEach(() => {
 describe('quitOnSignals', () => {
   it.each(SIGNALS)('writes what waits, then quits without asking, on %s', async (signal) => {
     const { quitOnSignals } = await import('@main/quitOnSignals');
+    const order: string[] = [];
+    quit.mockImplementationOnce(() => order.push('quit'));
     const writeWhatWaits = vi.fn(async () => {
-      expect(quit).not.toHaveBeenCalled();
+      // A turn of the event loop: a quit that doesn't wait comes first.
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      order.push('written');
     });
     quitOnSignals(writeWhatWaits);
 
     process.emit(signal, signal);
     process.emit(signal, signal);
 
-    await vi.waitFor(() => expect(quit).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(order).toEqual(['written', 'quit']));
     expect(writeWhatWaits).toHaveBeenCalledOnce();
     expect(confirmQuit).toHaveBeenCalledOnce();
   });

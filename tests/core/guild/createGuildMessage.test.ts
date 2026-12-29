@@ -12,6 +12,8 @@ const RECRUITMENT = {
 };
 
 const OWN_NAMES = ['Cedar', 'Briar', 'Aster'];
+/** A bank that can pay for anything here: only the check under test refuses. */
+const RICH = { bank: { gold: 200_000_000, items: [] } };
 
 /** What the character of a rank sends for a click. */
 function send(action: GuildAction, rankLevel = 2, changes: Record<string, unknown> = {}) {
@@ -105,18 +107,30 @@ describe('a click on the Guild screen', () => {
     expect(send({ type: 'hand-over', name: 'Aster' })).toBeNull();
   });
 
+  it('unlocks an altar at the price asked', () => {
+    expect(send({ type: 'unlock-altar', gold: 100_000_000 }, 2, RICH)).toEqual({
+      type: 'guild-altar-unlock',
+    });
+  });
+
   it('spends nothing once the price or the product isn’t what was agreed to', () => {
-    expect(send({ type: 'unlock-slot', gold: 1_000_000 })).toBeNull();
-    expect(send({ type: 'unlock-altar', gold: 1 })).toBeNull();
-    expect(send({ type: 'reroll-perk', slot: 0, gold: 0 })).toBeNull();
-    expect(send({ ...REROLL_ITEM, itemId: 100 })).toBeNull();
-    expect(send({ ...ACTIVATE, itemIds: [100, 102] })).toBeNull();
+    const refused: GuildAction[] = [
+      { type: 'unlock-slot', gold: 1_000_000 },
+      { type: 'unlock-altar', gold: 1 },
+      { type: 'reroll-perk', slot: 0, gold: 0 },
+      { ...REROLL_ITEM, itemId: 100 },
+      { ...ACTIVATE, itemIds: [100, 102] },
+      { ...ACTIVATE, perkId: 'another' },
+      { ...ACTIVATE, gold: 1 },
+    ];
+    for (const action of refused) expect(send(action, 2, RICH), action.type).toBeNull();
   });
 
   it('spends nothing the bank doesn’t hold', () => {
     const bank = { gold: 100, items: [] };
     expect(send({ type: 'unlock-slot', gold: 1_250_000 }, 2, { bank })).toBeNull();
     expect(send({ type: 'reroll-perk', slot: 0, gold: 200 }, 2, { bank })).toBeNull();
+    expect(send({ type: 'unlock-altar', gold: 100_000_000 }, 2, { bank })).toBeNull();
     expect(send(ACTIVATE, 2, { bank })).toBeNull();
   });
 

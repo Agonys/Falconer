@@ -63,6 +63,14 @@ describe('createHuntRouteMessage', () => {
     expect(start(route(), entry({ isInCity: false, huntId: 'six' }))).toBeNull();
   });
 
+  it('starts nothing while a hunt is already starting', () => {
+    const walkingTo = {} as HuntEntryView['walkingTo'];
+    const team = {} as HuntEntryView['team'];
+
+    expect(start(route(), { ...entry(), walkingTo })).toBeNull();
+    expect(start(route(), { ...entry(), team })).toBeNull();
+  });
+
   it('saves the whole route, running or not, a running one with five hunts at least', () => {
     const save = { type: 'save', stops: stopsOf(6) } as const;
     expect(createHuntRouteMessage(route(), entry(), HUNTS, save)).toEqual({
