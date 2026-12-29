@@ -96,14 +96,12 @@ describe('HuntRoute', () => {
   });
 
   test('puts the hunts of a set up, stopped route first and says so', async () => {
-    const hunt = (id: string, monster: string) => ({
-      ...CAVE,
-      id,
-      name: id,
-      monsters: [
-        { name: monster, outfitId: 1, outfitColors: null, bestiaryId: monster, elements: {} },
-      ],
-    });
+    const hunt = (id: string, monster: string) =>
+      createHuntSummary({
+        id,
+        name: id,
+        monsters: [createHuntMonster(monster, { bestiaryId: monster })],
+      });
     // The route's hunt is listed second, so only the sorting puts it first.
     const hunts = [hunt('swamp', 'Wasp'), hunt('cave', 'Troll')];
     await readLaps('planner');
