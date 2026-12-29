@@ -3,13 +3,14 @@
 //
 //   pnpm release                 the version in package.json, from the commit on origin/main
 //   pnpm release --test          <version>-test.<n>: a prerelease that only test copies update
-//                                to, from any pushed commit
+//                                to, from any pushed commit; on release/<v> the version is <v>
 //   --dry-run                    everything but publishing
 //   --skip-build --version <v>   publishes what is in release/, built as <v> (the workflow)
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { findNextTestVersion } from './findNextTestVersion.mts';
+import { findUpcomingVersion } from './releaseBranch.mts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const MAIN_BRANCH = 'main';
@@ -58,7 +59,10 @@ function chooseVersion(): string {
     version: string;
   };
 
-  return isTest ? findNextTestVersion(version, readPublishedTags()) : version;
+  if (!isTest) return version;
+
+  const branch = read('git', 'branch', '--show-current');
+  return findNextTestVersion(findUpcomingVersion(branch, version), readPublishedTags());
 }
 
 function checkGitHubLogin(): void {

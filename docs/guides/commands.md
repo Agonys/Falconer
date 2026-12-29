@@ -42,10 +42,13 @@ working, in order of cost: `pnpm vitest run <file>` (about 1 s), `pnpm typecheck
   `.githooks/`. Outside contributors, who have no tickets, don't run it. It is off again with
   `git config --unset core.hooksPath`.
 - `pnpm merge-pr <number>`: what merging one of our own pull requests would do; nothing changes.
-  With `--merge`, only after the user's yes, it does it: updates the branch from `main`, sets the
-  version from the title (`feat` → minor, others → patch, `--major` by hand), runs `pnpm check`,
-  pushes, squash-merges under the title plus the number, and deletes the branch. Run it in a checkout
-  of the branch with nothing uncommitted. It refuses an outside contributor's pull request.
+  With `--merge`, only after the user's yes, it does it: updates the branch from its base, runs
+  `pnpm check`, pushes, merges and deletes the branch. Run it in a checkout of the branch with
+  nothing uncommitted. Into `main` it squashes under the title plus the number and sets the version
+  from the title (`feat` → minor, others → patch, `--major` by hand); into `release/<version>` it
+  squashes with no version; a release branch into `main` it rebase-merges and sets the version once
+  ([packaging.md](../packaging.md), "Release branches"). It refuses an outside contributor's pull
+  request.
 
 ## Hooks
 
@@ -64,6 +67,8 @@ working, in order of cost: `pnpm vitest run <file>` (about 1 s), `pnpm typecheck
 ## Packaging and releases (ask the user first)
 
 - `pnpm dist`: the Windows installer into `release/`. `pnpm dist:linux`: the AppImage.
+- `node scripts/printUpcomingVersion.mts <branch>`: not run by hand; the Build workflow names a
+  test build with it.
 - `pnpm release [--test] [--dry-run]`: builds and publishes a GitHub release. Publishing, `-test`
   ones too, needs the user's yes ([packaging.md](../packaging.md)).
 - `postinstall`: installs Electron's binary; runs by itself after `pnpm install`.

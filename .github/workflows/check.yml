@@ -1,6 +1,6 @@
 name: Check
 
-# On every pull request, outside ones included: types, lint, tests and a build. It only reads the
+# On every pull request, outside ones and those into release branches included: types, lint, tests and a build. It only reads the
 # repo and uses no secrets.
 on:
   pull_request:

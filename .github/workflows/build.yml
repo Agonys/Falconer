@@ -1,13 +1,14 @@
 name: Build
 
-# On every push to main: checks, then builds the Windows installer and the Linux AppImage, each as
-# a test build (<version>-test.<run number>) and as a release (<version>). The two publish jobs
-# wait for the owner's approval ("Review deployments"). See docs/packaging.md
+# On every push to main or a release branch: checks, then builds the Windows installer and the
+# Linux AppImage, each as a test build (<version>-test.<run number>) and as a release (<version>).
+# The publish jobs wait for the owner's approval ("Review deployments"); a release branch gets the
+# test one only. See docs/packaging.md
 # Never add a pull_request trigger here, and no concurrency group: a run that waits for approval
 # must neither be cancelled by later pushes nor hold them up.
 on:
   push:
-    branches: [main]
+    branches: [main, "release/**"]
   workflow_dispatch:
 
 permissions:
@@ -55,7 +56,8 @@ jobs:
         run: |
           version=$(node -p "require('./package.json').version")
           echo "release=$version" >> "$GITHUB_OUTPUT"
-          echo "test=$version-test.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+          upcoming=$(node scripts/printUpcomingVersion.mts "$GITHUB_REF_NAME")
+          echo "test=$upcoming-test.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
       - run: pnpm dist -c.extraMetadata.version=${{ steps.version.outputs.test }} -c.directories.output=release/test
       - run: pnpm dist -c.extraMetadata.version=${{ steps.version.outputs.release }} -c.directories.output=release/release
       - uses: actions/upload-artifact@v7
@@ -102,7 +104,8 @@ jobs:
         run: |
           version=$(node -p "require('./package.json').version")
           echo "release=$version" >> "$GITHUB_OUTPUT"
-          echo "test=$version-test.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+          upcoming=$(node scripts/printUpcomingVersion.mts "$GITHUB_REF_NAME")
+          echo "test=$upcoming-test.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
       - run: pnpm dist:linux -c.extraMetadata.version=${{ steps.version.outputs.test }} -c.directories.output=release/test
       - run: pnpm dist:linux -c.extraMetadata.version=${{ steps.version.outputs.release }} -c.directories.output=release/release
       - uses: actions/upload-artifact@v7
@@ -126,7 +129,7 @@ jobs:
 
   publish-test:
     name: publish test
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')
     needs: [linux, windows]
     runs-on: ubuntu-latest
     # The required reviewer and the RELEASE_TOKEN secret are the environment's.
