@@ -94,4 +94,24 @@ describe('HuntRoute', () => {
     expect(draw('searcher', 'searcher', hunts)).toContain('Rat');
     expect(draw('searcher', 'searcher', hunts)).not.toContain('Bat');
   });
+
+  test('puts the hunts of a set up, stopped route first and says so', async () => {
+    const hunt = (id: string, monster: string) =>
+      createHuntSummary({
+        id,
+        name: id,
+        monsters: [createHuntMonster(monster, { bestiaryId: monster })],
+      });
+    // The route's hunt is listed second, so only the sorting puts it first.
+    const hunts = [hunt('swamp', 'Wasp'), hunt('cave', 'Troll')];
+    await readLaps('planner');
+    tellViews('planner');
+
+    const body = draw('planner', 'planner', hunts);
+    const table = body.slice(body.indexOf('Hunts for the bestiary'));
+
+    expect(table).toContain("The selected route's hunts come first.");
+    expect(table.indexOf('Troll')).toBeGreaterThan(-1);
+    expect(table.indexOf('Troll')).toBeLessThan(table.indexOf('Wasp'));
+  });
 });

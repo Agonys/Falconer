@@ -54,13 +54,12 @@
   );
   const startBlock = $derived(route && entry ? readRouteStartBlock(route, entry) : null);
   const routeIds = $derived(new Set(stops.map(({ huntId }) => huntId)));
-  const runningIds = $derived(isRunning ? routeIds : new Set<string>());
   const listed = $derived(
     listBestiaryRows(hunts, bestiary, cyclopedia.all?.monsters ?? {}, rates ?? {}, stops),
   );
   // Apart from the listing: a new search or order builds no row again.
   const matching = $derived(filterBestiaryRows(listed, huntSearches.get(characterId)));
-  const rows = $derived(sortBestiaryRows(matching, routeSort.current, runningIds));
+  const rows = $derived(sortBestiaryRows(matching, routeSort.current, routeIds));
   // What the lap indicator times: a member's is the leader's run, not their own saved route.
   const timedStops = $derived(route?.leaderRoute?.stops ?? (isRunning ? saved : stops));
   const walkedIndex = $derived(
@@ -218,8 +217,8 @@
 
       <section class="flex min-w-0 flex-col gap-2" aria-label="Hunts for the bestiary">
         <p class="text-sm text-ink-muted">
-          {#if isRunning && routeSort.current.isRouteOnTop}
-            The running route's hunts come first.
+          {#if routeSort.current.isRouteOnTop && routeIds.size > 0}
+            The selected route's hunts come first.
           {/if}
           {#if routeSort.current.sortBy !== 'default'}
             Sorted by {ROUTE_SORT_LABELS[routeSort.current.sortBy]},

@@ -67,10 +67,10 @@ describe('sortBestiaryRows', () => {
   });
 });
 
-describe('sortBestiaryRows with a running route', () => {
-  const running = new Set(['Orc', 'Cyclops', 'Ape']);
+describe('sortBestiaryRows with a selected route', () => {
+  const selected = new Set(['Orc', 'Cyclops', 'Ape']);
   const onTop = (sortBy: RouteSortCategory, direction: RouteSortDirection) =>
-    sortBestiaryRows(ROWS, { sortBy, direction, isRouteOnTop: true }, running).map(
+    sortBestiaryRows(ROWS, { sortBy, direction, isRouteOnTop: true }, selected).map(
       ({ monster }) => monster.name,
     );
 
@@ -90,7 +90,7 @@ describe('sortBestiaryRows with a running route', () => {
   it('leaves the chosen order alone with the switch off', () => {
     const settings = { sortBy: 'lap', direction: 'ascending', isRouteOnTop: false } as const;
 
-    expect(sortBestiaryRows(ROWS, settings, running).map(({ monster }) => monster.name)).toEqual(
+    expect(sortBestiaryRows(ROWS, settings, selected).map(({ monster }) => monster.name)).toEqual(
       names('lap', 'ascending'),
     );
   });
