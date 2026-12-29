@@ -16,6 +16,7 @@
   import { lootColors } from '@renderer/stores/lootColors.svelte';
   import { lootSetups } from '@renderer/stores/lootSetups.svelte';
   import { mapOverlays } from '@renderer/stores/mapOverlays.svelte';
+  import { marketNotices } from '@renderer/stores/marketNotices.svelte';
   import { marketRequests } from '@renderer/stores/marketRequests.svelte';
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
   import { ownConnections } from '@renderer/stores/ownConnections.svelte';
@@ -46,6 +47,8 @@
   $effect(() => ownViews.follow());
   // The Market's reads on their way: forgotten once answered or out of the game.
   $effect(() => marketRequests.follow());
+  // The server's answer to a confirmed buy or sale: a card at the top of the pane.
+  $effect(() => marketNotices.follow());
   $effect(() => lootSetups.follow());
   $effect(() => lootColors.follow());
   $effect(() => keyBindings.follow());

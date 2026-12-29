@@ -48,6 +48,13 @@ worst priced offer taken and the amount over all of them. A purchase needs gold 
 that worst price; the difference comes back at once. It is dead outside the city. That the server
 fills the better offers first was read in the game's page, not yet seen in a recording.
 
+**The answer to a buy or sale** (FAL-167): the `market-result` of an accept, done or refused, is a
+card at the top center of the character's pane, whatever screen is open there, with the server's
+line (`shell/notices/MarketNotices`, `stores/marketNotices`). At most 3, gone after 6 s or on a
+click. It is not one of the
+[in-app notifications](../hunt-return-notifications.md#in-app-notifications): no switch in
+Settings. A new offer's answer stays over the offers. NPC trades raise nothing.
+
 **It loads by itself** (FAL-150, the player's exception to "one click, one message", for these
 reads only; each message is built by `core/market/createMarketMessage`). While the screen is open
 and the character is in the game, it asks for what the shown tab lacks

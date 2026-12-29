@@ -79,9 +79,10 @@
     return null;
   }
 
+  // A new offer's answer is said here; an accept's is a card over the pane (`marketNotices`).
   /** The answers from before this item or form aren't about it. */
   let seenSeq = $state(untrack(() => result?.seq ?? 0));
-  const answer = $derived(result && result.action !== 'cancel' && result.seq > seenSeq ? result : null);
+  const answer = $derived(result?.action === 'create' && result.seq > seenSeq ? result : null);
   const isInCity = $derived(workspace.inGame[slotId]?.isInCity ?? false);
 
   /** The player's "Create offer": one message, and the form closes, as the traders' panel. */

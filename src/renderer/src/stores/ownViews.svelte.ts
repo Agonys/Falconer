@@ -13,7 +13,7 @@ class OwnViewStore {
   private readonly records = new Map(
     Object.keys(OWN_VIEW_NAMES).map((name) => [name, new SlotViewRecord<unknown>()]),
   );
-  private readonly listeners = new Map<OwnViewName, ToldListener>();
+  private readonly listeners = new Map<OwnViewName, Set<ToldListener>>();
 
   get<Name extends OwnViewName>(slotId: string, name: Name): OwnViews[Name] | null {
     return this.recordOf(name).get(slotId);
@@ -35,14 +35,19 @@ class OwnViewStore {
       .catch((error: unknown) => Logger.error(`view ${name} not read`, error));
   }
 
-  /** Called each time the view is set, for what another store keeps beside it. */
-  onTold(name: OwnViewName, listener: ToldListener): void {
-    this.listeners.set(name, listener);
+  /** Called each time the view is set, for what another store keeps beside it. Returns the stop. */
+  onTold(name: OwnViewName, listener: ToldListener): () => void {
+    const listeners = this.listeners.get(name) ?? new Set<ToldListener>();
+    this.listeners.set(name, listeners.add(listener));
+
+    return () => {
+      listeners.delete(listener);
+    };
   }
 
   private set(slotId: string, name: OwnViewName, view: OwnViews[OwnViewName] | null): void {
     this.recordOf(name).set(slotId, view);
-    this.listeners.get(name)?.(slotId);
+    for (const listener of this.listeners.get(name) ?? []) listener(slotId);
   }
 
   /** There is a record for every name, and `set` only gets a view with its own name. */
