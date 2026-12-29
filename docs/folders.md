@@ -22,8 +22,8 @@ within a folder, never `../` (lint checks it): `@renderer/`, `@main/`, `@core/`,
   `electron-builder.config.mjs` ([packaging.md](packaging.md)).
 - `install.sh`: Linux install for the current user (`curl` one-liner, `--uninstall`,
   `FALCONER_APPIMAGE=` for a local build).
-- `.github/workflows/build.yml`: run by hand; checks, builds the installer and the AppImage,
-  publishes them if asked (no / test / release).
+- `.github/workflows/build.yml`: on every push to `main`; checks, builds the installer and the
+  AppImage, and publishes them as a test or a release once approved.
 - `.githooks/`: the check of a commit's message, on after `pnpm maintainer-setup`.
 - `.github/workflows/check.yml`: `pnpm check` on every pull request.
 - `lint/`: Biome plugins for what its own rules can't say: no raw `webContents.send` in main, no send

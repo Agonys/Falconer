@@ -13,16 +13,51 @@ channel, `test*.yml`).
 
 ## Releases
 
-| How                                          | Publishes                                                                          |
-| -------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `pnpm release`                               | The `package.json` version as `v<version>`, from the commit on `origin/main`       |
-| `pnpm release --test`                        | `v<version>-test.<n>` as a prerelease, from any pushed commit (see `updates.md`)   |
-| **Build** workflow, Actions tab, publish = … | `no`: only builds (artifacts); `test` or `release`: the same as above, built on CI |
+| How                                | Publishes                                                                        |
+| ---------------------------------- | -------------------------------------------------------------------------------- |
+| `pnpm release`                     | The `package.json` version as `v<version>`, from the commit on `origin/main`     |
+| `pnpm release --test`              | `v<version>-test.<n>` as a prerelease, from any pushed commit (see `updates.md`) |
+| **Build** workflow, after approval | The same two, built on CI                                                        |
 
 `scripts/release.mts` checks the commit and the tag, runs `pnpm check`, builds both with the
 chosen version (`-c.extraMetadata.version`, so `package.json` doesn't change for a test), checks
 that every update file names that version, and runs `gh release create` with generated notes.
 `--dry-run` stops before publishing.
+
+## The Build workflow
+
+`.github/workflows/build.yml` runs on every push to `main`:
+`pnpm check` → (`build linux`, `build windows`) → (`publish test`, `publish release`).
+
+To publish, open the run, **Review deployments**, tick `test`, `release` or both, approve. Nothing
+publishes otherwise; a job nobody approves fails after 30 days.
+
+- The version is built into the files, so each build job builds twice, into artifacts of their
+  own: `linux-test`, `linux-release`, `windows-test`, `windows-release`.
+- A test build from CI is `<version>-test.<run number>`: known when it is built, before any
+  approval. `pnpm release --test` takes the highest published number plus one.
+- **A test can be approved late**, also after `main` moved on or `<version>` was released (test
+  copies only look at test releases). Approve them oldest first: a test published after a newer
+  one has a lower version.
+- **A release only from what `main` is now.** Once something else is pushed, approving the older
+  run's `publish release` fails ("this commit is not what is on origin/main"): approve the newest
+  run's. This keeps an older version from becoming the latest release.
+- A waiting run neither blocks nor is cancelled by later pushes: each push has its own run.
+- **Run workflow** (Actions tab) builds again; from a branch other than `main` it only builds.
+
+### One-time setup
+
+Before the workflow is first on `main`: GitHub creates a missing environment with no reviewer.
+
+- Environments `test` and `release` (Settings → Environments), each with the owner as **required
+  reviewer**, **Prevent self-review** off (the owner also pushes), and deployment branches limited
+  to `main`.
+- In each, a secret `RELEASE_TOKEN`: the owner's fine-grained token for this repository only, with
+  **Contents: read and write**. The tag ruleset "release tags: owner only" refuses the workflow's
+  own token. It expires: replace it in both environments.
+
+The secret stays out of reach of outside pull requests: it is the environment's, so only an
+approved job from `main` gets it, and `check.yml` (the only workflow they start) uses none.
 
 ## Installing on Linux
 

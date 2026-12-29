@@ -5,7 +5,6 @@
 //   pnpm release --test          <version>-test.<n>: a prerelease that only test copies update
 //                                to, from any pushed commit
 //   --dry-run                    everything but publishing
-//   --print-version              only prints the version it would publish (for the workflow)
 //   --skip-build --version <v>   publishes what is in release/, built as <v> (the workflow)
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
@@ -121,11 +120,6 @@ function build(version: string): void {
 }
 
 const version = chooseVersion();
-if (options.includes('--print-version')) {
-  console.log(version);
-  process.exit(0);
-}
-
 const tag = `v${version}`;
 if (!isDryRun) checkGitHubLogin();
 const commit = checkCommit(tag);
