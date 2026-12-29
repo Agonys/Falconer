@@ -26,7 +26,7 @@ that every update file names that version, and runs `gh release create` with gen
 
 ## The Build workflow
 
-`.github/workflows/build.yml` runs on every push to `main`:
+`.github/workflows/build.yml` runs on every push to `main` or `release/**`:
 `pnpm check` → (`build linux`, `build windows`) → (`publish test`, `publish release`).
 
 To publish, open the run, **Review deployments**, tick `test`, `release` or both, approve. Nothing
@@ -43,7 +43,10 @@ publishes otherwise; a job nobody approves fails after 30 days.
   run's `publish release` fails ("this commit is not what is on origin/main"): approve the newest
   run's. This keeps an older version from becoming the latest release.
 - A waiting run neither blocks nor is cancelled by later pushes: each push has its own run.
-- **Run workflow** (Actions tab) builds again; from a branch other than `main` it only builds.
+- On `release/**` only `publish test` is offered, as `<the branch's version>-test.<run number>`
+  (`package.json` there still says `main`'s).
+- **Run workflow** (Actions tab) builds again; from a branch other than `main` or `release/**` it
+  only builds.
 
 ### One-time setup
 
@@ -51,13 +54,48 @@ Before the workflow is first on `main`: GitHub creates a missing environment wit
 
 - Environments `test` and `release` (Settings → Environments), each with the owner as **required
   reviewer**, **Prevent self-review** off (the owner also pushes), and deployment branches limited
-  to `main`.
-- In each, a secret `RELEASE_TOKEN`: the owner's fine-grained token for this repository only, with
+  to `main`; `test` also allows `release/*`.
+- Rebase merging allowed (Settings → General, and in the `main` ruleset's merge methods), for
+  release branches' pull requests.
+- A ruleset on `release/**/*`: `pnpm check` required (not on creating the branch), no force push,
+  the owner may bypass.
+- In each environment, a secret `RELEASE_TOKEN`: the owner's fine-grained token for this repository only, with
   **Contents: read and write**. The tag ruleset "release tags: owner only" refuses the workflow's
   own token. It expires: replace it in both environments.
 
 The secret stays out of reach of outside pull requests: it is the environment's, so only an
-approved job from `main` gets it, and `check.yml` (the only workflow they start) uses none.
+approved job from `main` (or, for `test`, a release branch) gets it, and `check.yml` (the only workflow they start) uses none.
+
+## Release branches
+
+For several fixes and features that go out together. Without one, a branch goes straight into
+`main` as before.
+
+1. Start `release/<version>` from `main`, named after the version it should become, and push it.
+2. Each change branches from the release branch and goes back by a pull request into it.
+   `pnpm merge-pr <n>` squashes it there; the version stays.
+3. When it is ready, open one pull request from the release branch into `main`, and run
+   `pnpm merge-pr <n>` from a checkout of the release branch. It sets the version once, one step
+   from `main`'s (minor if the branch holds a `feat`, else patch; `--major`), and **rebase-merges**,
+   so every change stays a commit of its own on `main`. The version is a `build:` commit of its
+   own, which a changelog skips. It refuses while pull requests into the release branch are open.
+
+**Never "Squash and merge" or "Rebase and merge" on GitHub's page for these**: the first joins all
+changes into one commit, both leave the version.
+
+**Urgent fixes** still go straight to `main`. The release branch catches up by a merge, pushed as
+it is (the owner bypasses the required check; the Build run checks it):
+
+```sh
+git switch release/<version> && git pull
+git fetch origin && git merge origin/main && pnpm check && git push
+```
+
+The rebase merge leaves that merge commit out and replays the changes on `main`. If the merge
+needed a conflict solved, the replay can't repeat it: `pnpm merge-pr` then stops before pushing
+anything. The way out rewrites the release branch, so it needs the user's yes each time, with no
+pull request into it open: `git rebase origin/main` (solve the conflicts),
+`git push --force-with-lease`.
 
 ## Installing on Linux
 

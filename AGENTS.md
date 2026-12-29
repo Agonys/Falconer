@@ -36,7 +36,8 @@ document for the area you work on. Keep `docs/` up to date when a decision chang
   folder's `README.md` (if it has one) first. A subagent you start gets the same instruction in
   its brief.
 - **Versioning** (`package.json` → `version`): `pnpm merge-pr` moves it, so a branch leaves it as
-  it is: a feature → minor, anything else → patch, a big restructure (`--major`) → major.
+  it is: a feature → minor, anything else → patch, a big restructure (`--major`) → major. A release
+  branch moves it once, when it goes into `main`.
 
 ## Replies
 
@@ -86,6 +87,9 @@ need most: `pnpm check` (typecheck, lint, test, build; once, before hand-off), `
 - Work on a branch (`feat/…`, `fix/…`, `docs/…`) from an up-to-date `main`, unless the user says
   otherwise. A variant of a feature that has its own branch starts from that branch (its
   **parent**) and goes back into it by a local squash merge, after `pnpm check`.
+- **Release branches** (`release/<version>`, from `main`, only when the user asks) collect
+  changes: each branches from it and goes back by pull request, then one pull request takes it to
+  `main`. Urgent fixes still go to `main` ([packaging.md](docs/packaging.md), "Release branches").
 - The user edits files too: check `git status` first, never revert their changes.
 - Commit subjects: `type: [FAL-n] what the player or developer gets - Opus 5.6` (feat, fix, docs or
   build; the model that wrote it, none when written by hand; several tickets or models are
