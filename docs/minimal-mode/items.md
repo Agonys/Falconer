@@ -107,6 +107,9 @@ or satchel. What each entry sends and when it shows are read from the game's own
 - **Destroy:** `destroy-backpack-item { uid, all }`. A first click asks, a second one, on a button
   that says what and how many, sends it; not within half a second of the first, and the question
   is taken back when the count changes. "All" shows when the bag holds another stack of the kind.
+- A choice that does something closes the menu at once, without waiting for the game's answer. What
+  only changes the menu leaves it open: "Own…" (its price field, which closes it on save),
+  "Destroy…" and "Keep it".
 - The menu closes when the item isn't at its place any more. Main looks again before sending
   (`core/inventory/createItemMessage`): same place, same `uid` and, to destroy, the same count.
 - A click outside only closes it; so do Escape and leaving the window. It stays within the pane.

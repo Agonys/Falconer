@@ -54,9 +54,20 @@
     return null;
   }
 
+  /** Every choice that does something closes the menu. */
   function act(action: ItemAction): void {
     sendItemClick({ slotId, target: $state.snapshot(target), action });
-    if (action.type === 'equip' || action.type === 'use' || action.type === 'destroy') onClose();
+    onClose();
+  }
+
+  function takeLoot(isTaken: boolean): void {
+    dispatchLoot.take(slotId, [item.kindId], isTaken);
+    onClose();
+  }
+
+  function markDispatch(destination: DispatchDestination | null): void {
+    dispatchLoot.mark(slotId, item.kindId, destination);
+    onClose();
   }
 
   /** With the depot open `equip-item` moves an item across, so the game puts it on by a move. */
@@ -69,7 +80,7 @@
 
     const drop = describeDrop(inventory, target, { container: 'equipment', slot });
     if (drop) act({ type: 'move', ...drop.move });
-    onClose();
+    else onClose();
   }
 
   function trainedSkill(skill: string): string {
@@ -243,7 +254,7 @@
           isOn={dispatch.disabledLootIds !== null &&
             !dispatch.disabledLootIds.includes(item.kindId)}
           isDisabled={dispatch.disabledLootIds === null}
-          onSwitch={(isTaken) => dispatchLoot.take(slotId, [item.kindId], isTaken)}
+          onSwitch={takeLoot}
         />
         <div class={ROW_CLASSES}>
           Loot goes to
@@ -259,7 +270,7 @@
           <DestinationButtons
             active={marked}
             whyNot={whyNotDispatch}
-            onChoose={(destination) => dispatchLoot.mark(slotId, item.kindId, destination)}
+            onChoose={markDispatch}
           />
         </div>
       {/if}
