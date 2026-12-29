@@ -3,22 +3,14 @@ import { huntKillRates } from '@renderer/stores/huntKillRates.svelte';
 import { huntSearches } from '@renderer/stores/huntSearches.svelte';
 import { ownViews } from '@renderer/stores/ownViews.svelte';
 import type { HuntRouteView } from '@shared/views/HuntRoute';
-import type { HuntSummary } from '@shared/views/HuntSummary';
+import { stubFalconerApi } from '@tests/renderer/support/stubFalconerApi';
+import { createHuntMonster } from '@tests/shared/support/createHuntMonster';
+import { createHuntSummary } from '@tests/shared/support/createHuntSummary';
 import { render } from 'svelte/server';
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 
-let tell: (message: unknown) => void = () => {};
 let answer: (rates: unknown) => void = () => {};
-vi.stubGlobal('window', {
-  falconer: {
-    subscribe: (_channel: string, listener: (message: unknown) => void) => {
-      tell = listener;
-
-      return () => {};
-    },
-    invoke: () => new Promise((resolve) => (answer = resolve)),
-  },
-});
+const { push } = stubFalconerApi(() => new Promise((resolve) => (answer = resolve)));
 
 const ROUTE: HuntRouteView = {
   stops: [{ huntId: 'cave', tier: 0 }],
@@ -29,16 +21,7 @@ const ROUTE: HuntRouteView = {
   isPremium: true,
 };
 
-const CAVE: HuntSummary = {
-  id: 'cave',
-  name: 'Cave',
-  description: '',
-  monsters: [],
-  portraitIndex: 0,
-  loot: [],
-  tiers: [],
-  bests: { solo: null, party: null },
-};
+const CAVE = createHuntSummary({ id: 'cave', name: 'Cave' });
 
 function draw(characterId: string, slotId = characterId, hunts = [CAVE]): string {
   return render(HuntRoute, { props: { characterId, slotId, hunts } }).body;
@@ -54,7 +37,7 @@ const VIEWS = {
 
 function tellViews(slotId: string, without?: string): void {
   for (const [name, view] of Object.entries(VIEWS)) {
-    if (name !== without) tell({ slotId, name, view });
+    if (name !== without) push({ slotId, name, view });
   }
 }
 
@@ -92,19 +75,13 @@ describe('HuntRoute', () => {
 
     expect(draw('leaver')).not.toContain('Leave hunt');
 
-    tell({ slotId: 'leaver', name: 'huntEntry', view: { place: { huntId: 'cave' } } });
+    push({ slotId: 'leaver', name: 'huntEntry', view: { place: { huntId: 'cave' } } });
 
     expect(draw('leaver')).toContain('Leave hunt');
   });
 
   test('draws only the searched monster of a hunt in the table', async () => {
-    const monsters = ['Rat', 'Bat'].map((name) => ({
-      name,
-      outfitId: 1,
-      outfitColors: null,
-      bestiaryId: name,
-      elements: {},
-    }));
+    const monsters = ['Rat', 'Bat'].map((name) => createHuntMonster(name, { bestiaryId: name }));
     const hunts = [{ ...CAVE, monsters }];
     await readLaps('searcher');
     tellViews('searcher');

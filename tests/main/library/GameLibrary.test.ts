@@ -1,13 +1,11 @@
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { GameLibrary, SPELL_ICONS_URL, THINGS_URL } from '@main/library/GameLibrary';
 import { readIconUrl } from '@main/library/registerLibraryProtocol';
 import { itemIconUrl } from '@renderer/library/iconUrls';
 import { SHEET_FILE } from '@tests/core/library/fixtures';
 import { encodeMessage, field } from '@tests/core/library/protobufWriter';
-import { afterEach, describe, expect, it } from 'vitest';
+import { createTemporaryFolder } from '@tests/support/createTemporaryFolder';
+import { describe, expect, it } from 'vitest';
 
 const SHEET = 'sprites-test.bmp.lzma';
 const APPEARANCES = 'appearances-test.dat';
@@ -113,14 +111,9 @@ function readPng(bytes: Uint8Array) {
   };
 }
 
-let folder = '';
-afterEach(() => {
-  if (folder) rmSync(folder, { recursive: true, force: true });
-});
-
 describe('GameLibrary', () => {
   it('draws an outfit walking, one cycle in the game’s pace, without its margins', async () => {
-    folder = mkdtempSync(join(tmpdir(), 'falconer-library-'));
+    const folder = createTemporaryFolder();
     const library = new GameLibrary(folder, site().fetcher);
 
     const icon = await library.icon({ kind: 'outfit', id: 3 });
@@ -133,7 +126,7 @@ describe('GameLibrary', () => {
   });
 
   it('builds an item from its sheet, animated when the game animates it', async () => {
-    folder = mkdtempSync(join(tmpdir(), 'falconer-library-'));
+    const folder = createTemporaryFolder();
     const library = new GameLibrary(folder, site().fetcher);
 
     const still = await library.icon({ kind: 'item', id: 1 });
@@ -160,7 +153,7 @@ describe('GameLibrary', () => {
   });
 
   it('fetches each file once, and next time works from the disk alone', async () => {
-    folder = mkdtempSync(join(tmpdir(), 'falconer-library-'));
+    const folder = createTemporaryFolder();
     const first = site();
     const library = new GameLibrary(folder, first.fetcher);
     await Promise.all([
@@ -199,7 +192,7 @@ describe('files from the game pages', () => {
   });
 
   it('keeps what a page downloaded, so the library never fetches it', async () => {
-    folder = mkdtempSync(join(tmpdir(), 'falconer-library-'));
+    const folder = createTemporaryFolder();
     const { asked, fetcher } = site();
     const library = new GameLibrary(folder, fetcher);
     library.keepFromPage(`things/${SHEET}`, new Uint8Array(Buffer.from(SHEET_FILE, 'base64')));

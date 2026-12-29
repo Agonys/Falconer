@@ -1,8 +1,8 @@
 import { createItemMessage } from '@core/inventory/createItemMessage';
 import type { ItemAction, ItemPlace } from '@core/inventory/ItemClick';
 import type { GameMessage } from '@core/protocol/messageTypes';
-import { GameSession } from '@core/session/GameSession';
 import { toCharacterSheet } from '@main/game/toCharacterSheet';
+import { startSession } from '@tests/core/support/startSession';
 import { describe, expect, it } from 'vitest';
 
 const ARMOR = { uid: 1, itemId: 3370, count: 1, name: 'knight armor', slot: 'armor' };
@@ -16,33 +16,21 @@ const WORN_RING = {
 };
 const PRODUCT = { itemId: 5877, name: 'green dragon leather' };
 
-function startSession() {
-  let send: (message: GameMessage) => void = () => undefined;
-  const session = new GameSession(
+const startWithInventory = () =>
+  startSession([
     {
-      onMessage: (listener) => {
-        send = listener;
-
-        return () => undefined;
-      },
+      type: 'player-inventory',
+      slots: [
+        ARMOR,
+        { uid: 3, count: 100, ...PRODUCT },
+        null,
+        { uid: 4, count: 20, ...PRODUCT },
+        { uid: 5, itemId: 9000, count: 1, name: 'bound helmet', slot: 'helmet', bound: true },
+      ],
+      satchel: [{ uid: 6, count: 7, ...PRODUCT }],
+      equipment: { ring: WORN_RING },
     },
-    () => undefined,
-  );
-  send({
-    type: 'player-inventory',
-    slots: [
-      ARMOR,
-      { uid: 3, count: 100, ...PRODUCT },
-      null,
-      { uid: 4, count: 20, ...PRODUCT },
-      { uid: 5, itemId: 9000, count: 1, name: 'bound helmet', slot: 'helmet', bound: true },
-    ],
-    satchel: [{ uid: 6, count: 7, ...PRODUCT }],
-    equipment: { ring: WORN_RING },
-  });
-
-  return { session, send: (message: GameMessage) => send(message) };
-}
+  ]);
 
 const backpack = (index: number): ItemPlace => ({ container: 'backpack', index });
 const satchel = (index: number): ItemPlace => ({ container: 'satchel', index });
@@ -52,7 +40,7 @@ function click(
   place: ItemPlace,
   uid: number,
   action: ItemAction,
-  { session } = startSession(),
+  { session } = startWithInventory(),
 ): GameMessage | null {
   const { inventory } = session.snapshot;
   if (!inventory) throw new Error('no inventory');
@@ -75,7 +63,7 @@ describe('createItemMessage', () => {
 
   it('moves a part only of what the game says lies in stacks', () => {
     const part = { type: 'move', to: satchel(1), toUid: null, count: 5 } as const;
-    const started = startSession();
+    const started = startWithInventory();
     const put = (item: object) =>
       started.send({
         type: 'inventory-delta',
@@ -144,7 +132,7 @@ describe('createItemMessage', () => {
   });
 
   it('sends nothing once another item, or none, is at the place', () => {
-    const started = startSession();
+    const started = startWithInventory();
     const change = (item: object | null) =>
       started.send({
         type: 'inventory-delta',
@@ -165,7 +153,7 @@ describe('createItemMessage', () => {
 
 describe('loot-destinations', () => {
   it('tells where hunts put each item carried', () => {
-    const { session, send } = startSession();
+    const { session, send } = startWithInventory();
     send({
       type: 'loot-destinations',
       entries: [{ itemId: 3370, destination: 'satchel' }, { itemId: 5877, destination: 'moon' }, 1],

@@ -1,15 +1,10 @@
 import type { GameScene } from '@page/game/GameScene';
 import { GameSceneHook, type ScenePrototype } from '@page/game/GameSceneHook';
 import { Logger } from '@page/Logger';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { watchLogger } from '@tests/support/watchLogger';
+import { describe, expect, it, vi } from 'vitest';
 
-beforeEach(() => {
-  for (const level of ['info', 'warn', 'error'] as const) vi.spyOn(Logger, level);
-});
-
-afterEach(() => {
-  vi.restoreAllMocks();
-});
+watchLogger(Logger);
 
 type TestScene = GameScene & { update(): string; draw(): void };
 

@@ -2,6 +2,7 @@ import { ownConnections } from '@renderer/stores/ownConnections.svelte';
 import { workspace } from '@renderer/stores/workspace.svelte';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
+import { stubFalconerApi } from '@tests/renderer/support/stubFalconerApi';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 function status(slotId: string, changes: Partial<OwnConnectionStatus> = {}): OwnConnectionStatus {
@@ -25,9 +26,7 @@ function status(slotId: string, changes: Partial<OwnConnectionStatus> = {}): Own
 
 /** A window that just loaded, told by main what connections it already has. */
 async function followWith(statuses: OwnConnectionStatus[]): Promise<void> {
-  vi.stubGlobal('window', {
-    falconer: { subscribe: () => () => {}, invoke: async () => statuses },
-  });
+  stubFalconerApi(async () => statuses);
   ownConnections.follow();
   await vi.waitFor(() => {
     expect(Object.keys(ownConnections.statuses)).toContain(statuses[0].slotId);

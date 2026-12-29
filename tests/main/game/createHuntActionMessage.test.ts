@@ -1,21 +1,15 @@
 import { createHuntActionMessage } from '@main/game/hunt/createHuntActionMessage';
 import type { HuntEntryView, HuntPlace } from '@shared/views/HuntEntry';
-import type { HuntSummary } from '@shared/views/HuntSummary';
+import { createHuntSummary } from '@tests/shared/support/createHuntSummary';
 import { describe, expect, it } from 'vitest';
 
-const hunt: HuntSummary = {
+const hunt = createHuntSummary({
   id: 'rat-hunt',
-  name: 'Rats',
-  description: '',
-  monsters: [],
-  portraitIndex: 0,
-  loot: [],
   tiers: [
     { index: 0, name: 'Cautious', monsterCount: 2, monsterIndexes: [], loot: [] },
     { index: 1, name: 'Bold', isClosed: true, monsterCount: 5, monsterIndexes: [], loot: [] },
   ],
-  bests: { solo: null, party: null },
-};
+});
 const choice = { huntId: 'rat-hunt', tier: 0 };
 
 function viewAt(place: Partial<HuntPlace>, fields: Partial<HuntEntryView> = {}): HuntEntryView {

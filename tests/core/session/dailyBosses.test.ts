@@ -1,5 +1,4 @@
-import type { GameMessage } from '@core/protocol/messageTypes';
-import { GameSession } from '@core/session/GameSession';
+import { startSession } from '@tests/core/support/startSession';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const NOW = 1_000_000;
@@ -15,31 +14,15 @@ const STATUS = {
   ],
 };
 
-function startSession(): { session: GameSession; receive: (message: GameMessage) => void } {
-  let receive: (message: GameMessage) => void = () => {};
-  const session = new GameSession(
-    {
-      onMessage: (listener) => {
-        receive = listener;
-
-        return () => {};
-      },
-    },
-    () => {},
-  );
-
-  return { session, receive };
-}
-
 describe('the daily bosses', () => {
   beforeEach(() => {
     vi.useFakeTimers({ now: NOW });
   });
 
   it('keeps the bosses, their names and when their timers end', () => {
-    const { session, receive } = startSession();
+    const { session, send } = startSession();
 
-    receive(STATUS);
+    send(STATUS);
 
     expect(session.snapshot.dailyBosses?.boosted).toEqual({ bossId: 'oberon', endsAt: NOW + 500 });
     expect(session.snapshot.dailyBosses?.bosses).toMatchObject([
@@ -49,9 +32,9 @@ describe('the daily bosses', () => {
   });
 
   it('keeps what a boss’s door asks and drops', () => {
-    const { session, receive } = startSession();
+    const { session, send } = startSession();
 
-    receive({
+    send({
       type: 'daily-boss-status',
       boosted: null,
       bosses: [
@@ -84,21 +67,21 @@ describe('the daily bosses', () => {
   });
 
   it('counts no rooms before the player asked for them', () => {
-    const { session, receive } = startSession();
+    const { session, send } = startSession();
 
-    receive({ type: 'daily-boss-rooms', bossId: 'jaul', rooms: [{}] });
+    send({ type: 'daily-boss-rooms', bossId: 'jaul', rooms: [{}] });
 
     expect(session.snapshot.dailyBossRooms).toBeNull();
   });
 
   it('lists a boss’s rooms, leaving out those of a chain of bosses', () => {
-    const { session, receive } = startSession();
+    const { session, send } = startSession();
     session.snapshot.dailyBossRooms = {};
 
     const member = { characterId: 1, name: 'Host', level: 200, vocation: 'knight', ready: true };
     const room = { roomId: 'a', hostId: 1, members: [member] };
 
-    receive({
+    send({
       type: 'daily-boss-rooms',
       bossId: 'jaul',
       rooms: [
@@ -107,7 +90,7 @@ describe('the daily bosses', () => {
         { ...room, roomId: 'c', itinerary: ['jaul', 'drume'] },
       ],
     });
-    receive({ type: 'daily-boss-rooms', bossId: 'drume', rooms: 'none' });
+    send({ type: 'daily-boss-rooms', bossId: 'drume', rooms: 'none' });
 
     const listing = { hostName: 'Host', vocations: ['knight'], seats: 4 };
     expect(session.snapshot.dailyBossRooms).toEqual({
@@ -119,24 +102,24 @@ describe('the daily bosses', () => {
   });
 
   it('keeps the room the character is in until the game says it is in none', () => {
-    const { session, receive } = startSession();
+    const { session, send } = startSession();
     const member = { characterId: 1, name: 'Host', level: 200, vocation: 'knight', ready: true };
     const room = { roomId: 'a', bossId: 'jaul', isPublic: true, hostId: 1, members: [member] };
 
-    receive({ type: 'daily-boss-room', room, youId: 1, departing: false });
-    receive({ type: 'daily-boss-room', room: { roomId: 5 }, youId: 1 });
+    send({ type: 'daily-boss-room', room, youId: 1, departing: false });
+    send({ type: 'daily-boss-room', room: { roomId: 5 }, youId: 1 });
 
     expect(session.snapshot.dailyBossRoom).toMatchObject({ roomId: 'a', youId: 1 });
 
-    receive({ type: 'daily-boss-room', room: null, youId: 1 });
-    receive({ type: 'daily-boss-refused', reason: 'kicked' });
+    send({ type: 'daily-boss-room', room: null, youId: 1 });
+    send({ type: 'daily-boss-refused', reason: 'kicked' });
 
     expect(session.snapshot.dailyBossRoom).toBeNull();
     expect(session.snapshot.dailyBossRefusal).toEqual({ reason: 'kicked', name: null });
   });
 
   it('keeps what the room’s screen shows of it and of its members', () => {
-    const { session, receive } = startSession();
+    const { session, send } = startSession();
     const member = {
       characterId: 1,
       name: 'Host',
@@ -155,7 +138,7 @@ describe('the daily bosses', () => {
       members: [member, late],
     };
 
-    receive({ type: 'daily-boss-room', room, youId: 2, departing: true });
+    send({ type: 'daily-boss-room', room, youId: 2, departing: true });
 
     expect(session.snapshot.dailyBossRoom).toMatchObject({
       hasPassword: true,
@@ -169,15 +152,15 @@ describe('the daily bosses', () => {
   });
 
   it('keeps the room’s last 30 lines of chat, until the character is in no room', () => {
-    const { session, receive } = startSession();
+    const { session, send } = startSession();
     for (let line = 0; line < 31; line += 1)
-      receive({ type: 'daily-boss-chat', from: '', text: `${line}` });
-    receive({ type: 'daily-boss-chat', from: 'Host' });
+      send({ type: 'daily-boss-chat', from: '', text: `${line}` });
+    send({ type: 'daily-boss-chat', from: 'Host' });
 
     expect(session.snapshot.dailyBossChat).toHaveLength(30);
     expect(session.snapshot.dailyBossChat[0]).toEqual({ from: '', text: '1' });
 
-    receive({ type: 'daily-boss-room', room: null, youId: 1 });
+    send({ type: 'daily-boss-room', room: null, youId: 1 });
 
     expect(session.snapshot.dailyBossChat).toEqual([]);
   });

@@ -1,7 +1,8 @@
 import { createRule, toPickedAction } from '@renderer/screens/map/skills/createRule';
 import { listActions } from '@renderer/screens/map/skills/listActions';
 import { moveSlot } from '@renderer/screens/map/skills/moveSlot';
-import type { ActionCatalog, CatalogAction } from '@shared/views/ActionBar';
+import type { CatalogAction } from '@shared/views/ActionBar';
+import { createActionCatalog } from '@tests/shared/support/createActionCatalog';
 import { describe, expect, it } from 'vitest';
 
 const ACTIONS: CatalogAction[] = [
@@ -13,22 +14,13 @@ const ACTIONS: CatalogAction[] = [
 
 const PLAYER = { vocation: 'knight', level: 100, magicLevel: 2 };
 
-const CATALOG: ActionCatalog = {
-  spellIds: [],
-  attackSpellIds: [],
+const CATALOG = createActionCatalog({
   areaSpellIds: ['wave'],
-  targetAreaSpellIds: [],
-  focusSpellIds: [],
-  nearbySpellIds: [],
   healFriendSpellIds: ['sio'],
-  massHealSpellIds: [],
   healingSpellIds: ['heal'],
   healthPotionIds: ['health-potion'],
   healingRuneIds: ['healing-rune'],
-  singleRuneIds: [],
-  itemIds: {},
-  actions: [],
-};
+});
 
 describe('listActions', () => {
   it('shows the vocation its own, by level, with the locked ones last', () => {

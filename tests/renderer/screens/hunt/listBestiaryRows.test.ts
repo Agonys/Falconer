@@ -1,26 +1,15 @@
 import { listBestiaryRows } from '@renderer/screens/hunt/route/listBestiaryRows';
 import type { HuntKillRates } from '@shared/views/HuntKillRates';
 import type { HuntSummary } from '@shared/views/HuntSummary';
+import { createHuntMonster } from '@tests/shared/support/createHuntMonster';
+import { createHuntSummary } from '@tests/shared/support/createHuntSummary';
 import { describe, expect, it } from 'vitest';
 
-function hunt(id: string, ...species: string[]): HuntSummary {
-  return {
+const hunt = (id: string, ...species: string[]) =>
+  createHuntSummary({
     id,
-    name: id,
-    description: '',
-    monsters: species.map((bestiaryId) => ({
-      name: bestiaryId,
-      outfitId: 1,
-      outfitColors: null,
-      bestiaryId,
-      elements: {},
-    })),
-    portraitIndex: 0,
-    loot: [],
-    tiers: [],
-    bests: { solo: null, party: null },
-  };
-}
+    monsters: species.map((bestiaryId) => createHuntMonster(bestiaryId, { bestiaryId })),
+  });
 
 const BESTIARY = {
   // `orc` is 10 short of its second stage (100 + 200), `rat` 60 short of its first.

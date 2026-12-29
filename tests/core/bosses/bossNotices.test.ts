@@ -1,26 +1,10 @@
 import { answerBossNotice } from '@core/bosses/answerBossNotice';
 import type { GameMessage } from '@core/protocol/messageTypes';
-import { GameSession } from '@core/session/GameSession';
+import { startSession } from '@tests/core/support/startSession';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const NOW = 1_000_000;
 const HOST_ID = 1;
-
-function startSession(): { session: GameSession; receive: (message: GameMessage) => void } {
-  let receive: (message: GameMessage) => void = () => {};
-  const session = new GameSession(
-    {
-      onMessage: (listener) => {
-        receive = listener;
-
-        return () => {};
-      },
-    },
-    () => {},
-  );
-
-  return { session, receive };
-}
 
 /** A room of Jaul's hosted by Ana, one member per flag; `true`: ready. */
 function room(ready: boolean[], extra: Record<string, unknown> = {}): GameMessage {
@@ -54,8 +38,8 @@ describe('the boss room notices', () => {
   });
 
   it('asks into the room with one join, and declines with no message', () => {
-    const { session, receive } = startSession();
-    receive(INVITE);
+    const { session, send } = startSession();
+    send(INVITE);
 
     expect(session.snapshot.dailyBossInvite).toMatchObject({
       raisedAt: NOW,
@@ -69,22 +53,22 @@ describe('the boss room notices', () => {
   });
 
   it('drops the invitation once the server puts the character in that room', () => {
-    const { session, receive } = startSession();
-    receive(INVITE);
+    const { session, send } = startSession();
+    send(INVITE);
 
-    receive(room([true, true]));
+    send(room([true, true]));
 
     expect(session.snapshot.dailyBossInvite).toBeNull();
   });
 
   it('asks the host to start once every seat is ready', () => {
-    const { session, receive } = startSession();
+    const { session, send } = startSession();
 
-    receive(room([true]));
-    receive(room([true, true, true]));
+    send(room([true]));
+    send(room([true, true, true]));
     expect(session.snapshot.dailyBossStartCall).toBeNull();
 
-    receive(room([true, true, true, true]));
+    send(room([true, true, true, true]));
 
     expect(answerBossNotice(session.snapshot, 'start-fight')?.message).toEqual({
       type: 'daily-boss-start',
@@ -92,27 +76,27 @@ describe('the boss room notices', () => {
   });
 
   it('doesn’t ask for a room first seen complete, or a member', () => {
-    const { session, receive } = startSession();
+    const { session, send } = startSession();
 
-    receive(room([true, true, true, true]));
+    send(room([true, true, true, true]));
     expect(session.snapshot.dailyBossStartCall).toBeNull();
 
-    receive(room([true, true, true, false], { youId: 2 }));
-    receive(room([true, true, true, true], { youId: 2 }));
+    send(room([true, true, true, false], { youId: 2 }));
+    send(room([true, true, true, true], { youId: 2 }));
     expect(session.snapshot.dailyBossStartCall).toBeNull();
   });
 
   it('asks again only after the room was incomplete', () => {
-    const { session, receive } = startSession();
-    receive(room([true, true, true, false]));
-    receive(room([true, true, true, true]));
+    const { session, send } = startSession();
+    send(room([true, true, true, false]));
+    send(room([true, true, true, true]));
     session.snapshot.dailyBossStartCall = null;
 
-    receive(room([true, true, true, true]));
+    send(room([true, true, true, true]));
     expect(session.snapshot.dailyBossStartCall).toBeNull();
 
-    receive(room([true, true, true, false]));
-    receive(room([true, true, true, true]));
+    send(room([true, true, true, false]));
+    send(room([true, true, true, true]));
     expect(session.snapshot.dailyBossStartCall).toEqual({
       roomId: 'jaul-1',
       change: null,
@@ -121,32 +105,32 @@ describe('the boss room notices', () => {
   });
 
   it('takes the question back with its reason, and starts nothing', () => {
-    const { session, receive } = startSession();
-    receive(room([true, true, true, false]));
-    receive(room([true, true, true, true]));
+    const { session, send } = startSession();
+    send(room([true, true, true, false]));
+    send(room([true, true, true, true]));
 
-    receive(room([true, true, true]));
+    send(room([true, true, true]));
 
     expect(session.snapshot.dailyBossStartCall?.change).toEqual({ kind: 'left', name: 'Di' });
     expect(answerBossNotice(session.snapshot, 'start-fight')).toBeNull();
   });
 
   it('counts the fewest seats of a room that runs several bosses', () => {
-    const { session, receive } = startSession();
+    const { session, send } = startSession();
     const chain = room([true]);
     Object.assign(chain.room as object, { itinerary: ['gnomevil', 'jaul'] });
 
-    receive(chain);
+    send(chain);
 
     expect(session.snapshot.dailyBossRoom?.seats).toBe(4);
   });
 
   it('drops the question once the room leaves', () => {
-    const { session, receive } = startSession();
-    receive(room([true, true, true, false]));
-    receive(room([true, true, true, true]));
+    const { session, send } = startSession();
+    send(room([true, true, true, false]));
+    send(room([true, true, true, true]));
 
-    receive(room([true, true, true, true], { departing: true }));
+    send(room([true, true, true, true], { departing: true }));
 
     expect(session.snapshot.dailyBossStartCall).toBeNull();
   });

@@ -2,10 +2,11 @@ import { readPlace, writePlace } from '@renderer/screens/character/itemDrag/cell
 import { describeDrop } from '@renderer/screens/character/itemDrag/describeDrop';
 import type { SheetItem } from '@shared/views/CharacterSheet';
 import type { ItemPlace } from '@shared/views/ItemClick';
+import { createSheetItem } from '@tests/shared/support/createSheetItem';
 import { describe, expect, it } from 'vitest';
 
 const item = (uid: number, extra: Partial<SheetItem> = {}) =>
-  ({ uid, kindId: uid, itemId: uid, count: 1, ...extra }) as SheetItem;
+  createSheetItem({ uid, kindId: uid, ...extra });
 
 const inventory = {
   equipment: { helmet: item(1, { slot: 'helmet' }), ring: null },

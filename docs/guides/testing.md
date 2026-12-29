@@ -19,6 +19,22 @@ Vitest. Tests live in `tests/`, mirroring `src/`: the tests for
   `expect` follows right under them; several `expect`s form their own block after a blank line.
 - **Builders in `tests/<area>/support/`** give a valid default and take only the fields the test
   is about: `buildCharacter({ mode: 'minimal' })`, `buildSlot()`, `createTestWorkspace('grid')`.
+- **Look for a helper before writing one**, and move one here once a second file needs it:
+  - `tests/shared/support/`: the views' data: `createHuntSummary`, `createHuntMonster`,
+    `createSheetItem`, `createItemStats`, `createActionCatalog`.
+  - `tests/core/support/`: `startSession(messages)` (a `GameSession` and the `send` that feeds it),
+    `FakeSocket`.
+  - `tests/renderer/support/`: characters, party members, slots, the workspace, and
+    `stubFalconerApi()` for `window.falconer`. The Route page's `createBestiaryRow` is in
+    `tests/renderer/screens/hunt/support/`.
+  - `tests/main/support/silentLogger.ts` replaces main's Logger; `tests/main/game/fakeGame.ts` is
+    the site and the game for the `OwnConnections` tests.
+  - `tests/support/`: `createTemporaryFolder()` (removed after the test), `watchLogger(Logger)`.
+- **A test says the values it is about**, even where they equal a builder's default: a default may
+  change, and hidden in it nobody sees what the test needs.
+- **Settings and preferences start from the real defaults** (`DEFAULT_APP_SETTINGS`,
+  `DEFAULT_WORKSPACE_PREFERENCES`) with one field changed. An input wrong in two ways still passes
+  when one of the two checks is gone.
 - **Tables for the same rule with many values**: `it.each` with named rows
   (`'$percent percent is $step'`), not one test per value.
 - Stores are classes, exported alongside their app-wide instance, so a test makes a fresh one:

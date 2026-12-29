@@ -3,33 +3,21 @@ import { createDepotOpenMessage, createDepotSortMessage } from '@core/depot/depo
 import { createItemMessage } from '@core/inventory/createItemMessage';
 import type { ItemAction, ItemPlace } from '@core/inventory/ItemClick';
 import type { GameMessage } from '@core/protocol/messageTypes';
-import { GameSession } from '@core/session/GameSession';
+import { startSession } from '@tests/core/support/startSession';
 import { describe, expect, it } from 'vitest';
 
 const LEATHER = { itemId: 5877, name: 'green dragon leather', cumulative: true };
 const ARMOR = { uid: 1, itemId: 3370, count: 1, name: 'knight armor', slot: 'armor' };
 
-function startSession() {
-  let send: (message: GameMessage) => void = () => undefined;
-  const session = new GameSession(
+const startWithInventory = () =>
+  startSession([
     {
-      onMessage: (listener) => {
-        send = listener;
-
-        return () => undefined;
-      },
+      type: 'player-inventory',
+      slots: [ARMOR, { uid: 3, count: 100, ...LEATHER }, null],
+      satchel: [],
+      equipment: {},
     },
-    () => undefined,
-  );
-  send({
-    type: 'player-inventory',
-    slots: [ARMOR, { uid: 3, count: 100, ...LEATHER }, null],
-    satchel: [],
-    equipment: {},
-  });
-
-  return { session, send: (message: GameMessage) => send(message) };
-}
+  ]);
 
 const depotUpdate = {
   type: 'depot-update',
@@ -42,7 +30,7 @@ const backpack = (index: number): ItemPlace => ({ container: 'backpack', index }
 const depot = (index: number): ItemPlace => ({ container: 'depot', index });
 
 function click(place: ItemPlace, uid: number, action: ItemAction): GameMessage | null {
-  const { session, send } = startSession();
+  const { session, send } = startWithInventory();
   session.snapshot.depot = createDepotState();
   send(depotUpdate);
   const { inventory, depot: state } = session.snapshot;
@@ -53,7 +41,7 @@ function click(place: ItemPlace, uid: number, action: ItemAction): GameMessage |
 
 describe('depot', () => {
   it('keeps what the server says only while the player has it open', () => {
-    const { session, send } = startSession();
+    const { session, send } = startWithInventory();
     send(depotUpdate);
     expect(session.snapshot.depot).toBeNull();
 

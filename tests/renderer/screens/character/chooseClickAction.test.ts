@@ -1,14 +1,10 @@
 import { chooseClickAction } from '@renderer/screens/character/chooseClickAction';
-import type { SheetItem } from '@shared/views/CharacterSheet';
+import { createSheetItem } from '@tests/shared/support/createSheetItem';
 import { describe, expect, it } from 'vitest';
 
-function item(extra: Partial<SheetItem>): SheetItem {
-  return { uid: 1, kindId: 100, name: 'item', count: 1, stats: {}, ...extra } as SheetItem;
-}
-
 describe('chooseClickAction', () => {
-  const WEAPON = item({ trains: 'sword' });
-  const HELMET = item({ slot: 'head' });
+  const WEAPON = createSheetItem({ trains: 'sword' });
+  const HELMET = createSheetItem({ slot: 'head' });
   const BACKPACK = { container: 'backpack', index: 0 } as const;
   const SATCHEL = { container: 'satchel', index: 0 } as const;
 
@@ -23,7 +19,7 @@ describe('chooseClickAction', () => {
 
   it('puts on what has a slot, and does nothing on the rest or on a worn item', () => {
     expect(chooseClickAction(HELMET, BACKPACK, false)).toBe('equip');
-    expect(chooseClickAction(item({}), BACKPACK, false)).toBeNull();
+    expect(chooseClickAction(createSheetItem(), BACKPACK, false)).toBeNull();
     expect(chooseClickAction(HELMET, { container: 'equipment', slot: 'head' }, false)).toBeNull();
   });
 });

@@ -2,6 +2,7 @@ import { readScreenLocation } from '@renderer/navigation/readScreenLocation';
 import type { ScreenLocation } from '@renderer/navigation/ScreenLocation';
 import { showScreenLocation } from '@renderer/navigation/showScreenLocation';
 import { workspace } from '@renderer/stores/workspace.svelte';
+import { stubFalconerApi } from '@tests/renderer/support/stubFalconerApi';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const LOCATIONS: [string, ScreenLocation, string[]][] = [
@@ -21,8 +22,11 @@ describe('showScreenLocation', () => {
 
   it.each(LOCATIONS)('puts %s back, asking no more than a click', (_name, location, asked) => {
     vi.useFakeTimers();
-    const invoke = vi.fn(async () => ({ values: {}, requirements: {}, isAsked: false }));
-    vi.stubGlobal('window', { falconer: { invoke } });
+    const { invoke } = stubFalconerApi(async () => ({
+      values: {},
+      requirements: {},
+      isAsked: false,
+    }));
     workspace.slots = [
       { id: 'slot-1', character: null, isLoggedIn: true, rememberedName: null, characterNames: [] },
     ];
@@ -31,7 +35,7 @@ describe('showScreenLocation', () => {
     showScreenLocation('character-slot-1', 'slot-1', location);
 
     expect(readScreenLocation('character-slot-1', location.viewId)).toEqual(location);
-    expect(invoke.mock.calls.map((call) => String(call.at(0)))).toEqual(
+    expect(invoke.mock.calls.map(([channel]) => channel)).toEqual(
       asked.map((name) => `game-views:${name}`),
     );
   });

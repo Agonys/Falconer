@@ -3,23 +3,13 @@ import { chestExpansionPrice, chestSlotPrice } from '@core/depot/accountChestPri
 import { createAccountChestMessage } from '@core/depot/createAccountChestMessage';
 import { createDepotState } from '@core/depot/DepotState';
 import type { GameMessage } from '@core/protocol/messageTypes';
-import { GameSession } from '@core/session/GameSession';
+import { startSession } from '@tests/core/support/startSession';
 import { describe, expect, it } from 'vitest';
 
 const AMULET = { itemId: 3081, name: 'stone skin amulet', piles: true };
 
-function startSession(isOpen = true) {
-  let send: (message: GameMessage) => void = () => undefined;
-  const session = new GameSession(
-    {
-      onMessage: (listener) => {
-        send = listener;
-
-        return () => undefined;
-      },
-    },
-    () => undefined,
-  );
+function startWithChest(isOpen = true) {
+  const { session, send } = startSession();
   send({
     type: 'player-inventory',
     slots: [{ uid: 3, count: 4, ...AMULET }],
@@ -28,7 +18,7 @@ function startSession(isOpen = true) {
   });
   if (isOpen) session.snapshot.depot = createDepotState();
 
-  return { session, send: (message: GameMessage) => send(message) };
+  return { session, send };
 }
 
 function chestUpdate(busy = false): GameMessage {
@@ -43,7 +33,7 @@ function chestUpdate(busy = false): GameMessage {
 }
 
 function click(action: AccountChestAction, busy = false): GameMessage | null {
-  const { session, send } = startSession();
+  const { session, send } = startWithChest();
   send(chestUpdate(busy));
 
   return createAccountChestMessage(
@@ -57,11 +47,11 @@ const target = { place: { container: 'backpack', index: 0 }, uid: 3 } as const;
 
 describe('account chest', () => {
   it('keeps what the server says only while the depot is open', () => {
-    const closed = startSession(false);
+    const closed = startWithChest(false);
     closed.send(chestUpdate());
     expect(closed.session.snapshot.depot).toBeNull();
 
-    const { session, send } = startSession();
+    const { session, send } = startWithChest();
     send(chestUpdate());
     send({ type: 'depot-update', slots: [null] });
     expect(session.snapshot.depot?.chest?.piles.map(({ id }) => id)).toEqual(['193773']);

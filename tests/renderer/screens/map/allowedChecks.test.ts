@@ -9,24 +9,17 @@ import {
   stepValue,
 } from '@renderer/screens/map/skills/allowedChecks';
 import type { ActionCatalog, ActionCondition, ActionRule } from '@shared/views/ActionBar';
+import { createActionCatalog } from '@tests/shared/support/createActionCatalog';
 import { describe, expect, it } from 'vitest';
 
-const CATALOG: ActionCatalog = {
+const CATALOG = createActionCatalog({
   spellIds: ['heal', 'wave', 'strike', 'shield', 'group-heal'],
   attackSpellIds: ['strike'],
   areaSpellIds: ['wave'],
-  targetAreaSpellIds: [],
-  focusSpellIds: [],
   nearbySpellIds: ['shield'],
-  healFriendSpellIds: [],
   massHealSpellIds: ['group-heal'],
-  healingRuneIds: [],
-  singleRuneIds: [],
   healingSpellIds: ['heal'],
-  healthPotionIds: [],
-  itemIds: {},
-  actions: [],
-};
+});
 
 const HEALTH: ActionCondition = {
   subject: 'player',

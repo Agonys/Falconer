@@ -4,22 +4,26 @@ import type { GameMessage } from '@core/protocol/messageTypes';
 import type { SessionState } from '@core/session/SessionState';
 import { toActionBarView } from '@main/game/actionBar/toActionBarView';
 import { cyclopediaCatalog } from '@main/game/CyclopediaCatalog';
-import { type AreaServices, createAreaServices } from '@main/game/createAreaServices';
+import type { AreaServices } from '@main/game/createAreaServices';
 import type { OwnConnectionEvents } from '@main/game/own/OwnConnection';
 import { OwnConnections } from '@main/game/own/OwnConnections';
 import { createGuild } from '@tests/core/guild/guildInfo';
-import { TEST_TABLES } from '@tests/core/protocol/createServerFrame';
+import { FakeSocket } from '@tests/core/support/FakeSocket';
+import { createHuntSummary } from '@tests/shared/support/createHuntSummary';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createSite, FakeSocket, onViews, type ViewListeners } from './fakeGame';
+import {
+  createEvents,
+  createServices,
+  createSite,
+  enter,
+  onViews,
+  stubSockets,
+  type ViewListeners,
+} from './fakeGame';
 
-vi.mock('@core/protocol/extractProtocolCached', () => ({
-  extractProtocolCached: async () => TEST_TABLES,
-  findSiteChunk: async () => '',
-}));
+vi.mock('@core/protocol/extractProtocolCached', () => import('./fakeProtocol'));
 vi.mock('@core/map/readFloorChanges', () => ({ readFloorChanges: async () => new Set() }));
-vi.mock('@main/logging/Logger', () => ({
-  Logger: { info: () => {}, warn: () => {}, debug: () => {}, error: () => {} },
-}));
+vi.mock('@main/logging/Logger', () => import('@tests/main/support/silentLogger'));
 vi.mock('@main/game/MessageRecorder', () => ({ MessageRecorder: { record: () => {} } }));
 vi.mock('@main/game/actionBar/ActionCatalogReader', () => ({
   actionCatalogReader: { read: async () => ({ actions: [{ id: 'test-heal' }] }) },
@@ -30,16 +34,10 @@ vi.mock('@main/game/actionBar/toActionBarView', async (load) => {
   return { toActionBarView: vi.fn(actual.toActionBarView) };
 });
 
-const HUNT = {
+const HUNT = createHuntSummary({
   id: 'rat-hunt',
-  name: 'Rats',
-  description: '',
-  monsters: [],
-  portraitIndex: 0,
-  loot: [],
   tiers: [{ index: 0, name: 'Cautious', monsterCount: 2, monsterIndexes: [], loot: [] }],
-  bests: { solo: null, party: null },
-};
+});
 
 /** A character every click has something to do for. */
 function fillState(state: SessionState): void {
@@ -418,13 +416,12 @@ function record(view: string): (slotId: string, value: unknown) => void {
 }
 
 beforeEach(() => {
-  FakeSocket.last = null;
+  stubSockets();
   told = [];
   problems = [];
   // A fresh count, so that each test is reported its own problems.
   (messageProblems as unknown as { counts: Map<string, number> }).counts.clear();
   messageProblems.report = ({ type }) => problems.push(type);
-  vi.stubGlobal('WebSocket', FakeSocket);
   views = {
     dailyReward: record('dailyReward'),
     huntCatalog: record('hunts'),
@@ -437,30 +434,21 @@ beforeEach(() => {
     sheet: record('sheet'),
     huntEntry: record('huntEntry'),
   };
-  events = {
-    onStatus: () => {},
+  events = createEvents({
     onCharacter: record('character'),
-    onHuntReturn: () => {},
-    onDailyRewardOffered: () => {},
     onView: onViews(views),
-    onTwitchWanted: () => {},
     onMapTerrain: record('mapTerrain'),
     onMapCreatures: record('mapCreatures'),
     lootEvents: () => ({
       onSetup: (setup) => told.push(['lootSetup', setup]),
       onHunts: (hunts) => told.push(['lootHunts', hunts]),
     }),
-  };
+  });
   connections = new OwnConnections(
     () => [{ slotId: 'slot-1', site: createSite(['Sekional']) }],
     events,
   );
-  // No slot has a game page to click in: a loot click there does nothing.
-  services = createAreaServices(
-    connections,
-    { clickLoot: () => false, setHuntFavorite: () => false },
-    { viewOf: () => ({ setup: null, hunts: null }) },
-  );
+  services = createServices(connections);
   cyclopediaCatalog.keep({
     monsters: { rat: { killsRequired: 10, experience: 5 } },
     items: {},
@@ -483,18 +471,9 @@ function stateOf(): SessionState {
   return state;
 }
 
-async function enter(): Promise<FakeSocket> {
-  await connections.connect('slot-1', 'Sekional');
-  const socket = FakeSocket.last;
-  if (!socket) throw new Error('no socket');
-  socket.enterGame();
-
-  return socket;
-}
-
 /** In the game with every view told. */
 async function enterWithEverything(): Promise<FakeSocket> {
-  const socket = await enter();
+  const socket = await enter(connections);
   fillState(stateOf());
   socket.receive(NUDGE);
   vi.advanceTimersByTime(100);

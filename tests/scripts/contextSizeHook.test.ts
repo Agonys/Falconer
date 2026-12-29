@@ -1,8 +1,8 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createTemporaryFolder } from '@tests/support/createTemporaryFolder';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 interface HookSettings {
   hooks: { UserPromptSubmit: { hooks: { command: string }[] }[] };
@@ -19,10 +19,8 @@ const START = {
 let folder: string;
 
 beforeEach(() => {
-  folder = mkdtempSync(join(tmpdir(), 'falconer-hook-'));
+  folder = createTemporaryFolder();
 });
-
-afterEach(() => rmSync(folder, { recursive: true }));
 
 function reply(contextTokens: number): object {
   return { type: 'assistant', message: { usage: { cache_read_input_tokens: contextTokens } } };

@@ -5,15 +5,9 @@ import { describe, expect, it } from 'vitest';
 describe('sanitizeWorkspacePreferences', () => {
   it('keeps stored values that are valid', () => {
     const stored = {
+      ...DEFAULT_WORKSPACE_PREFERENCES,
       layoutId: 'grid',
       isRailCollapsed: true,
-      characterLayouts: {},
-      isEquipmentSideBySide: false,
-      notableRarity: 'rare',
-      marketSpots: {},
-      marketFavorites: {},
-      trackedMonsters: {},
-      staticLayoutCharacterIds: [],
       tileOrder: ['slot-3', 'slot-1', 'slot-4', 'slot-2'],
     };
     expect(sanitizeWorkspacePreferences(stored)).toEqual(stored);
@@ -22,15 +16,9 @@ describe('sanitizeWorkspacePreferences', () => {
   it('replaces only the field that is wrong', () => {
     const stored = { layoutId: 'three-panes', isRailCollapsed: true, tileOrder: ['slot-1'] };
     expect(sanitizeWorkspacePreferences(stored)).toEqual({
+      ...DEFAULT_WORKSPACE_PREFERENCES,
       layoutId: 'single',
       isRailCollapsed: true,
-      characterLayouts: {},
-      isEquipmentSideBySide: false,
-      notableRarity: 'rare',
-      marketSpots: {},
-      marketFavorites: {},
-      trackedMonsters: {},
-      staticLayoutCharacterIds: [],
       tileOrder: ['slot-1', 'slot-2', 'slot-3', 'slot-4'],
     });
   });

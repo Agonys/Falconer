@@ -1,31 +1,18 @@
-import type { GameMessage } from '@core/protocol/messageTypes';
-import { GameSession } from '@core/session/GameSession';
+import { startSession } from '@tests/core/support/startSession';
 import { describe, expect, it } from 'vitest';
 
-function startSession() {
-  let send: (message: GameMessage) => void = () => undefined;
-  const session = new GameSession(
+const startWithGold = () =>
+  startSession([
     {
-      onMessage: (listener) => {
-        send = listener;
-
-        return () => undefined;
-      },
+      type: 'bestiary-progress',
+      kills: { falconKnight: 20000 },
+      stages: {},
+      completed: 1,
+      total: 270,
+      bonusPercent: 41,
     },
-    () => undefined,
-  );
-  send({
-    type: 'bestiary-progress',
-    kills: { falconKnight: 20000 },
-    stages: {},
-    completed: 1,
-    total: 270,
-    bonusPercent: 41,
-  });
-  send({ type: 'player-inventory', slots: [], equipment: {}, gold: 5_000_000 });
-
-  return { session, send: (message: GameMessage) => send(message) };
-}
+    { type: 'player-inventory', slots: [], equipment: {}, gold: 5_000_000 },
+  ]);
 
 const UNLOCKED = {
   type: 'system-message',
@@ -37,7 +24,7 @@ const UNLOCKED = {
 
 describe('the answer to an unlock', () => {
   it('raises the stage and the bonus, and takes the gold paid', () => {
-    const { session, send } = startSession();
+    const { session, send } = startWithGold();
     const before = session.snapshot.gold ?? 0;
     send(UNLOCKED);
 
@@ -52,7 +39,7 @@ describe('the answer to an unlock', () => {
   });
 
   it('keeps a refusal to show, and changes nothing else', () => {
-    const { session, send } = startSession();
+    const { session, send } = startWithGold();
     const text = 'Stage 2 of Falcon Knight still needs 10 kills before it can be unlocked.';
     send({
       type: 'system-message',
@@ -66,7 +53,7 @@ describe('the answer to an unlock', () => {
   });
 
   it('ignores another line, and an unlock with a field missing', () => {
-    const { session, send } = startSession();
+    const { session, send } = startWithGold();
     send({ type: 'system-message', text: 'You feel better.' });
     send({ ...UNLOCKED, params: { stage: 2, monster: 'Falcon Knight' } });
 

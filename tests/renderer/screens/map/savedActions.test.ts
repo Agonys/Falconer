@@ -2,7 +2,8 @@ import type { ActionBar } from '@core/actionBar/ActionBar';
 import { createActionBarMessage } from '@main/game/actionBar/createActionBarMessage';
 import { listSavedActions } from '@renderer/screens/map/skills/listSavedActions';
 import { toAppliedChange } from '@renderer/screens/map/skills/toAppliedChange';
-import type { ActionCatalog, CatalogAction, SavedAction } from '@shared/views/ActionBar';
+import type { CatalogAction, SavedAction } from '@shared/views/ActionBar';
+import { createActionCatalog } from '@tests/shared/support/createActionCatalog';
 import { describe, expect, it } from 'vitest';
 
 const ACTIONS: CatalogAction[] = [
@@ -13,10 +14,10 @@ const ACTIONS: CatalogAction[] = [
 
 const PLAYER = { vocation: 'knight', level: 100, magicLevel: 2 };
 
-const CATALOG = {
+const CATALOG = createActionCatalog({
   healFriendSpellIds: ['sio'],
   healingRuneIds: ['healing-rune'],
-} as ActionCatalog;
+});
 
 function saved(key: string, id: string): SavedAction {
   return { key, action: { kind: 'spell', id }, conditions: [], isEnabled: true };

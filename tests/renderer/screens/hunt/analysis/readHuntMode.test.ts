@@ -1,32 +1,16 @@
 import { readHuntMode } from '@renderer/screens/hunt/analysis/readHuntMode';
 import { huntAnalyses } from '@renderer/stores/huntAnalyses.svelte';
 import { workspace } from '@renderer/stores/workspace.svelte';
-import type { InGamePartyMember } from '@shared/views/GameViewCharacter';
 import { buildInGameCharacter } from '@tests/renderer/support/buildInGameCharacter';
+import { buildPartyMember } from '@tests/renderer/support/buildPartyMember';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 const CHARACTER_ID = 'character-slot-1';
 
-function buildMember(id: number): InGamePartyMember {
-  return {
-    id,
-    name: `Member ${id}`,
-    level: 100,
-    vocation: 'knight',
-    healthPercent: 100,
-    manaPercent: 100,
-    damage: 0,
-    healing: 0,
-    damagePerSecond: 0,
-    healingPerSecond: 0,
-    staminaMinutes: null,
-    spentGold: null,
-    isLeader: id === 1,
-  };
-}
-
 function enterWithParty(slotId: string, memberCount: number): void {
-  const party = Array.from({ length: memberCount }, (_, index) => buildMember(index + 1));
+  const party = Array.from({ length: memberCount }, (_, index) =>
+    buildPartyMember({ id: index + 1 }),
+  );
   workspace.showInGameCharacter(
     slotId,
     buildInGameCharacter({ name: slotId, party: memberCount > 0 ? party : null }),

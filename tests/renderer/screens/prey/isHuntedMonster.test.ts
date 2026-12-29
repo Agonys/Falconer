@@ -1,17 +1,9 @@
 import { isHuntedMonster } from '@renderer/screens/prey/isHuntedMonster';
-import type { HuntSummary } from '@shared/views/HuntSummary';
+import { createHuntMonster } from '@tests/shared/support/createHuntMonster';
+import { createHuntSummary } from '@tests/shared/support/createHuntSummary';
 import { describe, expect, it } from 'vitest';
 
-const cave: HuntSummary = {
-  id: 'cave',
-  name: 'Cave',
-  description: '',
-  monsters: [{ name: 'Cave Rat', outfitId: 1, outfitColors: null, bestiaryId: null, elements: {} }],
-  portraitIndex: 0,
-  loot: [],
-  tiers: [],
-  bests: { solo: null, party: null },
-};
+const cave = createHuntSummary({ monsters: [createHuntMonster('Cave Rat')] });
 
 describe('isHuntedMonster', () => {
   it('finds a monster of the current hunt, whatever its letter case', () => {

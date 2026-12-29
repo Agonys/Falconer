@@ -1,24 +1,10 @@
 import { pickTileMonsters } from '@renderer/screens/hunt/list/pickTileMonsters';
+import { createHuntMonster } from '@tests/shared/support/createHuntMonster';
+import { createHuntSummary } from '@tests/shared/support/createHuntSummary';
 import { describe, expect, it } from 'vitest';
 
-function hunt(names: string[], portraitIndex = 0) {
-  return {
-    id: 'hunt',
-    name: 'Hunt',
-    description: '',
-    monsters: names.map((name) => ({
-      name,
-      outfitId: 1,
-      outfitColors: null,
-      bestiaryId: null,
-      elements: {},
-    })),
-    portraitIndex,
-    loot: [],
-    tiers: [],
-    bests: { solo: null, party: null },
-  };
-}
+const hunt = (names: string[], portraitIndex = 0) =>
+  createHuntSummary({ monsters: names.map((name) => createHuntMonster(name)), portraitIndex });
 
 const read = ({ shown, moreCount }: ReturnType<typeof pickTileMonsters>) => ({
   shown: shown.map(({ name }) => name),

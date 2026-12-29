@@ -1,18 +1,14 @@
-import { readFileSync, rmSync, statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { LogFile } from '@main/logging/LogFile';
 import { MAX_LOG_FILE_BYTES, MAX_LOG_MESSAGE_LENGTH } from '@main/logging/logLimits';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createLogsFolder } from './support';
+import { createTemporaryFolder } from '@tests/support/createTemporaryFolder';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 let folder: string;
 
 beforeEach(() => {
-  folder = createLogsFolder();
-});
-
-afterEach(() => {
-  rmSync(folder, { recursive: true, force: true });
+  folder = createTemporaryFolder();
 });
 
 describe('size', () => {

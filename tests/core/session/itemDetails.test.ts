@@ -1,24 +1,7 @@
-import type { GameMessage } from '@core/protocol/messageTypes';
-import { GameSession } from '@core/session/GameSession';
 import { rebaseDurations } from '@core/session/rebaseDurations';
 import { toCharacterSheet } from '@main/game/toCharacterSheet';
+import { startSession } from '@tests/core/support/startSession';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-
-function startSession() {
-  let send: (message: GameMessage) => void = () => undefined;
-  const session = new GameSession(
-    {
-      onMessage: (listener) => {
-        send = listener;
-
-        return () => undefined;
-      },
-    },
-    () => undefined,
-  );
-
-  return { session, send: (message: GameMessage) => send(message) };
-}
 
 const RING = {
   uid: 1,

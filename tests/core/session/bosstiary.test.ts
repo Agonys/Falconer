@@ -1,22 +1,9 @@
 import type { GameMessage } from '@core/protocol/messageTypes';
-import { GameSession } from '@core/session/GameSession';
+import { startSession } from '@tests/core/support/startSession';
 import { describe, expect, it } from 'vitest';
 
 function receive(message: GameMessage) {
-  let send: (message: GameMessage) => void = () => undefined;
-  const session = new GameSession(
-    {
-      onMessage: (listener) => {
-        send = listener;
-
-        return () => undefined;
-      },
-    },
-    () => undefined,
-  );
-  send(message);
-
-  return session.snapshot.bosstiary;
+  return startSession([message]).session.snapshot.bosstiary;
 }
 
 const BANE = {
