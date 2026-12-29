@@ -1,37 +1,26 @@
 name: Build
 
-# Run by hand from the Actions tab: checks, builds the Windows installer and the Linux AppImage,
-# and, if asked, publishes them as a release (the installed apps update to it) or as a test
-# prerelease (<version>-test.<n>, only test copies update to it). See docs/packaging.md
+# On every push to main: checks, then builds the Windows installer and the Linux AppImage, each as
+# a test build (<version>-test.<run number>) and as a release (<version>). The two publish jobs
+# wait for the owner's approval ("Review deployments"). See docs/packaging.md
+# Never add a pull_request trigger here, and no concurrency group: a run that waits for approval
+# must neither be cancelled by later pushes nor hold them up.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      publish:
-        description: Publish after building
-        type: choice
-        options: ["no", "test", "release"]
-        default: "no"
 
 permissions:
   contents: read
 
 jobs:
-  version:
-    runs-on: ubuntu-latest
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-      - id: version
-        run: echo "version=$(node scripts/release.mts --print-version ${{ inputs.publish == 'test' && '--test' || '' }})" >> "$GITHUB_OUTPUT"
-
   check:
+    name: pnpm check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@v6.1.1
         with:
           version: 12.23.0
@@ -43,10 +32,17 @@ jobs:
       - run: pnpm check
 
   windows:
-    needs: [version, check]
+    name: build windows
+    needs: check
     runs-on: windows-latest
+    # PowerShell, the default on Windows, splits -c.extraMetadata at the dot.
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@v6.1.1
         with:
           version: 12.23.0
@@ -55,25 +51,45 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm dist -c.extraMetadata.version=${{ needs.version.outputs.version }}
-        # PowerShell, the default on Windows, splits -c.extraMetadata at the dot.
-        shell: bash
+      - id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "release=$version" >> "$GITHUB_OUTPUT"
+          echo "test=$version-test.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+      - run: pnpm dist -c.extraMetadata.version=${{ steps.version.outputs.test }} -c.directories.output=release/test
+      - run: pnpm dist -c.extraMetadata.version=${{ steps.version.outputs.release }} -c.directories.output=release/release
       - uses: actions/upload-artifact@v7
         with:
-          name: windows
+          name: windows-test
           path: |
-            release/*.exe
-            release/*.exe.blockmap
-            release/*.yml
-            !release/builder-*.yml
+            release/test/*.exe
+            release/test/*.exe.blockmap
+            release/test/*.yml
+            !release/test/builder-*.yml
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-release
+          path: |
+            release/release/*.exe
+            release/release/*.exe.blockmap
+            release/release/*.yml
+            !release/release/builder-*.yml
           if-no-files-found: error
           compression-level: 0
 
   linux:
-    needs: [version, check]
+    name: build linux
+    needs: check
     runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.version.outputs.release }}
+      test: ${{ steps.version.outputs.test }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@v6.1.1
         with:
           version: 12.23.0
@@ -82,33 +98,74 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm dist:linux -c.extraMetadata.version=${{ needs.version.outputs.version }}
+      - id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "release=$version" >> "$GITHUB_OUTPUT"
+          echo "test=$version-test.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+      - run: pnpm dist:linux -c.extraMetadata.version=${{ steps.version.outputs.test }} -c.directories.output=release/test
+      - run: pnpm dist:linux -c.extraMetadata.version=${{ steps.version.outputs.release }} -c.directories.output=release/release
       - uses: actions/upload-artifact@v7
         with:
-          name: linux
+          name: linux-test
           path: |
-            release/*.AppImage
-            release/*.yml
-            !release/builder-*.yml
+            release/test/*.AppImage
+            release/test/*.yml
+            !release/test/builder-*.yml
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-release
+          path: |
+            release/release/*.AppImage
+            release/release/*.yml
+            !release/release/builder-*.yml
           if-no-files-found: error
           compression-level: 0
 
-  publish:
-    if: inputs.publish != 'no'
-    needs: [version, windows, linux]
+  publish-test:
+    name: publish test
+    if: github.ref == 'refs/heads/main'
+    needs: [linux, windows]
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    # The required reviewer and the RELEASE_TOKEN secret are the environment's.
+    environment: test
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 26
       - uses: actions/download-artifact@v8
         with:
           path: release
+          pattern: "*-test"
           merge-multiple: true
-      - name: Publish
-        run: node scripts/release.mts --skip-build --version ${{ needs.version.outputs.version }} ${{ inputs.publish == 'test' && '--test' || '' }}
+      - run: node scripts/release.mts --skip-build --version ${{ needs.linux.outputs.test }} --test
         env:
-          GH_TOKEN: ${{ github.token }}
+          # The owner's token: the tag ruleset refuses the workflow's own.
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+
+  publish-release:
+    name: publish release
+    if: github.ref == 'refs/heads/main'
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@v8
+        with:
+          path: release
+          pattern: "*-release"
+          merge-multiple: true
+      - run: node scripts/release.mts --skip-build --version ${{ needs.linux.outputs.release }}
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
