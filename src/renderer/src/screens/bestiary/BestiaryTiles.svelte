@@ -1,6 +1,7 @@
 <script lang="ts">
   import { bestiaryPages } from '@renderer/stores/bestiaryPages.svelte';
   import { bestiarySort } from '@renderer/stores/bestiarySort.svelte';
+  import type { BestiaryProgress } from '@shared/views/CharacterSheet';
   import BestiaryTile from './BestiaryTile.svelte';
   import CategoryMenu from './CategoryMenu.svelte';
   import { filterMonsters } from './filterMonsters';
@@ -12,9 +13,10 @@
   interface Props {
     characterId: string;
     monsters: BestiaryMonster[];
+    progress: BestiaryProgress | null;
   }
 
-  let { characterId, monsters }: Props = $props();
+  let { characterId, monsters, progress }: Props = $props();
 
   const page = $derived(bestiaryPages.get(characterId));
   const shown = $derived(
@@ -27,6 +29,11 @@
 
   let scroller = $state<HTMLElement>();
 
+  /** For a new order: its first monsters are at the top. */
+  export function scrollToTop(): void {
+    scroller?.scrollTo({ top: 0 });
+  }
+
   // Back from a monster's details: the tiles are scrolled as they were left.
   function restoreScroll(node: HTMLElement): void {
     const top = bestiaryPages.tileScroll(characterId);
@@ -36,7 +43,7 @@
 
   function chooseCategory(category: string | null): void {
     bestiaryPages.change(characterId, { category });
-    scroller?.scrollTo({ top: 0 });
+    scrollToTop();
   }
 
   function open(monsterId: string): void {
@@ -58,8 +65,8 @@
   <CategoryMenu
     {characterId}
     {monsters}
+    {progress}
     onChoose={chooseCategory}
-    onSortChange={() => scroller?.scrollTo({ top: 0 })}
   />
   <div class="min-h-0 min-w-0 flex-1 overflow-y-auto" bind:this={scroller} use:restoreScroll>
     {#if groups && shown.length > 0}

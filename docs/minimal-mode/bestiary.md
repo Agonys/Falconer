@@ -10,11 +10,13 @@ from the Cyclopedia.
   to Bosstiary one `bosstiary-request`, each time, since the game never sends the bosses by itself; a
   boss's "Default" one `bosstiary-pattern`, a stage's "Unlock" one `bestiary-unlock` (below). Opened any other way (a reconnect), the screen shows a
   "Load" button instead of asking.
-- **Progress:** entries completed and the three bonuses, as `bestiary-progress` says them
-  (`completed`, `total`, `bonusPercent`, `damagePercent`, `bossLootPercent`).
-- **Tiles:** all the monsters, in the chosen order. At their left, a menu with the search by name and the categories (`bestiaryClass`) with how many
-  monsters each has; under 520 px of pane the categories are a dropdown above the tiles. Menu and
-  tiles scroll apart.
+- **Progress:** entries completed, with a bar, and under it the three bonuses (`+192% EXP, +18% DMG,
+  +19% BOSS LOOT`), as `bestiary-progress` says them (`completed`, `total`, `bonusPercent`,
+  `damagePercent`, `bossLootPercent`). At the top of the menu at the tiles' left.
+- **Tiles:** all the monsters, in the chosen order. Above them, beside the Bestiary/Bosstiary
+  switch, a wide search by name. At their left, the progress and the categories (`bestiaryClass`)
+  with how many monsters each has; under 520 px of pane both are above the tiles, the categories
+  as a dropdown. Menu and tiles scroll apart.
 - **Sorting** (`BestiarySortMenu.svelte`, `sortBestiaryMonsters.ts`, beside the search), kept in
   `settings.json` (`bestiarySort`), one for the whole app. It applies after the search and the
   category, and sends nothing.
