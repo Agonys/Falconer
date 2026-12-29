@@ -1148,7 +1148,7 @@ per slot as the `guild` view (`main/game/guild/GuildFeed`, `stores/ownViews`).
 ## The Market screen
 
 Minimal mode only (`screens/market/`). The two traders can be traded with (FAL-155); in the auction
-house a sell offer or a buy order can be created (FAL-166), but nothing is accepted or cancelled. Two tabs in
+house offers can be accepted and created (FAL-166), but not cancelled. Two tabs in
 the screen's title row: "NPC & Valuables" (the game's two traders, each in a card of its own, as
 they take different currencies) and Auction. Right of them: on Auction, your listings running out
 of the limit (once the game said), and your gold.
@@ -1184,7 +1184,15 @@ offer docks a panel at the bottom of its column, "+ Buy order" and "+ Sell" a fo
 (`core/market/createOfferMessage`: `tier` only above 0, `anonymous` only when true) and closes the
 form. It is dead outside the city and for what the game wouldn't list (`isOfferAllowed`). The
 server's answer (`market-result`) is said over the offers; the lists and counts follow by
-themselves. **Accepting isn't built**: "Confirm buy/sell" is disabled and wired to nothing.
+themselves. Cancelling an offer isn't built.
+
+**Accepting offers** (FAL-166), as the game does it: the offers of one side are served best price
+first, and one confirmation may take several. A click on a row fills in the amount of that offer
+and every better one (as far as gold or stock go), and the rows the amount takes from stay lit.
+"Confirm buy/sell" sends one `market-accept-offer` (`core/market/createAcceptMessage`): the
+worst priced offer taken and the amount over all of them. A purchase needs gold for every piece at
+that worst price; the difference comes back at once. It is dead outside the city. That the server
+fills the better offers first was read in the game's page, not yet seen in a recording.
 
 **It loads by itself** (FAL-150, the player's exception to "one click, one message", for these
 reads only; each message is built by `core/market/createMarketMessage`). While the screen is open

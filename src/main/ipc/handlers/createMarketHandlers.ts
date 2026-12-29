@@ -1,5 +1,6 @@
 import type { MarketService } from '@main/game/market/MarketService';
 import type { InvokeHandlers } from '@main/ipc/createInvokeHandlers';
+import { isMarketAcceptRequest } from './isMarketAcceptRequest';
 import { isMarketActionRequest } from './isMarketActionRequest';
 import { isMarketOfferRequest } from './isMarketOfferRequest';
 import { isTraderTradeRequest } from './isTraderTradeRequest';
@@ -7,7 +8,10 @@ import { isTraderTradeRequest } from './isTraderTradeRequest';
 export function createMarketHandlers(
   market: MarketService,
 ): InvokeHandlers<
-  'game-views:market-action' | 'game-views:market-offer' | 'game-views:trader-trade'
+  | 'game-views:market-action'
+  | 'game-views:market-offer'
+  | 'game-views:market-accept'
+  | 'game-views:trader-trade'
 > {
   return {
     'game-views:market-action': {
@@ -22,6 +26,14 @@ export function createMarketHandlers(
       isValidRequest: isMarketOfferRequest,
       handle: ({ slotId, offer }) => {
         market.createOffer(slotId, offer);
+
+        return undefined;
+      },
+    },
+    'game-views:market-accept': {
+      isValidRequest: isMarketAcceptRequest,
+      handle: ({ slotId, take }) => {
+        market.acceptOffer(slotId, take);
 
         return undefined;
       },

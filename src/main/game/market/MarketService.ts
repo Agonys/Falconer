@@ -1,9 +1,11 @@
 import { isDeepStrictEqual } from 'node:util';
+import { createAcceptMessage } from '@core/market/createAcceptMessage';
 import { createMarketMessage } from '@core/market/createMarketMessage';
 import { createOfferMessage } from '@core/market/createOfferMessage';
 import { createTradeMessage } from '@core/market/createTradeMessage';
 import type { MarketAction } from '@core/market/MarketAction';
 import type { OfferDraft } from '@core/market/OfferDraft';
+import type { OfferTake } from '@core/market/OfferTake';
 import type { TraderTrade } from '@core/market/TraderTrade';
 import type { SessionState } from '@core/session/SessionState';
 import type { PlayingSlots } from '@main/game/own/PlayingSlots';
@@ -72,6 +74,11 @@ export class MarketService {
   /** The player's "Create offer": one message. */
   createOffer(slotId: string, offer: OfferDraft): void {
     sendClick(this.slots, slotId, createOfferMessage(offer));
+  }
+
+  /** The player's "Confirm buy" or "Confirm sell": one message, however many offers. */
+  acceptOffer(slotId: string, take: OfferTake): void {
+    sendClick(this.slots, slotId, createAcceptMessage(take));
   }
 
   /** The player's confirmed buy or sale: one message. */

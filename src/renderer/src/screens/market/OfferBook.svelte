@@ -6,12 +6,19 @@
     MarketOffer,
     MarketResult,
     MarketSummary,
+    OfferTake,
   } from '@shared/views/Market';
   import { untrack } from 'svelte';
   import AcceptPanel from './AcceptPanel.svelte';
   import CreatePanel from './CreatePanel.svelte';
   import OfferTable from './OfferTable.svelte';
-  import { findAmountLimit } from './tradeRules';
+  import {
+    findAmountLimit,
+    findAmountThrough,
+    findMaxTaken,
+    listTakeable,
+    planFill,
+  } from './tradeRules';
 
   interface Props {
     slotId: string;
@@ -33,8 +40,20 @@
   /** The one panel open: an offer picked to take, or a new offer's form. */
   let dock = $state.raw<{ side: Side; offerId: string | null } | null>(null);
 
-  const buyOffers = $derived(book.buyOffers.filter((offer) => offer.tier === tier));
-  const sellOffers = $derived(book.sellOffers.filter((offer) => offer.tier === tier));
+  /** The amount of the accept panel; digits only. */
+  let typed = $state('1');
+
+  // Best priced first on both sides: the order in which offers are taken.
+  const buyOffers = $derived(
+    book.buyOffers
+      .filter((offer) => offer.tier === tier)
+      .sort((a, b) => b.piecePrice - a.piecePrice),
+  );
+  const sellOffers = $derived(
+    book.sellOffers
+      .filter((offer) => offer.tier === tier)
+      .sort((a, b) => a.piecePrice - b.piecePrice),
+  );
   const sides = $derived([
     { side: 'buy' as const, title: 'Buy offers', who: 'Buyer', dot: 'bg-gain', offers: buyOffers },
     { side: 'sell' as const, title: 'Sell offers', who: 'Seller', dot: 'bg-loss', offers: sellOffers },
@@ -44,6 +63,13 @@
     [...buyOffers, ...sellOffers].find((offer) => offer.id === dock?.offerId) ?? null,
   );
   const openSide = $derived(dock && (dock.offerId === null || picked) ? dock.side : null);
+
+  const takeable = $derived(
+    picked ? listTakeable(picked.kind === 'sell' ? sellOffers : buyOffers) : [],
+  );
+  const maxTaken = $derived(findMaxTaken(takeable, gold, owned));
+  const fills = $derived(planFill(takeable, Number(typed)));
+  const takenIds = $derived(fills.map((fill) => fill.offer.id));
 
   /** Why a new offer of this side can't be made; null: it can. */
   function lockedReason(side: Side): string | null {
@@ -56,7 +82,7 @@
 
   /** The answers from before this item or form aren't about it. */
   let seenSeq = $state(untrack(() => result?.seq ?? 0));
-  const answer = $derived(result?.action === 'create' && result.seq > seenSeq ? result : null);
+  const answer = $derived(result && result.action !== 'cancel' && result.seq > seenSeq ? result : null);
   const isInCity = $derived(workspace.inGame[slotId]?.isInCity ?? false);
 
   /** The player's "Create offer": one message, and the form closes, as the traders' panel. */
@@ -68,6 +94,12 @@
     dock = null;
   }
 
+  /** The player's "Confirm buy" or "Confirm sell": one message, and the panel closes. */
+  function accept(take: OfferTake): void {
+    marketClicks.acceptOffer(slotId, take);
+    dock = null;
+  }
+
   function toggleForm(side: Side): void {
     seenSeq = result?.seq ?? 0;
     const isOpen = dock?.side === side && dock.offerId === null;
@@ -75,8 +107,17 @@
   }
 
   function pick({ id, kind }: MarketOffer): void {
+    seenSeq = result?.seq ?? 0;
+    if (dock?.offerId === id) {
+      dock = null;
+      return;
+    }
+
+    // As in the game: the amount takes this offer and every better one.
+    const offers = listTakeable(kind === 'sell' ? sellOffers : buyOffers);
+    typed = String(findAmountThrough(offers, id, findMaxTaken(offers, gold, owned)));
     // A sell offer stands in the sell column, and so on: the panel opens under it.
-    dock = dock?.offerId === id ? null : { side: kind, offerId: id };
+    dock = { side: kind, offerId: id };
   }
 </script>
 
@@ -117,15 +158,28 @@
             {side === 'buy' ? '+ Buy order' : '+ Sell'}
           </button>
         </header>
-        <OfferTable {offers} {who} pickedId={picked?.id ?? null} onPick={pick} />
+        <OfferTable
+          {offers}
+          {who}
+          pickedId={picked?.id ?? null}
+          takenIds={openSide === side && picked ? takenIds : []}
+          onPick={pick}
+        />
         {#if openSide === side}
           <div
             class="max-h-full flex-none overflow-auto border-t border-focus bg-surface-raised p-2"
           >
             {#if picked}
-              {#key picked.id}
-                <AcceptPanel offer={picked} {gold} {owned} onCancel={() => (dock = null)} />
-              {/key}
+              <AcceptPanel
+                {side}
+                bind:amount={typed}
+                {fills}
+                max={maxTaken}
+                {gold}
+                {isInCity}
+                onConfirm={accept}
+                onCancel={() => (dock = null)}
+              />
             {:else}
               {#key side}
                 <CreatePanel

@@ -37,20 +37,73 @@ export function findMaxBuyAmount(
   return Math.max(0, ...affordable);
 }
 
-/** How many of one offer the character can take: what it pays for, or has to give. */
+/** The offers of one side the player can take, the best priced first: as the server serves them. */
+export function listTakeable(offers: MarketOffer[]): MarketOffer[] {
+  const others = offers.filter((offer) => !offer.isMine);
+  const bestFirst = others[0]?.kind === 'buy' ? -1 : 1;
+
+  return others.sort((a, b) => bestFirst * (a.piecePrice - b.piecePrice));
+}
+
+function sumAmounts(offers: MarketOffer[]): number {
+  return offers.reduce((total, offer) => total + offer.amount, 0);
+}
+
+export interface Fill {
+  offer: MarketOffer;
+  amount: number;
+}
+
+/** What taking `amount` takes from which offers; empty: they don't hold that many. */
+export function planFill(takeable: MarketOffer[], amount: number): Fill[] {
+  if (!Number.isSafeInteger(amount) || amount < 1) return [];
+
+  const fills: Fill[] = [];
+  let left = amount;
+  for (const offer of takeable) {
+    const taken = Math.min(left, offer.amount);
+    fills.push({ offer, amount: taken });
+    left -= taken;
+    if (left === 0) return fills;
+  }
+
+  return [];
+}
+
+/**
+ * The most the character can take at one go: what it has to sell, or what its gold pays for at the
+ * worst price reached, which the game reserves for every piece. null: not said, so no limit.
+ */
 export function findMaxTaken(
-  offer: MarketOffer,
+  takeable: MarketOffer[],
   gold: number | null,
   owned: number | null,
 ): number {
-  const can =
-    offer.kind === 'sell'
-      ? gold === null
-        ? offer.amount
-        : Math.floor(gold / offer.piecePrice)
-      : (owned ?? offer.amount);
+  const volume = Math.min(sumAmounts(takeable), MAX_AMOUNT);
+  if (takeable[0]?.kind === 'buy') return Math.max(0, Math.min(volume, owned ?? volume));
+  if (gold === null) return volume;
 
-  return Math.max(0, Math.min(offer.amount, can));
+  let most = 0;
+  let held = 0;
+  for (const offer of takeable) {
+    const reached = Math.min(held + offer.amount, Math.floor(gold / offer.piecePrice));
+    if (reached > held) most = reached;
+    held += offer.amount;
+    if (reached < held) break;
+  }
+
+  return Math.min(most, MAX_AMOUNT);
+}
+
+/** What a click on an offer's row fills in: it and every better one, as far as possible. */
+export function findAmountThrough(
+  takeable: MarketOffer[],
+  offerId: string,
+  maxTaken: number,
+): number {
+  const end = takeable.findIndex((offer) => offer.id === offerId) + 1;
+
+  return Math.max(1, Math.min(sumAmounts(takeable.slice(0, end)), maxTaken));
 }
 
 /**

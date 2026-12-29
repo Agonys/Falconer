@@ -1,47 +1,79 @@
 <script lang="ts">
   import { formatGoldAmount } from '@renderer/screens/prey/formatGoldAmount';
-  import type { MarketOffer } from '@shared/views/Market';
+  import type { OfferTake } from '@shared/views/Market';
   import AmountStepper from './AmountStepper.svelte';
   import DockActions from './DockActions.svelte';
-  import { findMaxTaken } from './tradeRules';
+  import type { Fill } from './tradeRules';
 
   interface Props {
-    offer: MarketOffer;
+    side: 'sell' | 'buy';
+    /** Digits only; empty: nothing typed. */
+    amount: string;
+    /** What the amount takes; empty: the offers don't hold that many. */
+    fills: Fill[];
+    /** The most the character can take. */
+    max: number;
     gold: number | null;
-    /** null: not said. */
-    owned: number | null;
+    isInCity: boolean;
+    onConfirm: (take: OfferTake) => void;
     onCancel: () => void;
   }
 
-  let { offer, gold, owned, onCancel }: Props = $props();
+  let { side, amount = $bindable(), fills, max, gold, isInCity, onConfirm, onCancel }: Props =
+    $props();
 
-  let amount = $state('1');
+  const isBuying = $derived(side === 'sell');
+  const worst = $derived(fills.at(-1)?.offer);
+  const total = $derived(
+    fills.reduce((sum, fill) => sum + fill.amount * fill.offer.piecePrice, 0),
+  );
+  /** A purchase reserves the worst price for every piece; the rest comes back at once. */
+  const reserved = $derived(isBuying ? Number(amount) * (worst?.piecePrice ?? 0) : 0);
+  const isShortOfGold = $derived(gold !== null && reserved > gold);
+  const isAllowed = $derived(worst !== undefined && Number(amount) <= max && !isShortOfGold);
 
-  const isBuying = $derived(offer.kind === 'sell');
-  const max = $derived(findMaxTaken(offer, gold, owned));
-  const total = $derived(Math.min(Number(amount), offer.amount) * offer.piecePrice);
+  function confirm(): void {
+    if (worst) onConfirm({ offerId: worst.id, amount: Number(amount) });
+  }
 </script>
 
 <div class="flex flex-col gap-1.5">
   <AmountStepper
     label="Amount"
     title={isBuying ? 'Buy from' : 'Sell to'}
-    strong={offer.who}
+    strong={fills.length > 1 ? `${fills.length} offers` : (fills[0]?.offer.who ?? '—')}
     bind:value={amount}
     {max}
     hasMax
   />
-  <DockActions text={isBuying ? 'Confirm buy' : 'Confirm sell'} {onCancel}>
-    <p class="text-xs">Total <span class="text-gold">{formatGoldAmount(total)} gp</span></p>
-    {#if max === 0}
+  <DockActions
+    text={isBuying ? 'Confirm buy' : 'Confirm sell'}
+    {onCancel}
+    isBlocked={!isInCity || !isAllowed}
+    onConfirm={confirm}
+  >
+    <p class="text-xs">
+      Total <span class="text-gold">{formatGoldAmount(total)} gp</span>
+      {#if fills.length > 1 && worst}
+        <span class="text-ink-muted">
+          · {isBuying ? 'up to' : 'down to'} {formatGoldAmount(worst.piecePrice)} gp each
+        </span>
+      {/if}
+    </p>
+    {#if !isInCity}
+      <p class="text-xs text-loss">The market deals in the city. Head back to town to trade.</p>
+    {:else if max === 0}
       <p class="text-xs text-loss">
         {#if isBuying}
           You can't afford any.
-        {:else if offer.itemId === null}
-          You have no coins to sell.
         {:else}
-          None of these in your depot or backpack.
+          You have none to sell.
         {/if}
+      </p>
+    {:else if isShortOfGold}
+      <p class="text-xs text-loss">
+        Not enough gold: {formatGoldAmount(reserved)} gp is reserved at the highest price, and the
+        difference comes back at once.
       </p>
     {/if}
     <p class="text-xs text-ink-muted">

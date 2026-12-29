@@ -122,6 +122,14 @@ export interface TraderTrade {
   amount: number;
 }
 
+/** Offers taken at one go: only the player's "Confirm buy" or "Confirm sell" makes one. */
+export interface OfferTake {
+  /** The worst priced offer taken from. */
+  offerId: string;
+  /** Over all offers together. */
+  amount: number;
+}
+
 /** A new offer of the auction house: only the player's "Create offer" makes one. */
 export interface OfferDraft {
   /** A sell offer or a buy order. */
