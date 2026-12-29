@@ -1,12 +1,14 @@
 <script lang="ts">
   import Coins from '@lucide/svelte/icons/coins';
   import Package from '@lucide/svelte/icons/package';
+  import Star from '@lucide/svelte/icons/star';
   import GameIcon from '@renderer/components/GameIcon.svelte';
   import ItemTooltip from '@renderer/components/itemTooltip/ItemTooltip.svelte';
   import { itemIconUrl } from '@renderer/library/iconUrls';
   import { formatGoldAmount } from '@renderer/screens/prey/formatGoldAmount';
   import { marketPages } from '@renderer/stores/marketPages.svelte';
   import { ownViews } from '@renderer/stores/ownViews.svelte';
+  import { workspace } from '@renderer/stores/workspace.svelte';
   import { describeCompactStats } from './describeCompactStats';
   import { findOwned } from './findOwned';
   import ItemStatLine from './ItemStatLine.svelte';
@@ -28,6 +30,11 @@
   const catalog = $derived(ownViews.get(slotId, 'marketCatalog'));
   /** The picked item is what the offers are about, not the listings or the history. */
   const selected = $derived(page.listingTab === 'offers' ? page.selected : null);
+  const isFavorite = $derived(
+    selected !== null &&
+      (workspace.marketFavorites[characterId] ?? []).includes(selected.itemId),
+  );
+  const favoriteLabel = $derived(isFavorite ? 'Remove from favorites' : 'Add to favorites');
   const item = $derived(catalog?.items.find(({ itemId }) => itemId === selected?.itemId));
   const name = $derived(
     selected &&
@@ -91,6 +98,19 @@
         {/if}
       </p>
     </div>
+    <button
+      type="button"
+      class={[
+        'grid size-7 flex-none place-items-center rounded-md hover:bg-line',
+        isFavorite ? 'text-gold' : 'text-ink-muted hover:text-ink',
+      ]}
+      aria-label={favoriteLabel}
+      aria-pressed={isFavorite}
+      title={favoriteLabel}
+      onclick={() => marketPages.toggleFavorite(characterId, selected.itemId)}
+    >
+      <Star size={16} fill={isFavorite ? 'currentColor' : 'none'} aria-hidden="true" />
+    </button>
   {/if}
   <div class="ml-auto flex flex-none items-center gap-3">
     {#if ownedText !== null}

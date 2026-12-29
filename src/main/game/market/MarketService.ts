@@ -1,7 +1,11 @@
 import { isDeepStrictEqual } from 'node:util';
+import { createAcceptMessage } from '@core/market/createAcceptMessage';
 import { createMarketMessage } from '@core/market/createMarketMessage';
+import { createOfferMessage } from '@core/market/createOfferMessage';
 import { createTradeMessage } from '@core/market/createTradeMessage';
 import type { MarketAction } from '@core/market/MarketAction';
+import type { OfferDraft } from '@core/market/OfferDraft';
+import type { OfferTake } from '@core/market/OfferTake';
 import type { TraderTrade } from '@core/market/TraderTrade';
 import type { SessionState } from '@core/session/SessionState';
 import type { PlayingSlots } from '@main/game/own/PlayingSlots';
@@ -17,15 +21,15 @@ function keepUnchanged<View extends object>(view: View, previous: View | null): 
   return isUnchanged ? previous : view;
 }
 
-/** The Market screen's views, reads and the traders' trades: each request is one message. */
+/** The Market screen's views, reads, trades and new offers: each request is one message. */
 export class MarketService {
   static buildView(state: SessionState, previous: MarketView | null): MarketView | null {
-    const { summary, book, ownOffers, history, coins } = state.market;
+    const { summary, book, ownOffers, history, coins, result } = state.market;
     // Nothing asked yet: not even the gold is worth telling.
     if (!summary && !book && !ownOffers && !history && coins === null) return null;
 
     const { gold, isPremium } = state;
-    const view = { summary, book, ownOffers, history, coins, gold, isPremium };
+    const view = { summary, book, ownOffers, history, coins, gold, isPremium, result };
 
     return keepUnchanged(view, previous);
   }
@@ -65,6 +69,16 @@ export class MarketService {
   /** A click, or the screen loading: one message. The server answers it. */
   act(slotId: string, action: MarketAction): void {
     sendClick(this.slots, slotId, createMarketMessage(action));
+  }
+
+  /** The player's "Create offer": one message. */
+  createOffer(slotId: string, offer: OfferDraft): void {
+    sendClick(this.slots, slotId, createOfferMessage(offer));
+  }
+
+  /** The player's "Confirm buy" or "Confirm sell": one message, however many offers. */
+  acceptOffer(slotId: string, take: OfferTake): void {
+    sendClick(this.slots, slotId, createAcceptMessage(take));
   }
 
   /** The player's confirmed buy or sale: one message. */

@@ -33,6 +33,8 @@ const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
   'game-views:battle-click': true,
   'game-views:social-action': true,
   'game-views:market-action': true,
+  'game-views:market-offer': true,
+  'game-views:market-accept': true,
   'game-views:trader-trade': true,
   'game-views:imbuing-action': true,
   'game-views:guild-action': true,

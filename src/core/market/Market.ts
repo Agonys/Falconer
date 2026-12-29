@@ -85,6 +85,16 @@ export interface ValuablesShop {
   wallet: Record<number, number>;
 }
 
+/** The server's answer to a listing or a trade of the auction house (`market-result`). */
+export interface MarketResult {
+  /** Counts the answers, so the same words said again are a new one. */
+  seq: number;
+  /** `create`, `accept` or `cancel`. */
+  action: string;
+  isDone: boolean;
+  message: string;
+}
+
 /** What the traders and the auction house told; each null until asked. */
 export interface MarketState {
   items: MarketItem[] | null;
@@ -97,6 +107,7 @@ export interface MarketState {
   coins: number | null;
   shopOffers: TraderOffer[] | null;
   valuables: ValuablesShop | null;
+  result: MarketResult | null;
 }
 
 export function createMarketState(): MarketState {
@@ -109,5 +120,6 @@ export function createMarketState(): MarketState {
     coins: null,
     shopOffers: null,
     valuables: null,
+    result: null,
   };
 }

@@ -1147,8 +1147,8 @@ per slot as the `guild` view (`main/game/guild/GuildFeed`, `stores/ownViews`).
 
 ## The Market screen
 
-Minimal mode only (`screens/market/`). The two traders can be traded with (FAL-155); the auction
-house is still read only (FAL-27): nothing is accepted, listed, ordered or cancelled. Two tabs in
+Minimal mode only (`screens/market/`). The two traders can be traded with (FAL-155); in the auction
+house offers can be accepted and created (FAL-166), but not cancelled. Two tabs in
 the screen's title row: "NPC & Valuables" (the game's two traders, each in a card of its own, as
 they take different currencies) and Auction. Right of them: on Auction, your listings running out
 of the limit (once the game said), and your gold.
@@ -1170,14 +1170,30 @@ line (`system-message`), a refusal included, isn't shown yet: gold and counts ar
 **Where it was left** is kept per character in `workspace.json` (`marketSpots`): both tabs, the
 traders' Buy/Sell and the picked item (Huntera Coins until one is). Search, filters and sort last only while the app runs.
 
-**Offers** (`AuctionTab`). Left: search, category, "All items | Owned" and, apart from it, "Buy
+**Favorites** (FAL-166): the star beside the picked item's name keeps the item, all its tiers, or
+Huntera Coins in `workspace.json` (`marketFavorites`, by character id). Nothing is sent, and the
+list is apart from the one the game's own window keeps.
+
+**Offers** (`AuctionTab`). Left: search, category, "All | Owned | Favorites" and, apart from it, "Buy
 offers | Sell offers" (both apply; the chosen one clicked again is off), sort by name or level,
 one line per item and tier, under category headings while every category is listed. Right: the
 item with its tooltip's numbers as badges in a row or two (`describeCompactStats`; one row in a
 short pane, "+n" for those left out), then its buy offers and sell offers, side by side or stacked. A click on someone else's
 offer docks a panel at the bottom of its column, "+ Buy order" and "+ Sell" a form for a new one.
-**Auction trading isn't built**: "Confirm buy/sell" and "Create offer" are disabled and wired to nothing;
-the amounts and prices work in the window, so totals and fee can be checked.
+**Creating an offer** (FAL-166): "Create offer" sends one `market-create-offer`
+(`core/market/createOfferMessage`: `tier` only above 0, `anonymous` only when true) and closes the
+form. It is dead outside the city and for what the game wouldn't list (`isOfferAllowed`). The
+server's answer (`market-result`) is said over the offers; the lists and counts follow by
+themselves. Cancelling an offer isn't built.
+
+**Accepting offers** (FAL-166), as the game does it: the offers of one side are served best price
+first, and one confirmation may take several. A click on any row starts the amount at 1 (the
+player's rule; the game fills in every offer down to the row), and the rows the amount takes from,
+best first, are the lit ones.
+"Confirm buy/sell" sends one `market-accept-offer` (`core/market/createAcceptMessage`): the
+worst priced offer taken and the amount over all of them. A purchase needs gold for every piece at
+that worst price; the difference comes back at once. It is dead outside the city. That the server
+fills the better offers first was read in the game's page, not yet seen in a recording.
 
 **It loads by itself** (FAL-150, the player's exception to "one click, one message", for these
 reads only; each message is built by `core/market/createMarketMessage`). While the screen is open

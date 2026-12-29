@@ -1,6 +1,7 @@
 import type { LootRarity } from '@shared/views/HuntSummary';
 import type { CharacterLayouts } from './CharacterLayouts';
 import type { LayoutId } from './layoutIds';
+import type { MarketFavorites } from './MarketFavorites';
 import type { MarketSpots } from './MarketSpots';
 import type { TrackedMonsters } from './TrackedMonsters';
 import { SLOT_IDS } from './tileOrder';
@@ -23,6 +24,8 @@ export interface WorkspacePreferences {
   notableRarity: LootRarity;
   /** The minimal Market screen: the tabs and the item each character left it on. */
   marketSpots: MarketSpots;
+  /** The minimal Market screen: the items each character starred. */
+  marketFavorites: MarketFavorites;
 }
 
 /** A first start, or a file that can't be read. */
@@ -36,4 +39,5 @@ export const DEFAULT_WORKSPACE_PREFERENCES: WorkspacePreferences = {
   trackedMonsters: {},
   notableRarity: 'rare',
   marketSpots: {},
+  marketFavorites: {},
 };

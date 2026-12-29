@@ -2,6 +2,7 @@ import { toLootRarity } from '@core/messages/toLootRarity';
 import { isCharacterLayouts } from '@shared/workspace/CharacterLayouts';
 import { isStringList } from '@shared/workspace/isStringList';
 import { isLayoutId } from '@shared/workspace/layoutIds';
+import { isMarketFavorites } from '@shared/workspace/MarketFavorites';
 import { isMarketSpots } from '@shared/workspace/MarketSpots';
 import { isTrackedMonsters } from '@shared/workspace/TrackedMonsters';
 import { isTileOrder } from '@shared/workspace/tileOrder';
@@ -12,7 +13,7 @@ export function isWorkspacePreferences(value: unknown): value is WorkspacePrefer
   const fields = Object(value) as Record<string, unknown>;
   const { layoutId, isRailCollapsed, tileOrder, characterLayouts } = fields;
   const { isEquipmentSideBySide, trackedMonsters, notableRarity } = fields;
-  const { staticLayoutCharacterIds, marketSpots } = fields;
+  const { staticLayoutCharacterIds, marketSpots, marketFavorites } = fields;
 
   return (
     typeof value === 'object' &&
@@ -25,6 +26,7 @@ export function isWorkspacePreferences(value: unknown): value is WorkspacePrefer
     isStringList(staticLayoutCharacterIds) &&
     isTrackedMonsters(trackedMonsters) &&
     toLootRarity(notableRarity) !== null &&
-    isMarketSpots(marketSpots)
+    isMarketSpots(marketSpots) &&
+    isMarketFavorites(marketFavorites)
   );
 }

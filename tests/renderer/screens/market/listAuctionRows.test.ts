@@ -26,7 +26,8 @@ const SUMMARY: MarketSummary = {
 const QUERY = {
   search: '',
   category: null,
-  isOwnedOnly: false,
+  shownItems: 'all',
+  favorites: [] as (number | null)[],
   offerSide: null,
   sort: 'name',
 } as const;
@@ -60,8 +61,15 @@ describe('listAuctionRows', () => {
 
   test('keeps only what the filter lets through', () => {
     expect(list({ offerSide: 'sell' })).toEqual(['abyss hammer 1']);
-    expect(list({ isOwnedOnly: true })).toEqual(['acorn 0']);
-    expect(list({ isOwnedOnly: true, offerSide: 'sell' })).toEqual([]);
+    expect(list({ shownItems: 'owned' })).toEqual(['acorn 0']);
+    expect(list({ shownItems: 'owned', offerSide: 'sell' })).toEqual([]);
+  });
+
+  test('keeps every tier of the favorites, within the search', () => {
+    const favorites = [null, 2];
+
+    expect(list({ shownItems: 'favorites', favorites })).toEqual(['acorn 0']);
+    expect(list({ shownItems: 'favorites', favorites, search: 'hammer' })).toEqual([]);
   });
 
   test('searches every category', () => {

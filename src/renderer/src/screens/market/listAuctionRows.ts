@@ -1,4 +1,4 @@
-import type { AuctionSort } from '@renderer/stores/marketPages.svelte';
+import type { AuctionSort, ShownItems } from '@renderer/stores/marketPages.svelte';
 import type { ItemRequirement } from '@shared/views/Cyclopedia';
 import type { MarketItem, MarketSummary } from '@shared/views/Market';
 import type { TradeSide } from '@shared/workspace/MarketSpots';
@@ -11,7 +11,9 @@ export const MAX_LISTED_ITEMS = 300;
 export interface AuctionQuery {
   search: string;
   category: number | null;
-  isOwnedOnly: boolean;
+  shownItems: ShownItems;
+  /** The starred item ids; null: Huntera Coins. */
+  favorites: (number | null)[];
   offerSide: TradeSide | null;
   sort: AuctionSort;
 }
@@ -42,7 +44,7 @@ export function listAuctionRows(
   items: MarketItem[],
   summary: MarketSummary,
   requirements: Record<number, ItemRequirement>,
-  { search, category, isOwnedOnly, offerSide, sort }: AuctionQuery,
+  { search, category, shownItems, favorites, offerSide, sort }: AuctionQuery,
 ): AuctionRows {
   const sellKeys = new Set(summary.sellOfferKeys);
   const buyKeys = new Set(summary.buyOfferKeys);
@@ -53,12 +55,13 @@ export function listAuctionRows(
   const tiersOf = ({ itemId, stats }: MarketItem): number[] =>
     Array.from({ length: findMaxTier(stats) + 1 }, (_, tier) => tier).filter(
       (tier) =>
-        (!isOwnedOnly || ownedOf(itemId, tier) > 0) &&
+        (shownItems !== 'owned' || ownedOf(itemId, tier) > 0) &&
         (offerSide === null || offerKeys.has(`${itemId}:${tier}`)),
     );
 
   const needle = search.trim().toLocaleLowerCase();
   const matching = items.filter((item) => {
+    if (shownItems === 'favorites' && !favorites.includes(item.itemId)) return false;
     if (needle) return item.stats.name.toLocaleLowerCase().includes(needle);
 
     return category === null || item.category === category;

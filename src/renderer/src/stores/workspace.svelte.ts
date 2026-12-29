@@ -12,6 +12,7 @@ import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { LootRarity } from '@shared/views/HuntSummary';
 import type { CharacterLayouts, WindowPlace } from '@shared/workspace/CharacterLayouts';
 import type { LayoutId } from '@shared/workspace/layoutIds';
+import type { MarketFavorites } from '@shared/workspace/MarketFavorites';
 import type { MarketSpots } from '@shared/workspace/MarketSpots';
 import {
   MAX_TRACKED_MONSTERS,
@@ -90,6 +91,8 @@ export class Workspace {
   trackedMonsters = $state.raw<TrackedMonsters>({});
   /** Written by `marketPages`, which keeps the Market screen's place here between starts. */
   marketSpots = $state.raw<MarketSpots>({});
+  /** Written by `marketPages` when the player stars an item. */
+  marketFavorites = $state.raw<MarketFavorites>({});
   notableRarity = $state<LootRarity>('rare');
   /**
    * The Insight page shown in place of the panes (the rail's Insight group), or null for the
@@ -127,6 +130,7 @@ export class Workspace {
       trackedMonsters: this.trackedMonsters,
       notableRarity: this.notableRarity,
       marketSpots: this.marketSpots,
+      marketFavorites: this.marketFavorites,
     };
   }
 
@@ -148,6 +152,7 @@ export class Workspace {
     this.trackedMonsters = preferences.trackedMonsters;
     this.notableRarity = preferences.notableRarity;
     this.marketSpots = preferences.marketSpots;
+    this.marketFavorites = preferences.marketFavorites;
     Logger.info('workspace restored', preferences);
   }
 

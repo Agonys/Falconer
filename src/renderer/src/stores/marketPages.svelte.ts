@@ -12,13 +12,15 @@ import { ownViews } from './ownViews.svelte';
 import { workspace } from './workspace.svelte';
 
 export type AuctionSort = 'name' | 'level';
+/** Which items the list holds: all, the character's own, or its favorites. */
+export type ShownItems = 'all' | 'owned' | 'favorites';
 
 /** The spot (kept between starts), and what lasts only while the app runs. */
 export interface MarketPage extends MarketSpot {
   search: string;
   /** null: all of them. */
   category: number | null;
-  isOwnedOnly: boolean;
+  shownItems: ShownItems;
   /** Only what someone sells, or buys; null: offers or not. */
   offerSide: TradeSide | null;
   sort: AuctionSort;
@@ -43,7 +45,7 @@ function createPage(spot: MarketSpot): MarketPage {
     selected: spot.selected ?? COINS,
     search: '',
     category: null,
-    isOwnedOnly: false,
+    shownItems: 'all',
     offerSide: null,
     sort: 'name',
     traderSearch: '',
@@ -101,11 +103,20 @@ class MarketPages {
     marketRequests.send(slotId, { type: 'browse', itemId: selected.itemId });
   }
 
+  /** The player's click on the star: in or out of the character's favorites. Sends nothing. */
+  toggleFavorite(characterId: string, itemId: number | null): void {
+    const favorites = workspace.marketFavorites[characterId] ?? [];
+    const changed = favorites.includes(itemId)
+      ? favorites.filter((favorite) => favorite !== itemId)
+      : [...favorites, itemId];
+    workspace.marketFavorites = { ...workspace.marketFavorites, [characterId]: changed };
+  }
+
   /** The offers of one item, filters off, for a link from elsewhere. Sends nothing. */
   showItem(characterId: string, itemId: number): void {
     const page = this.ensure(characterId);
     Object.assign(page, { tab: 'auction', listingTab: 'offers', selected: { itemId, tier: 0 } });
-    Object.assign(page, { search: '', category: null, isOwnedOnly: false, offerSide: null });
+    Object.assign(page, { search: '', category: null, shownItems: 'all', offerSide: null });
     this.keep(characterId);
   }
 

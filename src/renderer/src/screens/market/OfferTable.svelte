@@ -8,11 +8,13 @@
     /** `Buyer` or `Seller`. */
     who: string;
     pickedId: string | null;
+    /** The offers the open panel's amount takes from. */
+    takenIds: string[];
     /** A click on a row of someone else's offer. */
     onPick: (offer: MarketOffer) => void;
   }
 
-  let { offers, who, pickedId, onPick }: Props = $props();
+  let { offers, who, pickedId, takenIds, onPick }: Props = $props();
 
   const HEAD_CLASSES =
     'sticky top-0 border-b border-line bg-surface px-2 py-1 text-[11px] font-normal text-ink-muted';
@@ -21,7 +23,7 @@
 
   function rowClasses({ id, isMine }: MarketOffer): string {
     // No stripe on it: `even:` would win over the selected fill.
-    if (id === pickedId) return 'cursor-pointer bg-line';
+    if (takenIds.includes(id)) return 'cursor-pointer bg-line';
 
     const stripe = 'even:bg-surface-raised/70';
 

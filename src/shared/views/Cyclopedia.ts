@@ -53,6 +53,8 @@ export interface ItemStats {
   manaLeech: number;
   criticalChance: number;
   criticalExtra: number;
+  /** A shot's extra damage at one distance, in squares; absent: none. */
+  perfectShot?: { damage: number; range: number };
   twoHanded: boolean;
   skillBonuses: Record<string, number>;
   protection: Record<string, number>;

@@ -34,6 +34,16 @@ describe('marketPages', () => {
     expect(sentActions()).toEqual([{ slotId: 'slot-1', action: { type: 'open-auction' } }]);
   });
 
+  test("stars and unstars an item of one character's, sending nothing", () => {
+    workspace.marketFavorites = {};
+    marketPages.toggleFavorite('starrer', 7);
+    marketPages.toggleFavorite('starrer', null);
+    marketPages.toggleFavorite('starrer', 7);
+
+    expect(workspace.marketFavorites).toEqual({ starrer: [null] });
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
   test('keeps the tabs and the item through a fresh start of the screen', () => {
     marketPages.select('kept', 'slot-1', { itemId: null, tier: 0 });
     marketPages.chooseListing('kept', 'slot-1', 'history');

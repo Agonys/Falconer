@@ -91,10 +91,19 @@ function describeBonuses(item: ItemStats): StatRow[] {
   return [
     ...skills,
     ...(item.magicLevelBonus ? [signed('Magic Level', item.magicLevelBonus)] : []),
+    ...describePerfectShot(item),
     ...describeRegeneration(item),
     ...protections,
     ...percents.flatMap(([label, value]) => (value ? [signed(label, value, '%')] : [])),
   ];
+}
+
+function describePerfectShot({ perfectShot }: ItemStats): StatRow[] {
+  if (!perfectShot) return [];
+
+  const { damage, range } = perfectShot;
+
+  return [{ label: 'Perfect shot', value: `+${damage} at ${range} sqm` }];
 }
 
 /** An item's numbers and what it adds, as its tooltip's first two sections say them. */

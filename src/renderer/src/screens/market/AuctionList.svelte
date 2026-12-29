@@ -6,6 +6,7 @@
   import { itemIconUrl } from '@renderer/library/iconUrls';
   import SearchField from '@renderer/navigation/SearchField.svelte';
   import { type AuctionSort, marketPages } from '@renderer/stores/marketPages.svelte';
+  import { workspace } from '@renderer/stores/workspace.svelte';
   import type { MarketCatalogView, MarketSummary } from '@shared/views/Market';
   import type { AuctionSelection, TradeSide } from '@shared/workspace/MarketSpots';
   import { untrack } from 'svelte';
@@ -36,7 +37,11 @@
   const page = marketPages.ensure(characterId);
 
   const categories = $derived(listMarketCategories(catalog.items));
-  const list = $derived(listAuctionRows(catalog.items, summary, catalog.requirements, page));
+  const favorites = $derived(workspace.marketFavorites[characterId] ?? []);
+  const areCoinsListed = $derived(page.shownItems !== 'favorites' || favorites.includes(null));
+  const list = $derived(
+    listAuctionRows(catalog.items, summary, catalog.requirements, { ...page, favorites }),
+  );
 
   function showPicked(node: HTMLElement): void {
     node.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
@@ -85,11 +90,12 @@
   <SegmentedSwitch
     label="Which items"
     options={[
-      { value: 'all', text: 'All items' },
+      { value: 'all', text: 'All' },
       { value: 'owned', text: 'Owned' },
+      { value: 'favorites', text: 'Favorites' },
     ]}
-    chosen={page.isOwnedOnly ? 'owned' : 'all'}
-    onChoose={(chosen) => (page.isOwnedOnly = chosen === 'owned')}
+    chosen={page.shownItems}
+    onChoose={(chosen) => (page.shownItems = chosen)}
   />
   <SegmentedSwitch
     label="With offers"
@@ -115,16 +121,18 @@
   </div>
 
   <ul {@attach (node) => untrack(() => showPicked(node))} class="flex min-h-0 flex-1 flex-col gap-1 overflow-auto">
-    <li>
-      <button
-        type="button"
-        class={[rowClasses(null, 0), 'text-xs font-bold text-gold']}
-        aria-pressed={isSelected(null, 0)}
-        onclick={() => onSelect({ itemId: null, tier: 0 })}
-      >
-        <span class={ICON_CLASSES}><Coins size={16} aria-hidden="true" /></span>Huntera Coins
-      </button>
-    </li>
+    {#if areCoinsListed}
+      <li>
+        <button
+          type="button"
+          class={[rowClasses(null, 0), 'text-xs font-bold text-gold']}
+          aria-pressed={isSelected(null, 0)}
+          onclick={() => onSelect({ itemId: null, tier: 0 })}
+        >
+          <span class={ICON_CLASSES}><Coins size={16} aria-hidden="true" /></span>Huntera Coins
+        </button>
+      </li>
+    {/if}
     <!-- Every other item, counted past the headings; the coins above are the unstriped first. -->
     {#each list.rows as row, index (`${row.item.itemId}:${row.tier}`)}
       {@const { item, tier } = row}
@@ -156,7 +164,11 @@
         </button>
       </li>
     {:else}
-      <li class="text-xs text-ink-muted">Nothing matches.</li>
+      {#if page.shownItems === 'favorites' && favorites.length === 0}
+        <li class="text-xs text-ink-muted">No favorites yet: star an item.</li>
+      {:else if !(page.shownItems === 'favorites' && areCoinsListed)}
+        <li class="text-xs text-ink-muted">Nothing matches.</li>
+      {/if}
     {/each}
     {#if list.moreCount > 0}
       <li class="py-1 text-xs text-ink-muted">

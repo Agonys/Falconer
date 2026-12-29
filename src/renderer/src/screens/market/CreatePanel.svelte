@@ -8,6 +8,7 @@
     findCrossedPrice,
     findListingFee,
     findMaxBuyAmount,
+    isOfferAllowed,
     MAX_PIECE_PRICE,
   } from './tradeRules';
 
@@ -21,6 +22,8 @@
     gold: number | null;
     isPremium: boolean | null;
     owned: number | null;
+    isInCity: boolean;
+    onConfirm: (offer: { amount: number; piecePrice: number; isAnonymous: boolean }) => void;
     onCancel: () => void;
   }
 
@@ -33,6 +36,8 @@
     gold,
     isPremium,
     owned,
+    isInCity,
+    onConfirm,
     onCancel,
   }: Props = $props();
 
@@ -53,6 +58,21 @@
   const crossed = $derived(findCrossedPrice(side, Number(price), buyOffers, sellOffers));
   const isFull = $derived(summary.myOfferCount >= summary.offerLimit);
   const isShort = $derived(gold !== null && gold < (side === 'sell' ? fee : total + fee));
+  const isAllowed = $derived(
+    isOfferAllowed({
+      amount: Number(amount),
+      piecePrice: Number(price),
+      // A buy order with no price yet has no most: the price is missing anyway.
+      maxAmount: max,
+      crossedPrice: crossed,
+      isFull,
+      isShortOfGold: isShort,
+    }),
+  );
+
+  function confirm(): void {
+    onConfirm({ amount: Number(amount), piecePrice: Number(price), isAnonymous });
+  }
 </script>
 
 <div class="flex flex-col gap-1.5">
@@ -98,7 +118,15 @@
   {:else if total > 0 && isShort}
     <p class="text-[11px] text-loss">You don't have the gold for it.</p>
   {/if}
-  <DockActions text="Create offer" {onCancel}>
+  {#if !isInCity}
+    <p class="text-[11px] text-loss">The market trades in the city: head back to town.</p>
+  {/if}
+  <DockActions
+    text="Create offer"
+    onConfirm={confirm}
+    isBlocked={!isInCity || !isAllowed}
+    {onCancel}
+  >
     <label class="flex items-center gap-1.5 text-xs">
       <input type="checkbox" bind:checked={isAnonymous} />Anonymous
     </label>
