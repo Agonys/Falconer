@@ -35,10 +35,23 @@ the first 20 and adds the rest in batches (`BestiaryTable`); off-screen rows are
   row's hunt at its last open difficulty; the row says why it can't ("Selected" after the monster's name when on the route, closed by the
   operators, or the route is full), those on the route and closed ones grayed. A route hunt is
   counted on its difficulty there. The toolbar's search keeps the hunts matching it.
-- **Order** (`listBestiaryRows.ts`): by "On route", or "In hunt" where that is all a row has,
-  shortest first; rows without a time after, fewest kills left first. Kills come in
-  `bestiary-progress`; a monster's `killsRequired` from the Cyclopedia when the app has it, else
-  the message's.
+- **Order**: a button by the search field (`RouteSortMenu`, a `ToolbarMenu` as the list view's filter)
+  opens **Sort by**, **Direction** and the **Running route on top** switch, with a dot and border
+  when not on Default or the switch is off. Display only, nothing is sent; kept for the whole app
+  across restarts (`settings.json`, `routeSort`, not in the Settings window).
+  - **Default** (`listBestiaryRows.ts`), one fixed order (Direction is off): by "On route", or
+    "In hunt" where that is all a row has, shortest first; rows without a time after, fewest kills
+    left first.
+  - **Avg. lap**, **In hunt**, **On route**, **Kills to next tier** (left to the next bestiary stage)
+    and **Monster name** (A–Z when ascending), by `sortBestiaryRows`: rows without that value go last
+    in both directions, and they and equal rows keep the default order.
+  - **Running route on top** (on by default, works with every sort, Default too): while the route
+    runs (not merely set up), the rows of its hunts come before the others, each group in the chosen
+    order, rows without a value last within their group. It goes by the cards, unsaved changes
+    included. Only the character's own running route counts, not a leader's that a party member
+    follows.
+- Kills come in `bestiary-progress`; a monster's `killsRequired` from the Cyclopedia when the app
+  has it, else the message's.
 - **Avg. lap** is the hunt's measured lap (not the time still needed), on the row's difficulty, which
   it names; "—" where none was measured on it. Under 44rem of table it is a line under the hunt.
 - **In hunt** is killing time on that map alone, none shown without data:

@@ -19,9 +19,19 @@ function toRegeneration(value: unknown): ItemStats['regeneration'] {
   return { health: toNumber(value.health), mana: toNumber(value.mana) };
 }
 
+function toPerfectShot(value: unknown): ItemStats['perfectShot'] {
+  if (!isRecord(value)) return undefined;
+
+  const { damage, range } = value;
+
+  return isFiniteNumber(damage) && isFiniteNumber(range) ? { damage, range } : undefined;
+}
+
 /** One item of `cyclopedia-catalog`; null without an id and a name. */
 export function toItemStats(item: unknown): ItemStats | null {
   if (!isRecord(item) || !isFiniteNumber(item.itemId) || !isString(item.name)) return null;
+
+  const perfectShot = toPerfectShot(item.perfectShot);
 
   return {
     name: item.name,
@@ -45,6 +55,7 @@ export function toItemStats(item: unknown): ItemStats | null {
     manaLeech: toNumber(item.manaLeech),
     criticalChance: toNumber(item.criticalChance),
     criticalExtra: toNumber(item.criticalExtra),
+    ...(perfectShot && { perfectShot }),
     twoHanded: item.twoHanded === true,
     skillBonuses: toNumbers(item.skillBonuses),
     protection: toNumbers(item.protection),

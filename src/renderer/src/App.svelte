@@ -20,6 +20,7 @@
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
   import { ownConnections } from '@renderer/stores/ownConnections.svelte';
   import { ownViews } from '@renderer/stores/ownViews.svelte';
+  import { routeSort } from '@renderer/stores/routeSort.svelte';
   import { searchTarget } from '@renderer/stores/searchTarget.svelte';
   import { settingsStore } from '@renderer/stores/settings.svelte';
   import { twitchPlayers } from '@renderer/stores/twitchPlayers.svelte';
@@ -52,6 +53,7 @@
   $effect(() => searchTarget.follow());
   $effect(() => shownFrameRate.follow());
   $effect(() => mapOverlays.load());
+  $effect(() => routeSort.load());
   $effect(() => cyclopedia.follow());
   // Minimal mode's Twitch players, off screen: whether each plays.
   $effect(() => twitchPlayers.follow());

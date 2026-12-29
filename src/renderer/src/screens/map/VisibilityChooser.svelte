@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AnchoredPopover from '@renderer/components/AnchoredPopover.svelte';
   import { mapOverlays } from '@renderer/stores/mapOverlays.svelte';
   import { MAP_OVERLAY_LABELS, MAP_OVERLAYS } from '@shared/settings/mapOverlays';
 
@@ -10,7 +11,7 @@
   let { onSetUpSkills }: Props = $props();
 
   const chooserId = $props.id();
-  let chooser = $state<HTMLDivElement>();
+  let chooser = $state<AnchoredPopover>();
 </script>
 
 <button
@@ -22,14 +23,7 @@
   Visibility
 </button>
 
-<!-- A native popover: a click outside and Escape close it. -->
-<div
-  bind:this={chooser}
-  id={chooserId}
-  popover="auto"
-  class="fixed top-[anchor(bottom)] right-[anchor(right)] bottom-auto left-auto m-0 mt-1 flex-col gap-2 rounded-lg border border-line-strong bg-surface p-3 text-xs text-ink open:flex"
-  style:position-anchor="--{chooserId}"
->
+<AnchoredPopover bind:this={chooser} id={chooserId} class="gap-2">
   <p class="text-ink-muted">Shown on the map</p>
   {#each MAP_OVERLAYS as overlay (overlay)}
     <label class="flex items-center gap-2">
@@ -46,10 +40,10 @@
     type="button"
     class="rounded-md border border-line-strong px-2.5 py-1 hover:border-focus"
     onclick={() => {
-      chooser?.hidePopover();
+      chooser?.close();
       onSetUpSkills();
     }}
   >
     Set up skills…
   </button>
-</div>
+</AnchoredPopover>

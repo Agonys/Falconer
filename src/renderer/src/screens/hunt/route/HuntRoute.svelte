@@ -9,11 +9,13 @@
   import { huntRouteDrafts } from '@renderer/stores/huntRouteDrafts.svelte';
   import { huntSearches } from '@renderer/stores/huntSearches.svelte';
   import { ownViews } from '@renderer/stores/ownViews.svelte';
+  import { routeSort } from '@renderer/stores/routeSort.svelte';
   import {
     MAX_ROUTE_HUNTS,
     MIN_ROUTE_HUNTS,
     readRouteStartBlock,
   } from '@shared/huntEntry/readRouteStartBlock';
+  import { ROUTE_SORT_DIRECTION_LABELS, ROUTE_SORT_LABELS } from '@shared/settings/routeSort';
   import type { HuntRouteStop } from '@shared/views/HuntRoute';
   import type { HuntSummary } from '@shared/views/HuntSummary';
   import BestiaryTable from './BestiaryTable.svelte';
@@ -23,6 +25,7 @@
   import { pickDefaultTier } from './pickDefaultTier';
   import RouteSlots from './RouteSlots.svelte';
   import RouteTimeline from './RouteTimeline.svelte';
+  import { sortBestiaryRows } from './sortBestiaryRows';
 
   interface Props {
     characterId: string;
@@ -51,7 +54,8 @@
   );
   const startBlock = $derived(route && entry ? readRouteStartBlock(route, entry) : null);
   const routeIds = $derived(new Set(stops.map(({ huntId }) => huntId)));
-  const rows = $derived(
+  const runningIds = $derived(isRunning ? routeIds : new Set<string>());
+  const listed = $derived(
     listBestiaryRows(
       filterHunts(hunts, huntSearches.get(characterId)),
       bestiary,
@@ -60,6 +64,8 @@
       stops,
     ),
   );
+  // Apart from the listing: a new order builds no row again.
+  const rows = $derived(sortBestiaryRows(listed, routeSort.current, runningIds));
   // What the lap indicator times: a member's is the leader's run, not their own saved route.
   const timedStops = $derived(route?.leaderRoute?.stops ?? (isRunning ? saved : stops));
   const walkedIndex = $derived(
@@ -217,15 +223,24 @@
 
       <section class="flex min-w-0 flex-col gap-2" aria-label="Hunts for the bestiary">
         <p class="text-sm text-ink-muted">
+          {#if isRunning && routeSort.current.isRouteOnTop}
+            The running route's hunts come first.
+          {/if}
+          {#if routeSort.current.sortBy !== 'default'}
+            Sorted by {ROUTE_SORT_LABELS[routeSort.current.sortBy]},
+            {ROUTE_SORT_DIRECTION_LABELS[routeSort.current.direction].toLowerCase()}; rows without
+            one last.
+          {:else if bestiary}
+            The shortest time to the next bestiary tier first, then the fewest kills left.
+          {:else}
+            No bestiary counts yet: the hunts are in the game's order.
+          {/if}
           {#if bestiary}
-            The shortest time to the next bestiary tier first, then the fewest kills left. Times are
-            rough, from your own hunting; none is shown where this app saw none.
+            Times are rough, from your own hunting; none is shown where this app saw none.
             {#if unmeasured > 0}
               "On route" waits for a measured lap of {unmeasured} of the route's {stops.length}
               hunts.
             {/if}
-          {:else}
-            No bestiary counts yet: the hunts are in the game's order.
           {/if}
         </p>
         <BestiaryTable

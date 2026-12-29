@@ -31,6 +31,8 @@
   <!-- One per item and tier: an open panel or a typed amount doesn't carry over. -->
   {#key `${selected.itemId}:${selected.tier}`}
     <OfferBook
+      {slotId}
+      result={market.result}
       book={market.book}
       tier={selected.tier}
       name={nameListing(items, selected.itemId, selected.tier)}

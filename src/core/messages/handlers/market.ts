@@ -163,6 +163,14 @@ export const marketHistory = defineHandler('market-history', (message, state) =>
   tell(state, { history });
 });
 
+export const marketResult = defineHandler('market-result', (message, state) => {
+  const { action, ok, message: text } = message;
+  if (!isString(action) || typeof ok !== 'boolean' || !isString(text)) return false;
+
+  const seq = (state.market.result?.seq ?? 0) + 1;
+  tell(state, { result: { seq, action, isDone: ok, message: text } });
+});
+
 export const coins = defineHandler('coins', (message, state) => {
   if (!isFiniteNumber(message.balance)) return false;
 

@@ -84,6 +84,8 @@ export const TEST_TABLES: ProtocolTables = {
     'market-my-history': 309,
     'shop-buy': 310,
     'shop-sell': 311,
+    'market-create-offer': 312,
+    'market-accept-offer': 313,
   },
 };
 

@@ -118,13 +118,14 @@ One folder per feature, `page/` in it for a page tweak, with a `README.md`
 - `lootColors/`: an item's value and its colour.
 - `notifications/`: the kinds of in-app notice.
 - `overlay/`: what the overlay page is told.
-- `settings/`: `AppSettings`.
+- `settings/`: `AppSettings`, how the Route page's table is sorted.
 - `sounds/`: the request to play a sound.
 - `time/`: a notification's HH:MM.
 - `twitch/`: Twitch's logo and web origins.
 - `updates/`: the update's state.
 - `views/`: what the window is told: the character sheet, `OwnViews`, game view placement.
-- `workspace/`: what `workspace.json` holds: layout, slot ids, tracked monsters.
+- `workspace/`: what `workspace.json` holds: layout, slot ids, tracked monsters, Market
+  favorites.
 
 ## `src/renderer/src/`: the windows' pages (Svelte 5)
 
@@ -132,8 +133,9 @@ The pages themselves are `index.html`, `overlay.html` and `update.html`, one fol
 
 - `assets/`: the logo and the sounds.
 - `clicks/`: a screen's clicks that keep nothing.
-- `components/`: parts with no app state: `LoadingSpinner`, `ContextMenu`, `ChatBox`, `AmountInput`,
-  the item tooltip. Look here before making one.
+- `components/`: parts with no app state: `LoadingSpinner`, `ContextMenu`, `AnchoredPopover` (the
+  panel a button opens under itself), `ChatBox`, `AmountInput`, the item tooltip. Look here before
+  making one.
 - `definitions/`: the layouts and views there are.
 - `game/`: vocations, health colours.
 - `library/`: icon addresses, item names and descriptions.

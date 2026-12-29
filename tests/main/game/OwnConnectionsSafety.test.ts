@@ -312,6 +312,12 @@ const CLICKS: Record<ClickName, Click[]> = {
     { sends: 'hunt-sell-skip', click: (game) => game.loot.skipHuntSell('slot-1') },
   ],
   'loot.viewOf': [{ sends: null, click: (game) => game.loot.viewOf('slot-1') }],
+  'market.acceptOffer': [
+    {
+      sends: 'market-accept-offer',
+      click: (game) => game.market.acceptOffer('slot-1', { offerId: 'offer', amount: 1 }),
+    },
+  ],
   'market.act': [
     {
       situation: 'open-shop',
@@ -342,6 +348,20 @@ const CLICKS: Record<ClickName, Click[]> = {
       situation: 'history',
       sends: 'market-my-history',
       click: (game) => game.market.act('slot-1', { type: 'history' }),
+    },
+  ],
+  'market.createOffer': [
+    {
+      sends: 'market-create-offer',
+      click: (game) =>
+        game.market.createOffer('slot-1', {
+          kind: 'sell',
+          itemId: 1,
+          tier: 0,
+          amount: 1,
+          piecePrice: 1,
+          isAnonymous: false,
+        }),
     },
   ],
   'market.trade': [

@@ -8,6 +8,7 @@ import type { Stores } from '@main/stores/createStores';
 import type { PageLayers } from '@main/views/createPageLayers';
 import type { InvokeChannel } from '@shared/ipc/invokeChannels';
 import { isMapOverlaySettings } from '@shared/settings/mapOverlays';
+import { isRouteSortSettings } from '@shared/settings/routeSort';
 import { createActionBarHandlers } from './handlers/createActionBarHandlers';
 import {
   type AppUpdateControls,
@@ -116,6 +117,18 @@ export function createInvokeHandlers(
       isValidRequest: isMapOverlaySettings,
       handle: (mapOverlays) => {
         settings.replace({ ...settings.current, mapOverlays });
+
+        return undefined;
+      },
+    },
+    'shell:route-sort': {
+      isValidRequest: (request): request is null => request === null,
+      handle: () => settings.current.routeSort,
+    },
+    'shell:save-route-sort': {
+      isValidRequest: isRouteSortSettings,
+      handle: (routeSort) => {
+        settings.replace({ ...settings.current, routeSort });
 
         return undefined;
       },

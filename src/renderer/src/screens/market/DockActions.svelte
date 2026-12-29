@@ -3,9 +3,9 @@
 
   interface Props {
     text: string;
-    /** Sends. Absent: trading isn't built there, and the button is dead. */
-    onConfirm?: () => void;
-    /** With `onConfirm`: nothing can be sent right now. */
+    /** Sends. */
+    onConfirm: () => void;
+    /** Nothing can be sent right now. */
     isBlocked?: boolean;
     onCancel: () => void;
     /** What stands left of the buttons: totals and notes. */
@@ -25,17 +25,12 @@
   >
     Cancel
   </button>
-  <div class="flex items-center gap-2">
-    <button
-      type="button"
-      class="h-7 flex-none rounded-md bg-focus px-2.5 text-xs font-bold text-surface disabled:opacity-45"
-      disabled={!onConfirm || isBlocked}
-      onclick={onConfirm}
-    >
-      {text}
-    </button>
-    {#if !onConfirm}
-      <span class="text-[11px] text-ink-muted">Trading isn't built yet.</span>
-    {/if}
-  </div>
+  <button
+    type="button"
+    class="h-7 flex-none rounded-md bg-focus px-2.5 text-xs font-bold text-surface disabled:opacity-45"
+    disabled={isBlocked}
+    onclick={onConfirm}
+  >
+    {text}
+  </button>
 </div>

@@ -7,6 +7,7 @@ import type { LootColorSettings } from '@shared/settings/lootColors';
 import type { MapOverlaySettings } from '@shared/settings/mapOverlays';
 import type { NotificationEventId, SoundChoice } from '@shared/settings/notificationSettings';
 import type { RestartSettings } from '@shared/settings/restartSettings';
+import type { RouteSortSettings } from '@shared/settings/routeSort';
 import type { AppUpdateStatus } from '@shared/updates/AppUpdateStatus';
 import type { UpdateWindowState } from '@shared/updates/UpdateWindowState';
 import type { AccountChestAction } from '@shared/views/AccountChestAction';
@@ -32,7 +33,7 @@ import type { HuntSummary } from '@shared/views/HuntSummary';
 import type { ImbuingAction } from '@shared/views/Imbuing';
 import type { ItemClickRequest } from '@shared/views/ItemClick';
 import type { LootSetup } from '@shared/views/LootSetup';
-import type { MarketAction, TraderTrade } from '@shared/views/Market';
+import type { MarketAction, OfferDraft, OfferTake, TraderTrade } from '@shared/views/Market';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
 import type { OwnViewName, OwnViews } from '@shared/views/OwnViews';
 import type { ReferralsView } from '@shared/views/Referrals';
@@ -241,6 +242,16 @@ export interface InvokeChannels {
     request: { slotId: string; action: MarketAction };
     response: undefined;
   };
+  /** One `market-create-offer`: only on the player's "Create offer". */
+  'game-views:market-offer': {
+    request: { slotId: string; offer: OfferDraft };
+    response: undefined;
+  };
+  /** One `market-accept-offer`: only on the player's "Confirm buy" or "Confirm sell". */
+  'game-views:market-accept': {
+    request: { slotId: string; take: OfferTake };
+    response: undefined;
+  };
   /** One `shop-buy`, `shop-sell` or `valuables-buy`: only on the player's confirmation. */
   'game-views:trader-trade': {
     request: { slotId: string; trade: TraderTrade };
@@ -348,6 +359,9 @@ export interface InvokeChannels {
   /** Minimal mode's Map "Visibility": read by the Map, saved on each of its clicks. */
   'shell:map-overlays': { request: null; response: MapOverlaySettings };
   'shell:save-map-overlays': { request: MapOverlaySettings; response: undefined };
+  /** Minimal mode's Route page sort menu: read as the window loads, saved on each of its clicks. */
+  'shell:route-sort': { request: null; response: RouteSortSettings };
+  'shell:save-route-sort': { request: RouteSortSettings; response: undefined };
   'shell:set-overlay': { request: OverlayState; response: undefined };
 
   /** The overlay page's state when it loads; changes come as `overlay:state-changed`. */
