@@ -1,30 +1,11 @@
 import type { BestiaryHuntRow } from '@renderer/screens/hunt/route/listBestiaryRows';
 import { sortBestiaryRows } from '@renderer/screens/hunt/route/sortBestiaryRows';
 import type { RouteSortCategory, RouteSortDirection } from '@shared/settings/routeSort';
+import { createBestiaryRow } from '@tests/renderer/screens/hunt/support/createBestiaryRow';
 import { describe, expect, it } from 'vitest';
 
-function row(name: string, values: Partial<BestiaryHuntRow> = {}): BestiaryHuntRow {
-  return {
-    hunt: {
-      id: name,
-      name,
-      description: '',
-      monsters: [],
-      portraitIndex: 0,
-      loot: [],
-      tiers: [],
-      bests: { solo: null, party: null },
-    },
-    monster: { name, outfitId: 1, outfitColors: null, bestiaryId: name, elements: {} },
-    difficulty: null,
-    lapMs: null,
-    step: null,
-    inHuntMs: null,
-    laps: null,
-    onRouteMs: null,
-    ...values,
-  };
-}
+const row = (name: string, values?: Partial<BestiaryHuntRow>) =>
+  createBestiaryRow(name, name, values);
 
 const step = (left: number) => ({ tier: 0, progress: 100 - left, size: 100 });
 

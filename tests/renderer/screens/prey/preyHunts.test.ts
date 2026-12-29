@@ -1,26 +1,15 @@
 import { findMonsterHunts } from '@renderer/screens/prey/findMonsterHunts';
 import { fitHuntBadges } from '@renderer/screens/prey/fitHuntBadges';
-import type { HuntSummary } from '@shared/views/HuntSummary';
+import { createHuntMonster } from '@tests/shared/support/createHuntMonster';
+import { createHuntSummary } from '@tests/shared/support/createHuntSummary';
 import { describe, expect, it } from 'vitest';
 
-function hunt(name: string, ...monsterNames: string[]): HuntSummary {
-  return {
+const hunt = (name: string, ...monsterNames: string[]) =>
+  createHuntSummary({
     id: name,
     name,
-    description: '',
-    monsters: monsterNames.map((monsterName) => ({
-      name: monsterName,
-      outfitId: 1,
-      outfitColors: null,
-      bestiaryId: null,
-      elements: {},
-    })),
-    portraitIndex: 0,
-    loot: [],
-    tiers: [],
-    bests: { solo: null, party: null },
-  };
-}
+    monsters: monsterNames.map((monster) => createHuntMonster(monster)),
+  });
 
 describe('prey hunts', () => {
   it('finds the hunts a monster is in', () => {

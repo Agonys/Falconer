@@ -1,25 +1,8 @@
-import type { GameMessage } from '@core/protocol/messageTypes';
-import { GameSession } from '@core/session/GameSession';
 import { toCharacterSheet } from '@main/game/toCharacterSheet';
+import { startSession } from '@tests/core/support/startSession';
 import { describe, expect, it } from 'vitest';
 
-function startSession() {
-  let listener: (message: GameMessage) => void = () => undefined;
-  const session = new GameSession(
-    {
-      onMessage: (next) => {
-        listener = next;
-
-        return () => undefined;
-      },
-    },
-    () => undefined,
-  );
-  const send = (message: GameMessage) => listener(message);
-  send({ type: 'welcome', playerId: 7 });
-
-  return { session, send };
-}
+const startAsPlayer = () => startSession([{ type: 'welcome', playerId: 7 }]);
 
 const SELF = {
   id: 7,
@@ -34,7 +17,7 @@ const COINS = { itemId: 3031, count: 40, name: 'gold coin', weight: 1 };
 
 describe('the player’s look', () => {
   it('comes with the own creature and follows an outfit change', () => {
-    const { session, send } = startSession();
+    const { session, send } = startAsPlayer();
     send({ type: 'creature-appear', creature: { ...SELF, id: 8 } });
     expect(session.snapshot.outfit).toBeNull();
 
@@ -64,7 +47,7 @@ describe('the inventory', () => {
   };
 
   it('keeps every item, a worn one as it looks equipped', () => {
-    const { session, send } = startSession();
+    const { session, send } = startAsPlayer();
     send(inventory);
 
     expect(session.snapshot.inventory).toMatchObject({
@@ -78,7 +61,7 @@ describe('the inventory', () => {
   });
 
   it('applies changes to a new inventory, at the sizes said', () => {
-    const { session, send } = startSession();
+    const { session, send } = startAsPlayer();
     send(inventory);
     const before = session.snapshot.inventory;
     send({
@@ -101,7 +84,7 @@ describe('the inventory', () => {
   });
 
   it('tells each item with its prices, a worn one by its kind and not its worn look', () => {
-    const { session, send } = startSession();
+    const { session, send } = startAsPlayer();
     send(inventory);
     send({ type: 'item-values', npc: [[100, 900]], auction: [] });
 
@@ -115,7 +98,7 @@ describe('the inventory', () => {
   });
 
   it('is told to the window only when something shown changed', () => {
-    const { session, send } = startSession();
+    const { session, send } = startAsPlayer();
     expect(toCharacterSheet(session.snapshot, null)).toBeNull();
 
     send(inventory);
@@ -137,7 +120,7 @@ describe('the bestiary', () => {
   ];
 
   it('tells the counts, and the hunt’s monsters only while on it', () => {
-    const { session, send } = startSession();
+    const { session, send } = startAsPlayer();
     send({ type: 'creature-appear', creature: SELF });
     send({ type: 'hunt-catalog', hunts });
     send({ type: 'bestiary-progress', kills: { caveRat: 3 }, stages: {}, killsRequired: 2500 });
@@ -167,7 +150,7 @@ describe('the bestiary', () => {
 
 describe('the Twitch link', () => {
   it('is known once the game says, and gone where there is no Twitch', () => {
-    const { session, send } = startSession();
+    const { session, send } = startAsPlayer();
     send({ type: 'creature-appear', creature: SELF });
     expect(toCharacterSheet(session.snapshot, null)?.twitch).toBeNull();
 

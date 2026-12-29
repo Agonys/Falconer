@@ -1,24 +1,12 @@
 import { dailyRewards } from '@renderer/stores/dailyRewards.svelte';
 import { ownViews } from '@renderer/stores/ownViews.svelte';
+import { stubFalconerApi } from '@tests/renderer/support/stubFalconerApi';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const ROD = { itemId: 28544, name: 'training rod', recommended: true };
 
-/** The window's bridge: main's push, and what the store asks of it. */
-function stubBridge() {
-  let push: (event: { slotId: string; name: string; view: (typeof ROD)[] | null }) => void =
-    () => {};
-  const invoke = vi.fn(async () => true);
-  vi.stubGlobal('window', {
-    falconer: {
-      subscribe: (_channel: string, listener: typeof push) => {
-        push = listener;
-
-        return () => {};
-      },
-      invoke,
-    },
-  });
+function followRewards() {
+  const { invoke, push } = stubFalconerApi(async () => true);
   ownViews.follow();
 
   return {
@@ -35,7 +23,7 @@ describe('dailyRewards', () => {
   });
 
   it('puts the popup off until minimal mode is opened again', () => {
-    const { push } = stubBridge();
+    const { push } = followRewards();
     push('slot-1', [ROD]);
     expect(dailyRewards.shownFor('slot-1')).toEqual([ROD]);
     expect(dailyRewards.shownFor('slot-2')).toBeNull();
@@ -48,7 +36,7 @@ describe('dailyRewards', () => {
   });
 
   it('marks a reward put off as pending until it is claimed or dropped, sending nothing', () => {
-    const { invoke, push } = stubBridge();
+    const { invoke, push } = followRewards();
     push('slot-2', [ROD]);
     expect(dailyRewards.isPutOff('slot-2')).toBe(false);
 
@@ -67,7 +55,7 @@ describe('dailyRewards', () => {
 
   it('sends one claim while it waits for the answer', () => {
     vi.useFakeTimers();
-    const { invoke, push } = stubBridge();
+    const { invoke, push } = followRewards();
     push('slot-3', [ROD]);
 
     dailyRewards.claim('slot-3', ROD.itemId);

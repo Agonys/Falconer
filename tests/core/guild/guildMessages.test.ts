@@ -1,24 +1,6 @@
-import type { GameMessage } from '@core/protocol/messageTypes';
-import { GameSession } from '@core/session/GameSession';
+import { startSession } from '@tests/core/support/startSession';
 import { describe, expect, it } from 'vitest';
 import { createGuildInfo } from './guildInfo';
-
-function startSession() {
-  let receive: (message: GameMessage) => void = () => {};
-  const session = new GameSession(
-    {
-      onMessage: (listener) => {
-        receive = listener;
-
-        return () => {};
-      },
-    },
-    () => {},
-  );
-  const send = (message: GameMessage) => receive(message);
-
-  return { session, send };
-}
 
 const HISTORY = {
   type: 'guild-chat-history',

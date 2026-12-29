@@ -4,15 +4,10 @@ import { GameSceneHook } from '@page/game/GameSceneHook';
 import { Logger } from '@page/Logger';
 import { PageSettings } from '@page/PageSettings';
 import { DEFAULT_APP_SETTINGS } from '@shared/settings/AppSettings';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { watchLogger } from '@tests/support/watchLogger';
+import { describe, expect, it } from 'vitest';
 
-beforeEach(() => {
-  for (const level of ['info', 'warn', 'error'] as const) vi.spyOn(Logger, level);
-});
-
-afterEach(() => {
-  vi.restoreAllMocks();
-});
+watchLogger(Logger);
 
 function startSpellEffects(scene: Partial<GameScene>) {
   const prototype = { update: () => undefined };

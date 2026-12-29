@@ -1,15 +1,16 @@
 import { findCooldown } from '@renderer/screens/map/skills/findCooldown';
 import { formatCooldown } from '@renderer/screens/map/skills/formatCooldown';
 import { getCooldownGroups } from '@renderer/screens/map/skills/getCooldownGroups';
-import type { ActionCatalog, ActionRule, Cooldowns } from '@shared/views/ActionBar';
+import type { ActionRule, Cooldowns } from '@shared/views/ActionBar';
+import { createActionCatalog } from '@tests/shared/support/createActionCatalog';
 import { describe, expect, it } from 'vitest';
 
-const CATALOG = {
+const CATALOG = createActionCatalog({
   attackSpellIds: ['test-strike'],
   areaSpellIds: ['test-wave', 'test-shout'],
   supportSpellIds: ['test-haste', 'test-shout'],
   healingRuneIds: ['test-heal-rune'],
-} as unknown as ActionCatalog;
+});
 
 const rule = (ids: Partial<ActionRule>): ActionRule => ({ conditions: [], ...ids });
 

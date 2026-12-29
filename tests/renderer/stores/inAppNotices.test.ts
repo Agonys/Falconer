@@ -2,6 +2,7 @@ import { InAppNotices } from '@renderer/stores/inAppNotices.svelte';
 import { settingsStore } from '@renderer/stores/settings.svelte';
 import { workspace } from '@renderer/stores/workspace.svelte';
 import { IN_APP_NOTICE_MS, type InAppNotification } from '@shared/notifications/inAppNotifications';
+import { stubFalconerApi } from '@tests/renderer/support/stubFalconerApi';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 function raised(id: number, slotId = 'slot-1'): InAppNotification {
@@ -9,12 +10,11 @@ function raised(id: number, slotId = 'slot-1'): InAppNotification {
 }
 
 describe('InAppNotices', () => {
-  const invoke = vi.fn(async () => undefined);
+  let invoke: ReturnType<typeof stubFalconerApi>['invoke'];
 
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.stubGlobal('window', { falconer: { invoke } });
-    invoke.mockClear();
+    ({ invoke } = stubFalconerApi());
   });
 
   afterEach(() => {

@@ -1,9 +1,9 @@
 import { huntKillRates } from '@renderer/stores/huntKillRates.svelte';
 import type { HuntKillRates } from '@shared/views/HuntKillRates';
+import { stubFalconerApi } from '@tests/renderer/support/stubFalconerApi';
 import { describe, expect, test, vi } from 'vitest';
 
-const invoke = vi.fn<(...args: unknown[]) => Promise<unknown>>();
-vi.stubGlobal('window', { falconer: { invoke, log: vi.fn() } });
+const { invoke } = stubFalconerApi();
 vi.mock('@renderer/utils/Logger', () => ({ Logger: { error: vi.fn() } }));
 
 const RATES: HuntKillRates = { cave: { countedMs: 1, kills: {} } };

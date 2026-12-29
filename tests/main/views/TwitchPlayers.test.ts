@@ -2,9 +2,7 @@ import { TWITCH_RESUME_CHANNEL } from '@shared/ipc/twitchPlayerChannels';
 import { TWITCH_PLAYER_ORIGIN } from '@shared/twitch/twitchOrigins';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@main/logging/Logger', () => ({
-  Logger: { info: () => {}, warn: () => {}, error: () => {} },
-}));
+vi.mock('@main/logging/Logger', () => import('@tests/main/support/silentLogger'));
 
 interface FakeFrame {
   name: string;

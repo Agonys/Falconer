@@ -1,6 +1,7 @@
 import { describeImbuement } from '@renderer/screens/character/describeImbuement';
 import { listImbuableItems } from '@renderer/screens/character/listImbuableItems';
-import type { SheetImbuement, SheetItem } from '@shared/views/CharacterSheet';
+import type { SheetImbuement } from '@shared/views/CharacterSheet';
+import { createSheetItem } from '@tests/shared/support/createSheetItem';
 import { describe, expect, it } from 'vitest';
 
 const HOUR_MS = 3_600_000;
@@ -17,15 +18,8 @@ function imbuement(slot: number, remainingMs: number): SheetImbuement {
   };
 }
 
-function item(imbuementSlots: number, imbuements?: SheetImbuement[]): SheetItem {
-  return {
-    kindId: 1,
-    itemId: 1,
-    count: 1,
-    stats: { name: 'thing', imbuementSlots } as SheetItem['stats'],
-    imbuements,
-  };
-}
+const item = (imbuementSlots: number, imbuements?: SheetImbuement[]) =>
+  createSheetItem({ stats: { imbuementSlots }, imbuements });
 
 describe('listImbuableItems', () => {
   it('lists every slot of the worn items that take imbuements, top to bottom', () => {

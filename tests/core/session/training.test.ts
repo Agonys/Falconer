@@ -1,25 +1,8 @@
 import { createItemMessage } from '@core/inventory/createItemMessage';
 import type { ItemPlace } from '@core/inventory/ItemClick';
-import type { GameMessage } from '@core/protocol/messageTypes';
-import { GameSession } from '@core/session/GameSession';
 import { toInGameCharacter } from '@main/game/toInGameCharacter';
+import { startSession } from '@tests/core/support/startSession';
 import { describe, expect, it } from 'vitest';
-
-function startSession() {
-  let send: (message: GameMessage) => void = () => undefined;
-  const session = new GameSession(
-    {
-      onMessage: (listener) => {
-        send = listener;
-
-        return () => undefined;
-      },
-    },
-    () => undefined,
-  );
-
-  return { session, send: (message: GameMessage) => send(message) };
-}
 
 const SWORD = {
   uid: 8,

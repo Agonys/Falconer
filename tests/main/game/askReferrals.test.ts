@@ -1,7 +1,7 @@
 import { askReferrals } from '@main/game/social/askReferrals';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@main/logging/Logger', () => ({ Logger: { info: vi.fn(), warn: vi.fn() } }));
+vi.mock('@main/logging/Logger', () => import('@tests/main/support/silentLogger'));
 
 const ANSWER = {
   rate: 0.1,

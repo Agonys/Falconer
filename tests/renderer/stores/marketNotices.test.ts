@@ -2,21 +2,11 @@ import { MarketNotices } from '@renderer/stores/marketNotices.svelte';
 import { ownViews } from '@renderer/stores/ownViews.svelte';
 import { workspace } from '@renderer/stores/workspace.svelte';
 import { IN_APP_NOTICE_MS } from '@shared/notifications/inAppNotifications';
-import type { MarketResult, MarketView } from '@shared/views/Market';
+import type { MarketResult } from '@shared/views/Market';
+import { stubFalconerApi } from '@tests/renderer/support/stubFalconerApi';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-type Told = (told: { slotId: string; name: 'market'; view: MarketView | null }) => void;
-
-let tell: Told = () => {};
-vi.stubGlobal('window', {
-  falconer: {
-    subscribe: (_channel: string, listener: Told) => {
-      tell = listener;
-
-      return () => {};
-    },
-  },
-});
+const { push } = stubFalconerApi();
 ownViews.follow();
 
 const slotId = workspace.paneSlotIds[0];
@@ -26,7 +16,7 @@ function answer(seq: number, change: Partial<MarketResult> = {}): MarketResult {
 }
 
 function show(result: MarketResult | null): void {
-  tell({ slotId, name: 'market', view: { result } as MarketView });
+  push({ slotId, name: 'market', view: { result } });
 }
 
 describe('MarketNotices', () => {
@@ -79,7 +69,7 @@ describe('MarketNotices', () => {
   it('counts a new session from the start again', () => {
     show(null);
     show(answer(1));
-    tell({ slotId, name: 'market', view: null });
+    push({ slotId, name: 'market', view: null });
     show(answer(1, { message: 'Sold.' }));
 
     expect(messages()).toEqual(['Sold.', 'Bought.']);

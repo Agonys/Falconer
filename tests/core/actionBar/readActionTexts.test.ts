@@ -1,5 +1,6 @@
-import type { ActionCatalog, CatalogAction } from '@core/actionBar/ActionBar';
+import type { CatalogAction } from '@core/actionBar/ActionBar';
 import { describeAction, parseActionTexts } from '@core/actionBar/readActionTexts';
+import { createActionCatalog } from '@tests/shared/support/createActionCatalog';
 import { describe, expect, it } from 'vitest';
 
 /** The shape of the game's description function, with made-up texts. */
@@ -12,15 +13,11 @@ const SOURCE = [
   's={"wave-spell":m(x.wave,y.fire,!0),"ring-spell":m(x.ring,y.ice,!1)}',
 ].join('');
 
-const CATALOG = {
+const CATALOG = createActionCatalog({
   areaSpellIds: ['wave-spell', 'ring-spell'],
   attackSpellIds: ['strike'],
   healingSpellIds: ['heal'],
-  healFriendSpellIds: [],
-  massHealSpellIds: [],
-  healingRuneIds: [],
-  singleRuneIds: [],
-} as unknown as ActionCatalog;
+});
 
 function describeId(id: string, kind: CatalogAction['kind'] = 'spell'): string | undefined {
   const texts = parseActionTexts(SOURCE);

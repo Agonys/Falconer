@@ -1,9 +1,9 @@
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Logger } from '@main/logging/Logger';
 import { JsonFileStore } from '@main/stores/JsonFileStore';
 import type { Migration } from '@main/stores/Migration';
+import { createTemporaryFolder } from '@tests/support/createTemporaryFolder';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 interface Counter {
@@ -21,11 +21,10 @@ function sanitizeCounter(stored: unknown): Counter {
 let dataFolder: string;
 
 beforeEach(() => {
-  dataFolder = mkdtempSync(join(tmpdir(), 'falconer-store-'));
+  dataFolder = createTemporaryFolder();
 });
 
 afterEach(() => {
-  rmSync(dataFolder, { recursive: true, force: true });
   vi.restoreAllMocks();
 });
 

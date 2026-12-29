@@ -3,33 +3,18 @@ import {
   readAutomapAppearances,
   readFloorChanges,
 } from '@core/map/readFloorChanges';
+import { field } from '@tests/core/library/protobufWriter';
 import { describe, expect, it } from 'vitest';
 
-function varint(value: number): number[] {
-  const bytes: number[] = [];
-  let rest = value;
-  while (rest >= 0x80) {
-    bytes.push((rest % 0x80) | 0x80);
-    rest = Math.floor(rest / 0x80);
-  }
-  bytes.push(rest);
-  return bytes;
-}
-
-const number = (field: number, value: number): number[] => [...varint(field * 8), ...varint(value)];
-const message = (field: number, body: number[]): number[] => [
-  ...varint(field * 8 + 2),
-  ...varint(body.length),
-  ...body,
-];
+const message = (number: number, body: number[]) => field(number, Uint8Array.from(body));
 
 /** An appearance as the game's file has it: id, a frame group to skip, flags with an automap colour. */
 function appearance(id: number, automapColor: number | null): number[] {
   const flags = [
-    ...number(13, 1), // unpass
-    ...(automapColor === null ? [] : message(30, number(1, automapColor))),
+    ...field(13, 1), // unpass
+    ...(automapColor === null ? [] : message(30, field(1, automapColor))),
   ];
-  return message(1, [...number(1, id), ...message(2, [1, 2, 3]), ...message(3, flags)]);
+  return message(1, [...field(1, id), ...message(2, [1, 2, 3]), ...message(3, flags)]);
 }
 
 const FILE = new Uint8Array([

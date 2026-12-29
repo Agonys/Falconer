@@ -1,13 +1,14 @@
 import { listAuctionRows } from '@renderer/screens/market/listAuctionRows';
 import type { ItemStats } from '@shared/views/Cyclopedia';
 import type { MarketItem, MarketSummary } from '@shared/views/Market';
+import { createItemStats } from '@tests/shared/support/createItemStats';
 import { describe, expect, test } from 'vitest';
 
-function item(itemId: number, name: string, stats: Partial<ItemStats> = {}): MarketItem {
-  const base = { name, classification: 0, attack: 0, elementalDamage: 0, armor: 0, defense: 0 };
-
-  return { itemId, category: itemId, stats: { ...base, ...stats } as ItemStats };
-}
+const item = (itemId: number, name: string, stats: Partial<ItemStats> = {}): MarketItem => ({
+  itemId,
+  category: itemId,
+  stats: createItemStats({ name, ...stats }),
+});
 
 const HAMMER = item(1, 'abyss hammer', { slot: 'weapon', classification: 2 });
 const ACORN = item(2, 'acorn');

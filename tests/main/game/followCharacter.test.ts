@@ -18,9 +18,7 @@ vi.mock('@main/game/PageTap', () => ({
     }
   },
 }));
-vi.mock('@main/logging/Logger', () => ({
-  Logger: { info: () => {}, warn: () => {}, debug: () => {}, error: () => {} },
-}));
+vi.mock('@main/logging/Logger', () => import('@tests/main/support/silentLogger'));
 vi.mock('@main/game/MessageRecorder', () => ({ MessageRecorder: { record: () => {} } }));
 
 describe('followCharacter', () => {

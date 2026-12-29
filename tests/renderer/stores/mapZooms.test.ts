@@ -1,10 +1,10 @@
 import { mapZooms } from '@renderer/stores/mapZooms.svelte';
+import { stubFalconerApi } from '@tests/renderer/support/stubFalconerApi';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const invoke = vi.fn(async (channel: string) =>
+const { invoke } = stubFalconerApi(async (channel) =>
   channel === 'shell:map-zooms' ? { 'Some Knight': 20, 'Some Druid': 8 } : undefined,
 );
-vi.stubGlobal('window', { falconer: { invoke } });
 
 afterEach(() => vi.useRealTimers());
 

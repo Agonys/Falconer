@@ -1,11 +1,11 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Logger } from '@main/logging/Logger';
 import { parseSavedActions } from '@main/savedActions/parseSavedActions';
 import { SavedActions } from '@main/savedActions/SavedActions';
 import { BackedUpJsonFile } from '@main/stores/BackedUpJsonFile';
 import type { ActionChange } from '@shared/views/ActionBar';
+import { createTemporaryFolder } from '@tests/support/createTemporaryFolder';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const CHANGE: ActionChange = {
@@ -24,13 +24,12 @@ function open(): SavedActions {
 }
 
 beforeEach(() => {
-  dataFolder = mkdtempSync(join(tmpdir(), 'falconer-saved-'));
+  dataFolder = createTemporaryFolder();
   vi.spyOn(Logger, 'info').mockImplementation(() => {});
   vi.spyOn(Logger, 'debug').mockImplementation(() => {});
 });
 
 afterEach(() => {
-  rmSync(dataFolder, { recursive: true, force: true });
   vi.restoreAllMocks();
 });
 

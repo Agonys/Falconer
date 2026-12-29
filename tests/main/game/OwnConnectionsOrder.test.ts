@@ -1,47 +1,36 @@
 import type { GameMessage } from '@core/protocol/messageTypes';
 import type { SiteAccess } from '@main/game/createSiteAccess';
-import type { OwnConnectionEvents } from '@main/game/own/OwnConnection';
 import { OwnConnections } from '@main/game/own/OwnConnections';
-import { TEST_TABLES } from '@tests/core/protocol/createServerFrame';
+import { FakeSocket } from '@tests/core/support/FakeSocket';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { answer, createSite, FakeSocket } from './fakeGame';
+import { answer, createEvents, createSite, enter, PREY_STATE, stubSockets } from './fakeGame';
 
 /** What happens first when a connection is replaced, closed, cancelled or moved. */
 
-vi.mock('@core/protocol/extractProtocolCached', () => ({
-  extractProtocolCached: async () => TEST_TABLES,
-  findSiteChunk: async () => '',
-}));
+vi.mock('@core/protocol/extractProtocolCached', () => import('./fakeProtocol'));
 vi.mock('@core/map/readFloorChanges', () => ({ readFloorChanges: async () => new Set() }));
-vi.mock('@main/logging/Logger', () => ({
-  Logger: { info: () => {}, warn: () => {}, debug: () => {}, error: () => {} },
-}));
+vi.mock('@main/logging/Logger', () => import('@tests/main/support/silentLogger'));
 vi.mock('@main/game/MessageRecorder', () => ({ MessageRecorder: { record: () => {} } }));
 
 /** What the window and Twitch were told, and the sockets closed, in order. */
 let order: string[];
 let site: SiteAccess;
-let events: OwnConnectionEvents;
 let connections: OwnConnections;
 
 beforeEach(() => {
-  FakeSocket.last = null;
+  stubSockets();
   order = [];
-  vi.stubGlobal('WebSocket', FakeSocket);
   site = createSite(['Sekional']);
-  events = {
+  const events = createEvents({
     onStatus: ({ state }) => order.push(`status ${state}`),
     onCharacter: (_slotId, character) => order.push(`character ${character?.name ?? null}`),
-    onHuntReturn: () => {},
-    onDailyRewardOffered: () => {},
     onView: (_slotId, name, view) => {
       if (name === 'prey') order.push(view ? 'prey' : 'prey null');
     },
     onTwitchWanted: (_slotId, isWanted) => order.push(`twitch wanted ${isWanted}`),
     onMapTerrain: (_slotId, terrain) => order.push(`terrain ${terrain?.terrainId ?? null}`),
     onMapCreatures: (_slotId, creatures) => order.push(`creatures ${creatures.length}`),
-    lootEvents: () => ({ onSetup: () => {}, onHunts: () => {} }),
-  };
+  });
   connections = new OwnConnections(() => [{ slotId: 'slot-1', site }], events);
 });
 
@@ -50,35 +39,16 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const PREY_STATE: GameMessage = {
-  type: 'prey-state',
-  slots: [],
-  wildcards: 0,
-  wildcardMax: 50,
-  rerollPrice: 0,
-  bonusRerollCost: 1,
-  selectCost: 5,
-};
-
 const appear = (id: number): GameMessage => ({
   type: 'creature-appear',
   creature: { id, name: 'Sekional', position: { x: 0, y: 0, z: 7 } },
 });
 
-async function enter(): Promise<FakeSocket> {
-  await connections.connect('slot-1', 'Sekional');
-  const socket = FakeSocket.last;
-  if (!socket) throw new Error('no socket');
-  socket.enterGame();
-
-  return socket;
-}
-
 /** Each entry once: a status told twice over says nothing about the order. */
 const firstOfEach = (): string[] => [...new Set(order)];
 
 it('tells the old views gone, then its player, then closes its socket, then connects', async () => {
-  const first = await enter();
+  const first = await enter(connections);
   first.receive(appear(7));
   first.receive(PREY_STATE);
   const close = first.close.bind(first);
@@ -103,7 +73,7 @@ it('tells the old views gone, then its player, then closes its socket, then conn
 });
 
 it('tells a closed socket, then its player, then the views gone', async () => {
-  const socket = await enter();
+  const socket = await enter(connections);
   socket.receive(appear(7));
   socket.receive(PREY_STATE);
   order.length = 0;
@@ -169,7 +139,7 @@ describe.each([
 
 describe('a move to another world', () => {
   async function moveAndClose(): Promise<FakeSocket> {
-    const socket = await enter();
+    const socket = await enter(connections);
     vi.useFakeTimers();
     socket.receive({ type: 'transfer-begin' });
     socket.closeWith(1012);
@@ -206,7 +176,7 @@ describe('a move to another world', () => {
 
 describe('the Map', () => {
   async function enterInstance(): Promise<FakeSocket> {
-    const socket = await enter();
+    const socket = await enter(connections);
     const tiles = [{ position: { x: 0, y: 0, z: 7 } }];
     order.length = 0;
     socket.receive({ type: 'scenario-terrain', terrainId: 'rats', tiles });

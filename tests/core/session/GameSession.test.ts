@@ -1,22 +1,9 @@
 import type { GameMessage } from '@core/protocol/messageTypes';
-import { GameSession } from '@core/session/GameSession';
+import { startSession } from '@tests/core/support/startSession';
 import { describe, expect, it } from 'vitest';
 
 function play(messages: GameMessage[]) {
-  let send: (message: GameMessage) => void = () => undefined;
-  const session = new GameSession(
-    {
-      onMessage: (listener) => {
-        send = listener;
-
-        return () => undefined;
-      },
-    },
-    () => undefined,
-  );
-  for (const message of messages) send(message);
-
-  return session.snapshot;
+  return startSession(messages).session.snapshot;
 }
 
 const self = { id: 5, kind: 'player', name: 'Agonys', level: 223, vocation: 'paladin' };

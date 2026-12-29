@@ -1,56 +1,69 @@
-import type { GameSocket } from '@core/connection/OwnSocket';
-import { FrameCodec } from '@core/protocol/FrameCodec';
 import type { GameMessage } from '@core/protocol/messageTypes';
+import { type AreaServices, createAreaServices } from '@main/game/createAreaServices';
 import type { SiteAccess, SiteResponse } from '@main/game/createSiteAccess';
 import type { ConnectionViewsEvents } from '@main/game/own/ConnectionViews';
+import type { OwnConnectionEvents } from '@main/game/own/OwnConnection';
+import type { OwnConnections } from '@main/game/own/OwnConnections';
 import type { OwnViewName, OwnViews } from '@shared/views/OwnViews';
-import { createServerFrame, TEST_TABLES } from '@tests/core/protocol/createServerFrame';
+import { FakeSocket } from '@tests/core/support/FakeSocket';
 import { vi } from 'vitest';
 
-/** The game as `OwnConnections`' tests stand it in: the slot's page, and our socket to it. */
+/** The game as `OwnConnections`' tests stand it in: the slot's page, and what our socket is told. */
 
-const codec = new FrameCodec(TEST_TABLES);
 export const TICKET = 'T'.repeat(43);
 /** The socket's address carries a query, as a login might: the log must not show it. */
 export const WEBSOCKET_URL = `wss://w1.example/ws/1/?ticket=${TICKET}`;
 
-export class FakeSocket implements GameSocket {
-  static last: FakeSocket | null = null;
-  sent: GameMessage[] = [];
-  binaryType = 'blob';
-  readyState = 0;
-  onopen: (() => void) | null = null;
-  onmessage: ((event: { data: unknown }) => void) | null = null;
-  onclose: ((event: { code: number; reason: string }) => void) | null = null;
-  onerror: (() => void) | null = null;
+/** The prey screen's state, with every slot empty. */
+export const PREY_STATE: GameMessage = {
+  type: 'prey-state',
+  slots: [],
+  wildcards: 0,
+  wildcardMax: 50,
+  rerollPrice: 0,
+  bonusRerollCost: 1,
+  selectCost: 5,
+};
 
-  constructor(readonly url: string) {
-    FakeSocket.last = this;
-  }
+/** Every connection opened from now on gets a `FakeSocket`; `vi.unstubAllGlobals` ends it. */
+export function stubSockets(): void {
+  FakeSocket.last = null;
+  vi.stubGlobal('WebSocket', FakeSocket);
+}
 
-  send(data: Uint8Array): void {
-    this.sent.push(...codec.decodeClientFrame(data));
-  }
+/** Connects slot 1's character and has the game let it in. */
+export async function enter(connections: OwnConnections): Promise<FakeSocket> {
+  await connections.connect('slot-1', 'Sekional');
+  const socket = FakeSocket.last;
+  if (!socket) throw new Error('no socket');
+  socket.enterGame();
 
-  close(code?: number): void {
-    this.closeWith(code ?? 1000);
-  }
+  return socket;
+}
 
-  closeWith(code: number): void {
-    if (this.readyState === 3) return;
-    this.readyState = 3;
-    this.onclose?.({ code, reason: '' });
-  }
+/** What the connections tell; the events not given are heard by nobody. */
+export function createEvents(events: Partial<OwnConnectionEvents>): OwnConnectionEvents {
+  return {
+    onStatus: () => {},
+    onCharacter: () => {},
+    onHuntReturn: () => {},
+    onDailyRewardOffered: () => {},
+    onView: () => {},
+    onTwitchWanted: () => {},
+    onMapTerrain: () => {},
+    onMapCreatures: () => {},
+    lootEvents: () => ({ onSetup: () => {}, onHunts: () => {} }),
+    ...events,
+  };
+}
 
-  enterGame(): void {
-    this.readyState = 1;
-    this.onopen?.();
-    this.onmessage?.({ data: createServerFrame('welcome', { playerId: 7 }).buffer });
-  }
-
-  receive({ type, ...fields }: GameMessage): void {
-    this.onmessage?.({ data: createServerFrame(type, fields).buffer });
-  }
+/** The clicks, with no game page in any slot: a loot click there does nothing. */
+export function createServices(connections: OwnConnections): AreaServices {
+  return createAreaServices(
+    connections,
+    { clickLoot: () => false, setHuntFavorite: () => false },
+    { viewOf: () => ({ setup: null, hunts: null }) },
+  );
 }
 
 export function answer(body: unknown, status = 200): SiteResponse {

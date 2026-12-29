@@ -5,10 +5,11 @@ import {
 import { placeMenu } from '@renderer/screens/character/itemMenu/placeMenu';
 import { readOwnValue } from '@renderer/screens/character/itemMenu/readOwnValue';
 import type { SheetItem } from '@shared/views/CharacterSheet';
+import { createSheetItem } from '@tests/shared/support/createSheetItem';
 import { describe, expect, it } from 'vitest';
 
 const item = (uid: number, kindId: number, extra: Partial<SheetItem> = {}) =>
-  ({ uid, kindId, itemId: kindId, count: 1, stats: { imbuementSlots: 0 }, ...extra }) as SheetItem;
+  createSheetItem({ uid, kindId, ...extra });
 
 const RING = item(1, 3098, { itemId: 3100, slot: 'ring' });
 const STACK = item(2, 5877, { count: 100 });
@@ -23,7 +24,7 @@ const inventory = {
 
 describe('describeItemMenu', () => {
   it('offers "Imbue" on an item with slots, not while the depot is open', () => {
-    const boots = item(8, 9001, { stats: { imbuementSlots: 1 } } as Partial<SheetItem>);
+    const boots = createSheetItem({ uid: 8, kindId: 9001, stats: { imbuementSlots: 1 } });
     const place = { container: 'backpack' as const, index: 0 };
 
     expect(describeItemMenu(inventory, boots, place).canImbue).toBe(true);

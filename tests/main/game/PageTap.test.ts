@@ -3,15 +3,10 @@ import type { GameMessage } from '@core/protocol/messageTypes';
 import { isGameSocketUrl, PageTap } from '@main/game/PageTap';
 import { Logger } from '@main/logging/Logger';
 import { createServerFrame, TEST_TABLES } from '@tests/core/protocol/createServerFrame';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { watchLogger } from '@tests/support/watchLogger';
+import { describe, expect, it, vi } from 'vitest';
 
-beforeEach(() => {
-  for (const level of ['info', 'warn', 'error'] as const) vi.spyOn(Logger, level);
-});
-
-afterEach(() => {
-  vi.restoreAllMocks();
-});
+watchLogger(Logger);
 
 const GAME_SOCKET = 'wss://w1.huntera.com.br/ws/7173/';
 

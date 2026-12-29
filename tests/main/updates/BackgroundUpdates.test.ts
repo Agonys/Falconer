@@ -1,25 +1,14 @@
 import { BackgroundUpdates } from '@main/updates/BackgroundUpdates';
 import type { UpdateCheckOutcome } from '@main/updates/checkForUpdate';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createFakeDownload, settle } from './createFakeDownload';
 
 const AVAILABLE: UpdateCheckOutcome = { kind: 'available', version: '0.3.0' };
 
 function createUpdates(outcome: UpdateCheckOutcome = AVAILABLE) {
-  let finishDownload: () => void = () => undefined;
-  let failDownload: (error: Error) => void = () => undefined;
-  const updater = {
-    check: vi.fn(() => Promise.resolve(outcome)),
-    download: () =>
-      new Promise<void>((resolve, reject) => {
-        finishDownload = resolve;
-        failDownload = reject;
-      }),
-    install: vi.fn(),
-  };
+  const { downloader, finish, fail } = createFakeDownload();
+  const updater = { ...downloader, check: vi.fn(() => Promise.resolve(outcome)) };
   const updates = new BackgroundUpdates(updater, vi.fn());
-
-  // The download's promise settles on the next microtask.
-  const settle = () => new Promise((resolve) => setTimeout(resolve));
 
   return {
     updates,
@@ -30,16 +19,8 @@ function createUpdates(outcome: UpdateCheckOutcome = AVAILABLE) {
 
       return settle();
     },
-    finish: () => {
-      finishDownload();
-
-      return settle();
-    },
-    fail: (error: Error) => {
-      failDownload(error);
-
-      return settle();
-    },
+    finish,
+    fail,
   };
 }
 

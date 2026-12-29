@@ -1,25 +1,10 @@
 import { filterHunts } from '@renderer/screens/hunt/list/filterHunts';
-import type { HuntSummary } from '@shared/views/HuntSummary';
+import { createHuntMonster } from '@tests/shared/support/createHuntMonster';
+import { createHuntSummary } from '@tests/shared/support/createHuntSummary';
 import { describe, expect, it } from 'vitest';
 
-function hunt(name: string, monsterNames: string[]): HuntSummary {
-  return {
-    id: name,
-    name,
-    description: '',
-    monsters: monsterNames.map((monster) => ({
-      name: monster,
-      outfitId: 1,
-      outfitColors: null,
-      bestiaryId: null,
-      elements: {},
-    })),
-    portraitIndex: 0,
-    loot: [],
-    tiers: [],
-    bests: { solo: null, party: null },
-  };
-}
+const hunt = (name: string, monsterNames: string[]) =>
+  createHuntSummary({ name, monsters: monsterNames.map((monster) => createHuntMonster(monster)) });
 
 const HUNTS = [
   hunt('Minotaur Maze', ['Minotaur']),

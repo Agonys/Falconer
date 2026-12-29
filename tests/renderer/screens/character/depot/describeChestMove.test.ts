@@ -1,6 +1,6 @@
 import { describeChestMove } from '@renderer/screens/character/depot/describeChestMove';
 import { matchesCategory } from '@renderer/screens/character/depot/matchesCategory';
-import type { SheetItem } from '@shared/views/CharacterSheet';
+import { createSheetItem } from '@tests/shared/support/createSheetItem';
 import { describe, expect, it } from 'vitest';
 
 const bag = { place: { container: 'backpack', index: 2 }, uid: 3 } as const;
@@ -24,7 +24,7 @@ describe('a move with the account chest open', () => {
 });
 
 describe('the depot filters', () => {
-  const item = (kindId: number, slot?: string) => ({ kindId, slot }) as SheetItem;
+  const item = (kindId: number, slot?: string) => createSheetItem({ kindId, slot });
 
   it("sorts items as the game's filters do", () => {
     expect(matchesCategory(item(266), 'potion', [])).toBe(true);

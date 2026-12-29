@@ -1,8 +1,6 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import type { GameMessage } from '@core/protocol/messageTypes';
-import { GameSession } from '@core/session/GameSession';
 import { DropFiles } from '@main/drops/DropFiles';
 import {
   DropHistoryKeeper,
@@ -13,6 +11,8 @@ import {
 } from '@main/drops/DropHistoryKeeper';
 import { CharacterReporter } from '@main/game/CharacterReporter';
 import { HEARD_STEP_MS, RECENT_DROPS_MS } from '@shared/views/DropHistory';
+import { startSession } from '@tests/core/support/startSession';
+import { createTemporaryFolder } from '@tests/support/createTemporaryFolder';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const HUNT: GameMessage = {
@@ -26,31 +26,22 @@ const readJson = (name: string) => JSON.parse(readFileSync(join(folder, name), '
 
 /** One connection of a character, told what every one is told on entering. */
 function connect(keeper: DropHistoryKeeper, name: string, startedAt = 1000) {
-  let send: (message: GameMessage) => void = () => undefined;
   const report = new CharacterReporter(
     'view',
     () => undefined,
     () => undefined,
     keeper,
   ).followSession();
-  new GameSession(
-    {
-      onMessage: (listener) => {
-        send = listener;
+  const messages: GameMessage[] = [
+    { type: 'welcome', playerId: 5 },
+    { type: 'creature-appear', creature: { id: 5, name } },
+    HUNT,
+    { type: 'item-values', npc: [[7, 50]], auction: [] },
+    { type: 'instance-enter', scenarioId: 'den' },
+    { type: 'hunt-analyzer-session', startedAt, durationMs: 0 },
+  ];
 
-        return () => undefined;
-      },
-    },
-    report,
-  );
-  send({ type: 'welcome', playerId: 5 });
-  send({ type: 'creature-appear', creature: { id: 5, name } });
-  send(HUNT);
-  send({ type: 'item-values', npc: [[7, 50]], auction: [] });
-  send({ type: 'instance-enter', scenarioId: 'den' });
-  send({ type: 'hunt-analyzer-session', startedAt, durationMs: 0 });
-
-  return send;
+  return startSession(messages, report).send;
 }
 
 const drop = (uid: number, count = 1, itemId = 7): GameMessage => ({
@@ -59,13 +50,12 @@ const drop = (uid: number, count = 1, itemId = 7): GameMessage => ({
 });
 
 beforeEach(() => {
-  folder = mkdtempSync(join(tmpdir(), 'drops-'));
+  folder = createTemporaryFolder();
   vi.useFakeTimers();
   vi.setSystemTime(100_000);
 });
 afterEach(() => {
   vi.useRealTimers();
-  rmSync(folder, { recursive: true, force: true });
 });
 
 describe('DropHistoryKeeper', () => {

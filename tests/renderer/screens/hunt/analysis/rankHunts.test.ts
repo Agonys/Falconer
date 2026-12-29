@@ -4,20 +4,15 @@ import {
   rankHunts,
 } from '@renderer/screens/hunt/analysis/rankHunts';
 import type { HuntSummary } from '@shared/views/HuntSummary';
+import { createHuntSummary } from '@tests/shared/support/createHuntSummary';
 import { describe, expect, it } from 'vitest';
 
-function hunt(id: string, bests: Partial<HuntSummary['bests']>): HuntSummary {
-  return {
+const hunt = (id: string, bests: Partial<HuntSummary['bests']>) =>
+  createHuntSummary({
     id,
     name: id.toUpperCase(),
-    description: '',
-    monsters: [],
-    portraitIndex: 0,
-    loot: [],
-    tiers: [],
     bests: { solo: null, party: null, ...bests },
-  };
-}
+  });
 
 const HUNTS = [
   hunt('a', { solo: { experiencePerHour: 100, balancePerHour: -5 } }),

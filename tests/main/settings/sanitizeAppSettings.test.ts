@@ -1,7 +1,6 @@
 import { sanitizeAppSettings } from '@main/settings/sanitizeAppSettings';
 import { DEFAULT_APP_SETTINGS } from '@shared/settings/AppSettings';
 import { DEFAULT_KEY_BINDINGS } from '@shared/settings/keyboardBindings';
-import { DEFAULT_LOOT_COLORS } from '@shared/settings/lootColors';
 import { DEFAULT_NOTIFICATIONS } from '@shared/settings/notificationSettings';
 import { DEFAULT_TOP_BAR } from '@shared/settings/topBarItems';
 import { describe, expect, it } from 'vitest';
@@ -70,20 +69,12 @@ describe('sanitizeAppSettings', () => {
     };
 
     expect(sanitizeAppSettings(stored).gameViews).toEqual({
+      ...DEFAULT_APP_SETTINGS.gameViews,
       floatingTexts: false,
       lighting: false,
-      spellEffectOpacity: DEFAULT_APP_SETTINGS.gameViews.spellEffectOpacity,
       rememberWindowPositions: false,
-      minimizeButtons: DEFAULT_APP_SETTINGS.gameViews.minimizeButtons,
-      resizableMarket: DEFAULT_APP_SETTINGS.gameViews.resizableMarket,
-      friendInviteButton: DEFAULT_APP_SETTINGS.gameViews.friendInviteButton,
-      huntReportColumns: DEFAULT_APP_SETTINGS.gameViews.huntReportColumns,
-      huntLootList: DEFAULT_APP_SETTINGS.gameViews.huntLootList,
       simpleNavIcons: true,
-      frameRateLimit: DEFAULT_APP_SETTINGS.gameViews.frameRateLimit,
       showFrameRate: true,
-      topBar: DEFAULT_TOP_BAR,
-      lootColors: DEFAULT_LOOT_COLORS,
     });
   });
 

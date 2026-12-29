@@ -2,21 +2,14 @@ import { indexDrops } from '@renderer/screens/insight/lootPresets/indexDrops';
 import { matchesLootFilter } from '@renderer/screens/insight/lootPresets/matchesLootFilter';
 import { orderHunts } from '@renderer/screens/insight/lootPresets/orderHunts';
 import { withoutCoins } from '@renderer/screens/insight/lootPresets/withoutCoins';
-import type { HuntSummary } from '@shared/views/HuntSummary';
+import { createHuntSummary } from '@tests/shared/support/createHuntSummary';
 import { describe, expect, it } from 'vitest';
 
-function hunt(id: string, itemIds: number[] = []): HuntSummary {
-  return {
+const hunt = (id: string, itemIds: number[] = []) =>
+  createHuntSummary({
     id,
-    name: `hunt ${id}`,
-    description: '',
-    monsters: [],
-    portraitIndex: 0,
     loot: itemIds.map((itemId) => ({ itemId, name: `item ${itemId}`, rarity: 'common' })),
-    tiers: [],
-    bests: { solo: null, party: null },
-  };
-}
+  });
 
 describe('orderHunts', () => {
   it('puts the current hunt, then the favourites, first', () => {
