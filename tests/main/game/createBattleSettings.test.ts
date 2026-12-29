@@ -41,6 +41,17 @@ describe('createBattleSettings', () => {
 
   it('sends nothing for what is already set, unknown, or not known yet', () => {
     expect(applied({ kind: 'stance', stance: 'balanced' })).toBeNull();
+    expect(applied({ kind: 'distance', tiles: 3 })).toBeNull();
+    expect(applied({ kind: 'distance', tiles: 1 }, { ...SETTINGS, movement: 'chase' })).toBeNull();
+    expect(applied({ kind: 'kite', isOn: true })).toBeNull();
+    expect(applied({ kind: 'target', targetStrategy: 'nearest' })).toBeNull();
+    const following = { ...SETTINGS, targetStrategy: 'follow-party-member', followPlayerId: 7 };
+    expect(
+      applied(
+        { kind: 'target', targetStrategy: 'follow-party-member', followPlayerId: 7 },
+        following,
+      ),
+    ).toBeNull();
     expect(applied({ kind: 'target', targetStrategy: 'weakest' })).toBeNull();
     expect(createBattleSettings(null, { kind: 'stance', stance: 'aggressive' })).toBeNull();
   });

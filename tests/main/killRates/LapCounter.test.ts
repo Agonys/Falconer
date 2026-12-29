@@ -41,6 +41,7 @@ describe('LapCounter', () => {
     expect(counter.hear('Hero', state(0, 40, true))).toBeNull();
 
     counter.hear('Hero', state(1, 40));
+    counter.hear('Hero', state(8, 60));
     vi.advanceTimersByTime(61_000);
     expect(counter.hear('Hero', state(0, 90, true))).toBeNull();
   });

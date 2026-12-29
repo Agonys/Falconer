@@ -9,18 +9,13 @@ const REQUIRED_HEADINGS = [
   '## Exports',
   '## Depends on',
 ];
-/** Features whose README is still to come. Empty: every feature has one. */
-const WITHOUT_README_YET = new Set<string>();
-
 const featureNames = readdirSync(FEATURES_FOLDER, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
 
 describe('feature READMEs (docs/features.md)', () => {
-  it('every feature has one, or is listed as still waiting for one', () => {
-    const lacking = featureNames.filter(
-      (name) => !hasReadme(name) && !WITHOUT_README_YET.has(name),
-    );
+  it('every feature has one', () => {
+    const lacking = featureNames.filter((name) => !hasReadme(name));
 
     expect(lacking).toEqual([]);
   });
@@ -31,12 +26,6 @@ describe('feature READMEs (docs/features.md)', () => {
       .filter((name) => !hasRequiredHeadings(name));
 
     expect(wrong).toEqual([]);
-  });
-
-  it('no feature is listed as waiting once it has its README', () => {
-    const listedWithReadme = [...WITHOUT_README_YET].filter((name) => hasReadme(name));
-
-    expect(listedWithReadme).toEqual([]);
   });
 });
 

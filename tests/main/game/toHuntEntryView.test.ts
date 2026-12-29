@@ -12,11 +12,11 @@ describe('toHuntEntryView', () => {
   afterEach(() => vi.useRealTimers());
 
   it.each([
-    ['none', null],
-    ['none', partyOf(7, [7])],
-    ['leader', partyOf(7, [7, 8])],
-    ['member', partyOf(8, [7, 8])],
-  ] as const)('reads the role %s', (role, party) => {
+    ['none', 'no party', null],
+    ['none', 'a party of one', partyOf(7, [7])],
+    ['leader', 'a party it leads', partyOf(7, [7, 8])],
+    ['member', 'a party another leads', partyOf(8, [7, 8])],
+  ] as const)('reads the role %s from %s', (role, _case, party) => {
     const state = { ...createSessionState(), playerId: 7, party };
 
     expect(toHuntEntryView(state, null).place.partyRole).toBe(role);

@@ -28,6 +28,10 @@ const NOTIFICATIONS = DEFAULT_NOTIFICATIONS;
 const DEV_MODE = { debugLog: true, recordMessages: false };
 
 describe('isAppSettings', () => {
+  it('accepts the default settings', () => {
+    expect(isAppSettings(DEFAULT_APP_SETTINGS)).toBe(true);
+  });
+
   it('accepts complete, valid settings', () => {
     expect(
       isAppSettings({
@@ -83,37 +87,14 @@ describe('isAppSettings', () => {
     ).toBe(false);
   });
 
-  it('refuses general settings that are missing or wrong', () => {
-    expect(
-      isAppSettings({
-        gameViews: VALID_GAME_VIEWS,
-        notifications: NOTIFICATIONS,
-        devMode: DEV_MODE,
-        keyboard: DEFAULT_KEY_BINDINGS,
-      }),
-    ).toBe(false);
-    expect(
-      isAppSettings({
-        general: { askBeforeClosing: 'yes' },
-        mapOverlays: { skillDock: true, dispatchLoot: true },
-        routeSort: { sortBy: 'default', direction: 'ascending', isRouteOnTop: true },
-        gameViews: VALID_GAME_VIEWS,
-        notifications: NOTIFICATIONS,
-        devMode: DEV_MODE,
-        keyboard: DEFAULT_KEY_BINDINGS,
-      }),
-    ).toBe(false);
-    expect(
-      isAppSettings({
-        general: { askBeforeClosing: true },
-        mapOverlays: { skillDock: true, dispatchLoot: true },
-        routeSort: { sortBy: 'default', direction: 'ascending', isRouteOnTop: true },
-        gameViews: VALID_GAME_VIEWS,
-        notifications: NOTIFICATIONS,
-        devMode: DEV_MODE,
-        keyboard: DEFAULT_KEY_BINDINGS,
-      }),
-    ).toBe(false);
+  const { general } = DEFAULT_APP_SETTINGS;
+
+  it.each([
+    { case: 'none', value: undefined },
+    { case: 'a wrong close question switch', value: { ...general, askBeforeClosing: 'yes' } },
+    { case: 'no low-end device switch', value: { ...general, lowEndDeviceMode: undefined } },
+  ])('refuses general settings: $case', ({ value }) => {
+    expect(isAppSettings({ ...DEFAULT_APP_SETTINGS, general: value })).toBe(false);
   });
 
   it.each([
@@ -146,18 +127,37 @@ describe('isAppSettings', () => {
     ).toBe(false);
   });
 
-  it('refuses a Dev mode without its debug log switch', () => {
-    expect(
-      isAppSettings({
-        general: GENERAL,
-        mapOverlays: { skillDock: true, dispatchLoot: true },
-        routeSort: { sortBy: 'default', direction: 'ascending', isRouteOnTop: true },
-        gameViews: VALID_GAME_VIEWS,
-        notifications: NOTIFICATIONS,
-        keyboard: DEFAULT_KEY_BINDINGS,
-        devMode: {},
-      }),
-    ).toBe(false);
+  const { devMode, routeSort, gameViews } = DEFAULT_APP_SETTINGS;
+
+  it.each([
+    { case: 'no debug log switch', value: { ...devMode, debugLog: undefined } },
+    { case: 'no message recording switch', value: { ...devMode, recordMessages: undefined } },
+  ])('refuses a Dev mode with $case', ({ value }) => {
+    expect(isAppSettings({ ...DEFAULT_APP_SETTINGS, devMode: value })).toBe(false);
+  });
+
+  it.each([undefined, { ...routeSort, sortBy: 'weight' }])('refuses route sort %j', (value) => {
+    expect(isAppSettings({ ...DEFAULT_APP_SETTINGS, routeSort: value })).toBe(false);
+  });
+
+  it('refuses settings without the keyboard shortcuts', () => {
+    expect(isAppSettings({ ...DEFAULT_APP_SETTINGS, keyboard: undefined })).toBe(false);
+  });
+
+  it.each([
+    'floatingTexts',
+    'rememberWindowPositions',
+    'minimizeButtons',
+    'resizableMarket',
+    'friendInviteButton',
+    'huntReportColumns',
+    'huntLootList',
+    'simpleNavIcons',
+    'showFrameRate',
+  ])('refuses a %s switch that is not a boolean', (name) => {
+    const changed = { ...gameViews, [name]: 'yes' };
+
+    expect(isAppSettings({ ...DEFAULT_APP_SETTINGS, gameViews: changed })).toBe(false);
   });
 });
 

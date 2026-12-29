@@ -30,6 +30,17 @@ describe('loot code', () => {
     );
   });
 
+  it('reads a code with one changed character as damaged', () => {
+    const code = encodeLootCode(ENTRIES, HUNT);
+    // Inside the hunt's id: the code still parses, so only its checksum can tell.
+    const at = code.indexOf('HL1:') + 'HL1:'.length + 4;
+    const other = code[at] === 'A' ? 'B' : 'A';
+
+    expect(decodeLootCode(code.slice(0, at) + other + code.slice(at + 1))).toEqual({
+      error: 'damaged',
+    });
+  });
+
   it('says why it can’t read one', () => {
     const code = encodeLootCode(ENTRIES, HUNT);
 

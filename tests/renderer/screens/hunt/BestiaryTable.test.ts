@@ -32,7 +32,7 @@ function row(number: number): BestiaryHuntRow {
 }
 
 describe('BestiaryTable', () => {
-  test('opens with the first rows only; the rest follow once the page is on screen', () => {
+  test('draws only the first 20 rows at first', () => {
     const { body } = render(BestiaryTable, {
       props: {
         rows: Array.from({ length: 30 }, (_, number) => row(number)),

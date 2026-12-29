@@ -40,18 +40,34 @@ const CAVE: HuntSummary = {
   bests: { solo: null, party: null },
 };
 
-function draw(characterId: string, hunts = [CAVE]): string {
-  return render(HuntRoute, { props: { characterId, slotId: 'slot', hunts } }).body;
+function draw(characterId: string, slotId = characterId, hunts = [CAVE]): string {
+  return render(HuntRoute, { props: { characterId, slotId, hunts } }).body;
+}
+
+ownViews.follow();
+
+const VIEWS = {
+  huntRoute: ROUTE,
+  huntEntry: { place: { huntId: null } },
+  sheet: { bestiary: null },
+};
+
+function tellViews(slotId: string, without?: string): void {
+  for (const [name, view] of Object.entries(VIEWS)) {
+    if (name !== without) tell({ slotId, name, view });
+  }
+}
+
+async function readLaps(characterId: string): Promise<void> {
+  huntKillRates.load(characterId, characterId);
+  answer({});
+  await new Promise((resolve) => setTimeout(resolve));
 }
 
 describe('HuntRoute', () => {
-  test('draws a spinner until the laps and the views are in, for each character', async () => {
-    ownViews.follow();
-    tell({ slotId: 'slot', name: 'huntRoute', view: ROUTE });
+  test('draws a spinner until the laps are in, for each character', async () => {
+    tellViews('first');
     huntKillRates.load('first', 'First');
-
-    tell({ slotId: 'slot', name: 'huntEntry', view: { place: { huntId: null } } });
-    tell({ slotId: 'slot', name: 'sheet', view: { bestiary: null } });
 
     expect(draw('first')).toContain('Loading');
     expect(draw('first')).not.toContain('Hunt route');
@@ -60,15 +76,25 @@ describe('HuntRoute', () => {
     await new Promise((resolve) => setTimeout(resolve));
 
     expect(draw('first')).toContain('1 of 1 laps not measured yet');
-    expect(draw('second')).not.toContain('laps not measured');
+    expect(draw('second', 'first')).not.toContain('laps not measured');
   });
 
-  test('offers "Leave hunt" only while the character is in a hunt', () => {
-    expect(draw('first')).not.toContain('Leave hunt');
+  test.each(Object.keys(VIEWS))('draws no page until the %s view is in', async (missing) => {
+    await readLaps(missing);
+    tellViews(missing, missing);
 
-    tell({ slotId: 'slot', name: 'huntEntry', view: { place: { huntId: 'cave' } } });
+    expect(draw(missing)).not.toContain('Hunt route');
+  });
 
-    expect(draw('first')).toContain('Leave hunt');
+  test('offers "Leave hunt" only while the character is in a hunt', async () => {
+    await readLaps('leaver');
+    tellViews('leaver');
+
+    expect(draw('leaver')).not.toContain('Leave hunt');
+
+    tell({ slotId: 'leaver', name: 'huntEntry', view: { place: { huntId: 'cave' } } });
+
+    expect(draw('leaver')).toContain('Leave hunt');
   });
 
   test('draws only the searched monster of a hunt in the table', async () => {
@@ -80,16 +106,15 @@ describe('HuntRoute', () => {
       elements: {},
     }));
     const hunts = [{ ...CAVE, monsters }];
-    huntKillRates.load('searcher', 'Searcher');
-    answer({});
-    await new Promise((resolve) => setTimeout(resolve));
+    await readLaps('searcher');
+    tellViews('searcher');
 
-    expect(draw('searcher', hunts)).toContain('Rat');
-    expect(draw('searcher', hunts)).toContain('Bat');
+    expect(draw('searcher', 'searcher', hunts)).toContain('Rat');
+    expect(draw('searcher', 'searcher', hunts)).toContain('Bat');
 
     huntSearches.set('searcher', 'rat');
 
-    expect(draw('searcher', hunts)).toContain('Rat');
-    expect(draw('searcher', hunts)).not.toContain('Bat');
+    expect(draw('searcher', 'searcher', hunts)).toContain('Rat');
+    expect(draw('searcher', 'searcher', hunts)).not.toContain('Bat');
   });
 });

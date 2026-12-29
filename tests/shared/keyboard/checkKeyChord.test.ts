@@ -26,16 +26,24 @@ describe('checkKeyChord', () => {
     { case: 'AltGr', refused: chord('KeyE', { control: true, alt: true }) },
     { case: 'copy', refused: chord('KeyC', { control: true }) },
     { case: 'word jump', refused: chord('ArrowLeft', { control: true }) },
-    { case: 'Esc', refused: chord('Escape') },
-    { case: 'Tab alone', refused: chord('Tab') },
-    { case: 'Shift+Tab', refused: chord('Tab', { shift: true }) },
     { case: 'Alt+Tab', refused: chord('Tab', { alt: true }) },
     { case: 'F12', refused: chord('F12') },
-    { case: 'Super', refused: chord('KeyK', { meta: true }) },
     { case: 'Alt+F4', refused: chord('F4', { alt: true }) },
     { case: 'a modifier alone', refused: chord('ControlLeft', { control: true }) },
   ])('refuses $case', ({ refused }) => {
     expect(checkKeyChord('reload', refused)).not.toBeNull();
+  });
+
+  const FIXED_KEY = 'Esc, Enter and F12 can’t be bound, and Tab only with Ctrl.';
+  const SYSTEM_KEY = 'The Super / Windows key belongs to the system.';
+
+  it.each([
+    { case: 'Esc', refused: chord('Escape'), reason: FIXED_KEY },
+    { case: 'Tab alone', refused: chord('Tab'), reason: FIXED_KEY },
+    { case: 'Shift+Tab', refused: chord('Tab', { shift: true }), reason: FIXED_KEY },
+    { case: 'Super', refused: chord('KeyK', { meta: true }), reason: SYSTEM_KEY },
+  ])('refuses $case and says why', ({ refused, reason }) => {
+    expect(checkKeyChord('reload', refused)).toBe(reason);
   });
 
   it('lets Tab be bound with Ctrl', () => {

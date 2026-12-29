@@ -103,7 +103,9 @@ describe('measureSession', () => {
 
   it('counts a message once when its blocks are on several lines', () => {
     const lines = [prompt('go'), call('a', 'Read', {}, 500), call('a', 'Read', {}, 500)];
-    expect(measureSession(lines, REPO).firstPrompt.calls).toBe(2);
-    expect(measureSession(lines, REPO).floorTokens).toBe(501);
+    const cost = measureSession(lines, REPO);
+
+    expect(cost.firstPrompt).toMatchObject({ calls: 2, newInputTokens: 0, outputTokens: 10 });
+    expect(cost.floorTokens).toBe(501);
   });
 });
