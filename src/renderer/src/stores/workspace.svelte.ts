@@ -59,6 +59,9 @@ interface LayoutToReturnTo {
   paneSlotIds: string[];
 }
 
+/** Off until static layout is a preconfigured layout of ours: its switch is disabled. */
+const IS_STATIC_LAYOUT_AVAILABLE = false;
+
 /**
  * The four slots, which of them the panes show, which one has the focus, and what each shows.
  * The tile order only changes when the player drags a tile; picking a character changes what a
@@ -87,6 +90,7 @@ export class Workspace {
   // Replaced whole, and plain: it is copied to main as it is.
   characterLayouts = $state.raw<CharacterLayouts>({});
   isEquipmentSideBySide = $state(false);
+  isCharacterLayoutLocked = $state(false);
   staticLayoutCharacterIds = $state.raw<string[]>([]);
   trackedMonsters = $state.raw<TrackedMonsters>({});
   /** Written by `marketPages`, which keeps the Market screen's place here between starts. */
@@ -126,6 +130,7 @@ export class Workspace {
       tileOrder: this.slots.map((slot) => slot.id),
       characterLayouts: this.characterLayouts,
       isEquipmentSideBySide: this.isEquipmentSideBySide,
+      isCharacterLayoutLocked: this.isCharacterLayoutLocked,
       staticLayoutCharacterIds: this.staticLayoutCharacterIds,
       trackedMonsters: this.trackedMonsters,
       notableRarity: this.notableRarity,
@@ -148,6 +153,7 @@ export class Workspace {
     this.isRailCollapsed = preferences.isRailCollapsed;
     this.characterLayouts = preferences.characterLayouts;
     this.isEquipmentSideBySide = preferences.isEquipmentSideBySide;
+    this.isCharacterLayoutLocked = preferences.isCharacterLayoutLocked;
     this.staticLayoutCharacterIds = preferences.staticLayoutCharacterIds;
     this.trackedMonsters = preferences.trackedMonsters;
     this.notableRarity = preferences.notableRarity;
@@ -693,6 +699,15 @@ export class Workspace {
 
   toggleEquipmentSideBySide(): void {
     this.isEquipmentSideBySide = !this.isEquipmentSideBySide;
+  }
+
+  toggleCharacterLayoutLock(): void {
+    this.isCharacterLayoutLocked = !this.isCharacterLayoutLocked;
+  }
+
+  /** A saved choice is kept, and obeyed again once static layout can be switched. */
+  hasStaticLayout(characterId: string): boolean {
+    return IS_STATIC_LAYOUT_AVAILABLE && this.staticLayoutCharacterIds.includes(characterId);
   }
 
   toggleStaticLayout(characterId: string): void {

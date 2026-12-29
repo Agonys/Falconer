@@ -16,6 +16,8 @@ export interface WorkspacePreferences {
   characterLayouts: CharacterLayouts;
   /** The Character screen's Equipment window: the bags beside the equipment, not under it. */
   isEquipmentSideBySide: boolean;
+  /** The Character screen's windows can't be dragged or resized. One for all characters. */
+  isCharacterLayoutLocked: boolean;
   /** The characters whose Character screen uses the static layout, by id. */
   staticLayoutCharacterIds: string[];
   /** The Character screen's Bestiary window: the monsters each character tracks. */
@@ -35,6 +37,7 @@ export const DEFAULT_WORKSPACE_PREFERENCES: WorkspacePreferences = {
   tileOrder: [...SLOT_IDS],
   characterLayouts: {},
   isEquipmentSideBySide: false,
+  isCharacterLayoutLocked: false,
   staticLayoutCharacterIds: [],
   trackedMonsters: {},
   notableRarity: 'rare',

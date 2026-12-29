@@ -35,7 +35,16 @@ wherever it's put, empty space around it or not; one dropped on another pushes t
 - Without a saved layout the windows are pulled up into up to three groups side by side, one where they don't
   fit (`arrangeWindows.ts`).
 - A move or resize is saved in `workspace.json` (`characterLayouts`), one layout per column count,
-  shared by all characters. "Reset layout" drops the one of the width on screen.
+  shared by all characters.
+- The gear at the end of the window buttons opens **Layout settings**
+  (`LayoutSettingsDialog.svelte`), over the pane:
+  - "Lock" (`isCharacterLayoutLocked` in `workspace.json`, one for all characters, as the layouts
+    are shared): no window is dragged or resized. Windows still open, close and follow their
+    content's height, and each column count still shows its own layout.
+  - "Reset layout" drops the saved layout of the width on screen. Disabled while locked: it would
+    throw away, with no undo, the layout the lock is there to keep.
+  - "Sync layout": disabled and on, as layouts are shared. Its switching is FAL-171.
+  - "Static layout": disabled ([below](#static-layout)).
 - Nothing is re-arranged while a window is held: the grid growing can bring a scrollbar, and so a
   new width.
 - The grid is built at the pane's width, and places again only for a new width or a content's new
@@ -50,8 +59,12 @@ says which monsters a family counts: main reads that list from the site's script
 (`core/guild/readExpeditionFamilies.ts`), only for a character in a guild. Their pictures are
 those seen on screen, else the hunt catalog's; a monster with neither shows its name.
 
-**Static layout** (`StaticLayoutToggle.svelte`, beside the window buttons; per character,
-`staticLayoutCharacterIds` in `workspace.json`): every window and value keeps its place.
+## Static layout
+
+**Can't be turned on for now** (FAL-170): it is to become a preconfigured layout of ours, and its
+switch in Layout settings is disabled. `staticLayoutCharacterIds` in `workspace.json` is still read
+and kept, but `workspace.hasStaticLayout` answers no (`IS_STATIC_LAYOUT_AVAILABLE`), so a character
+with it saved on shows the grid. The code below stays, unreached:
 
 - `StaticWindows.svelte` draws a fixed template instead of the grid: Overview and Prey, then
   Equipment, then Expeditions, Imbuements and Bestiary. Three columns from 61rem of pane, two from
@@ -65,6 +78,8 @@ those seen on screen, else the hunt catalog's; a monster with neither shows its 
   every line is one line.
 - Prey holds three places, Equipment its capacity line and two rows of satchel, Bestiary an area
   for the hunt's monsters ("Not hunting" without one).
+
+## Windows
 
 **Character overview** (`OverviewWindow.svelte`):
 

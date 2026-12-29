@@ -30,7 +30,7 @@
   });
 
   const isSideBySide = $derived(workspace.isEquipmentSideBySide);
-  const isStatic = $derived(workspace.staticLayoutCharacterIds.includes(character.id));
+  const isStatic = $derived(workspace.hasStaticLayout(character.id));
 
   /** The equipment as the game lays it out: three columns, the middle one higher. */
   const GEAR_COLUMNS = [

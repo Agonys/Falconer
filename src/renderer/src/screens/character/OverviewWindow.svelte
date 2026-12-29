@@ -40,7 +40,7 @@
       ? buildCharacterBars(stats, character.level, inGame?.manaShield ?? null, now)
       : [],
   );
-  const isStatic = $derived(workspace.staticLayoutCharacterIds.includes(character.id));
+  const isStatic = $derived(workspace.hasStaticLayout(character.id));
   const gold = $derived(sheet?.gold ?? null);
   const account = $derived(
     describeAccount(inGame?.isPremium ?? null, sheet?.premiumEndsAt ?? null, Date.now()),

@@ -33,7 +33,7 @@
   );
   const sheet = $derived(slotId ? ownViews.get(slotId, 'sheet') : null);
   const hunt = $derived(sheet?.hunt ?? null);
-  const isStatic = $derived(workspace.staticLayoutCharacterIds.includes(character.id));
+  const isStatic = $derived(workspace.hasStaticLayout(character.id));
   const tracked = $derived(workspace.trackedMonsters[character.name] ?? []);
   // Favourites first; each group as added.
   const sortedTracked = $derived(

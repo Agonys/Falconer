@@ -16,6 +16,7 @@ export function sanitizeWorkspacePreferences(stored: unknown): WorkspacePreferen
   const fields = Object(stored) as Record<string, unknown>;
   const { layoutId, isRailCollapsed, tileOrder, characterLayouts } = fields;
   const { isEquipmentSideBySide, trackedMonsters, notableRarity } = fields;
+  const { isCharacterLayoutLocked } = fields;
   const { staticLayoutCharacterIds, marketSpots, marketFavorites } = fields;
 
   return {
@@ -29,6 +30,7 @@ export function sanitizeWorkspacePreferences(stored: unknown): WorkspacePreferen
       : [...DEFAULT_WORKSPACE_PREFERENCES.tileOrder],
     characterLayouts: isCharacterLayouts(characterLayouts) ? characterLayouts : {},
     isEquipmentSideBySide: isEquipmentSideBySide === true,
+    isCharacterLayoutLocked: isCharacterLayoutLocked === true,
     staticLayoutCharacterIds: isStringList(staticLayoutCharacterIds)
       ? [...staticLayoutCharacterIds]
       : [],

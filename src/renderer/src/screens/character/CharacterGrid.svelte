@@ -15,9 +15,11 @@ import { placeWindows } from './placeWindows';
   interface Props {
     character: Character;
     windows: CharacterWindowDefinition[];
+    /** The grid's width, told to the screen. */
+    widthPx?: number;
   }
 
-  let { character, windows }: Props = $props();
+  let { character, windows, widthPx = $bindable(0) }: Props = $props();
 
   /** A row's height until the pane's width is known; then a column's, so the cells are square. */
   const INITIAL_ROW_PX = 25;
@@ -32,7 +34,6 @@ import { placeWindows } from './placeWindows';
   const MIN_HEIGHT_PX = 80;
 
   let grid = $state.raw<GridStack>();
-  let widthPx = $state(0);
   /**
    * A window is being dragged or resized: nothing is re-arranged under it. The grid growing can
    * bring a scrollbar, and with it a new width.
@@ -187,6 +188,10 @@ import { placeWindows } from './placeWindows';
     };
   }
 
+  $effect(() => {
+    grid?.setStatic(workspace.isCharacterLayoutLocked);
+  });
+
   // Also after a saved layout or a window's content changes, so a second pane follows the first.
   $effect(() => {
     const current = grid;
@@ -210,15 +215,6 @@ import { placeWindows } from './placeWindows';
     });
   });
 </script>
-
-<button
-  type="button"
-  class="flex-none self-end rounded-md border border-line px-2 py-0.5 text-xs text-ink-muted enabled:hover:border-focus disabled:opacity-40"
-  disabled={!saved}
-  onclick={() => workspace.resetCharacterLayout(columns)}
->
-  Reset layout
-</button>
 
 <!-- The negative margin lines the outer windows up with the buttons above. -->
 <!-- Down to the pane's bottom at least, so the whole screen takes a window. Isolated: gridstack's
