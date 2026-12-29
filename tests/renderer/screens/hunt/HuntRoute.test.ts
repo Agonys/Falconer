@@ -1,5 +1,6 @@
 import HuntRoute from '@renderer/screens/hunt/route/HuntRoute.svelte';
 import { huntKillRates } from '@renderer/stores/huntKillRates.svelte';
+import { huntSearches } from '@renderer/stores/huntSearches.svelte';
 import { ownViews } from '@renderer/stores/ownViews.svelte';
 import type { HuntRouteView } from '@shared/views/HuntRoute';
 import type { HuntSummary } from '@shared/views/HuntSummary';
@@ -39,8 +40,8 @@ const CAVE: HuntSummary = {
   bests: { solo: null, party: null },
 };
 
-function draw(characterId: string): string {
-  return render(HuntRoute, { props: { characterId, slotId: 'slot', hunts: [CAVE] } }).body;
+function draw(characterId: string, hunts = [CAVE]): string {
+  return render(HuntRoute, { props: { characterId, slotId: 'slot', hunts } }).body;
 }
 
 describe('HuntRoute', () => {
@@ -68,5 +69,27 @@ describe('HuntRoute', () => {
     tell({ slotId: 'slot', name: 'huntEntry', view: { place: { huntId: 'cave' } } });
 
     expect(draw('first')).toContain('Leave hunt');
+  });
+
+  test('draws only the searched monster of a hunt in the table', async () => {
+    const monsters = ['Rat', 'Bat'].map((name) => ({
+      name,
+      outfitId: 1,
+      outfitColors: null,
+      bestiaryId: name,
+      elements: {},
+    }));
+    const hunts = [{ ...CAVE, monsters }];
+    huntKillRates.load('searcher', 'Searcher');
+    answer({});
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(draw('searcher', hunts)).toContain('Rat');
+    expect(draw('searcher', hunts)).toContain('Bat');
+
+    huntSearches.set('searcher', 'rat');
+
+    expect(draw('searcher', hunts)).toContain('Rat');
+    expect(draw('searcher', hunts)).not.toContain('Bat');
   });
 });

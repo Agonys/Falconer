@@ -34,7 +34,9 @@ the first 20 and adds the rest in batches (`BestiaryTable`); off-screen rows are
   **On route**. Under 38rem of its own column the progress goes under the name. A click adds the
   row's hunt at its last open difficulty; the row says why it can't ("Selected" after the monster's name when on the route, closed by the
   operators, or the route is full), those on the route and closed ones grayed. A route hunt is
-  counted on its difficulty there. The toolbar's search keeps the hunts matching it.
+  counted on its difficulty there. The toolbar's search keeps the rows whose monster's name matches,
+  and every row of a hunt whose name does (`filterBestiaryRows`). It looks at the rows only: a monster
+  the hunt has on another difficulty than the row's gives none.
 - **Order**: a button by the search field (`RouteSortMenu`, a `ToolbarMenu` as the list view's filter)
   opens **Sort by**, **Direction** and the **Running route on top** switch, with a dot and border
   when not on Default or the switch is off. Display only, nothing is sent; kept for the whole app

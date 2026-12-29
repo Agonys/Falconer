@@ -2,7 +2,6 @@
   import { huntRouteClicks } from '@renderer/clicks/huntRouteClicks';
   import LoadingSpinner from '@renderer/components/LoadingSpinner.svelte';
   import HuntActionButton from '@renderer/screens/hunt/detail/HuntActionButton.svelte';
-  import { filterHunts } from '@renderer/screens/hunt/list/filterHunts';
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
   import { huntKillRates } from '@renderer/stores/huntKillRates.svelte';
@@ -19,6 +18,7 @@
   import type { HuntRouteStop } from '@shared/views/HuntRoute';
   import type { HuntSummary } from '@shared/views/HuntSummary';
   import BestiaryTable from './BestiaryTable.svelte';
+  import { filterBestiaryRows } from './filterBestiaryRows';
   import { listBestiaryRows } from './listBestiaryRows';
   import { listRouteTimes } from './listRouteTimes';
   import { moveStop } from './moveStop';
@@ -56,16 +56,11 @@
   const routeIds = $derived(new Set(stops.map(({ huntId }) => huntId)));
   const runningIds = $derived(isRunning ? routeIds : new Set<string>());
   const listed = $derived(
-    listBestiaryRows(
-      filterHunts(hunts, huntSearches.get(characterId)),
-      bestiary,
-      cyclopedia.all?.monsters ?? {},
-      rates ?? {},
-      stops,
-    ),
+    listBestiaryRows(hunts, bestiary, cyclopedia.all?.monsters ?? {}, rates ?? {}, stops),
   );
-  // Apart from the listing: a new order builds no row again.
-  const rows = $derived(sortBestiaryRows(listed, routeSort.current, runningIds));
+  // Apart from the listing: a new search or order builds no row again.
+  const matching = $derived(filterBestiaryRows(listed, huntSearches.get(characterId)));
+  const rows = $derived(sortBestiaryRows(matching, routeSort.current, runningIds));
   // What the lap indicator times: a member's is the leader's run, not their own saved route.
   const timedStops = $derived(route?.leaderRoute?.stops ?? (isRunning ? saved : stops));
   const walkedIndex = $derived(

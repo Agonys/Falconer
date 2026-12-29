@@ -32,7 +32,8 @@ where "Leave hunt" is.
 
 One bar (`HuntToolbar`) holds the List / Analysis sub-tabs and the search field, and stays at the
 top while the rest scrolls. The search keeps the hunts whose name, or any monster's name (the ones
-behind "+X" too), has what was typed, whatever the case (`filterHunts`), in both views, and says
+behind "+X" too), has what was typed, whatever the case (`filterHunts`), in both views (the Route
+page filters its table by row, [route.md](route.md)), and says
 "No hunts match." when none does. Each character keeps its own query until its next switch to minimal
 (`stores/huntSearches`). The map's Space doesn't count while typing there. Ctrl+F (rebindable, shown at the
 field's end) focuses it and selects its text ([layout.md](../layout.md#search)); Escape clears it, and leaves it once empty. Each view keeps its own scroll: switching
