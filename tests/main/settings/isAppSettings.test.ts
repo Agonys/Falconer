@@ -101,12 +101,13 @@ describe('isAppSettings', () => {
     expect(isAppSettings({ ...DEFAULT_APP_SETTINGS, routeSort: value })).toBe(false);
   });
 
-  it.each([undefined, { ...bestiarySort, sortBy: 'level' }])(
-    'refuses bestiary sort %j',
-    (value) => {
-      expect(isAppSettings({ ...DEFAULT_APP_SETTINGS, bestiarySort: value })).toBe(false);
-    },
-  );
+  it.each([
+    undefined,
+    { ...bestiarySort, sortBy: 'level' },
+    { ...bestiarySort, isGroupedByTier: 'yes' },
+  ])('refuses bestiary sort %j', (value) => {
+    expect(isAppSettings({ ...DEFAULT_APP_SETTINGS, bestiarySort: value })).toBe(false);
+  });
 
   it('refuses settings without the keyboard shortcuts', () => {
     expect(isAppSettings({ ...DEFAULT_APP_SETTINGS, keyboard: undefined })).toBe(false);

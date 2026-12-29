@@ -3,7 +3,6 @@ import type { BestiaryMonster } from './listBestiaryMonsters';
 
 /** What a monster is placed by. */
 const VALUES: Record<BestiarySortCategory, (monster: BestiaryMonster) => number | string> = {
-  tier: ({ entry }) => entry.tier,
   nextTier: ({ entry }) => entry.percent,
   kills: ({ kills }) => kills,
   name: ({ stats }) => stats.name,
@@ -18,12 +17,12 @@ function compare(first: number | string, second: number | string): number {
 }
 
 /**
- * The monsters of `listBestiaryMonsters` in the chosen order. Equal ones keep that list's order,
- * nearest to the next stage first: by tier, the direction only turns the tiers round.
+ * The monsters of `listBestiaryMonsters` in the chosen order, grouped or not. Equal ones keep that
+ * list's order, nearest to the next stage first.
  */
 export function sortBestiaryMonsters(
   monsters: BestiaryMonster[],
-  { sortBy, direction }: BestiarySortSettings,
+  { sortBy, direction }: Pick<BestiarySortSettings, 'sortBy' | 'direction'>,
 ): BestiaryMonster[] {
   const read = VALUES[sortBy];
   const sign = direction === 'ascending' ? 1 : -1;

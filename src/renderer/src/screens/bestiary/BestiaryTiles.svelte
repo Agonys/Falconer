@@ -25,7 +25,7 @@
       bestiarySort.current,
     ),
   );
-  const groups = $derived(bestiarySort.current.sortBy === 'tier' ? groupByTier(shown) : null);
+  const groups = $derived(bestiarySort.current.isGroupedByTier ? groupByTier(shown) : null);
 
   let scroller = $state<HTMLElement>();
 

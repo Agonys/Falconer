@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Switch from '@renderer/overlay/settings/Switch.svelte';
   import MenuChoices from '@renderer/screens/hunt/MenuChoices.svelte';
   import ToolbarMenu from '@renderer/screens/hunt/ToolbarMenu.svelte';
   import { bestiarySort } from '@renderer/stores/bestiarySort.svelte';
@@ -22,7 +23,8 @@
   const sort = $derived(bestiarySort.current);
   const isChanged = $derived(
     sort.sortBy !== DEFAULT_BESTIARY_SORT.sortBy ||
-      sort.direction !== DEFAULT_BESTIARY_SORT.direction,
+      sort.direction !== DEFAULT_BESTIARY_SORT.direction ||
+      sort.isGroupedByTier !== DEFAULT_BESTIARY_SORT.isGroupedByTier,
   );
 
   const CATEGORIES = (Object.keys(BESTIARY_SORT_LABELS) as BestiarySortCategory[]).map((value) => ({
@@ -55,9 +57,12 @@
     chosen={sort.direction}
     onChoose={(direction) => change({ direction })}
   />
-  {#if sort.sortBy === 'tier'}
-    <p class="text-ink-muted">
-      Direction orders the tiers. In each, the nearest to the next tier comes first.
-    </p>
-  {/if}
+  <div class="flex items-center justify-between gap-2 border-t border-line pt-2">
+    <span aria-hidden="true">Group by tier</span>
+    <Switch
+      label="Group by tier"
+      isOn={sort.isGroupedByTier}
+      onToggle={(isGroupedByTier) => change({ isGroupedByTier })}
+    />
+  </div>
 </ToolbarMenu>

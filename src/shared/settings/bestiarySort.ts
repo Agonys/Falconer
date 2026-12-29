@@ -4,7 +4,6 @@
  * `sortBestiaryMonsters`.
  */
 export const BESTIARY_SORT_LABELS = {
-  tier: 'By tier, grouped',
   nextTier: 'Next tier',
   kills: 'Kill count',
   name: 'Monster name',
@@ -24,11 +23,12 @@ export type BestiarySortDirection = keyof typeof BESTIARY_SORT_DIRECTION_LABELS;
 export interface BestiarySortSettings {
   sortBy: BestiarySortCategory;
   direction: BestiarySortDirection;
+  /** A heading per tier, highest first; the order is then the one inside each tier. */
+  isGroupedByTier: boolean;
 }
 
 /** The direction a category starts in when it is chosen. */
 export const BESTIARY_SORT_FIRST_DIRECTIONS: Record<BestiarySortCategory, BestiarySortDirection> = {
-  tier: 'descending',
   nextTier: 'descending',
   kills: 'descending',
   name: 'ascending',
@@ -37,8 +37,9 @@ export const BESTIARY_SORT_FIRST_DIRECTIONS: Record<BestiarySortCategory, Bestia
 };
 
 export const DEFAULT_BESTIARY_SORT: BestiarySortSettings = {
-  sortBy: 'tier',
-  direction: BESTIARY_SORT_FIRST_DIRECTIONS.tier,
+  sortBy: 'nextTier',
+  direction: BESTIARY_SORT_FIRST_DIRECTIONS.nextTier,
+  isGroupedByTier: true,
 };
 
 function isCategory(value: unknown): value is BestiarySortCategory {
@@ -50,17 +51,22 @@ function isDirection(value: unknown): value is BestiarySortDirection {
 }
 
 export function isBestiarySortSettings(value: unknown): value is BestiarySortSettings {
-  const { sortBy, direction } = Object(value) as Record<string, unknown>;
+  const { sortBy, direction, isGroupedByTier } = Object(value) as Record<string, unknown>;
 
-  return isCategory(sortBy) && isDirection(direction);
+  return isCategory(sortBy) && isDirection(direction) && typeof isGroupedByTier === 'boolean';
 }
 
-/** Each field that is missing or wrong gets its default. */
+/**
+ * Each field that is missing or wrong gets its default. A value from when grouping was a sort of
+ * its own has no `isGroupedByTier`: its direction meant something else, so none of it is kept.
+ */
 export function sanitizeBestiarySortSettings(stored: unknown): BestiarySortSettings {
-  const { sortBy, direction } = Object(stored) as Record<string, unknown>;
+  const { sortBy, direction, isGroupedByTier } = Object(stored) as Record<string, unknown>;
+  if (typeof isGroupedByTier !== 'boolean') return DEFAULT_BESTIARY_SORT;
 
   return {
     sortBy: isCategory(sortBy) ? sortBy : DEFAULT_BESTIARY_SORT.sortBy,
     direction: isDirection(direction) ? direction : DEFAULT_BESTIARY_SORT.direction,
+    isGroupedByTier,
   };
 }

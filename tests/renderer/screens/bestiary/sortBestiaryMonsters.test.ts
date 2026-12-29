@@ -52,27 +52,23 @@ describe('sortBestiaryMonsters', () => {
     expect(ids(sortBy, 'ascending')).toEqual(ascending);
     expect(ids(sortBy, 'descending')).toEqual(ascending.toReversed());
   });
-
-  it('puts the highest tier first, each nearest to its next tier first', () => {
-    expect(ids('tier', 'descending')).toEqual(['bat', 'ape', 'cat', 'dog']);
-  });
-
-  it('turns only the tiers round, ascending', () => {
-    expect(ids('tier', 'ascending')).toEqual(['cat', 'dog', 'bat', 'ape']);
-  });
 });
 
 describe('groupByTier', () => {
-  it('gathers each tier in the order given', () => {
-    const groups = groupByTier(
-      sortBestiaryMonsters(MONSTERS, { sortBy: 'tier', direction: 'descending' }),
-    );
+  it.each<{ direction: BestiarySortDirection; tierOne: string[]; tierZero: string[] }>([
+    { direction: 'ascending', tierOne: ['ape', 'bat'], tierZero: ['dog', 'cat'] },
+    { direction: 'descending', tierOne: ['bat', 'ape'], tierZero: ['cat', 'dog'] },
+  ])(
+    'keeps the highest tier first, with $direction kills inside each',
+    ({ direction, tierOne, tierZero }) => {
+      const groups = groupByTier(sortBestiaryMonsters(MONSTERS, { sortBy: 'kills', direction }));
 
-    expect(
-      groups.map(({ tier, monsters }) => ({ tier, ids: monsters.map(({ id }) => id) })),
-    ).toEqual([
-      { tier: 1, ids: ['bat', 'ape'] },
-      { tier: 0, ids: ['cat', 'dog'] },
-    ]);
-  });
+      expect(
+        groups.map(({ tier, monsters }) => ({ tier, ids: monsters.map(({ id }) => id) })),
+      ).toEqual([
+        { tier: 1, ids: tierOne },
+        { tier: 0, ids: tierZero },
+      ]);
+    },
+  );
 });
