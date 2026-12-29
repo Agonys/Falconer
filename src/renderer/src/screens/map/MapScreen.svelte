@@ -67,7 +67,8 @@
   let terrain = $state.raw<MapTerrain | null>(null);
   let creatures = $state.raw<MapCreature[]>([]);
   // Fixed for this screen's life: ScreenView makes a new one for another slot or character.
-  const camera = untrack(() => mapCameras.get(character.id));
+  const characterName = untrack(() => character.name);
+  const camera = mapCameras.get(characterName);
   let cellSize = $state(camera.cellSize);
   let width = $state(0);
   let height = $state(0);
@@ -199,12 +200,12 @@
   function zoom(factor: number): void {
     camera.zoom(factor);
     cellSize = camera.cellSize;
-    mapZooms.keep(character.name, cellSize);
+    mapZooms.keep(characterName, cellSize);
   }
 
   // The zoom of an earlier app run, also when it is read after this screen opened.
   $effect(() => {
-    const kept = mapZooms.of(character.name);
+    const kept = mapZooms.of(characterName);
     if (kept === null) return;
 
     camera.useCellSize(kept);

@@ -578,7 +578,7 @@ export class Workspace {
     slot.rememberedName = name;
     delete this.portraits[slotId];
     this.adoptSlotList(slotId, name);
-    resetScreenPages(character.id);
+    resetScreenPages(character);
     Logger.info(`${slotId}: ${previous.name} → ${name}`);
 
     return true;
@@ -615,7 +615,7 @@ export class Workspace {
     const previousViewId = character.viewId;
     character.mode = nextMode;
     character.viewId = getViewAfterModeSwitch(character.viewId, nextMode);
-    if (nextMode === 'minimal') resetScreenPages(characterId);
+    if (nextMode === 'minimal') resetScreenPages(character);
 
     Logger.info(`${character.name}: ${nextMode} mode`, {
       view: `${previousViewId} → ${character.viewId}`,

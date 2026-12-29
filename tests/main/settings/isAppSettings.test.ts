@@ -139,6 +139,10 @@ describe('isAppSettings', () => {
     expect(isAppSettings({ ...DEFAULT_APP_SETTINGS, devMode: value })).toBe(false);
   });
 
+  it.each([undefined, null, { Aldric: '20' }, { Aldric: 0 }])('refuses map zooms %j', (value) => {
+    expect(isAppSettings({ ...DEFAULT_APP_SETTINGS, mapZooms: value })).toBe(false);
+  });
+
   it.each([undefined, { ...routeSort, sortBy: 'weight' }])('refuses route sort %j', (value) => {
     expect(isAppSettings({ ...DEFAULT_APP_SETTINGS, routeSort: value })).toBe(false);
   });

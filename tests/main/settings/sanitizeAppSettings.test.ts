@@ -143,6 +143,10 @@ describe('sanitizeAppSettings: how the route table is sorted', () => {
 });
 
 describe('sanitizeAppSettings: the map zooms', () => {
+  it('starts with none when they are missing', () => {
+    expect(sanitizeAppSettings({}).mapZooms).toEqual({});
+  });
+
   it('drops the entries that are not a tile size', () => {
     const { mapZooms } = sanitizeAppSettings({ mapZooms: { kept: 20, text: '20', zero: 0 } });
 

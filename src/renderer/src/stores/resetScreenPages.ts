@@ -1,4 +1,5 @@
 import { screenHistory } from '@renderer/navigation/ScreenHistory';
+import type { Character } from '@renderer/types/character';
 import { adventurePages } from './adventurePages.svelte';
 import { bestiaryPages } from './bestiaryPages.svelte';
 import { huntAnalyses } from './huntAnalyses.svelte';
@@ -11,7 +12,7 @@ import { mapCameras } from './mapCameras';
 import { marketPages } from './marketPages.svelte';
 
 /** Every minimal screen of this character opens on its main page again, as at the app's start. */
-export function resetScreenPages(characterId: string): void {
+export function resetScreenPages({ id: characterId, name }: Pick<Character, 'id' | 'name'>): void {
   adventurePages.reset(characterId);
   bestiaryPages.reset(characterId);
   huntAnalyses.reset(characterId);
@@ -20,7 +21,7 @@ export function resetScreenPages(characterId: string): void {
   huntPages.reset(characterId);
   huntSearches.reset(characterId);
   imbuingWindows.reset(characterId);
-  mapCameras.reset(characterId);
+  mapCameras.reset(name);
   marketPages.reset(characterId);
   screenHistory.reset(characterId);
 }
