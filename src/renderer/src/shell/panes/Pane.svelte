@@ -2,6 +2,7 @@
   import { getGameView } from '@renderer/definitions/views';
   import ScreenView from '@renderer/screens/ScreenView.svelte';
   import { assignNotices } from '@renderer/shell/notices/assignNotices';
+  import MarketNotices from '@renderer/shell/notices/MarketNotices.svelte';
   import NoticeStack from '@renderer/shell/notices/NoticeStack.svelte';
   import { leaveRequests } from '@renderer/stores/leaveRequests.svelte';
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
@@ -55,6 +56,8 @@
     {#if leaveRequests.of(slot.id)}
       <LeaveCharacterDialog slotId={slot.id} {character} />
     {/if}
+    <!-- Before the stack: in a narrow pane its cards to answer stay on top. -->
+    <MarketNotices slotId={slot.id} />
     <NoticeStack slotIds={noticeSlotIds} ownSlotId={slot.id} />
   {/if}
 </div>
