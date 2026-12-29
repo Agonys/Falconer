@@ -100,7 +100,7 @@
         <AdventuresScreen {character} {slotId} />
       {:else if view.id === 'map'}
         <!-- One per character: nothing shown of the one before carries over. -->
-        {#key character.id}
+        {#key `${character.id}:${character.name}`}
           <MapScreen {character} />
         {/key}
       {:else if view.id === 'prey'}

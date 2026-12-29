@@ -6,6 +6,7 @@ import {
 import { isKeyboardBindings } from '@shared/settings/keyboardBindings';
 import { isLootColorSettings } from '@shared/settings/lootColors';
 import { isMapOverlaySettings } from '@shared/settings/mapOverlays';
+import { isMapZooms } from '@shared/settings/mapZooms';
 import { isNotificationSettings } from '@shared/settings/notificationSettings';
 import { isRouteSortSettings } from '@shared/settings/routeSort';
 import { isTopBarSettings } from '@shared/settings/topBarItems';
@@ -20,6 +21,7 @@ export function isAppSettings(value: unknown): value is AppSettings {
   if (typeof value.general.askBeforeClosing !== 'boolean') return false;
   if (typeof value.general.lowEndDeviceMode !== 'boolean') return false;
   if (!isMapOverlaySettings(value.mapOverlays)) return false;
+  if (!isMapZooms(value.mapZooms)) return false;
   if (!isRouteSortSettings(value.routeSort)) return false;
   if (!isNotificationSettings(value.notifications)) return false;
   if (!isKeyboardBindings(value.keyboard)) return false;

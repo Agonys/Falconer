@@ -23,7 +23,12 @@ export class MapCamera {
   }
 
   zoom(factor: number): void {
-    this.tileSize = Math.min(MAX_CELL_SIZE, Math.max(MIN_CELL_SIZE, this.tileSize * factor));
+    this.useCellSize(this.tileSize * factor);
+  }
+
+  /** Zooms to this tile side, within the limits. */
+  useCellSize(cellSize: number): void {
+    this.tileSize = Math.min(MAX_CELL_SIZE, Math.max(MIN_CELL_SIZE, cellSize));
   }
 
   /** The terrain on screen. A spot dragged to means nothing on another one: follows there. */

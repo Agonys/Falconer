@@ -14,6 +14,7 @@ describe('isAppSettings', () => {
     expect(
       isAppSettings({
         ...DEFAULT_APP_SETTINGS,
+        mapZooms: { 'Some Knight': 20 },
         gameViews: {
           ...gameViews,
           spellEffectOpacity: 70,
@@ -89,6 +90,10 @@ describe('isAppSettings', () => {
     { case: 'no message recording switch', value: { ...devMode, recordMessages: undefined } },
   ])('refuses a Dev mode with $case', ({ value }) => {
     expect(isAppSettings({ ...DEFAULT_APP_SETTINGS, devMode: value })).toBe(false);
+  });
+
+  it.each([undefined, null, { Aldric: '20' }, { Aldric: 0 }])('refuses map zooms %j', (value) => {
+    expect(isAppSettings({ ...DEFAULT_APP_SETTINGS, mapZooms: value })).toBe(false);
   });
 
   it.each([undefined, { ...routeSort, sortBy: 'weight' }])('refuses route sort %j', (value) => {

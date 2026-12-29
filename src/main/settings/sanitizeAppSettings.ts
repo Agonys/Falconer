@@ -10,6 +10,7 @@ import {
 import { sanitizeKeyboardBindings } from '@shared/settings/keyboardBindings';
 import { sanitizeLootColorSettings } from '@shared/settings/lootColors';
 import { sanitizeMapOverlaySettings } from '@shared/settings/mapOverlays';
+import { sanitizeMapZooms } from '@shared/settings/mapZooms';
 import { sanitizeNotificationSettings } from '@shared/settings/notificationSettings';
 import { sanitizeRouteSortSettings } from '@shared/settings/routeSort';
 import { sanitizeTopBarSettings } from '@shared/settings/topBarItems';
@@ -84,13 +85,13 @@ function sanitizeDevModeSettings(stored: unknown): DevModeSettings {
 
 /** Valid settings from anything: each field that is missing or wrong gets its default. */
 export function sanitizeAppSettings(stored: unknown): AppSettings {
-  const { general, mapOverlays, routeSort, gameViews, notifications, devMode, keyboard } = Object(
-    stored,
-  ) as Record<string, unknown>;
+  const { general, mapOverlays, mapZooms, routeSort, gameViews, notifications, devMode, keyboard } =
+    Object(stored) as Record<string, unknown>;
 
   return {
     general: sanitizeGeneralSettings(general),
     mapOverlays: sanitizeMapOverlaySettings(mapOverlays),
+    mapZooms: sanitizeMapZooms(mapZooms),
     routeSort: sanitizeRouteSortSettings(routeSort),
     gameViews: sanitizeGameViewSettings(gameViews),
     notifications: sanitizeNotificationSettings(notifications),

@@ -43,6 +43,17 @@ describe('MapCamera', () => {
     expect(camera.cellSize).toBe(3);
   });
 
+  it('takes a kept zoom within the limits', () => {
+    const camera = new MapCamera();
+    camera.useCellSize(20);
+
+    expect(camera.cellSize).toBe(20);
+
+    camera.useCellSize(500);
+
+    expect(camera.cellSize).toBe(40);
+  });
+
   it('keeps the dragged spot on the same terrain, and follows on another', () => {
     const camera = new MapCamera();
     camera.showTerrain('thais');

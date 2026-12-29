@@ -16,6 +16,7 @@
   import { lootColors } from '@renderer/stores/lootColors.svelte';
   import { lootSetups } from '@renderer/stores/lootSetups.svelte';
   import { mapOverlays } from '@renderer/stores/mapOverlays.svelte';
+  import { mapZooms } from '@renderer/stores/mapZooms.svelte';
   import { marketNotices } from '@renderer/stores/marketNotices.svelte';
   import { marketRequests } from '@renderer/stores/marketRequests.svelte';
   import { overlayLayer } from '@renderer/stores/overlayLayer.svelte';
@@ -56,6 +57,7 @@
   $effect(() => searchTarget.follow());
   $effect(() => shownFrameRate.follow());
   $effect(() => mapOverlays.load());
+  $effect(() => mapZooms.load());
   $effect(() => routeSort.load());
   $effect(() => cyclopedia.follow());
   // Minimal mode's Twitch players, off screen: whether each plays.

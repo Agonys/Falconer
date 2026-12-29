@@ -10,6 +10,7 @@ describe('sanitizeAppSettings', () => {
     const stored = {
       general: { askBeforeClosing: false, lowEndDeviceMode: false },
       mapOverlays: { skillDock: false, dispatchLoot: false },
+      mapZooms: { 'Some Knight': 20 },
       routeSort: { sortBy: 'name', direction: 'descending', isRouteOnTop: false },
       gameViews: {
         floatingTexts: false,
@@ -130,4 +131,16 @@ describe('sanitizeAppSettings: how the route table is sorted', () => {
       });
     },
   );
+});
+
+describe('sanitizeAppSettings: the map zooms', () => {
+  it('starts with none when they are missing', () => {
+    expect(sanitizeAppSettings({}).mapZooms).toEqual({});
+  });
+
+  it('drops the entries that are not a tile size', () => {
+    const { mapZooms } = sanitizeAppSettings({ mapZooms: { kept: 20, text: '20', zero: 0 } });
+
+    expect(mapZooms).toEqual({ kept: 20 });
+  });
 });

@@ -25,6 +25,7 @@ import { createHuntHandlers } from './handlers/createHuntHandlers';
 import { createImbuingHandlers } from './handlers/createImbuingHandlers';
 import { createItemHandlers } from './handlers/createItemHandlers';
 import { createLootHandlers } from './handlers/createLootHandlers';
+import { createMapZoomHandlers } from './handlers/createMapZoomHandlers';
 import { createMarketHandlers } from './handlers/createMarketHandlers';
 import { createSetOverlayHandler } from './handlers/createOverlayHandlers';
 import { createPreyHandlers } from './handlers/createPreyHandlers';
@@ -70,6 +71,7 @@ export function createInvokeHandlers(
     'app:ping': pingHandler,
     ...createWorkspaceHandlers(stores),
     ...createAppUpdateHandlers(updates),
+    ...createMapZoomHandlers(settings),
     ...createSavedActionHandlers(new SavedActions(stores.savedActions)),
     ...createGameViewHandlers(gameViews, ownConnections, slotSummaries),
     ...createBestiaryHandlers(services.bestiary),

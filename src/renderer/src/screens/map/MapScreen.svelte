@@ -9,6 +9,7 @@
   import { keyBindings } from '@renderer/stores/keyBindings.svelte';
   import { mapCameras } from '@renderer/stores/mapCameras';
   import { mapOverlays } from '@renderer/stores/mapOverlays.svelte';
+  import { mapZooms } from '@renderer/stores/mapZooms.svelte';
   import { ownViews } from '@renderer/stores/ownViews.svelte';
   import { settingsStore } from '@renderer/stores/settings.svelte';
   import { workspace } from '@renderer/stores/workspace.svelte';
@@ -65,8 +66,9 @@
   // Typed arrays and whole lists, replaced on each update: no deep proxies.
   let terrain = $state.raw<MapTerrain | null>(null);
   let creatures = $state.raw<MapCreature[]>([]);
-  // Fixed for this screen's life: ScreenView makes a new one for another character.
-  const camera = untrack(() => mapCameras.get(character.id));
+  // Fixed for this screen's life: ScreenView makes a new one for another slot or character.
+  const characterName = untrack(() => character.name);
+  const camera = mapCameras.get(characterName);
   let cellSize = $state(camera.cellSize);
   let width = $state(0);
   let height = $state(0);
@@ -198,7 +200,17 @@
   function zoom(factor: number): void {
     camera.zoom(factor);
     cellSize = camera.cellSize;
+    mapZooms.keep(characterName, cellSize);
   }
+
+  // The zoom of an earlier app run, also when it is read after this screen opened.
+  $effect(() => {
+    const kept = mapZooms.of(characterName);
+    if (kept === null) return;
+
+    camera.useCellSize(kept);
+    cellSize = camera.cellSize;
+  });
 
   const terrainId = $derived(terrain?.terrainId);
   $effect(() => {
