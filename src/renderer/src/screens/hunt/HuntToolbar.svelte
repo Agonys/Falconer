@@ -3,6 +3,7 @@
   import AdventureSubTabs from '@renderer/screens/adventures/AdventureSubTabs.svelte';
   import { huntAnalyses } from '@renderer/stores/huntAnalyses.svelte';
   import { huntSearches } from '@renderer/stores/huntSearches.svelte';
+  import { readHuntMode } from './analysis/readHuntMode';
   import HuntSwitch from './HuntSwitch.svelte';
   import HuntFilterMenu from './list/HuntFilterMenu.svelte';
   import RouteSortMenu from './route/RouteSortMenu.svelte';
@@ -14,7 +15,7 @@
   let { characterId }: Props = $props();
 
   const view = $derived(huntAnalyses.get(characterId).view);
-  const mode = $derived(huntAnalyses.get(characterId).mode);
+  const mode = $derived(readHuntMode(characterId));
 
   // With text in it, Escape clears it (the field’s own doing); empty, it leaves the field.
   function leaveByEscape(event: KeyboardEvent & { currentTarget: HTMLInputElement }): void {
