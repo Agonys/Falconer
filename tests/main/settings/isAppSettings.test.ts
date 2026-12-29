@@ -3,7 +3,8 @@ import { DEFAULT_APP_SETTINGS } from '@shared/settings/AppSettings';
 import { DEFAULT_TOP_BAR } from '@shared/settings/topBarItems';
 import { describe, expect, it } from 'vitest';
 
-const { general, devMode, routeSort, gameViews, notifications } = DEFAULT_APP_SETTINGS;
+const { general, devMode, routeSort, bestiarySort, gameViews, notifications } =
+  DEFAULT_APP_SETTINGS;
 
 describe('isAppSettings', () => {
   it('accepts the default settings', () => {
@@ -99,6 +100,13 @@ describe('isAppSettings', () => {
   it.each([undefined, { ...routeSort, sortBy: 'weight' }])('refuses route sort %j', (value) => {
     expect(isAppSettings({ ...DEFAULT_APP_SETTINGS, routeSort: value })).toBe(false);
   });
+
+  it.each([undefined, { ...bestiarySort, sortBy: 'level' }])(
+    'refuses bestiary sort %j',
+    (value) => {
+      expect(isAppSettings({ ...DEFAULT_APP_SETTINGS, bestiarySort: value })).toBe(false);
+    },
+  );
 
   it('refuses settings without the keyboard shortcuts', () => {
     expect(isAppSettings({ ...DEFAULT_APP_SETTINGS, keyboard: undefined })).toBe(false);

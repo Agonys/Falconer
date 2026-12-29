@@ -76,6 +76,8 @@ const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
   'shell:save-map-zoom': true,
   'shell:route-sort': true,
   'shell:save-route-sort': true,
+  'shell:bestiary-sort': true,
+  'shell:save-bestiary-sort': true,
   'shell:saved-actions': true,
   'shell:save-action': true,
   'shell:remove-saved-action': true,

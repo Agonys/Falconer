@@ -1,6 +1,7 @@
 <script lang="ts">
   import SearchField from '@renderer/navigation/SearchField.svelte';
   import { bestiaryPages } from '@renderer/stores/bestiaryPages.svelte';
+  import BestiarySortMenu from './BestiarySortMenu.svelte';
   import type { BestiaryMonster } from './listBestiaryMonsters';
   import { listCategories } from './listCategories';
 
@@ -10,9 +11,10 @@
     monsters: BestiaryMonster[];
     /** The player's click; null: every category. */
     onChoose: (category: string | null) => void;
+    onSortChange: () => void;
   }
 
-  let { characterId, monsters, onChoose }: Props = $props();
+  let { characterId, monsters, onChoose, onSortChange }: Props = $props();
 
   const page = $derived(bestiaryPages.get(characterId));
   const categories = $derived(listCategories(monsters));
@@ -35,21 +37,25 @@
   </button>
 {/snippet}
 
-<!-- The search and the categories at the tiles' left; in a narrow pane, a dropdown above them. -->
+<!-- The search, the sort menu and the categories at the tiles' left; in a narrow pane, the categories
+     are a dropdown above them. -->
 <aside
   class="flex min-h-0 w-52 flex-none flex-col gap-2 @max-[760px]:w-44 @max-[520px]:w-full @max-[520px]:flex-row"
   aria-label="Monster categories"
 >
-  <SearchField
-    class="min-w-0 flex-none @max-[520px]:flex-1"
-    inputClass="h-9 rounded-lg border border-line bg-surface-raised px-3 text-sm"
-    placeholder="Search monsters"
-    aria-label="Search monsters"
-    spellcheck="false"
-    bind:value={() => page.query, (query) => bestiaryPages.change(characterId, { query })}
-  />
+  <div class="flex min-w-0 flex-none gap-2 @max-[520px]:flex-1">
+    <SearchField
+      class="min-w-0 flex-1"
+      inputClass="h-10 rounded-lg border border-line bg-surface-raised px-3 text-sm"
+      placeholder="Search monsters"
+      aria-label="Search monsters"
+      spellcheck="false"
+      bind:value={() => page.query, (query) => bestiaryPages.change(characterId, { query })}
+    />
+    <BestiarySortMenu onChange={onSortChange} />
+  </div>
   <select
-    class="h-9 min-w-0 rounded-lg border border-line bg-surface-raised px-2 text-sm @min-[520px]:hidden"
+    class="h-10 min-w-0 rounded-lg border border-line bg-surface-raised px-2 text-sm @min-[520px]:hidden"
     aria-label="Category"
     value={page.category ?? ''}
     onchange={(event) => onChoose(event.currentTarget.value || null)}

@@ -12,6 +12,7 @@ describe('sanitizeAppSettings', () => {
       mapOverlays: { skillDock: false, dispatchLoot: false },
       mapZooms: { 'Some Knight': 20 },
       routeSort: { sortBy: 'name', direction: 'descending', isRouteOnTop: false },
+      bestiarySort: { sortBy: 'health', direction: 'ascending' },
       gameViews: {
         floatingTexts: false,
         lighting: false,
@@ -128,6 +129,18 @@ describe('sanitizeAppSettings: how the route table is sorted', () => {
         sortBy: 'default',
         direction: 'ascending',
         isRouteOnTop: true,
+      });
+    },
+  );
+});
+
+describe('sanitizeAppSettings: how the bestiary is sorted', () => {
+  it.each([undefined, {}, { sortBy: 'toString', direction: 'up' }])(
+    'keeps the grouped order for %j',
+    (bestiarySort) => {
+      expect(sanitizeAppSettings({ bestiarySort }).bestiarySort).toEqual({
+        sortBy: 'tier',
+        direction: 'descending',
       });
     },
   );

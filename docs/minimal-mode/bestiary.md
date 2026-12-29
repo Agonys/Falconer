@@ -12,10 +12,20 @@ from the Cyclopedia.
   "Load" button instead of asking.
 - **Progress:** entries completed and the three bonuses, as `bestiary-progress` says them
   (`completed`, `total`, `bonusPercent`, `damagePercent`, `bossLootPercent`).
-- **Tiles:** all the monsters, the nearest to their next stage first (the game's own default order).
-  At their left, a menu with the search by name and the categories (`bestiaryClass`) with how many
+- **Tiles:** all the monsters, in the chosen order. At their left, a menu with the search by name and the categories (`bestiaryClass`) with how many
   monsters each has; under 520 px of pane the categories are a dropdown above the tiles. Menu and
   tiles scroll apart.
+- **Sorting** (`BestiarySortMenu.svelte`, `sortBestiaryMonsters.ts`, beside the search), kept in
+  `settings.json` (`bestiarySort`), one for the whole app. It applies after the search and the
+  category, and sends nothing.
+  - **By tier, grouped** (default): a heading per tier (the tile's badge; "No tier yet" for 0),
+    highest tier first, and in each the nearest to its next tier first. The direction only turns
+    the tiers round: ascending puts the lowest first, each group still nearest first.
+  - **Next tier** (percent, whatever the tier; the game's own default order), **Kill count** (all
+    kills), **Monster name**, **HP** and **Experience** (the Cyclopedia's). The game's level is not
+    offered: the Cyclopedia doesn't give it.
+  - Choosing a category starts it in its own direction (names ascending, the others descending).
+    Equal monsters are nearest to their next tier first, then by name.
 - **An entry is counted as the game's Cyclopedia does** (`bestiaryEntry.ts`): always towards the
   stage after the last one unlocked, even with the kills past it (53,172 / 20,000, in green). The
   Character screen's Bestiary window counts as the game's tracker, which goes on to the stage the

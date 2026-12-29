@@ -9,6 +9,7 @@
   import Rail from '@renderer/shell/rail/Rail.svelte';
   import TileRow from '@renderer/shell/topBar/TileRow.svelte';
   import { arrangement } from '@renderer/stores/arrangement.svelte';
+  import { bestiarySort } from '@renderer/stores/bestiarySort.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
   import { gameViewAreas, syncKeyboard } from '@renderer/stores/gameViewAreas.svelte';
   import { inAppNotices } from '@renderer/stores/inAppNotices.svelte';
@@ -59,6 +60,7 @@
   $effect(() => mapOverlays.load());
   $effect(() => mapZooms.load());
   $effect(() => routeSort.load());
+  $effect(() => bestiarySort.load());
   $effect(() => cyclopedia.follow());
   // Minimal mode's Twitch players, off screen: whether each plays.
   $effect(() => twitchPlayers.follow());

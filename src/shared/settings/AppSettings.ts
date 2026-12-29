@@ -1,3 +1,4 @@
+import { type BestiarySortSettings, DEFAULT_BESTIARY_SORT } from './bestiarySort';
 import { DEFAULT_KEY_BINDINGS, type KeyboardBindings } from './keyboardBindings';
 import { DEFAULT_LOOT_COLORS, type LootColorSettings } from './lootColors';
 import { DEFAULT_MAP_OVERLAYS, type MapOverlaySettings } from './mapOverlays';
@@ -74,6 +75,8 @@ export interface AppSettings {
   mapZooms: MapZooms;
   /** Minimal mode's Route page, its sort menu: the order of the monster table. */
   routeSort: RouteSortSettings;
+  /** Minimal mode's Bestiary screen, its sort menu: the order of the monsters. */
+  bestiarySort: BestiarySortSettings;
   gameViews: GameViewSettings;
   /** Settings → Notifications: main shows them and the window plays their sounds. */
   notifications: NotificationSettings;
@@ -88,6 +91,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   mapOverlays: DEFAULT_MAP_OVERLAYS,
   mapZooms: {},
   routeSort: DEFAULT_ROUTE_SORT,
+  bestiarySort: DEFAULT_BESTIARY_SORT,
   gameViews: {
     floatingTexts: true,
     lighting: true,
