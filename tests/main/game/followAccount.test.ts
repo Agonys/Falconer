@@ -2,15 +2,10 @@ import type { DevToolsClient } from '@main/game/attachDevTools';
 import { followAccount, isCharacterListUrl, isSignedOutUrl } from '@main/game/followAccount';
 import { Logger } from '@main/logging/Logger';
 import type { SiteAccount } from '@shared/views/GameViewAccount';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { watchLogger } from '@tests/support/watchLogger';
+import { describe, expect, it, vi } from 'vitest';
 
-beforeEach(() => {
-  for (const level of ['info', 'warn', 'error'] as const) vi.spyOn(Logger, level);
-});
-
-afterEach(() => {
-  vi.restoreAllMocks();
-});
+watchLogger(Logger);
 
 const LIST_URL = 'https://huntera.com.br/api/characters';
 const LIST_BODY = JSON.stringify({ characters: [{ name: 'Sekional' }, { name: 'Otag' }] });

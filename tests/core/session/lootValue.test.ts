@@ -1,24 +1,8 @@
 import type { GameMessage } from '@core/protocol/messageTypes';
-import { GameSession } from '@core/session/GameSession';
 import { itemValue, valueOfItems } from '@core/session/itemValue';
 import { createSessionState } from '@core/session/SessionState';
+import { startSession } from '@tests/core/support/startSession';
 import { describe, expect, it } from 'vitest';
-
-function startSession() {
-  let send: (message: GameMessage) => void = () => undefined;
-  const session = new GameSession(
-    {
-      onMessage: (listener) => {
-        send = listener;
-
-        return () => undefined;
-      },
-    },
-    () => undefined,
-  );
-
-  return { session, send: (message: GameMessage) => send(message) };
-}
 
 const drop = (itemId: number, count: number): GameMessage => ({
   type: 'loot-drop',

@@ -1,17 +1,17 @@
 import { marketPages } from '@renderer/stores/marketPages.svelte';
 import { ownConnections } from '@renderer/stores/ownConnections.svelte';
 import { workspace } from '@renderer/stores/workspace.svelte';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { stubFalconerApi } from '@tests/renderer/support/stubFalconerApi';
+import { afterEach, describe, expect, test } from 'vitest';
 
-const invoke = vi.fn(async () => undefined);
-vi.stubGlobal('window', { falconer: { invoke } });
+const { invoke } = stubFalconerApi();
 
 ownConnections.statuses['slot-1'] = { slotId: 'slot-1', state: 'in-game' } as never;
 
 afterEach(() => invoke.mockClear());
 
 function sentActions(): unknown[] {
-  return invoke.mock.calls.map((call) => (call as unknown[])[1]);
+  return invoke.mock.calls.map(([, request]) => request);
 }
 
 describe('marketPages', () => {

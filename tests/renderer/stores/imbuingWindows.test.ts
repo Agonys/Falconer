@@ -4,10 +4,10 @@ import { ownConnections } from '@renderer/stores/ownConnections.svelte';
 import { workspace } from '@renderer/stores/workspace.svelte';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
+import { stubFalconerApi } from '@tests/renderer/support/stubFalconerApi';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-const invoke = vi.fn(async (..._args: unknown[]): Promise<unknown> => undefined);
-vi.stubGlobal('window', { falconer: { invoke } });
+const { invoke } = stubFalconerApi();
 
 const PAGE = { viewId: 'character', isImbuing: false };
 const WINDOW = { viewId: 'character', isImbuing: true };

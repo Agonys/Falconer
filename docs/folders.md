@@ -32,7 +32,8 @@ within a folder, never `../` (lint checks it): `@renderer/`, `@main/`, `@core/`,
   [guides/commands.md](guides/commands.md)), and the helpers and tests that go with them
   (`tests/scripts/`). Never part of the app.
 - `tests/`: Vitest, mirroring `src/`, plus `tests/docs/` (feature READMEs have their headings; paths
-  and links in the docs lead somewhere; every folder has its line here); builders in `tests/<area>/support/`
+  and links in the docs lead somewhere; every folder has its line here); builders and fakes in
+  `tests/<area>/support/`, and in `tests/support/` those for every area
   ([guides/testing.md](guides/testing.md)).
 
 ## `src/core/`: game logic, no Electron, DOM or Svelte

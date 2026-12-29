@@ -11,31 +11,13 @@ import {
   sessionLeftMs,
   summarizeKills,
 } from '@renderer/screens/insight/overview/overviewModel';
-import type {
-  InGameCharacter,
-  InGameHunt,
-  InGamePartyMember,
-} from '@shared/views/GameViewCharacter';
+import type { InGameHunt } from '@shared/views/GameViewCharacter';
 import { buildCharacter } from '@tests/renderer/support/buildCharacter';
+import { buildInGameCharacter } from '@tests/renderer/support/buildInGameCharacter';
+import { buildPartyMember } from '@tests/renderer/support/buildPartyMember';
 import { describe, expect, it } from 'vitest';
 
-function member(id: number): InGamePartyMember {
-  return {
-    id,
-    name: `m${id}`,
-    level: 1,
-    vocation: 'knight',
-    healthPercent: 100,
-    manaPercent: 100,
-    damage: 0,
-    healing: 0,
-    damagePerSecond: 0,
-    healingPerSecond: 0,
-    staminaMinutes: null,
-    spentGold: null,
-    isLeader: false,
-  };
-}
+const member = (id: number) => buildPartyMember({ id });
 
 function hunt(overrides: Partial<InGameHunt> = {}): InGameHunt {
   return {
@@ -59,28 +41,12 @@ function entry(
   playerId: number,
   party: { leaderId: number | null; ids: number[] } | null,
 ): OverviewCharacter {
-  const inGame: InGameCharacter = {
+  const inGame = buildInGameCharacter({
     playerId,
     name: slotId,
-    level: 1,
-    vocation: 'knight',
-    healthPercent: 100,
-    manaPercent: 100,
-    stats: null,
-    manaShield: null,
-    huntName: null,
-    boss: null,
-    isInCity: true,
-    isInTown: true,
-    training: null,
     party: party ? party.ids.map(member) : null,
     partyLeaderId: party?.leaderId ?? null,
-    isPartyLeader: false,
-    hunt: null,
-    huntSessionEndsAt: null,
-    isPremium: null,
-    ammoItemIds: [],
-  };
+  });
 
   return { slotId, character: buildCharacter({ name: slotId }), inGame };
 }

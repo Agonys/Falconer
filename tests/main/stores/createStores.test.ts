@@ -1,10 +1,10 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createStores } from '@main/stores/createStores';
 import { DEFAULT_APP_SETTINGS } from '@shared/settings/AppSettings';
 import { DEFAULT_WORKSPACE_PREFERENCES } from '@shared/workspace/WorkspacePreferences';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createTemporaryFolder } from '@tests/support/createTemporaryFolder';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 const MONSTER = { id: 'rat', name: 'Rat', outfitId: 1, outfitColors: null, isFavourite: true };
 
@@ -30,9 +30,8 @@ const originals = (name: string) =>
     .map(readJson);
 
 beforeEach(() => {
-  folder = mkdtempSync(join(tmpdir(), 'stores-'));
+  folder = createTemporaryFolder();
 });
-afterEach(() => rmSync(folder, { recursive: true, force: true }));
 
 describe("createStores: reading today's files", () => {
   it('reads workspace.json whole, and saves it with a version, keeping the original', () => {

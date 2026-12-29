@@ -1,8 +1,7 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { checkCommitMessage } from '@scripts/checkCommitMessage.mts';
+import { createTemporaryFolder } from '@tests/support/createTemporaryFolder';
 import { describe, expect, it } from 'vitest';
 
 const BY_HAND = false;
@@ -43,14 +42,13 @@ describe('checkCommitMessage', () => {
 
 describe.skipIf(process.platform === 'win32')('the commit-msg hook, as git runs it', () => {
   function commit(message: string) {
-    const folder = mkdtempSync(join(tmpdir(), 'falconer-commit-'));
+    const folder = createTemporaryFolder();
     const git = (...words: string[]) =>
       spawnSync('git', words, { cwd: folder, encoding: 'utf8', env: cleanEnvironment() });
     git('init', '--quiet');
     git('config', 'core.hooksPath', resolve('.githooks'));
     const author = ['-c', 'user.name=Test', '-c', 'user.email=test@example.com'];
     const result = git(...author, 'commit', '--quiet', '--allow-empty', '-m', message);
-    rmSync(folder, { recursive: true });
 
     return result;
   }

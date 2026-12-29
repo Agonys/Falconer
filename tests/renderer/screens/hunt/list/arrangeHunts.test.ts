@@ -1,6 +1,7 @@
 import { arrangeHunts } from '@renderer/screens/hunt/list/arrangeHunts';
 import type { HuntFilter } from '@renderer/stores/huntFilters.svelte';
-import type { HuntRecord, HuntSummary } from '@shared/views/HuntSummary';
+import type { HuntRecord } from '@shared/views/HuntSummary';
+import { createHuntSummary } from '@tests/shared/support/createHuntSummary';
 import { describe, expect, it } from 'vitest';
 
 const record = (experiencePerHour: number, balancePerHour: number): HuntRecord => ({
@@ -9,7 +10,7 @@ const record = (experiencePerHour: number, balancePerHour: number): HuntRecord =
 });
 
 const hunt = (name: string, solo: HuntRecord | null, party: HuntRecord | null = null) =>
-  ({ name, bests: { solo, party } }) as HuntSummary;
+  createHuntSummary({ name, bests: { solo, party } });
 
 const HUNTS = [
   hunt('unrecorded first', null),

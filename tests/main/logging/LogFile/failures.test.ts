@@ -1,17 +1,16 @@
-import { rmSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LogFile } from '@main/logging/LogFile';
+import { createTemporaryFolder } from '@tests/support/createTemporaryFolder';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createLogsFolder } from './support';
 
 let folder: string;
 
 beforeEach(() => {
-  folder = createLogsFolder();
+  folder = createTemporaryFolder();
 });
 
 afterEach(() => {
-  rmSync(folder, { recursive: true, force: true });
   vi.restoreAllMocks();
 });
 

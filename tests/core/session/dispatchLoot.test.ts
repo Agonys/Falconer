@@ -6,31 +6,15 @@ import {
   createSellRulesMessage,
   findDispatchReach,
 } from '@core/dispatch/dispatchMessages';
-import type { GameMessage } from '@core/protocol/messageTypes';
-import { GameSession } from '@core/session/GameSession';
+import type { GameSession } from '@core/session/GameSession';
 import { toCharacterSheet } from '@main/game/toCharacterSheet';
 import { buildDispatchRows } from '@shared/dispatchLoot/buildDispatchRows';
 import { buildLootPresetRows } from '@shared/dispatchLoot/buildLootPresetRows';
 import { chooseNextDestination, whyCannotGo } from '@shared/dispatchLoot/chooseDestination';
 import { findBulkChoices } from '@shared/dispatchLoot/findBulkChoices';
 import { getDispatchTotals } from '@shared/dispatchLoot/getDispatchTotals';
+import { startSession } from '@tests/core/support/startSession';
 import { describe, expect, it, vi } from 'vitest';
-
-function startSession() {
-  let send: (message: GameMessage) => void = () => undefined;
-  const session = new GameSession(
-    {
-      onMessage: (listener) => {
-        send = listener;
-
-        return () => undefined;
-      },
-    },
-    () => undefined,
-  );
-
-  return { session, send: (message: GameMessage) => send(message) };
-}
 
 let uid = 0;
 function item(itemId: number, count: number, extra: object = {}) {

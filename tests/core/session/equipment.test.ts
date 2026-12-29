@@ -1,22 +1,5 @@
-import type { GameMessage } from '@core/protocol/messageTypes';
-import { GameSession } from '@core/session/GameSession';
+import { startSession } from '@tests/core/support/startSession';
 import { describe, expect, it } from 'vitest';
-
-function startSession() {
-  let send: (message: GameMessage) => void = () => undefined;
-  const session = new GameSession(
-    {
-      onMessage: (listener) => {
-        send = listener;
-
-        return () => undefined;
-      },
-    },
-    () => undefined,
-  );
-
-  return { session, send: (message: GameMessage) => send(message) };
-}
 
 const ROD = { uid: 1, itemId: 16118, count: 1, name: 'glacial rod', slot: 'weapon' };
 

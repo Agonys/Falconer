@@ -1,41 +1,15 @@
 import BestiaryTable from '@renderer/screens/hunt/route/BestiaryTable.svelte';
-import type { BestiaryHuntRow } from '@renderer/screens/hunt/route/listBestiaryRows';
+import { createBestiaryRow } from '@tests/renderer/screens/hunt/support/createBestiaryRow';
 import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
-
-function row(number: number): BestiaryHuntRow {
-  return {
-    hunt: {
-      id: `hunt-${number}`,
-      name: `Hunt ${number}`,
-      description: '',
-      monsters: [],
-      portraitIndex: 0,
-      loot: [],
-      tiers: [],
-      bests: { solo: null, party: null },
-    },
-    monster: {
-      name: 'Rat',
-      outfitId: 21,
-      outfitColors: null,
-      bestiaryId: 'rat',
-      elements: {},
-    },
-    difficulty: null,
-    lapMs: null,
-    step: null,
-    inHuntMs: null,
-    laps: null,
-    onRouteMs: null,
-  };
-}
 
 describe('BestiaryTable', () => {
   test('draws only the first 20 rows at first', () => {
     const { body } = render(BestiaryTable, {
       props: {
-        rows: Array.from({ length: 30 }, (_, number) => row(number)),
+        rows: Array.from({ length: 30 }, (_, number) =>
+          createBestiaryRow(`Hunt ${number}`, `Monster ${number}`),
+        ),
         canEdit: true,
         isRouteFull: false,
         routeIds: new Set<string>(),

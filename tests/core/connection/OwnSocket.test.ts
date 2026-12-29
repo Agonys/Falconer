@@ -1,47 +1,8 @@
-import { type GameSocket, OwnSocket, type OwnSocketOptions } from '@core/connection/OwnSocket';
-import { FrameCodec } from '@core/protocol/FrameCodec';
+import { OwnSocket, type OwnSocketOptions } from '@core/connection/OwnSocket';
 import type { GameMessage } from '@core/protocol/messageTypes';
-import { createServerFrame, TEST_TABLES } from '@tests/core/protocol/createServerFrame';
+import { TEST_TABLES } from '@tests/core/protocol/createServerFrame';
+import { FakeSocket } from '@tests/core/support/FakeSocket';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
-const codec = new FrameCodec(TEST_TABLES);
-
-class FakeSocket implements GameSocket {
-  binaryType = 'blob';
-  readyState = 0;
-  sent: GameMessage[] = [];
-  closedWith: number | null = null;
-  onopen: (() => void) | null = null;
-  onmessage: ((event: { data: unknown }) => void) | null = null;
-  onclose: ((event: { code: number; reason: string }) => void) | null = null;
-  onerror: (() => void) | null = null;
-
-  constructor(readonly url: string) {}
-
-  send(data: Uint8Array): void {
-    this.sent.push(...codec.decodeClientFrame(data));
-  }
-
-  close(code?: number): void {
-    this.closedWith = code ?? null;
-    this.readyState = 3;
-    this.onclose?.({ code: code ?? 1005, reason: '' });
-  }
-
-  open(): void {
-    this.readyState = 1;
-    this.onopen?.();
-  }
-
-  receive(type: string, fields: Record<string, unknown>): void {
-    this.onmessage?.({ data: createServerFrame(type, fields).buffer });
-  }
-
-  closeFromServer(code: number): void {
-    this.readyState = 3;
-    this.onclose?.({ code, reason: 'bye' });
-  }
-}
 
 describe('OwnSocket', () => {
   let socket: FakeSocket;
@@ -100,7 +61,7 @@ describe('OwnSocket', () => {
     ]);
 
     clock += 180;
-    socket.receive('pong', { t: 10000 });
+    socket.receive({ type: 'pong', t: 10000 });
 
     expect(events).toContainEqual({ latency: 180 });
   });
@@ -110,9 +71,9 @@ describe('OwnSocket', () => {
     const received: GameMessage[] = [];
     own.onMessage((message) => received.push(message));
     socket.open();
-    socket.receive('players-online', { count: 16786 });
-    socket.receive('welcome', { playerId: 7 });
-    socket.receive('pong', { t: 0 });
+    socket.receive({ type: 'players-online', count: 16786 });
+    socket.receive({ type: 'welcome', playerId: 7 });
+    socket.receive({ type: 'pong', t: 0 });
 
     expect(own.status).toBe('in-game');
     expect(received).toEqual([
@@ -124,7 +85,7 @@ describe('OwnSocket', () => {
   it('tells a takeover apart, and stops pinging once closed', () => {
     connect();
     socket.open();
-    socket.closeFromServer(4001);
+    socket.closeWith(4001, 'bye');
     vi.advanceTimersByTime(20_000);
 
     expect(socket.sent.map(({ type }) => type)).toEqual(['authenticate']);
@@ -163,7 +124,7 @@ describe('OwnSocket', () => {
     socket.open();
     for (let pings = 0; pings < 10; pings += 1) {
       vi.advanceTimersByTime(5000);
-      socket.receive('pong', { t: 0 });
+      socket.receive({ type: 'pong', t: 0 });
     }
 
     expect(own.status).toBe('authenticating');
@@ -178,8 +139,8 @@ describe('OwnSocket', () => {
     own.onMessage(({ type }) => received.push(type));
     socket.open();
 
-    socket.receive('welcome', { playerId: 5 });
-    socket.receive('players-online', { count: 3 });
+    socket.receive({ type: 'welcome', playerId: 5 });
+    socket.receive({ type: 'players-online', count: 3 });
 
     expect(received).toEqual(['welcome', 'players-online']);
     expect(own.status).toBe('in-game');

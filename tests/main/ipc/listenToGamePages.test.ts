@@ -1,14 +1,9 @@
 import { Logger } from '@main/logging/Logger';
 import { SAVE_WINDOW_SPOT_CHANNEL } from '@shared/ipc/gamePageChannels';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { watchLogger } from '@tests/support/watchLogger';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-beforeEach(() => {
-  for (const level of ['info', 'warn', 'error'] as const) vi.spyOn(Logger, level);
-});
-
-afterEach(() => {
-  vi.restoreAllMocks();
-});
+watchLogger(Logger);
 
 const ipcListeners = vi.hoisted(
   () => new Map<string, (event: unknown, request: unknown) => void>(),

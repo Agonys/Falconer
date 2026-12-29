@@ -1,42 +1,15 @@
 import { filterBestiaryRows } from '@renderer/screens/hunt/route/filterBestiaryRows';
 import type { BestiaryHuntRow } from '@renderer/screens/hunt/route/listBestiaryRows';
 import { sortBestiaryRows } from '@renderer/screens/hunt/route/sortBestiaryRows';
+import { createBestiaryRow } from '@tests/renderer/screens/hunt/support/createBestiaryRow';
 import { describe, expect, it } from 'vitest';
 
-function row(huntName: string, monsterName: string): BestiaryHuntRow {
-  return {
-    hunt: {
-      id: huntName,
-      name: huntName,
-      description: '',
-      monsters: [],
-      portraitIndex: 0,
-      loot: [],
-      tiers: [],
-      bests: { solo: null, party: null },
-    },
-    monster: {
-      name: monsterName,
-      outfitId: 1,
-      outfitColors: null,
-      bestiaryId: monsterName,
-      elements: {},
-    },
-    difficulty: null,
-    lapMs: null,
-    step: null,
-    inHuntMs: null,
-    laps: null,
-    onRouteMs: null,
-  };
-}
-
 const ROWS = [
-  row('Forge', 'Juggernaut'),
-  row('Forge', 'Vexclaw'),
-  row('Vault', 'Hellhound'),
-  row('Vault', 'Vexclaw'),
-  row('Cave', 'Rat'),
+  createBestiaryRow('Forge', 'Juggernaut'),
+  createBestiaryRow('Forge', 'Vexclaw'),
+  createBestiaryRow('Vault', 'Hellhound'),
+  createBestiaryRow('Vault', 'Vexclaw'),
+  createBestiaryRow('Cave', 'Rat'),
 ];
 
 const names = (rows: BestiaryHuntRow[]) =>

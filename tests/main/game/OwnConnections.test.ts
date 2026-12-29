@@ -1,30 +1,27 @@
 import type { GameMessage } from '@core/protocol/messageTypes';
 import { cyclopediaCatalog } from '@main/game/CyclopediaCatalog';
-import { createAreaServices } from '@main/game/createAreaServices';
 import type { SiteAccess } from '@main/game/createSiteAccess';
 import type { OwnConnectionEvents } from '@main/game/own/OwnConnection';
 import { OwnConnections } from '@main/game/own/OwnConnections';
 import type { CharacterSheet } from '@shared/views/CharacterSheet';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
-import { TEST_TABLES } from '@tests/core/protocol/createServerFrame';
+import { FakeSocket } from '@tests/core/support/FakeSocket';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   answer,
+  createEvents,
+  createServices,
   createSite,
-  FakeSocket,
+  enter,
   onViews,
+  PREY_STATE,
+  stubSockets,
   TICKET,
   type ViewListeners,
   WEBSOCKET_URL,
 } from './fakeGame';
 
-vi.mock('@core/protocol/extractProtocolCached', () => ({
-  extractProtocolCached: async (fetchText: (path: string) => Promise<string>) => {
-    await fetchText('');
-    return TEST_TABLES;
-  },
-  findSiteChunk: async () => '',
-}));
+vi.mock('@core/protocol/extractProtocolCached', () => import('./fakeProtocol'));
 vi.mock('@core/map/readFloorChanges', () => ({ readFloorChanges: async () => new Set() }));
 const logged = vi.hoisted(() => [] as unknown[][]);
 vi.mock('@main/logging/Logger', () => {
@@ -47,17 +44,11 @@ describe('OwnConnections', () => {
   let rewards: string[];
 
   const last = (): OwnConnectionStatus | undefined => statuses.at(-1);
-  const services = () =>
-    createAreaServices(
-      connections,
-      { clickLoot: () => false, setHuntFavorite: () => false },
-      { viewOf: () => ({ setup: null, hunts: null }) },
-    );
+  const services = () => createServices(connections);
 
   beforeEach(() => {
-    FakeSocket.last = null;
+    stubSockets();
     logged.length = 0;
-    vi.stubGlobal('WebSocket', FakeSocket);
     statuses = [];
     wanted = [];
     catalogs = [];
@@ -69,27 +60,16 @@ describe('OwnConnections', () => {
       huntCatalog: (slotId, hunts) => catalogs.push(`${slotId} ${hunts?.length}`),
       huntFavorites: (slotId, huntIds) => favorites.push(`${slotId} ${huntIds?.join()}`),
     };
-    events = {
+    events = createEvents({
       onStatus: (status) => statuses.push(status),
-      onCharacter: () => {},
       onHuntReturn: (slotId, line) => returns.push(`${slotId} ${line.reason}`),
-      onDailyRewardOffered: () => {},
       onView: onViews(views),
-      onMapTerrain: () => {},
-      onMapCreatures: () => {},
       onTwitchWanted: (slotId, isWanted) => wanted.push(`${slotId} ${isWanted}`),
-      lootEvents: () => ({ onSetup: () => {}, onHunts: () => {} }),
-    };
+    });
     connections = new OwnConnections(
       () => [
-        {
-          slotId: 'slot-1',
-          site: createSite(['Sekional']),
-        },
-        {
-          slotId: 'slot-2',
-          site: createSite(['Brynja']),
-        },
+        { slotId: 'slot-1', site: createSite(['Sekional']) },
+        { slotId: 'slot-2', site: createSite(['Brynja']) },
       ],
       events,
     );
@@ -106,8 +86,7 @@ describe('OwnConnections', () => {
   });
 
   it('goes into the game, and a takeover from elsewhere says so', async () => {
-    await connections.connect('slot-1', 'Sekional');
-    FakeSocket.last?.enterGame();
+    await enter(connections);
     expect(last()).toMatchObject({ slotId: 'slot-1', state: 'in-game' });
 
     FakeSocket.last?.closeWith(4000);
@@ -115,8 +94,7 @@ describe('OwnConnections', () => {
   });
 
   it('logs no ticket: the sent authenticate shows its length, the socket address its query cut', async () => {
-    await connections.connect('slot-1', 'Sekional');
-    FakeSocket.last?.enterGame();
+    await enter(connections);
 
     const lines = JSON.stringify(logged);
     expect(FakeSocket.last?.sent).toContainEqual(expect.objectContaining({ ticket: TICKET }));
@@ -147,29 +125,25 @@ describe('OwnConnections', () => {
   });
 
   it('keeps the socket after switching back, until the game page enters again', async () => {
-    await connections.connect('slot-1', 'Sekional');
-    const socket = FakeSocket.last;
-    socket?.enterGame();
+    const socket = await enter(connections);
 
     connections.handBack('slot-1');
-    expect(socket?.readyState).toBe(1);
+    expect(socket.readyState).toBe(1);
     expect(connections.statuses[0]?.isMinimal).toBe(false);
 
-    socket?.closeWith(4000);
+    socket.closeWith(4000);
     expect(last()).toMatchObject({ state: 'closed', closedBy: 'game-page' });
   });
 
   it('keeps the same socket when switched to minimal again before the page entered', async () => {
-    await connections.connect('slot-1', 'Sekional');
-    const socket = FakeSocket.last;
-    socket?.enterGame();
+    const socket = await enter(connections);
     connections.handBack('slot-1');
 
     await connections.connect('slot-1', 'Sekional');
     expect(FakeSocket.last).toBe(socket);
     expect(connections.statuses[0]?.isMinimal).toBe(true);
 
-    socket?.closeWith(4000);
+    socket.closeWith(4000);
     expect(last()).toMatchObject({ closedBy: 'elsewhere' });
   });
 
@@ -183,27 +157,16 @@ describe('OwnConnections', () => {
   });
 
   it('says nothing more of a connection replaced by a newer one', async () => {
-    await connections.connect('slot-1', 'Sekional');
-    const first = FakeSocket.last;
-    first?.enterGame();
+    const first = await enter(connections);
 
     await connections.connect('slot-1', 'Sekional');
     expect(FakeSocket.last).not.toBe(first);
-    expect(first?.readyState).toBe(3);
+    expect(first.readyState).toBe(3);
     expect(statuses.some((status) => status.state === 'closed')).toBe(false);
     expect(connections.statuses).toHaveLength(1);
   });
 
   describe('a connection replaced by a newer one', () => {
-    const PREY_STATE: GameMessage = {
-      type: 'prey-state',
-      slots: [],
-      wildcards: 0,
-      wildcardMax: 50,
-      rerollPrice: 0,
-      bonusRerollCost: 1,
-      selectCost: 5,
-    };
     let characters: Array<string | null>;
     let preys: unknown[];
     let terrains: unknown[];
@@ -218,18 +181,16 @@ describe('OwnConnections', () => {
     });
 
     /** In the game, with a character, a map and prey heard. */
-    async function enterWithState(): Promise<FakeSocket | null> {
-      await connections.connect('slot-1', 'Sekional');
-      const socket = FakeSocket.last;
-      socket?.enterGame();
+    async function enterWithState(): Promise<FakeSocket> {
+      const socket = await enter(connections);
       const tiles = [{ position: { x: 0, y: 0, z: 7 } }];
-      socket?.receive({ type: 'scenario-terrain', terrainId: 'rats', tiles });
-      socket?.receive({ type: 'instance-enter', scenarioId: 'rat-hunt', terrainId: 'rats' });
-      socket?.receive({
+      socket.receive({ type: 'scenario-terrain', terrainId: 'rats', tiles });
+      socket.receive({ type: 'instance-enter', scenarioId: 'rat-hunt', terrainId: 'rats' });
+      socket.receive({
         type: 'creature-appear',
         creature: { id: 7, name: 'Sekional', outfitColors: {}, outfitAddons: 0, mountId: null },
       });
-      socket?.receive(PREY_STATE);
+      socket.receive(PREY_STATE);
 
       return socket;
     }
@@ -251,13 +212,13 @@ describe('OwnConnections', () => {
     it('is not heard while its socket is still closing', async () => {
       const first = await enterWithState();
       // As a real socket: `close` only starts the handshake, and messages may still arrive.
-      if (first) first.close = () => {};
+      first.close = () => {};
 
       await connections.connect('slot-1', 'Sekional');
       const counts = [characters.length, preys.length, terrains.length];
-      first?.receive({ type: 'scenario-terrain', terrainId: 'demons', tiles: [] });
-      first?.receive({ type: 'instance-enter', scenarioId: 'demon-hunt', terrainId: 'demons' });
-      first?.receive({ ...PREY_STATE, wildcards: 1 });
+      first.receive({ type: 'scenario-terrain', terrainId: 'demons', tiles: [] });
+      first.receive({ type: 'instance-enter', scenarioId: 'demon-hunt', terrainId: 'demons' });
+      first.receive({ ...PREY_STATE, wildcards: 1 });
 
       expect([characters.length, preys.length, terrains.length]).toEqual(counts);
     });
@@ -266,20 +227,18 @@ describe('OwnConnections', () => {
   describe('a move to another world', () => {
     afterEach(() => vi.useRealTimers());
 
-    async function enterAndTransfer(): Promise<FakeSocket | null> {
-      await connections.connect('slot-1', 'Sekional');
-      const socket = FakeSocket.last;
-      socket?.enterGame();
+    async function enterAndTransfer(): Promise<FakeSocket> {
+      const socket = await enter(connections);
       vi.useFakeTimers();
-      socket?.receive({ type: 'transfer-begin' });
-      socket?.receive({ type: 'transfer-begin' });
+      socket.receive({ type: 'transfer-begin' });
+      socket.receive({ type: 'transfer-begin' });
 
       return socket;
     }
 
     it('connects again once the server closed the socket, with authenticate alone', async () => {
       const first = await enterAndTransfer();
-      first?.closeWith(1012);
+      first.closeWith(1012);
       await vi.advanceTimersByTimeAsync(5_000);
 
       const second = FakeSocket.last;
@@ -291,7 +250,7 @@ describe('OwnConnections', () => {
 
     it('stays closed when another login took the character', async () => {
       const first = await enterAndTransfer();
-      first?.closeWith(4000);
+      first.closeWith(4000);
       await vi.advanceTimersByTimeAsync(5_000);
 
       expect(FakeSocket.last).toBe(first);
@@ -299,7 +258,7 @@ describe('OwnConnections', () => {
 
     it('stays closed when switched back to regular meanwhile', async () => {
       const first = await enterAndTransfer();
-      first?.closeWith(1012);
+      first.closeWith(1012);
       connections.handBack('slot-1');
       await vi.advanceTimersByTimeAsync(5_000);
 
@@ -308,8 +267,7 @@ describe('OwnConnections', () => {
   });
 
   it('marks a favourite hunt with one message, only once the game said the list', async () => {
-    await connections.connect('slot-1', 'Sekional');
-    FakeSocket.last?.enterGame();
+    await enter(connections);
     const marks = () => FakeSocket.last?.sent.filter(({ type }) => type === 'set-hunt-favorites');
 
     services().hunts.setFavorite('slot-1', 'rat-hunt', true);
@@ -328,8 +286,7 @@ describe('OwnConnections', () => {
   });
 
   it('claims the daily reward with one message a click, and forgets it with the socket', async () => {
-    await connections.connect('slot-1', 'Sekional');
-    FakeSocket.last?.enterGame();
+    await enter(connections);
     const claims = () => FakeSocket.last?.sent.filter(({ type }) => type === 'claim-daily-reward');
     const rod = { itemId: 28544, name: 'training rod', recommended: true };
 
@@ -350,8 +307,7 @@ describe('OwnConnections', () => {
   });
 
   it('cancels the training with one message, and only while there is one', async () => {
-    await connections.connect('slot-1', 'Sekional');
-    FakeSocket.last?.enterGame();
+    await enter(connections);
     const cancels = () => FakeSocket.last?.sent.filter(({ type }) => type === 'leave-training');
 
     services().items.leaveTraining('slot-1');
@@ -364,8 +320,7 @@ describe('OwnConnections', () => {
   });
 
   it('sends one message per Bosstiary click, and no default the boss can’t have', async () => {
-    await connections.connect('slot-1', 'Sekional');
-    FakeSocket.last?.enterGame();
+    await enter(connections);
     const clicks = () => FakeSocket.last?.sent.filter(({ type }) => type.startsWith('bosstiary-'));
 
     services().bestiary.setBossDefault('slot-1', 'jaul', 1);
@@ -421,17 +376,15 @@ describe('OwnConnections', () => {
   });
 
   it("leaves the hunt with one message, and tells of it as the player's own leave", async () => {
-    await connections.connect('slot-1', 'Sekional');
-    const socket = FakeSocket.last;
-    socket?.enterGame();
-    socket?.receive({ type: 'hunt-catalog', hunts: [{ id: 'rat-hunt', name: 'Rat Cellars' }] });
-    socket?.receive({ type: 'creature-appear', creature: { id: 7, name: 'Sekional' } });
-    socket?.receive({ type: 'instance-enter', scenarioId: 'rat-hunt' });
+    const socket = await enter(connections);
+    socket.receive({ type: 'hunt-catalog', hunts: [{ id: 'rat-hunt', name: 'Rat Cellars' }] });
+    socket.receive({ type: 'creature-appear', creature: { id: 7, name: 'Sekional' } });
+    socket.receive({ type: 'instance-enter', scenarioId: 'rat-hunt' });
     services().hunts.act('slot-1', 'rat-hunt', 0, 'leave');
-    socket?.receive({ type: 'hunt-leave-pending', remainingMs: 5_000 });
+    socket.receive({ type: 'hunt-leave-pending', remainingMs: 5_000 });
     services().hunts.act('slot-1', 'rat-hunt', 0, 'leave');
 
-    expect(socket?.sent.filter(({ type }) => type === 'leave-hunt')).toHaveLength(1);
+    expect(socket.sent.filter(({ type }) => type === 'leave-hunt')).toHaveLength(1);
     expect(returns).toEqual(['slot-1 youLeft']);
   });
 
@@ -456,8 +409,7 @@ describe('OwnConnections', () => {
     });
 
     it('closes the player when the player closes it, stops watching, and opens it again', async () => {
-      await connections.connect('slot-1', 'Sekional');
-      FakeSocket.last?.enterGame();
+      await enter(connections);
       connections.setTwitchPlaying('slot-1', true);
 
       connections.setTwitchClosed('slot-1', true);
@@ -472,8 +424,7 @@ describe('OwnConnections', () => {
 
     it('keeps it closed for the slot across a new connection', async () => {
       connections.setTwitchClosed('slot-1', true);
-      await connections.connect('slot-1', 'Sekional');
-      FakeSocket.last?.enterGame();
+      await enter(connections);
 
       expect(wanted).toEqual([]);
       expect(last()).toMatchObject({ state: 'in-game', isTwitchClosed: true });
@@ -494,8 +445,7 @@ describe('OwnConnections', () => {
     });
 
     it('stops on switching back, and starts again back in minimal', async () => {
-      await connections.connect('slot-1', 'Sekional');
-      FakeSocket.last?.enterGame();
+      await enter(connections);
       connections.setTwitchPlaying('slot-1', true);
 
       connections.handBack('slot-1');
@@ -511,8 +461,7 @@ describe('OwnConnections', () => {
     });
 
     it('stops with the socket, without a word to the game', async () => {
-      await connections.connect('slot-1', 'Sekional');
-      FakeSocket.last?.enterGame();
+      await enter(connections);
       connections.setTwitchPlaying('slot-1', true);
 
       FakeSocket.last?.closeWith(4000);

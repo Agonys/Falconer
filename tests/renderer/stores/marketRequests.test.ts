@@ -2,10 +2,10 @@ import { ANSWER_WAIT_MS, marketRequests } from '@renderer/stores/marketRequests.
 import { ownConnections } from '@renderer/stores/ownConnections.svelte';
 import { ownViews } from '@renderer/stores/ownViews.svelte';
 import type { OwnConnectionStatus } from '@shared/views/OwnConnectionStatus';
+import { stubFalconerApi } from '@tests/renderer/support/stubFalconerApi';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-const invoke = vi.fn(async (..._args: unknown[]): Promise<unknown> => undefined);
-vi.stubGlobal('window', { falconer: { invoke } });
+const { invoke } = stubFalconerApi();
 
 function setState(slotId: string, state: string): void {
   ownConnections.show({ slotId, state } as OwnConnectionStatus);

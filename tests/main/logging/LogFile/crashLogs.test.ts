@@ -1,17 +1,13 @@
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LogFile } from '@main/logging/LogFile';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createLogsFolder } from './support';
+import { createTemporaryFolder } from '@tests/support/createTemporaryFolder';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 let folder: string;
 
 beforeEach(() => {
-  folder = createLogsFolder();
-});
-
-afterEach(() => {
-  rmSync(folder, { recursive: true, force: true });
+  folder = createTemporaryFolder();
 });
 
 function logsNamed(prefix: string): string[] {

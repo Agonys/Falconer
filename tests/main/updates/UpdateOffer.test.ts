@@ -1,39 +1,14 @@
 import { UpdateOffer } from '@main/updates/UpdateOffer';
 import { describe, expect, it, vi } from 'vitest';
+import { createFakeDownload } from './createFakeDownload';
 
 function createOffer() {
-  let finishDownload: () => void = () => undefined;
-  let failDownload: (error: Error) => void = () => undefined;
-  const downloader = {
-    download: () =>
-      new Promise<void>((resolve, reject) => {
-        finishDownload = resolve;
-        failDownload = reject;
-      }),
-    install: vi.fn(),
-  };
+  const { downloader, finish, fail } = createFakeDownload();
   const actions = { showState: vi.fn(), openApp: vi.fn() };
   const offer = new UpdateOffer('0.3.0', downloader, actions);
   offer.start();
 
-  // The download's promise settles on the next microtask.
-  const settle = () => new Promise((resolve) => setTimeout(resolve));
-
-  return {
-    offer,
-    downloader,
-    actions,
-    finish: () => {
-      finishDownload();
-
-      return settle();
-    },
-    fail: (error: Error) => {
-      failDownload(error);
-
-      return settle();
-    },
-  };
+  return { offer, downloader, actions, finish, fail };
 }
 
 describe('UpdateOffer', () => {

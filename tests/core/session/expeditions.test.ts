@@ -1,26 +1,9 @@
 import { parseExpeditionFamilies } from '@core/guild/readExpeditionFamilies';
-import type { GameMessage } from '@core/protocol/messageTypes';
-import { GameSession } from '@core/session/GameSession';
 import { toCharacterSheet } from '@main/game/toCharacterSheet';
+import { startSession } from '@tests/core/support/startSession';
 import { describe, expect, it } from 'vitest';
 
-function startSession() {
-  let listener: (message: GameMessage) => void = () => undefined;
-  const session = new GameSession(
-    {
-      onMessage: (next) => {
-        listener = next;
-
-        return () => undefined;
-      },
-    },
-    () => undefined,
-  );
-  const send = (message: GameMessage) => listener(message);
-  send({ type: 'welcome', playerId: 7 });
-
-  return { session, send };
-}
+const startAsPlayer = () => startSession([{ type: 'welcome', playerId: 7 }]);
 
 const ENTRY = {
   objectiveId: 'kill:trolls',
@@ -36,7 +19,7 @@ const FAMILIES = { trolls: ['troll', 'frostTroll'] };
 
 describe('the guild’s expeditions', () => {
   it('are there only for a character in a guild', () => {
-    const { session, send } = startSession();
+    const { session, send } = startAsPlayer();
     send({ type: 'guild-expeditions', expeditions: EXPEDITIONS });
     expect(session.snapshot.guild).toBeNull();
 
@@ -52,7 +35,7 @@ describe('the guild’s expeditions', () => {
   });
 
   it('reach the window with their monsters, drawn when the game showed them', () => {
-    const { session, send } = startSession();
+    const { session, send } = startAsPlayer();
     send({ type: 'guild-info', guild: { expeditions: EXPEDITIONS } });
     send({
       type: 'creature-appear',

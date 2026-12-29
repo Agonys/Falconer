@@ -1,8 +1,8 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DropFiles } from '@main/drops/DropFiles';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createTemporaryFolder } from '@tests/support/createTemporaryFolder';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 let folder: string;
 const path = (name: string) => join(folder, name);
@@ -11,9 +11,8 @@ const readJson = (name: string) => JSON.parse(read(name));
 const load = () => new DropFiles(folder).load();
 
 beforeEach(() => {
-  folder = mkdtempSync(join(tmpdir(), 'drop-files-'));
+  folder = createTemporaryFolder();
 });
-afterEach(() => rmSync(folder, { recursive: true, force: true }));
 
 const LEGACY = JSON.stringify({
   characters: [

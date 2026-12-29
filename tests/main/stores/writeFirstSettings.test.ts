@@ -1,10 +1,10 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createStores } from '@main/stores/createStores';
 import { writeFirstSettings } from '@main/stores/writeFirstSettings';
 import { DEFAULT_APP_SETTINGS } from '@shared/settings/AppSettings';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createTemporaryFolder } from '@tests/support/createTemporaryFolder';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 let folder: string;
 const write = (name: string, text: string) => writeFileSync(join(folder, name), text);
@@ -26,9 +26,8 @@ function withoutDailyReward(version: number): string {
 }
 
 beforeEach(() => {
-  folder = mkdtempSync(join(tmpdir(), 'first-settings-'));
+  folder = createTemporaryFolder();
 });
-afterEach(() => rmSync(folder, { recursive: true, force: true }));
 
 describe('the daily reward notification', () => {
   it('is off for a new install, also once it has a workspace.json', () => {

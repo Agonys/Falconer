@@ -1,25 +1,20 @@
 import { createHuntRouteMessage } from '@main/game/hunt/createHuntRouteMessage';
 import type { HuntEntryView } from '@shared/views/HuntEntry';
 import type { HuntRouteView } from '@shared/views/HuntRoute';
-import type { HuntSummary } from '@shared/views/HuntSummary';
+import { createHuntSummary } from '@tests/shared/support/createHuntSummary';
 import { describe, expect, it } from 'vitest';
 
-const hunt = (id: string): HuntSummary => ({
-  id,
-  name: id,
-  description: '',
-  monsters: [],
-  portraitIndex: 0,
-  loot: [],
-  tiers: [0, 1, 2].map((index) => ({
-    index,
-    name: `Tier ${index}`,
-    monsterCount: 1,
-    monsterIndexes: [],
-    loot: [],
-  })),
-  bests: { solo: null, party: null },
-});
+const hunt = (id: string) =>
+  createHuntSummary({
+    id,
+    tiers: [0, 1, 2].map((index) => ({
+      index,
+      name: `Tier ${index}`,
+      monsterCount: 1,
+      monsterIndexes: [],
+      loot: [],
+    })),
+  });
 
 const HUNTS = ['one', 'two', 'three', 'four', 'five', 'six'].map(hunt);
 const stopsOf = (count: number) => HUNTS.slice(0, count).map(({ id }) => ({ huntId: id, tier: 2 }));

@@ -1,16 +1,11 @@
 import { createInvokeListener } from '@main/ipc/createInvokeListener';
 import type { InvokeHandler } from '@main/ipc/InvokeHandler';
 import { Logger } from '@main/logging/Logger';
+import { watchLogger } from '@tests/support/watchLogger';
 import type { WebContents } from 'electron';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-beforeEach(() => {
-  for (const level of ['info', 'warn', 'error'] as const) vi.spyOn(Logger, level);
-});
-
-afterEach(() => {
-  vi.restoreAllMocks();
-});
+watchLogger(Logger);
 
 const APP_WINDOW = { id: 1 } as WebContents;
 const GAME_PAGE = { id: 2 } as WebContents;

@@ -1,5 +1,6 @@
 import { Workspace } from '@renderer/stores/workspace.svelte';
 import { buildInGameCharacter } from '@tests/renderer/support/buildInGameCharacter';
+import { buildPartyMember } from '@tests/renderer/support/buildPartyMember';
 import { buildSlot } from '@tests/renderer/support/buildSlot';
 import { createTestWorkspace } from '@tests/renderer/support/createTestWorkspace';
 import { describe, expect, it } from 'vitest';
@@ -7,36 +8,8 @@ import { describe, expect, it } from 'vitest';
 const inGame = buildInGameCharacter;
 
 const PARTY = [
-  {
-    id: 1,
-    name: 'Griceus',
-    level: 178,
-    vocation: 'knight',
-    healthPercent: 100,
-    manaPercent: 76,
-    damage: 0,
-    healing: 0,
-    damagePerSecond: 0,
-    healingPerSecond: 0,
-    staminaMinutes: null,
-    spentGold: null,
-    isLeader: true,
-  },
-  {
-    id: 2,
-    name: 'Sekional',
-    level: 226,
-    vocation: 'sorcerer',
-    healthPercent: 80,
-    manaPercent: 35,
-    damage: 0,
-    healing: 0,
-    damagePerSecond: 0,
-    healingPerSecond: 0,
-    staminaMinutes: null,
-    spentGold: null,
-    isLeader: false,
-  },
+  buildPartyMember({ id: 1, name: 'Griceus', isLeader: true }),
+  buildPartyMember({ id: 2, name: 'Sekional', isLeader: false }),
 ];
 
 describe('showInGameCharacter', () => {
