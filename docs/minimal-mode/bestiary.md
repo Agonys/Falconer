@@ -10,8 +10,8 @@ from the Cyclopedia.
   to Bosstiary one `bosstiary-request`, each time, since the game never sends the bosses by itself; a
   boss's "Default" one `bosstiary-pattern`, a stage's "Unlock" one `bestiary-unlock` (below). Opened any other way (a reconnect), the screen shows a
   "Load" button instead of asking.
-- **Progress:** entries completed, with a bar, and under it the three bonuses (`+192% EXP, +18% DMG,
-  +19% BOSS LOOT`), as `bestiary-progress` says them (`completed`, `total`, `bonusPercent`,
+- **Progress:** entries completed, with a bar, and under it the three bonuses (`+192% EXP`, `+18% DMG`,
+  `+19% BOSS LOOT`, spread across the card), as `bestiary-progress` says them (`completed`, `total`, `bonusPercent`,
   `damagePercent`, `bossLootPercent`). At the top of the menu at the tiles' left.
 - **Tiles:** all the monsters, in the chosen order. Above them, beside the Bestiary/Bosstiary
   switch, a wide search by name. At their left, the progress and the categories (`bestiaryClass`)
