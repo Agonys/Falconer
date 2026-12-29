@@ -30,6 +30,10 @@ kept until the character's next switch to minimal, so it is the same after anoth
 follows the player again. Space counts only for the focused pane's map, not while typing or under
 Settings, and it never presses a focused button. Display only: nothing is sent to the game.
 
+The **zoom** alone is also kept across app restarts and mode switches, per character name
+(`settings.json`, `mapZooms`, not in the Settings window; `stores/mapZooms`), saved half a second
+after it stops changing. The dragged spot and Follow are not: they start over.
+
 **Visibility** (beside the legend) chooses what is shown on top of the map, one choice for the whole
 app, kept in `settings.json` (`mapOverlays`, not in the Settings window). A new element is a key in
 `shared/settings/mapOverlays.ts` and its drawing in `MapScreen`. It also has **Set up skills…**, the

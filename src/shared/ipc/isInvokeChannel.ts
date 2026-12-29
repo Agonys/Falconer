@@ -72,6 +72,8 @@ const INVOKE_CHANNEL_NAMES: Record<InvokeChannel, true> = {
   'shell:show-frame-rate': true,
   'shell:map-overlays': true,
   'shell:save-map-overlays': true,
+  'shell:map-zooms': true,
+  'shell:save-map-zoom': true,
   'shell:route-sort': true,
   'shell:save-route-sort': true,
   'shell:saved-actions': true,

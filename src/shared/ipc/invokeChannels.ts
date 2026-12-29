@@ -5,6 +5,7 @@ import type { AppSettings } from '@shared/settings/AppSettings';
 import type { KeyboardBindings } from '@shared/settings/keyboardBindings';
 import type { LootColorSettings } from '@shared/settings/lootColors';
 import type { MapOverlaySettings } from '@shared/settings/mapOverlays';
+import type { MapZoom, MapZooms } from '@shared/settings/mapZooms';
 import type { NotificationEventId, SoundChoice } from '@shared/settings/notificationSettings';
 import type { RestartSettings } from '@shared/settings/restartSettings';
 import type { RouteSortSettings } from '@shared/settings/routeSort';
@@ -359,6 +360,9 @@ export interface InvokeChannels {
   /** Minimal mode's Map "Visibility": read by the Map, saved on each of its clicks. */
   'shell:map-overlays': { request: null; response: MapOverlaySettings };
   'shell:save-map-overlays': { request: MapOverlaySettings; response: undefined };
+  /** Minimal mode's Map zooms: read as the window loads, one saved once it stops changing. */
+  'shell:map-zooms': { request: null; response: MapZooms };
+  'shell:save-map-zoom': { request: MapZoom; response: undefined };
   /** Minimal mode's Route page sort menu: read as the window loads, saved on each of its clicks. */
   'shell:route-sort': { request: null; response: RouteSortSettings };
   'shell:save-route-sort': { request: RouteSortSettings; response: undefined };

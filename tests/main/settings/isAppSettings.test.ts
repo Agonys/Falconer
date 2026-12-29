@@ -37,6 +37,7 @@ describe('isAppSettings', () => {
       isAppSettings({
         general: GENERAL,
         mapOverlays: { skillDock: true, dispatchLoot: true },
+        mapZooms: { 'Some Knight': 20 },
         routeSort: { sortBy: 'default', direction: 'ascending', isRouteOnTop: true },
         gameViews: VALID_GAME_VIEWS,
         notifications: NOTIFICATIONS,
@@ -78,6 +79,7 @@ describe('isAppSettings', () => {
       isAppSettings({
         general: GENERAL,
         mapOverlays: { skillDock: true, dispatchLoot: true },
+        mapZooms: { 'Some Knight': 20 },
         routeSort: { sortBy: 'default', direction: 'ascending', isRouteOnTop: true },
         gameViews,
         notifications: NOTIFICATIONS,
@@ -118,6 +120,7 @@ describe('isAppSettings', () => {
       isAppSettings({
         general: GENERAL,
         mapOverlays: { skillDock: true, dispatchLoot: true },
+        mapZooms: { 'Some Knight': 20 },
         routeSort: { sortBy: 'default', direction: 'ascending', isRouteOnTop: true },
         gameViews: VALID_GAME_VIEWS,
         notifications,

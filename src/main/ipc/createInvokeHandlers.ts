@@ -8,6 +8,7 @@ import type { Stores } from '@main/stores/createStores';
 import type { PageLayers } from '@main/views/createPageLayers';
 import type { InvokeChannel } from '@shared/ipc/invokeChannels';
 import { isMapOverlaySettings } from '@shared/settings/mapOverlays';
+import { isMapZoom } from '@shared/settings/mapZooms';
 import { isRouteSortSettings } from '@shared/settings/routeSort';
 import { createActionBarHandlers } from './handlers/createActionBarHandlers';
 import {
@@ -117,6 +118,19 @@ export function createInvokeHandlers(
       isValidRequest: isMapOverlaySettings,
       handle: (mapOverlays) => {
         settings.replace({ ...settings.current, mapOverlays });
+
+        return undefined;
+      },
+    },
+    'shell:map-zooms': {
+      isValidRequest: (request): request is null => request === null,
+      handle: () => settings.current.mapZooms,
+    },
+    'shell:save-map-zoom': {
+      isValidRequest: isMapZoom,
+      handle: ({ characterName, cellSize }) => {
+        const mapZooms = { ...settings.current.mapZooms, [characterName]: cellSize };
+        settings.replace({ ...settings.current, mapZooms });
 
         return undefined;
       },
