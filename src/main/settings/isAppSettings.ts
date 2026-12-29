@@ -3,6 +3,7 @@ import {
   isFrameRateLimit,
   isSpellEffectOpacity,
 } from '@shared/settings/AppSettings';
+import { isBestiarySortSettings } from '@shared/settings/bestiarySort';
 import { isKeyboardBindings } from '@shared/settings/keyboardBindings';
 import { isLootColorSettings } from '@shared/settings/lootColors';
 import { isMapOverlaySettings } from '@shared/settings/mapOverlays';
@@ -23,6 +24,7 @@ export function isAppSettings(value: unknown): value is AppSettings {
   if (!isMapOverlaySettings(value.mapOverlays)) return false;
   if (!isMapZooms(value.mapZooms)) return false;
   if (!isRouteSortSettings(value.routeSort)) return false;
+  if (!isBestiarySortSettings(value.bestiarySort)) return false;
   if (!isNotificationSettings(value.notifications)) return false;
   if (!isKeyboardBindings(value.keyboard)) return false;
   if (!isRecord(value.devMode) || typeof value.devMode.debugLog !== 'boolean') return false;

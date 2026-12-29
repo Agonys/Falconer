@@ -7,6 +7,7 @@ import type { Settings } from '@main/settings/Settings';
 import type { Stores } from '@main/stores/createStores';
 import type { PageLayers } from '@main/views/createPageLayers';
 import type { InvokeChannel } from '@shared/ipc/invokeChannels';
+import { isBestiarySortSettings } from '@shared/settings/bestiarySort';
 import { isMapOverlaySettings } from '@shared/settings/mapOverlays';
 import { isRouteSortSettings } from '@shared/settings/routeSort';
 import { createActionBarHandlers } from './handlers/createActionBarHandlers';
@@ -131,6 +132,18 @@ export function createInvokeHandlers(
       isValidRequest: isRouteSortSettings,
       handle: (routeSort) => {
         settings.replace({ ...settings.current, routeSort });
+
+        return undefined;
+      },
+    },
+    'shell:bestiary-sort': {
+      isValidRequest: (request): request is null => request === null,
+      handle: () => settings.current.bestiarySort,
+    },
+    'shell:save-bestiary-sort': {
+      isValidRequest: isBestiarySortSettings,
+      handle: (bestiarySort) => {
+        settings.replace({ ...settings.current, bestiarySort });
 
         return undefined;
       },

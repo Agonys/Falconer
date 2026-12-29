@@ -10,12 +10,24 @@ from the Cyclopedia.
   to Bosstiary one `bosstiary-request`, each time, since the game never sends the bosses by itself; a
   boss's "Default" one `bosstiary-pattern`, a stage's "Unlock" one `bestiary-unlock` (below). Opened any other way (a reconnect), the screen shows a
   "Load" button instead of asking.
-- **Progress:** entries completed and the three bonuses, as `bestiary-progress` says them
-  (`completed`, `total`, `bonusPercent`, `damagePercent`, `bossLootPercent`).
-- **Tiles:** all the monsters, the nearest to their next stage first (the game's own default order).
-  At their left, a menu with the search by name and the categories (`bestiaryClass`) with how many
-  monsters each has; under 520 px of pane the categories are a dropdown above the tiles. Menu and
-  tiles scroll apart.
+- **Progress:** entries completed, with a bar, and under it the three bonuses (`+192% EXP`, `+18% DMG`,
+  `+19% BOSS LOOT`, spread across the card), as `bestiary-progress` says them (`completed`, `total`, `bonusPercent`,
+  `damagePercent`, `bossLootPercent`). At the top of the menu at the tiles' left.
+- **Tiles:** all the monsters, in the chosen order. Above them, beside the Bestiary/Bosstiary
+  switch, a wide search by name. At their left, the progress and the categories (`bestiaryClass`)
+  with how many monsters each has; under 520 px of pane both are above the tiles, the categories
+  as a dropdown. Menu and tiles scroll apart.
+- **Sorting** (`BestiarySortMenu.svelte`, `sortBestiaryMonsters.ts`, beside the search), kept in
+  `settings.json` (`bestiarySort`), one for the whole app. It applies after the search and the
+  category, and sends nothing.
+  - **Group by tier** (a switch, on by default): a heading per tier (the tile's badge; "No tier
+    yet" for 0), always highest first.
+  - **Sort by**, inside each tier when grouped, else over the whole set: **Next tier** (percent,
+    the default, the game's own order), **Kill count** (all kills), **Monster name**, **HP** and
+    **Experience** (the Cyclopedia's). The game's level is not offered: the Cyclopedia doesn't give
+    it. The direction turns the monsters round, never the tiers.
+  - Choosing a sort starts it in its own direction (names ascending, the others descending).
+    Equal monsters are nearest to their next tier first, then by name.
 - **An entry is counted as the game's Cyclopedia does** (`bestiaryEntry.ts`): always towards the
   stage after the last one unlocked, even with the kills past it (53,172 / 20,000, in green). The
   Character screen's Bestiary window counts as the game's tracker, which goes on to the stage the

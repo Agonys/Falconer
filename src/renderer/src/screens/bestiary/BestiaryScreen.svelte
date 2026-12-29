@@ -6,6 +6,7 @@
   import { ownViews } from '@renderer/stores/ownViews.svelte';
   import type { Character } from '@renderer/types/character';
   import BestiaryProgressCard from './BestiaryProgressCard.svelte';
+  import BestiarySearch from './BestiarySearch.svelte';
   import BestiaryTiles from './BestiaryTiles.svelte';
   import BosstiaryView from './BosstiaryView.svelte';
   import { listBestiaryMonsters } from './listBestiaryMonsters';
@@ -26,6 +27,8 @@
     cyclopedia.all ? listBestiaryMonsters(cyclopedia.all.monsters, bestiary) : null,
   );
   const openMonster = $derived(monsters?.find(({ id }) => id === page.monsterId) ?? null);
+
+  let tiles = $state<BestiaryTiles>();
 
   // Everything here comes by itself but the Cyclopedia and the bosses, each asked by a click.
   $effect(() => {
@@ -62,8 +65,8 @@
       chosen={page.tab}
       onChoose={chooseTab}
     />
-    {#if page.tab === 'bestiary' && bestiary?.progress}
-      <BestiaryProgressCard progress={bestiary.progress} />
+    {#if page.tab === 'bestiary' && bestiary && monsters}
+      <BestiarySearch characterId={character.id} onSortChange={() => tiles?.scrollToTop()} />
     {/if}
   </div>
   {#if page.tab === 'bosstiary'}
@@ -71,8 +74,17 @@
   {:else if !bestiary}
     <LoadingPanel {slotId} awaited="the bestiary" />
   {:else if monsters}
-    <BestiaryTiles characterId={character.id} {monsters} />
+    <BestiaryTiles
+      bind:this={tiles}
+      characterId={character.id}
+      {monsters}
+      progress={bestiary.progress}
+    />
   {:else}
+    <!-- Without the monsters there is no menu to hold it. -->
+    {#if bestiary.progress}
+      <BestiaryProgressCard progress={bestiary.progress} />
+    {/if}
     <NotLoaded
       what="the monsters"
       isAsked={cyclopedia.isAsked(slotId)}

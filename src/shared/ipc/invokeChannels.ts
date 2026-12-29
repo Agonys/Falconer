@@ -2,6 +2,7 @@ import type { LootCodeEntry } from '@shared/lootCode/LootCodeEntry';
 import type { PageNotice } from '@shared/notifications/inAppNotifications';
 import type { ExitAnswer, OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
 import type { AppSettings } from '@shared/settings/AppSettings';
+import type { BestiarySortSettings } from '@shared/settings/bestiarySort';
 import type { KeyboardBindings } from '@shared/settings/keyboardBindings';
 import type { LootColorSettings } from '@shared/settings/lootColors';
 import type { MapOverlaySettings } from '@shared/settings/mapOverlays';
@@ -366,6 +367,9 @@ export interface InvokeChannels {
   /** Minimal mode's Route page sort menu: read as the window loads, saved on each of its clicks. */
   'shell:route-sort': { request: null; response: RouteSortSettings };
   'shell:save-route-sort': { request: RouteSortSettings; response: undefined };
+  /** Minimal mode's Bestiary sort menu: read as the window loads, saved on each of its clicks. */
+  'shell:bestiary-sort': { request: null; response: BestiarySortSettings };
+  'shell:save-bestiary-sort': { request: BestiarySortSettings; response: undefined };
   'shell:set-overlay': { request: OverlayState; response: undefined };
 
   /** The overlay page's state when it loads; changes come as `overlay:state-changed`. */
