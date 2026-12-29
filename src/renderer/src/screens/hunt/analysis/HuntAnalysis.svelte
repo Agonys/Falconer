@@ -10,6 +10,7 @@
   import HuntRanking from './HuntRanking.svelte';
   import HuntSummaryPanel from './HuntSummaryPanel.svelte';
   import { listRecordedHunts, rankHunts } from './rankHunts';
+  import { readHuntMode } from './readHuntMode';
 
   interface Props {
     character: Character;
@@ -24,7 +25,8 @@
     { title: 'XP/h', measure: 'experiencePerHour' },
   ] as const;
 
-  const mode = $derived(huntAnalyses.get(character.id).mode);
+  const characterId = $derived(character.id);
+  const mode = $derived(readHuntMode(characterId));
   const recorded = $derived(listRecordedHunts(hunts, mode));
   const matching = $derived(filterHunts(hunts, huntSearches.get(character.id)));
   const shownIds = $derived(new Set(matching.map((hunt) => hunt.id)));
@@ -39,6 +41,15 @@
   const selected = $derived(hunts.find((hunt) => hunt.id === selectedId));
   /** The hunt under the pointer in one ranking, marked in the other too. */
   let hoveredId = $state<string | null>(null);
+
+  // Leaving the analysis (not for a hunt’s details) drops the Solo/Party click.
+  $effect(() => {
+    const left = characterId;
+
+    return () => {
+      if (!huntPages.openHunt(left)) huntAnalyses.forgetMode(left);
+    };
+  });
 
   let scroller: Element | null = null;
 

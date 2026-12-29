@@ -48,7 +48,9 @@ one monster the game shows as a hunt's face: the tile draws it first.
 
 `screens/hunt/analysis/HuntAnalysis.svelte`, from the same data as the list: only the player's
 records, so only hunts with one are ranked. The bar gets a **Solo / Party** switch, which applies
-to the rankings, the chart and the selected hunt's records.
+to the rankings, the chart and the selected hunt's records. Until clicked it follows the character:
+**Party** while in a party (two members or more), else **Solo** (`analysis/readHuntMode.ts`). A click
+holds until the analysis is left (another view or screen; a hunt's details don't count).
 
 - **Rankings** (`HuntRanking`): best profit per hour and best XP per hour, each scrolling on its
   own, a row being the rank (its place among all records, also while searching), the hunt's face
