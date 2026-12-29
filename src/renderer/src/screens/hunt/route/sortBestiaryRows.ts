@@ -41,18 +41,18 @@ function sortByCategory(
 
 /**
  * The rows of `listBestiaryRows` in the chosen order. Equal rows, and those without a value (last
- * in both directions), keep the default one. With the setting on, the rows of the running route's
+ * in both directions), keep the default one. With the setting on, the rows of the selected route's
  * hunts then come before the others, both groups staying in that order.
  */
 export function sortBestiaryRows(
   rows: BestiaryHuntRow[],
   { sortBy, direction, isRouteOnTop }: RouteSortSettings,
-  runningIds: ReadonlySet<string>,
+  selectedIds: ReadonlySet<string>,
 ): BestiaryHuntRow[] {
   const sorted = sortBy === 'default' ? rows : sortByCategory(rows, sortBy, direction);
-  if (!isRouteOnTop || runningIds.size === 0) return sorted;
+  if (!isRouteOnTop || selectedIds.size === 0) return sorted;
 
-  const isOnRoute = ({ hunt }: BestiaryHuntRow) => runningIds.has(hunt.id);
+  const isOnRoute = ({ hunt }: BestiaryHuntRow) => selectedIds.has(hunt.id);
 
   return [...sorted.filter(isOnRoute), ...sorted.filter((row) => !isOnRoute(row))];
 }

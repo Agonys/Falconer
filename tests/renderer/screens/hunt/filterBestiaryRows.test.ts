@@ -35,7 +35,7 @@ describe('filterBestiaryRows', () => {
     expect(filterBestiaryRows(ROWS, 'dragon')).toEqual([]);
   });
 
-  it('leaves the rows of a running route on top of the sorted ones', () => {
+  it('leaves the rows of the selected route on top of the sorted ones', () => {
     const sorted = sortBestiaryRows(
       filterBestiaryRows(ROWS, 'vexclaw'),
       { sortBy: 'name', direction: 'ascending', isRouteOnTop: true },

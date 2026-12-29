@@ -40,9 +40,9 @@
     onChoose={(direction) => routeSort.change({ direction })}
   />
   <div class="flex items-center justify-between gap-2 border-t border-line pt-2">
-    <span aria-hidden="true">Running route on top</span>
+    <span aria-hidden="true">Selected route on top</span>
     <Switch
-      label="Running route on top"
+      label="Selected route on top"
       isOn={sort.isRouteOnTop}
       onToggle={(isRouteOnTop) => routeSort.change({ isRouteOnTop })}
     />
