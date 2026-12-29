@@ -27,7 +27,7 @@
     ),
   );
 
-  const isStatic = $derived(workspace.staticLayoutCharacterIds.includes(character.id));
+  const isStatic = $derived(workspace.hasStaticLayout(character.id));
   const emptyPlaceCount = $derived(
     isStatic ? Math.max(0, STATIC_SLOT_COUNT - (prey ? unlockedSlots.length : 1)) : 0,
   );

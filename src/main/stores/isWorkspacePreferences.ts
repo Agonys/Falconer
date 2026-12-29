@@ -13,6 +13,7 @@ export function isWorkspacePreferences(value: unknown): value is WorkspacePrefer
   const fields = Object(value) as Record<string, unknown>;
   const { layoutId, isRailCollapsed, tileOrder, characterLayouts } = fields;
   const { isEquipmentSideBySide, trackedMonsters, notableRarity } = fields;
+  const { isCharacterLayoutLocked } = fields;
   const { staticLayoutCharacterIds, marketSpots, marketFavorites } = fields;
 
   return (
@@ -23,6 +24,7 @@ export function isWorkspacePreferences(value: unknown): value is WorkspacePrefer
     isTileOrder(tileOrder) &&
     isCharacterLayouts(characterLayouts) &&
     typeof isEquipmentSideBySide === 'boolean' &&
+    typeof isCharacterLayoutLocked === 'boolean' &&
     isStringList(staticLayoutCharacterIds) &&
     isTrackedMonsters(trackedMonsters) &&
     toLootRarity(notableRarity) !== null &&

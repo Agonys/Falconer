@@ -22,7 +22,7 @@
   <div
     class={[
       'flex items-center justify-between gap-2 border-b border-line py-1 pr-1.5 pl-3 select-none',
-      !isFixed && 'cursor-move',
+      !isFixed && 'cursor-move [.grid-stack-static_&]:cursor-auto',
     ]}
     data-window-handle
   >
