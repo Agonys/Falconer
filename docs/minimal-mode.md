@@ -1187,8 +1187,9 @@ server's answer (`market-result`) is said over the offers; the lists and counts 
 themselves. Cancelling an offer isn't built.
 
 **Accepting offers** (FAL-166), as the game does it: the offers of one side are served best price
-first, and one confirmation may take several. A click on a row fills in the amount of that offer
-and every better one (as far as gold or stock go), and the rows the amount takes from stay lit.
+first, and one confirmation may take several. A click on any row starts the amount at 1 (the
+player's rule; the game fills in every offer down to the row), and the rows the amount takes from,
+best first, are the lit ones.
 "Confirm buy/sell" sends one `market-accept-offer` (`core/market/createAcceptMessage`): the
 worst priced offer taken and the amount over all of them. A purchase needs gold for every piece at
 that worst price; the difference comes back at once. It is dead outside the city. That the server

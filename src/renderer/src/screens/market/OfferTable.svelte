@@ -23,7 +23,7 @@
 
   function rowClasses({ id, isMine }: MarketOffer): string {
     // No stripe on it: `even:` would win over the selected fill.
-    if (id === pickedId || takenIds.includes(id)) return 'cursor-pointer bg-line';
+    if (takenIds.includes(id)) return 'cursor-pointer bg-line';
 
     const stripe = 'even:bg-surface-raised/70';
 

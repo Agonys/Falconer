@@ -14,7 +14,6 @@
   import OfferTable from './OfferTable.svelte';
   import {
     findAmountLimit,
-    findAmountThrough,
     findMaxTaken,
     listTakeable,
     planFill,
@@ -113,9 +112,8 @@
       return;
     }
 
-    // As in the game: the amount takes this offer and every better one.
-    const offers = listTakeable(kind === 'sell' ? sellOffers : buyOffers);
-    typed = String(findAmountThrough(offers, id, findMaxTaken(offers, gold, owned)));
+    // Always from one, whatever the row: a larger trade is the player's own choice.
+    typed = '1';
     // A sell offer stands in the sell column, and so on: the panel opens under it.
     dock = { side: kind, offerId: id };
   }

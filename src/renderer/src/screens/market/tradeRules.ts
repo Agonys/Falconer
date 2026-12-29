@@ -95,17 +95,6 @@ export function findMaxTaken(
   return Math.min(most, MAX_AMOUNT);
 }
 
-/** What a click on an offer's row fills in: it and every better one, as far as possible. */
-export function findAmountThrough(
-  takeable: MarketOffer[],
-  offerId: string,
-  maxTaken: number,
-): number {
-  const end = takeable.findIndex((offer) => offer.id === offerId) + 1;
-
-  return Math.max(1, Math.min(sumAmounts(takeable.slice(0, end)), maxTaken));
-}
-
 /**
  * The price of another's offer that a new one at `piecePrice` would cross: the game doesn't list
  * it, as that offer is to be taken instead. null: none.

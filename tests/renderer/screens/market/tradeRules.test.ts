@@ -1,5 +1,4 @@
 import {
-  findAmountThrough,
   findCrossedPrice,
   findListingFee,
   findMaxBuyAmount,
@@ -61,12 +60,6 @@ describe('tradeRules', () => {
     expect(findMaxTaken(book('sell'), 1800, null)).toBe(15);
     expect(findMaxTaken(book('sell'), null, null)).toBe(20);
     expect(findMaxTaken(book('buy'), 0, 14)).toBe(14);
-  });
-
-  test("fills in a clicked offer's amount with every better one", () => {
-    expect(findAmountThrough(book('sell'), 'low', 20)).toBe(10);
-    expect(findAmountThrough(book('sell'), 'high', 15)).toBe(15);
-    expect(findAmountThrough(book('buy'), 'low', 0)).toBe(1);
   });
 
   test("finds another's offer a new one would cross", () => {
