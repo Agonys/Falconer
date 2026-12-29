@@ -1,4 +1,5 @@
 import type { GameMessage } from '@core/protocol/messageTypes';
+import type { UnaskedMessage } from './UnaskedMessage';
 
 const BOSS_SCENARIO_PREFIX = 'boss-';
 
@@ -12,7 +13,7 @@ export class BossLeaving {
   private isInBossRoom = false;
 
   /** The message to send for this one; null for every other. */
-  receive(message: GameMessage): GameMessage | null {
+  receive(message: GameMessage): UnaskedMessage | null {
     if (message.type === 'instance-enter') {
       const { scenarioId } = message;
       this.isInBossRoom =

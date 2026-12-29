@@ -39,7 +39,7 @@ export class OwnTwitch {
     const { status } = this.owner;
     this.watching = new TwitchWatching((on) => {
       status.isWatchingTwitch = on;
-      if (socket.send({ type: 'twitch-watching', on }))
+      if (socket.sendUnasked({ type: 'twitch-watching', on }))
         Logger.info(`${name}: twitch-watching ${on} (Twitch player ${status.slotId})`);
     });
   }

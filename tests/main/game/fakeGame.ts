@@ -4,8 +4,8 @@ import type { GameMessage } from '@core/protocol/messageTypes';
 import type { SiteAccess, SiteResponse } from '@main/game/createSiteAccess';
 import type { ConnectionViewsEvents } from '@main/game/own/ConnectionViews';
 import type { OwnViewName, OwnViews } from '@shared/views/OwnViews';
+import { createServerFrame, TEST_TABLES } from '@tests/core/protocol/createServerFrame';
 import { vi } from 'vitest';
-import { createServerFrame, TEST_TABLES } from '../../core/protocol/createServerFrame';
 
 /** The game as `OwnConnections`' tests stand it in: the slot's page, and our socket to it. */
 

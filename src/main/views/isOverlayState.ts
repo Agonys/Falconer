@@ -1,5 +1,6 @@
 import type { ExitAnswer, OverlayPane, OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
 import type { ViewBounds } from '@shared/views/GameViewPlacement';
+import { isSlotId } from '@shared/workspace/isSlotId';
 
 const MAX_PANES = 4;
 
@@ -14,7 +15,7 @@ function isBounds(value: unknown): value is ViewBounds {
 function isPane(value: unknown): value is OverlayPane {
   const { slotId, name, bounds } = Object(value) as Record<string, unknown>;
 
-  return typeof slotId === 'string' && typeof name === 'string' && isBounds(bounds);
+  return isSlotId(slotId) && typeof name === 'string' && isBounds(bounds);
 }
 
 export function isOverlayState(value: unknown): value is OverlayState {
@@ -29,7 +30,7 @@ export function isOverlayState(value: unknown): value is OverlayState {
 export function isPaneSwap(value: unknown): value is PaneSwap {
   const { firstSlotId, secondSlotId } = Object(value) as Record<string, unknown>;
 
-  return typeof firstSlotId === 'string' && typeof secondSlotId === 'string';
+  return isSlotId(firstSlotId) && isSlotId(secondSlotId);
 }
 
 export function isExitAnswer(value: unknown): value is ExitAnswer {

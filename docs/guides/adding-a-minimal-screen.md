@@ -2,19 +2,18 @@
 
 A minimal-mode screen is drawn by us from the game's messages, with no game page. The data flows:
 server message → handler (`src/core`) → `SessionState` / `WorldMap` → main pushes it to the window
-→ a store → a Svelte screen. Decisions and the Map as built: [minimal-mode.md](../minimal-mode.md).
+→ a store → a Svelte screen. Decisions and the Map as built: [minimal-mode/](../minimal-mode/README.md).
 Both modes feed the same handlers, so what a handler computes works in regular mode too.
 
-**Never:** send a game message from a handler or a timer. One click of the player sends at most
-one message ([features.md](../features.md), "Actions"). Don't guess message shapes: record them
-first ([game-messages.md](game-messages.md)).
+**Never:** send a game message from a handler or a timer, other than the few that send themselves
+([AGENTS.md](../../AGENTS.md), "Rules"). One click of the player sends at most one message.
+Don't guess message shapes: record them first ([game-messages.md](game-messages.md)).
 
 ## Files, in order
 
 1. **Learn the message.** `pnpm find-message <type>` for what the catalog has; if it has nothing,
    record it (Settings → Dev mode → Record game messages), then `pnpm message-catalog`.
 2. **Handler:** `src/core/messages/handlers/<name>.ts` with `defineHandler('<type>', …)`, validating
-   every field it reads (`@core/utils/validators`) and ignoring the message when one is wrong.
    every field it reads (`@core/utils/validators`) and returning `false` when one is wrong (it is
    counted and logged; a message it just has no use for now returns nothing).
 3. **State:** a field on `SessionState` (`src/core/session/`), or a class in `src/core/` for

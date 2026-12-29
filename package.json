@@ -1,6 +1,6 @@
 {
   "name": "falconer",
-  "version": "0.88.0",
+  "version": "0.88.1",
   "private": true,
   "license": "PolyForm-Noncommercial-1.0.0",
   "description": "Desktop client for huntera.com.br: up to 4 characters, each in the game's own page or in a light view of our own.",
@@ -13,7 +13,7 @@
     "build": "electron-vite build",
     "start": "electron-vite preview",
     "typecheck": "tsc -p tsconfig.node.json && svelte-check --tsconfig tsconfig.web.json --fail-on-warnings",
-    "lint": "biome check .",
+    "lint": "biome check --error-on-warnings .",
     "format": "biome check --write .",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -26,6 +26,8 @@
     "find-in-game": "node scripts/findInGame.mts",
     "message-catalog": "node scripts/messageCatalog.mts",
     "find-message": "node scripts/findMessage.mts",
+    "merge-pr": "node scripts/mergePullRequest.mts",
+    "maintainer-setup": "git config core.hooksPath .githooks",
     "run:headless": "node scripts/runHeadless.mts",
     "session-cost": "node scripts/sessionCost.mts"
   },

@@ -1,12 +1,10 @@
 # Code style
 
-How we write code. Biome formats and lints; beyond that: full, descriptive names (no abbreviations, no one-letter
-variables), small functions, early returns, one main function or class per file named after the
-file, tunable numbers with the unit in the name (`POLL_MS`), lines up to 100 characters.
+The basics are in [AGENTS.md](../../AGENTS.md), "Code style". Full names means no
+abbreviations; lint refuses one-letter ones but coordinates, sizes, `i` and a sort's `a` and `b`.
+Beyond that:
 
 - A guard sits right under the value it checks, with no blank line between them.
-- A `return` with a value has a blank line before it, unless the line above only builds that
-  value. A bare `return;` stays right under the line before it.
 - An `if` whose body is one short statement stays on one line without braces
   (`if (!view) throw …;`). A body that does work gets braces once the line is long or only just
   fits; never a wrapped body. Guards side by side take the same form.
@@ -15,7 +13,6 @@ file, tunable numbers with the unit in the name (`POLL_MS`), lines up to 100 cha
 export function getView(viewId: string): ViewDefinition {
   const view = VIEWS.find((candidate) => candidate.id === viewId);
   if (!view) throw new Error(`Unknown view ${viewId}`);
-
   return view;
 }
 ```

@@ -293,7 +293,7 @@ export class OwnConnection implements TwitchOwner {
       if (message.type === 'transfer-begin') this.isTransferring = true;
       // Sent without a click, unless the slot's page is taking the character back.
       const leave = bossLeaving.receive(message);
-      if (leave && !this.isHandedBack && socket.send(leave))
+      if (leave && !this.isHandedBack && socket.sendUnasked(leave))
         Logger.info(`${this.name}: ${leave.type}, the boss is defeated`);
       this.map.receive(message);
     });

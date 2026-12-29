@@ -2,8 +2,8 @@ import type { GameMessage } from '@core/protocol/messageTypes';
 import type { SiteAccess } from '@main/game/createSiteAccess';
 import type { OwnConnectionEvents } from '@main/game/own/OwnConnection';
 import { OwnConnections } from '@main/game/own/OwnConnections';
+import { TEST_TABLES } from '@tests/core/protocol/createServerFrame';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { TEST_TABLES } from '../../core/protocol/createServerFrame';
 import { answer, createSite, FakeSocket } from './fakeGame';
 
 /** What happens first when a connection is replaced, closed, cancelled or moved. */

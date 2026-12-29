@@ -1,4 +1,5 @@
 import type { OfferDraft } from '@shared/views/Market';
+import { isSlotId } from '@shared/workspace/isSlotId';
 
 function isCount(value: unknown): boolean {
   return Number.isSafeInteger(value) && (value as number) > 0;
@@ -12,7 +13,7 @@ export function isMarketOfferRequest(
     string,
     unknown
   >;
-  if (typeof slotId !== 'string' || (kind !== 'sell' && kind !== 'buy')) return false;
+  if (!isSlotId(slotId) || (kind !== 'sell' && kind !== 'buy')) return false;
   if (itemId !== null && !Number.isInteger(itemId)) return false;
   if (!Number.isInteger(tier) || (tier as number) < 0) return false;
 

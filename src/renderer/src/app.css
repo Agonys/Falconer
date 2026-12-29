@@ -265,5 +265,6 @@
 
 /* A Character window is being dragged or resized (screens/character/heldCursor.ts). */
 :root.is-holding-window * {
+  /* biome-ignore lint/complexity/noImportantStyles: it must win over every element's own cursor */
   cursor: var(--held-cursor) !important;
 }

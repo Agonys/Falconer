@@ -22,7 +22,7 @@ name comes from the content, so the same original is copied once. Nothing delete
 
 `kill-rates.json` holds, per character name and hunt, the time counted and the kills by species, and the measured
 route laps
-([minimal-mode.md](minimal-mode.md#route)). A hunt that is wrong goes alone.
+([minimal-mode/route.md](minimal-mode/route.md)). A hunt that is wrong goes alone.
 
 ## Versions
 

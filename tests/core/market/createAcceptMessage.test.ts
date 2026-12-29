@@ -12,13 +12,13 @@ describe('createAcceptMessage', () => {
 
 describe('isMarketAcceptRequest', () => {
   test('takes an offer and an amount', () => {
-    expect(isMarketAcceptRequest({ slotId: 'a', take: TAKE })).toBe(true);
+    expect(isMarketAcceptRequest({ slotId: 'slot-1', take: TAKE })).toBe(true);
   });
 
   test.each([{ offerId: '' }, { offerId: 1 }, { amount: 0 }, { amount: 1.5 }])(
     'refuses %o',
     (change) => {
-      expect(isMarketAcceptRequest({ slotId: 'a', take: { ...TAKE, ...change } })).toBe(false);
+      expect(isMarketAcceptRequest({ slotId: 'slot-1', take: { ...TAKE, ...change } })).toBe(false);
     },
   );
 });

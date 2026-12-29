@@ -1,4 +1,5 @@
 import type { ImbuingAction } from '@shared/views/Imbuing';
+import { isSlotId } from '@shared/workspace/isSlotId';
 
 function toRecord(value: unknown): Record<string, unknown> {
   return Object(value) as Record<string, unknown>;
@@ -40,5 +41,5 @@ export function isImbuingActionRequest(
 ): request is { slotId: string; action: ImbuingAction } {
   const { slotId, action } = toRecord(request);
 
-  return typeof slotId === 'string' && isAction(action);
+  return isSlotId(slotId) && isAction(action);
 }

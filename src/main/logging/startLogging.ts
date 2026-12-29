@@ -69,11 +69,11 @@ export function getAllProcessMetrics(): {
   }
 
   const total: ProcessMemory = processes.reduce(
-    (acc, p) => ({
-      rss: acc.rss + p.rss,
-      pss: acc.pss + p.pss,
-      uss: acc.uss + p.uss,
-      shared: acc.shared + p.shared,
+    (sum, process) => ({
+      rss: sum.rss + process.rss,
+      pss: sum.pss + process.pss,
+      uss: sum.uss + process.uss,
+      shared: sum.shared + process.shared,
     }),
     { rss: 0, pss: 0, uss: 0, shared: 0 },
   );

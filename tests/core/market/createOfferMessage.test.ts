@@ -33,7 +33,7 @@ describe('createOfferMessage', () => {
 
 describe('isMarketOfferRequest', () => {
   test.each([{}, { itemId: null }, { kind: 'buy' }])('takes an offer with %o', (change) => {
-    expect(isMarketOfferRequest({ slotId: 'a', offer: { ...OFFER, ...change } })).toBe(true);
+    expect(isMarketOfferRequest({ slotId: 'slot-1', offer: { ...OFFER, ...change } })).toBe(true);
   });
 
   test.each([
@@ -45,6 +45,6 @@ describe('isMarketOfferRequest', () => {
     { piecePrice: 0 },
     { isAnonymous: 1 },
   ])('refuses %o', (change) => {
-    expect(isMarketOfferRequest({ slotId: 'a', offer: { ...OFFER, ...change } })).toBe(false);
+    expect(isMarketOfferRequest({ slotId: 'slot-1', offer: { ...OFFER, ...change } })).toBe(false);
   });
 });

@@ -43,19 +43,17 @@ Each part folder has an `index.ts`: the one file other code imports from it
 
 ## Imports
 
-- **An importer takes only the entry of its own process.** Main and IPC code import a feature's
-  `main`, the page script imports `page`, the window imports `renderer`. `shared` may be
-  imported by any process that may run them. Never a `page` entry from main, never a `renderer`
-  entry from main, never a path past an `index.ts`.
+`pnpm lint` enforces who may import whom, and its messages say what is allowed (`biome.json`,
+`overrides`, and the plugin `lint/noOtherFeature.grit`). Tests aren't checked. What it means here:
+
+- **An importer takes only the entry of its own process** (`main`, `page` or `renderer`), or
+  `shared`, never a path past an `index.ts`. A test may import a file inside a part directly, to
+  test an internal.
 - **This covers the kernel too:** a kernel file may import the matching entry of a feature, so a
   feature the kernel must know about (window positions: the stores, the page script) works with
   thin imports. No injection from the composition roots for now.
-- **Inside a feature** a part imports itself and `shared/`, never another part. It takes its own
-  `shared/` through the entry (`@features/<name>/shared`), not a relative path. A test may import
-  a file inside its part directly, to test an internal.
-- **`src/shared/` and `src/core/` may not import features,** except `src/shared/` taking a
-  feature's `shared` entry (`@features/<name>/shared`, types and constants): Biome allows that
-  one import and flags the rest.
+- **Inside a feature** a part takes its own `shared/` through the entry
+  (`@features/<name>/shared`), not a relative path.
 - **The alias `@features/` is declared in four places** (`electron.vite.config.mts`,
   `vitest.config.mts`, `tsconfig.node.json`, `tsconfig.web.json`); a new alias goes in all four.
 - A part exports whatever another process or part needs, helpers included
@@ -63,9 +61,6 @@ Each part folder has an `index.ts`: the one file other code imports from it
 - **Features don't import each other.** When two really must talk, the kernel declares a typed
   port or event in `src/shared/`, one feature emits it and the other subscribes, and both READMEs
   list it. Not before the first real case.
-- **`pnpm lint` enforces these** (`biome.json`, `overrides`, and the plugin
-  `lint/noOtherFeature.grit`, which refuses another feature's entry, `shared` included).
-  Tests aren't checked.
 
 ## README
 
@@ -98,6 +93,9 @@ page runtime they share.
   `<Area>Service`), in regular mode through the game's
   page (the loot choices and a hunt's star). An action regular mode has no way for isn't shown
   there.
+- `tests/main/game/OwnConnectionsSafety.test.ts` clicks every service method and counts the
+  messages: a new one needs a row there to compile. What may be sent without a click is the type
+  `UnaskedMessage`.
 
 ## Page tweaks (regular mode)
 

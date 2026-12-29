@@ -20,7 +20,7 @@ import { type ConnectionView, SlotView } from './SlotView';
 
 /**
  * The Character screen's sheet is built and compared at most this often: doing it for every
- * message of a fight blocks the main process. See docs/minimal-mode.md.
+ * message of a fight blocks the main process. See docs/minimal-mode/connection.md.
  */
 const SHEET_CHECK_INTERVAL_MS = 100;
 

@@ -15,7 +15,22 @@ Entry format, one line per task, so a new area is added the same way: **Task** �
 - **A main-only feature (no screen)** → [guides/adding-a-main-feature.md](guides/adding-a-main-feature.md) · `src/main/`
 - **Window, panes, rail, switching views** → [layout.md](layout.md) · `src/renderer/src/shell/` · `src/main/views/`
 - **Sign-in, slots, modes** → [sessions-and-modes.md](sessions-and-modes.md) · `src/main/game/`
-- **Minimal mode (socket, Adventures (hunts, bosses), Map, Prey, Bestiary, Social, Guild, Market, Twitch)** → [minimal-mode.md](minimal-mode.md) · `src/core/connection/` · `src/renderer/src/screens/map/`, `adventures/`, `hunt/`, `prey/`, `bestiary/`, `social/`, `guild/`, `market/` · `src/core/guild/`
+- **Minimal mode: socket, reconnect, worlds, Twitch** → [minimal-mode/connection.md](minimal-mode/connection.md) · `src/core/connection/` · `src/main/game/own/`
+- **Minimal mode: Character screen** → [minimal-mode/character.md](minimal-mode/character.md) · `src/renderer/src/screens/character/`
+- **Minimal mode: items, Dispatch loot, depot, Account chest** → [minimal-mode/items.md](minimal-mode/items.md) · `src/renderer/src/screens/character/` · `src/core/inventory/` · `src/core/depot/` · `src/core/dispatch/`
+- **Minimal mode: imbuement shrine** → [minimal-mode/imbuement-shrine.md](minimal-mode/imbuement-shrine.md) · `src/renderer/src/screens/character/imbuing/` · `src/core/imbuing/`
+- **Minimal mode: daily reward, training** → [minimal-mode/daily-reward.md](minimal-mode/daily-reward.md) · `src/core/dailyReward/` · `src/core/training/`
+- **Minimal mode: Adventures, bosses** → [minimal-mode/adventures.md](minimal-mode/adventures.md) · `src/renderer/src/screens/adventures/` · `src/core/bosses/`
+- **Minimal mode: list of hunts, analysis** → [minimal-mode/hunt.md](minimal-mode/hunt.md) · `src/renderer/src/screens/hunt/`
+- **Minimal mode: hunt route** → [minimal-mode/route.md](minimal-mode/route.md) · `src/renderer/src/screens/hunt/route/`
+- **Minimal mode: a hunt’s details, start, notices, loot preset** → [minimal-mode/hunt-details.md](minimal-mode/hunt-details.md) · `src/renderer/src/screens/hunt/detail/` · `src/renderer/src/screens/hunt/loot/`
+- **Minimal mode: Map** → [minimal-mode/map.md](minimal-mode/map.md) · `src/renderer/src/screens/map/` · `src/core/map/`
+- **Minimal mode: Prey** → [minimal-mode/prey.md](minimal-mode/prey.md) · `src/renderer/src/screens/prey/` · `src/core/prey/`
+- **Minimal mode: Bestiary, Bosstiary** → [minimal-mode/bestiary.md](minimal-mode/bestiary.md) · `src/renderer/src/screens/bestiary/` · `src/core/bosstiary/`
+- **Minimal mode: Social** → [minimal-mode/social.md](minimal-mode/social.md) · `src/renderer/src/screens/social/` · `src/core/social/`
+- **Minimal mode: Guild** → [minimal-mode/guild.md](minimal-mode/guild.md) · `src/renderer/src/screens/guild/` · `src/core/guild/`
+- **Minimal mode: Market** → [minimal-mode/market.md](minimal-mode/market.md) · `src/renderer/src/screens/market/` · `src/core/market/`
+- **Minimal mode: Back and Forward** → [minimal-mode/back-and-forward.md](minimal-mode/back-and-forward.md) · `src/renderer/src/navigation/`
 - **The action bar (skill window)** → [skill-configurator.md](skill-configurator.md) · `src/renderer/src/screens/map/skills/` · `src/core/actionBar/`
 - **Insight** → [insight.md](insight.md) · `src/renderer/src/screens/insight/`
 - **The game's pictures** → [library.md](library.md) · `src/main/library/` · `src/core/library/`

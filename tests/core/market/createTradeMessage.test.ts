@@ -16,7 +16,7 @@ describe('isTraderTradeRequest', () => {
   const trade = { type: 'shop-buy', itemId: 1, amount: 1 };
 
   test('takes a trade', () => {
-    expect(isTraderTradeRequest({ slotId: 'a', trade })).toBe(true);
+    expect(isTraderTradeRequest({ slotId: 'slot-1', trade })).toBe(true);
   });
 
   test.each([
@@ -26,6 +26,6 @@ describe('isTraderTradeRequest', () => {
     { amount: 1.5 },
     { amount: Number.NaN },
   ])('refuses %o', (change) => {
-    expect(isTraderTradeRequest({ slotId: 'a', trade: { ...trade, ...change } })).toBe(false);
+    expect(isTraderTradeRequest({ slotId: 'slot-1', trade: { ...trade, ...change } })).toBe(false);
   });
 });

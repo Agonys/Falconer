@@ -6,11 +6,11 @@ message.
 
 ## What the player sees
 
-A click on a slot of the Map's **skill dock** ([minimal-mode.md](minimal-mode.md#the-map-screen)) or
+A click on a slot of the Map's **skill dock** ([minimal-mode/map.md](minimal-mode/map.md)) or
 **Set up skills…** in the Map's **Visibility** chooser opens a window over the pane, naming the
 character and the active set. From the dock it opens on the slot clicked, else on the first that
 holds an action. On the dock, Shift + click switches an action on or off without the window
-([minimal-mode.md](minimal-mode.md#the-map-screen)).
+([minimal-mode/map.md](minimal-mode/map.md)).
 
 On the right, the [configured actions](#configured-actions) have their own sidebar.
 

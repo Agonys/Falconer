@@ -77,17 +77,12 @@ it; don't fall back to a file.
   the user asks for it), `delegate_task`, only after the user agrees.
 - **Correction**: the same thread and model, a reply in the worker's thread.
 
-The models are Haiku 5.5, Sonnet 5.6 and Opus 5.6 (`claude-haiku-5-5`, `claude-sonnet-5-6`,
-`claude-opus-5-6`), at low or medium effort. Opus alone may also run at high, only when the user asks
-for it (and, as always, only after they agree to Opus).
-
-Never ultracode, fast mode, xhigh or max effort, or Fable, and never high on Haiku or Sonnet. If
-Haiku fails a lookup, the next try is on Sonnet. A hook enforces the list (not what each model is
-used for, nor whether the user asked): `scripts/modelChoiceHook.mts`, set in
-`.claude/settings.json`, blocks `delegate_task`, `t3_thread_configure`, `t3_thread_launch`,
-`create_threads` and `Agent` calls outside it, and any high effort whose own selection doesn't name
-Opus. It also blocks a `delegate_task` that leaves out its model or effort, and an `Agent` call that
-leaves out its model (a fork excepted): left out, the child inherits this thread's model.
+The models are Haiku 5.5, Sonnet 5.6 and Opus 5.6, at low or medium effort; Opus also at high, only
+when the user asks for it. Never ultracode, fast mode or Fable. If Haiku fails a lookup, the next
+try is on Sonnet. A hook (`scripts/checkModelChoice.mts`, set in `.claude/settings.json`) blocks calls
+outside this list, a `delegate_task` without a model or effort and an `Agent` call without a model,
+and says why. It can't know what
+each model is used for, nor whether the user asked or agreed: that is up to you.
 
 ## Delegating
 

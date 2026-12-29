@@ -38,7 +38,8 @@ The repository is public. Keep out of it:
    the [code style](docs/guides/code-style.md). A feature folder's `README.md` comes first.
 3. Add tests for new logic ([docs/guides/testing.md](docs/guides/testing.md)) and update the docs
    your change makes wrong.
-4. Run `pnpm check` (types, lint, tests, build). It must pass without new warnings.
+4. Run `pnpm check` (types, lint, tests, build). It must pass without warnings;
+   GitHub runs it on your pull request too.
 5. Try it in the app. Say in the pull request what you tried and what you couldn't.
 6. Open a pull request against `main`: one feature or fix per pull request, titled
    `fix: what the player or developer gets` (no version or model). It is squash-merged
@@ -51,4 +52,5 @@ model. Maintainers put the ticket in every commit subject and pull request title
 (`fix: [FAL-54] did something`); outside contributors, who have no access to the board, leave it
 out. No tool signatures (`Co-Authored-By`, "Generated with …") in commit messages, pull request
 titles or descriptions. Leave
-the version in `package.json` as it is: the maintainer sets it before merging.
+the version in `package.json` as it is: the maintainer sets it when merging. `pnpm
+maintainer-setup` turns on a check of these rules that asks for a ticket, so it isn't for you.

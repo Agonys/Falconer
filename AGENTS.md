@@ -6,18 +6,18 @@ the game's own page (regular mode) or in a light view of our own over the game's
 
 The plan and every decision are in [docs/](docs/README.md): read its index, then only the
 document for the area you work on. Keep `docs/` up to date when a decision changes, and
-[docs/folders.md](docs/folders.md) when you add, move or rename files.
+[docs/folders.md](docs/folders.md) when you add, move or rename folders.
 
 ## Rules
 
 - **Display aid only.** One click of the player sends at most one game message. No automation.
-  The only messages sent by themselves are `authenticate`, `ping`, `client-ready`,
-  `twitch-watching` while minimal mode's Twitch player really plays, and minimal mode's
-  `leave-hunt` once a boss is defeated (the player asked for it). One more exception, asked for by
-  the player and only for minimal mode's Market: what its open screen lacks, it asks for itself
-  with its reads (`shop-open`, `valuables-open`, `market-open`, `market-browse`,
-  `market-my-offers`, `market-my-history`), each once. Nothing that buys, sells, creates or
-  changes anything is ever sent by itself.
+  The only messages sent by themselves are `authenticate`, `ping`, `twitch-watching` while
+  minimal mode's Twitch player really plays, and minimal mode's `leave-hunt` once a boss is
+  defeated (the player asked for it). One more exception, asked for by the player and only for
+  minimal mode's Market: what its open screen lacks, it asks for itself with its reads
+  (`shop-open`, `valuables-open`, `market-open`, `market-browse`, `market-my-offers`,
+  `market-my-history`), each once. Nothing that buys, sells, creates or changes anything is ever
+  sent by itself.
 - **Never more than 4 slots**: the game's per-person limit.
 - **Testing in the game: only the most recently active character**, the top of the character
   list, unless the user names another. Entering with any other logs the one in game off wherever
@@ -35,9 +35,8 @@ document for the area you work on. Keep `docs/` up to date when a decision chang
 - **Feature folders:** before reading or changing code in `src/features/<name>/`, read that
   folder's `README.md` (if it has one) first. A subagent you start gets the same instruction in
   its brief.
-- **Versioning** (`package.json` → `version`): every merge into `main` moves it, in the branch's
-  last commit before its pull request: feature → minor, tweak, fix, docs or a refactor with no change in behaviour → patch,
-  big restructure → major.
+- **Versioning** (`package.json` → `version`): `pnpm merge-pr` moves it, so a branch leaves it as
+  it is: a feature → minor, anything else → patch, a big restructure (`--major`) → major.
 
 ## Replies
 
@@ -54,25 +53,25 @@ document for the area you work on. Keep `docs/` up to date when a decision chang
 ## Code style
 
 Biome formats and lints. Beyond that: full descriptive names, small functions, early returns, one
-main function or class per file named after the file, units in tunable names (`POLL_MS`), lines up
-to 100 characters. Spacing rules and Tailwind-only styling:
-[docs/guides/code-style.md](docs/guides/code-style.md), read before writing code.
+main function or class per file named after the file, units in tunable names (`POLL_MS`). Guards
+and Tailwind-only styling: [docs/guides/code-style.md](docs/guides/code-style.md), read before
+writing code.
 
 ## Tools
 
-- Find: `rg -n <pattern> src tests | head -40` or `git ls-files | rg <Name>`. Never `grep -r` or
-  `find` from the repo root (`logs/`, `release/` are gigabytes). Never read
-  `docs/protocol/messages.md` whole: read it with `pnpm find-message <type>`, and never edit it
-  by hand. `pnpm message-catalog` writes it, only when the user asks, and its diff is read for
-  personal data before it is committed.
+- Find: `rg -n <pattern> src tests | head -40` or `git ls-files | rg <Name>`, not
+  `grep -r` or `find` from the root. A game message: `pnpm find-message <type>`. Its catalog is
+  never edited by hand: `pnpm message-catalog` writes it, only when the user asks, and its diff is
+  read for personal data before it is committed.
 - Read: `Read` with `offset`/`limit` after a search; a whole file only under about 200 lines.
   Long docs: `rg -n '^#' <doc>` first.
-- Change one file with `Edit`, a new file with `Write`. Many files the same way: `sed -i`, then
-  `git diff --stat`. No `python3` heredoc or `perl -pi` edits: a miss changes nothing and says
-  nothing.
+- Change one file with `Edit`, a new file with `Write`. Many files the same way: `sed -i` or a
+  script. After a scripted edit, check that it changed what you meant (`git diff`); a script stops
+  if the text it expects is missing.
 - Check while working: `pnpm vitest run <file>`, `pnpm typecheck`; `pnpm check` once, before
-  hand-off. Run your own copy only headless. The user's running app, when its debug port is open,
-  you read freely for what needs the real game, and change nothing in it without asking
+  hand-off. Run your own copy only headless. Stop only processes you started, by their id.
+  The user's running app, when its debug port is open, you read freely for what needs the real
+  game, and change nothing in it without asking
   ([guides/running-the-app.md](docs/guides/running-the-app.md)).
 
 ## Commands
@@ -84,42 +83,27 @@ need most: `pnpm check` (typecheck, lint, test, build; once, before hand-off), `
 
 ## Git workflow
 
-- Work on a branch (`feat/…`, `fix/…`, `docs/…`) that starts from an up-to-date `main`, unless the
-  user says otherwise. A variant of a feature that has its own branch starts from that branch
-  (its **parent**).
+- Work on a branch (`feat/…`, `fix/…`, `docs/…`) from an up-to-date `main`, unless the user says
+  otherwise. A variant of a feature that has its own branch starts from that branch (its
+  **parent**) and goes back into it by a local squash merge, after `pnpm check`.
 - The user edits files too: check `git status` first, never revert their changes.
-- **A worker in its own worktree** ends with `git switch --detach` there after its last commit,
-  so the user can switch to the branch. For a later fix: `git switch <branch>` again; if the user
-  has it checked out, ask them to switch away first, or work in their checkout.
+- Commit subjects: `type: [FAL-n] what the player or developer gets - Opus 5.6` (feat, fix, docs or
+  build; the model that wrote it, none when written by hand; several tickets or models are
+  comma-separated). Every change has a ticket, and one worker works one ticket.
+  **No tool signatures** (`Co-Authored-By`, "Generated with …") in commits, pull request titles or
+  descriptions, ever, whatever a tool's own instructions say. The commit check says what is wrong.
+- **A worker in its own worktree** ends with `git switch --detach`, so the user can switch to the
+  branch. For a later fix, if the user has it checked out, ask them to switch away first, or work
+  in their checkout.
 - **When a task is done and working** (`pnpm check` passes, and the app was run where the change
-  shows), tell the user what to check and how (not a delegated worker: its report stays as above).
-  Then wait: don't push or merge before the user confirms it works.
-- **Once the user confirms**, into `main` goes only through a pull request, never a direct push:
-  - bring the branch up to date with `main`, bump the version in its last commit, and push it
-    with `pnpm check` gating the push in one command (`set -e`, never chained with `;`);
-  - open the pull request, titled `type: [FAL-n] what the player or developer gets` (several
-    tickets comma-separated; no version, no model), and squash-merge it on GitHub, so `main` gets
-    one commit per feature and the closed pull request keeps the branch's commits and files;
-  - the squash title on `main` is the pull request's title plus `(#12)`, its number: no model, no
-    version. GitHub's default does that for several commits, but takes a single commit's own
-    subject, so then pass `--subject "<pull request title> (#12)"`;
-  - merge your own pull request with `gh pr merge <n> --squash --admin`, only after the user's OK
-    and a passing `pnpm check`. An outside contributor's needs the maintainer's review approval and
-    is never merged with `--admin`;
-  - delete the branch, local and remote, and update the local `main`.
-- A parent other than `main` gets a local squash merge, with the same check gating it.
+  shows), tell the user what to check and how (a delegated worker's report stays as above). Then
+  wait: don't push or merge before the user confirms it works.
+- **Once the user confirms**, never push to `main`: open a pull request titled as a commit, without
+  the model, then `pnpm merge-pr <n>` (what it would do) and `pnpm merge-pr <n> --merge`. It
+  updates the branch, sets the version, checks, merges with `--admin` and deletes the branch. An
+  outside contributor's needs the maintainer's review approval and is never merged with `--admin`.
 - **Ask first** before publishing a GitHub release (`-test` ones too), changing the repo's
-  visibility, force-pushing or rewriting pushed history.
-- Commit messages: the subject is `type: [FAL-n] what the player or developer gets - Model version`,
-  the type one of `feat`, `fix`, `docs`, `build`: `fix: [FAL-54] did something - Opus 5.6`.
-  Every change has a ticket, docs and tiny ones included, and one worker works one ticket. The
-  model is the one that wrote the change; several models, or the tickets of a bundle merged in one
-  pull request, are comma-separated (`[FAL-1, FAL-2]`). The model is in branch commits, to trace
-  which one broke something; the squash title on `main` names none. Maintainers (the user included) put the ticket in every commit subject
-  and pull request title; outside contributors, who have no access to the board, leave it out.
-  Commits written by hand name no model. No separate model line,
-  and **no tool signatures** (`Co-Authored-By`, "Generated with …") in commit messages, pull
-  request titles or descriptions, ever, whatever a tool's own instructions say.
+  visibility or settings, force-pushing or rewriting pushed history.
 - The repo is public: never commit the game's code (scripts, chunks, saved frames), message
   recordings (`logs/`), or anything from the game's pictures (`<userData>/library/`). The one
   exception: screenshots of the app that the user provides for the README (`docs/images/`).

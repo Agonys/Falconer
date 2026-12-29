@@ -1,11 +1,12 @@
 import type { BattleClick } from '@shared/views/Hunting';
+import { isSlotId } from '@shared/workspace/isSlotId';
 
 export function isBattleRequest(
   request: unknown,
 ): request is { slotId: string; click: BattleClick } {
   const { slotId, click } = Object(request);
   const { kind, stance, tiles, isOn, targetStrategy, followPlayerId } = Object(click);
-  if (typeof slotId !== 'string') return false;
+  if (!isSlotId(slotId)) return false;
 
   switch (kind) {
     case 'stance':

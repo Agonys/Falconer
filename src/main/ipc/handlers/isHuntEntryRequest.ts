@@ -1,5 +1,6 @@
 import type { HuntAction, HuntChoice, HuntEntryAnswer } from '@shared/views/HuntEntry';
 import type { HuntRouteAction } from '@shared/views/HuntRoute';
+import { isSlotId } from '@shared/workspace/isSlotId';
 
 const ANSWERS: Record<HuntEntryAnswer, true> = {
   'accept-party': true,
@@ -29,7 +30,7 @@ export function isHuntActionRequest(
   const { slotId, huntId, tier, action } = toRecord(request);
 
   return (
-    typeof slotId === 'string' &&
+    isSlotId(slotId) &&
     typeof huntId === 'string' &&
     Number.isSafeInteger(tier) &&
     (tier as number) >= 0 &&
@@ -43,7 +44,7 @@ export function isHuntAnswerRequest(
 ): request is { slotId: string; answer: HuntEntryAnswer } {
   const { slotId, answer } = toRecord(request);
 
-  return typeof slotId === 'string' && typeof answer === 'string' && Object.hasOwn(ANSWERS, answer);
+  return isSlotId(slotId) && typeof answer === 'string' && Object.hasOwn(ANSWERS, answer);
 }
 
 export function isHuntFavoriteRequest(
@@ -51,9 +52,7 @@ export function isHuntFavoriteRequest(
 ): request is { slotId: string; huntId: string; isFavorite: boolean } {
   const { slotId, huntId, isFavorite } = toRecord(request);
 
-  return (
-    typeof slotId === 'string' && typeof huntId === 'string' && typeof isFavorite === 'boolean'
-  );
+  return isSlotId(slotId) && typeof huntId === 'string' && typeof isFavorite === 'boolean';
 }
 
 function isRouteStop(value: unknown): boolean {
@@ -67,7 +66,7 @@ export function isHuntRouteRequest(
 ): request is { slotId: string; action: HuntRouteAction } {
   const { slotId, action } = toRecord(request);
   const { type, stops } = toRecord(action);
-  if (typeof slotId !== 'string') return false;
+  if (!isSlotId(slotId)) return false;
   if (type === 'start' || type === 'stop') return true;
 
   return type === 'save' && Array.isArray(stops) && stops.every(isRouteStop);

@@ -1,0 +1,8 @@
+language js
+
+JsCallExpression() as $call where {
+  $call <: r"(?:.*[.])?[a-zA-Z]*[sS]ocket[?]?[.](?:send|sendUnasked)[(][\s\S]*",
+  not $filename <: r".*/src/core/connection/OwnSocket[.]ts",
+  not $filename <: r".*/src/main/game/own/(?:OwnConnection|OwnTwitch)[.]ts",
+  register_diagnostic(span=$call, message="Only the connection sends on the game's socket: a click goes through sendClick or PlayingSlots, one message at most (the rules in AGENTS.md).", severity="error")
+}

@@ -83,7 +83,7 @@ left as Electron's: whether Google accepts it is not yet confirmed in the real s
 - **The page is closed** (minimal mode closes it): main sends it with the `fetch` of the slot's
   partition: its own cookie (`tw_session`), Chromium's network stack, and the site as `Origin`, as
   our socket says too (`own/SiteTickets`). If the site answers without a ticket, the page is opened again and asked
-  ([minimal-mode.md](minimal-mode.md), "Reconnect without the page").
+  ([minimal-mode/connection.md](minimal-mode/connection.md), "Reconnect without the page").
 - `x-device-fp`: the site's code builds it in the page and adds it to every `/api/*` call. We
   record the latest value per partition with `webRequest.onBeforeSendHeaders` (filter
   `https://huntera.com.br/api/*`) and send the same one. Nothing is faked, and the value comes
@@ -155,7 +155,7 @@ The game allows one connection per character, and the newer one wins. So a switc
    socket is in the game, the view is closed entirely: the window stops listing it
    (`gameViewAreas`), and it frees about 1 GB per character. It opens again on the character
    select when it's needed: Reconnect got no ticket without it, or switching back. No "Keep warm"
-   setting: [minimal-mode.md](minimal-mode.md).
+   setting: [minimal-mode/connection.md](minimal-mode/connection.md).
 
 **Minimal → regular** (one click: Switch on the tile)
 
@@ -171,10 +171,10 @@ clicked for them: no automation (FAL-80 removed the automatic entry FAL-19 had a
 
 One click (Reconnect on the tile): a new ticket, then connect. Tickets are single-use, so every
 connection asks for a new one. It's asked for with the slot's page still closed; the page opens
-again only if the site refuses one, never for a network error ([minimal-mode.md](minimal-mode.md),
+again only if the site refuses one, never for a network error ([minimal-mode/connection.md](minimal-mode/connection.md),
 "Reconnect without the page"). A socket that stops answering pings is closed after 15–20 s, so the
 tile offers Reconnect; nothing reconnects by itself, except a character the server moves to
-another world after the player accepted ([minimal-mode.md](minimal-mode.md), "Moving to another
+another world after the player accepted ([minimal-mode/connection.md](minimal-mode/connection.md), "Moving to another
 world").
 
 ## Closing the app
@@ -182,4 +182,4 @@ world").
 - Closing is not a logout. Sockets close, and the characters stay in the world, as after a
   takeover.
 - `logout { keepHunting, keepTraining }` is sent only when the player chose Log out for that
-  character ([minimal-mode.md](minimal-mode.md), "Changing character and logging out").
+  character ([minimal-mode/connection.md](minimal-mode/connection.md), "Changing character and logging out").
