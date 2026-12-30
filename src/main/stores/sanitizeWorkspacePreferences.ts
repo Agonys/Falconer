@@ -1,5 +1,8 @@
 import { toLootRarity } from '@core/messages/toLootRarity';
-import { isCharacterLayouts } from '@shared/workspace/CharacterLayouts';
+import {
+  isCharacterLayouts,
+  sanitizeOwnCharacterLayouts,
+} from '@shared/workspace/CharacterLayouts';
 import { isStringList } from '@shared/workspace/isStringList';
 import { isLayoutId } from '@shared/workspace/layoutIds';
 import { sanitizeMarketFavorites } from '@shared/workspace/MarketFavorites';
@@ -16,7 +19,7 @@ export function sanitizeWorkspacePreferences(stored: unknown): WorkspacePreferen
   const fields = Object(stored) as Record<string, unknown>;
   const { layoutId, isRailCollapsed, tileOrder, characterLayouts } = fields;
   const { isEquipmentSideBySide, trackedMonsters, notableRarity } = fields;
-  const { isCharacterLayoutLocked } = fields;
+  const { isCharacterLayoutLocked, isCharacterLayoutSynced, ownCharacterLayouts } = fields;
   const { staticLayoutCharacterIds, marketSpots, marketFavorites } = fields;
 
   return {
@@ -29,6 +32,8 @@ export function sanitizeWorkspacePreferences(stored: unknown): WorkspacePreferen
       ? [...tileOrder]
       : [...DEFAULT_WORKSPACE_PREFERENCES.tileOrder],
     characterLayouts: isCharacterLayouts(characterLayouts) ? characterLayouts : {},
+    ownCharacterLayouts: sanitizeOwnCharacterLayouts(ownCharacterLayouts),
+    isCharacterLayoutSynced: isCharacterLayoutSynced === true,
     isEquipmentSideBySide: isEquipmentSideBySide === true,
     isCharacterLayoutLocked: isCharacterLayoutLocked === true,
     staticLayoutCharacterIds: isStringList(staticLayoutCharacterIds)

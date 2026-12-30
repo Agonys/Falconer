@@ -8,8 +8,8 @@ export interface WindowPlace {
 }
 
 /**
- * The player's arrangements of the Character screen, shared by every character: one per grid
- * width (its number of columns), each by window id.
+ * An arrangement of the Character screen: one per grid width (its number of columns), each by
+ * window id.
  */
 export type CharacterLayouts = Record<string, Record<string, WindowPlace>>;
 
@@ -29,5 +29,25 @@ export function isCharacterLayouts(value: unknown): value is CharacterLayouts {
   return Object.values(value).every(
     (places) =>
       typeof places === 'object' && places !== null && Object.values(places).every(isWindowPlace),
+  );
+}
+
+/** The layouts of the characters that changed theirs with "Sync layout" off, by character name. */
+export type OwnCharacterLayouts = Record<string, CharacterLayouts>;
+
+export function isOwnCharacterLayouts(value: unknown): value is OwnCharacterLayouts {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+
+  return Object.values(value).every(isCharacterLayouts);
+}
+
+/** The valid entries: a bad one is left out alone. */
+export function sanitizeOwnCharacterLayouts(value: unknown): OwnCharacterLayouts {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return {};
+
+  return Object.fromEntries(
+    Object.entries(value).filter((entry): entry is [string, CharacterLayouts] =>
+      isCharacterLayouts(entry[1]),
+    ),
   );
 }

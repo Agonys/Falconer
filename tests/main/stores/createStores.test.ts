@@ -68,3 +68,39 @@ describe("createStores: reading today's files", () => {
     expect(originals('workspace.json')).toEqual([stored]);
   });
 });
+
+describe('createStores: the Character layouts', () => {
+  const layouts = { '24': { overview: { x: 0, y: 0, w: 8 } } };
+
+  it('keeps sync and every layout over a restart', () => {
+    const saved = {
+      ...DEFAULT_WORKSPACE_PREFERENCES,
+      characterLayouts: layouts,
+      ownCharacterLayouts: { Aldric: layouts, Brynja: {} },
+      isCharacterLayoutSynced: true,
+    };
+    createStores(folder).workspace.save(saved);
+
+    expect(createStores(folder).workspace.load()).toEqual(saved);
+  });
+
+  it('starts unsynced on a file from before, keeping its layout', () => {
+    write('workspace.json', { version: 1, characterLayouts: layouts });
+
+    expect(createStores(folder).workspace.load()).toEqual({
+      ...DEFAULT_WORKSPACE_PREFERENCES,
+      characterLayouts: layouts,
+    });
+  });
+
+  it("drops one character's invalid layout only", () => {
+    const ownCharacterLayouts = { Aldric: layouts, Brynja: 'broken' };
+    write('workspace.json', {
+      version: 1,
+      ...DEFAULT_WORKSPACE_PREFERENCES,
+      ownCharacterLayouts,
+    });
+
+    expect(createStores(folder).workspace.load().ownCharacterLayouts).toEqual({ Aldric: layouts });
+  });
+});

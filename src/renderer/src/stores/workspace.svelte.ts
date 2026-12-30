@@ -10,7 +10,11 @@ import type { SheetMonster } from '@shared/views/CharacterSheet';
 import type { SiteAccount } from '@shared/views/GameViewAccount';
 import type { InGameCharacter } from '@shared/views/GameViewCharacter';
 import type { LootRarity } from '@shared/views/HuntSummary';
-import type { CharacterLayouts, WindowPlace } from '@shared/workspace/CharacterLayouts';
+import type {
+  CharacterLayouts,
+  OwnCharacterLayouts,
+  WindowPlace,
+} from '@shared/workspace/CharacterLayouts';
 import type { LayoutId } from '@shared/workspace/layoutIds';
 import type { MarketFavorites } from '@shared/workspace/MarketFavorites';
 import type { MarketSpots } from '@shared/workspace/MarketSpots';
@@ -89,6 +93,8 @@ export class Workspace {
   isRailCollapsed = $state(false);
   // Replaced whole, and plain: it is copied to main as it is.
   characterLayouts = $state.raw<CharacterLayouts>({});
+  ownCharacterLayouts = $state.raw<OwnCharacterLayouts>({});
+  isCharacterLayoutSynced = $state(false);
   isEquipmentSideBySide = $state(false);
   isCharacterLayoutLocked = $state(false);
   staticLayoutCharacterIds = $state.raw<string[]>([]);
@@ -129,6 +135,8 @@ export class Workspace {
       isRailCollapsed: this.isRailCollapsed,
       tileOrder: this.slots.map((slot) => slot.id),
       characterLayouts: this.characterLayouts,
+      ownCharacterLayouts: this.ownCharacterLayouts,
+      isCharacterLayoutSynced: this.isCharacterLayoutSynced,
       isEquipmentSideBySide: this.isEquipmentSideBySide,
       isCharacterLayoutLocked: this.isCharacterLayoutLocked,
       staticLayoutCharacterIds: this.staticLayoutCharacterIds,
@@ -152,6 +160,8 @@ export class Workspace {
     this.setLayout(preferences.layoutId);
     this.isRailCollapsed = preferences.isRailCollapsed;
     this.characterLayouts = preferences.characterLayouts;
+    this.ownCharacterLayouts = preferences.ownCharacterLayouts;
+    this.isCharacterLayoutSynced = preferences.isCharacterLayoutSynced;
     this.isEquipmentSideBySide = preferences.isEquipmentSideBySide;
     this.isCharacterLayoutLocked = preferences.isCharacterLayoutLocked;
     this.staticLayoutCharacterIds = preferences.staticLayoutCharacterIds;
@@ -654,10 +664,47 @@ export class Workspace {
     this.insightViewId = null;
   }
 
+  /** The Character screen's layouts, one per grid width, as `characterName` shows them. */
+  layoutsOf(characterName: string): CharacterLayouts {
+    const hasOwn =
+      !this.isCharacterLayoutSynced && Object.hasOwn(this.ownCharacterLayouts, characterName);
+
+    return hasOwn ? this.ownCharacterLayouts[characterName] : this.characterLayouts;
+  }
+
   /** Where the player put the Character screen's windows, on a grid this many columns wide. */
-  saveCharacterLayout(columns: number, places: Record<string, WindowPlace>): void {
-    const layout = { ...this.characterLayouts[columns], ...places };
-    this.characterLayouts = { ...this.characterLayouts, [columns]: layout };
+  saveCharacterLayout(
+    characterName: string,
+    columns: number,
+    places: Record<string, WindowPlace>,
+  ): void {
+    const layouts = this.layoutsOf(characterName);
+    const layout = { ...layouts[columns], ...places };
+    this.writeLayouts(characterName, { ...layouts, [columns]: layout });
+  }
+
+  /** With sync off the change is the character's alone, from a copy of what it showed. */
+  private writeLayouts(characterName: string, layouts: CharacterLayouts): void {
+    if (this.isCharacterLayoutSynced) {
+      this.characterLayouts = layouts;
+      return;
+    }
+
+    this.ownCharacterLayouts = { ...this.ownCharacterLayouts, [characterName]: layouts };
+  }
+
+  /** Sync on: this character's layout becomes everyone's, and the others' own are dropped. */
+  syncCharacterLayouts(characterName: string): void {
+    this.characterLayouts = this.layoutsOf(characterName);
+    this.ownCharacterLayouts = {};
+    this.isCharacterLayoutSynced = true;
+    Logger.info(`Character layout: synced, from ${characterName}`);
+  }
+
+  /** Sync off: each character starts from the shared layout and changes its own. */
+  unsyncCharacterLayouts(): void {
+    this.isCharacterLayoutSynced = false;
+    Logger.info('Character layout: each character has its own');
   }
 
   /** Adds nothing past the limit, or a monster the character already tracks. */
@@ -716,9 +763,9 @@ export class Workspace {
     this.staticLayoutCharacterIds = isOn ? others : [...others, characterId];
   }
 
-  resetCharacterLayout(columns: number): void {
-    const { [columns]: _dropped, ...others } = this.characterLayouts;
-    this.characterLayouts = others;
+  resetCharacterLayout(characterName: string, columns: number): void {
+    const { [columns]: _dropped, ...others } = this.layoutsOf(characterName);
+    this.writeLayouts(characterName, others);
   }
 
   toggleRailCollapsed(): void {

@@ -1,5 +1,5 @@
 import type { LootRarity } from '@shared/views/HuntSummary';
-import type { CharacterLayouts } from './CharacterLayouts';
+import type { CharacterLayouts, OwnCharacterLayouts } from './CharacterLayouts';
 import type { LayoutId } from './layoutIds';
 import type { MarketFavorites } from './MarketFavorites';
 import type { MarketSpots } from './MarketSpots';
@@ -12,8 +12,14 @@ export interface WorkspacePreferences {
   isRailCollapsed: boolean;
   /** The slot ids in tile order, as the player last dragged them. */
   tileOrder: string[];
-  /** The Character screen's windows, where the player moved or resized them. */
+  /**
+   * The Character screen's windows, where the player moved or resized them. With "Sync layout" on
+   * it is every character's; off, that of a character with none of its own.
+   */
   characterLayouts: CharacterLayouts;
+  ownCharacterLayouts: OwnCharacterLayouts;
+  /** "Sync layout": all characters show and change `characterLayouts`. */
+  isCharacterLayoutSynced: boolean;
   /** The Character screen's Equipment window: the bags beside the equipment, not under it. */
   isEquipmentSideBySide: boolean;
   /** The Character screen's windows can't be dragged or resized. One for all characters. */
@@ -36,6 +42,8 @@ export const DEFAULT_WORKSPACE_PREFERENCES: WorkspacePreferences = {
   isRailCollapsed: false,
   tileOrder: [...SLOT_IDS],
   characterLayouts: {},
+  ownCharacterLayouts: {},
+  isCharacterLayoutSynced: false,
   isEquipmentSideBySide: false,
   isCharacterLayoutLocked: false,
   staticLayoutCharacterIds: [],

@@ -6,17 +6,36 @@
   import LayoutSettingRow from './LayoutSettingRow.svelte';
 
   interface Props {
+    /** Whose layout is on screen. */
+    characterName: string;
     /** Of the grid on screen: each column count has a saved layout of its own. */
     columns: number;
     onClose(): void;
   }
 
-  let { columns, onClose }: Props = $props();
+  let { characterName, columns, onClose }: Props = $props();
 
   const isLocked = $derived(workspace.isCharacterLayoutLocked);
-  const hasSavedLayout = $derived(Boolean(workspace.characterLayouts[columns]));
+  const isSynced = $derived(workspace.isCharacterLayoutSynced);
+  const hasSavedLayout = $derived(Boolean(workspace.layoutsOf(characterName)[columns]));
+  /** Turning sync on drops the other characters' layouts, so it asks first. */
+  let isConfirmingSync = $state(false);
 
   let dialog: HTMLDivElement | undefined = $state();
+
+  function toggleSync(): void {
+    if (isSynced) {
+      workspace.unsyncCharacterLayouts();
+      return;
+    }
+
+    isConfirmingSync = !isConfirmingSync;
+  }
+
+  function confirmSync(): void {
+    workspace.syncCharacterLayouts(characterName);
+    isConfirmingSync = false;
+  }
 
   onMount(() => dialog?.focus());
 </script>
@@ -50,24 +69,52 @@
     </LayoutSettingRow>
     <LayoutSettingRow
       title="Sync layout"
-      description="All characters share one layout. It can't be turned off yet."
+      description={isSynced
+        ? 'All characters share one layout.'
+        : 'Each character has its own layout.'}
     >
-      <Switch label="Sync layout" isOn isDisabled onToggle={() => {}} />
+      <Switch label="Sync layout" isOn={isSynced} onToggle={toggleSync} />
     </LayoutSettingRow>
+    {#if isConfirmingSync}
+      <div role="alert" class="flex flex-col gap-2 rounded-md border border-line-strong p-2">
+        <p>
+          Every character gets {characterName}'s layout. The other characters' layouts are lost,
+          with no undo.
+        </p>
+        <div class="flex gap-2">
+          <button
+            type="button"
+            class="min-h-8 flex-1 rounded-md border border-line-strong px-3 hover:border-focus"
+            onclick={confirmSync}
+          >
+            Sync all
+          </button>
+          <button
+            type="button"
+            class="min-h-8 flex-1 rounded-md border border-line-strong px-3 hover:border-focus"
+            onclick={() => (isConfirmingSync = false)}
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    {/if}
 
     <div class="flex flex-col gap-1">
       <button
         type="button"
         class="min-h-8 rounded-md border border-line-strong px-3 enabled:hover:border-focus disabled:opacity-40"
         disabled={isLocked || !hasSavedLayout}
-        onclick={() => workspace.resetCharacterLayout(columns)}
+        onclick={() => workspace.resetCharacterLayout(characterName, columns)}
       >
         Reset layout
       </button>
       <p class="text-ink-muted">
         {isLocked
           ? 'Unlock to reset: the lock keeps your layout.'
-          : 'Puts the windows back in their default places, at this width of the pane.'}
+          : `Puts the windows back in their default places, at this width of the pane, ${
+              isSynced ? 'on every character' : 'on this character only'
+            }.`}
       </p>
     </div>
 
