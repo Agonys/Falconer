@@ -14,6 +14,11 @@ item is still at its place): `imbuement-open` (opening the window, or coming bac
 `imbuement-clear { ref, slot }`. Both of the last ask first, with Cancel focused. "Add hours" is
 the same `imbuement-apply` on the filled slot with the imbuement it holds.
 
+**The question before applying** (`ImbuingSummary`, FAL-183) is shown, not written: the item, the
+imbuement going into it and its hours (`+20h` when adding), then Gold, Materials or Tokens (cells
+with their counts, names on hover) and Success chance, with a warning under 100%. Removing asks in
+words.
+
 - **The steps:** the items and their slots; a slot's imbuements, by tier; the chosen one's bill
   (20, 40 or 60 hours, Materials or Tokens, Protection, success chance, price, and why the button
   is off). A filled slot shows what it holds, with "Add hours" and "Remove".
