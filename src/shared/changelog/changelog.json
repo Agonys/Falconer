@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.97.0",
+    "changes": [
+      {
+        "type": "fix",
+        "area": "minimal mode",
+        "text": "the Market's Max fills the picked offer's quantity, not as much as the gold buys over several offers"
+      },
+      {
+        "type": "feat",
+        "area": "minimal mode",
+        "text": "imbuing shows a green border on a material you have enough of, red otherwise"
+      },
+      {
+        "type": "feat",
+        "area": "minimal mode",
+        "text": "the question before imbuing shows the item, imbuement, cost and success chance graphically"
+      }
+    ]
+  },
+  {
     "version": "0.96.0",
     "changes": [
       {
