@@ -15,6 +15,8 @@ export interface OverlayPane {
 export type OverlayState =
   | { kind: 'none' }
   | { kind: 'settings' }
+  /** "What's new", after an update. */
+  | { kind: 'changelog' }
   /**
    * "Close the app?": main shows it when the window is about to close. `isRestart`: Settings'
    * "Restart now" closed it, and the app opens again.

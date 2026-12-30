@@ -1,7 +1,7 @@
-import { readdirSync } from 'node:fs';
 import { Logger } from '@main/logging/Logger';
 import { DEFAULT_APP_SETTINGS } from '@shared/settings/AppSettings';
 import type { Stores } from './createStores';
+import { hasRunBefore, listFiles } from './hasRunBefore';
 
 /** Any of these means there were settings already, readable or not. */
 function isSettingsFile(name: string): boolean {
@@ -10,14 +10,6 @@ function isSettingsFile(name: string): boolean {
     name === 'settings.json.bak' ||
     name.startsWith('settings.json.unreadable-')
   );
-}
-
-function listFiles(folder: string): string[] {
-  try {
-    return readdirSync(folder);
-  } catch {
-    return [];
-  }
 }
 
 /**
@@ -31,9 +23,8 @@ export function writeFirstSettings(dataFolder: string, settings: Stores['setting
   const files = listFiles(dataFolder);
   if (files.some(isSettingsFile)) return;
 
-  const hasRunBefore = files.some((name) => name.startsWith('workspace.json'));
   const { notifications } = DEFAULT_APP_SETTINGS;
-  const dailyReward = { ...notifications.events.dailyReward, isOn: hasRunBefore };
+  const dailyReward = { ...notifications.events.dailyReward, isOn: hasRunBefore(dataFolder) };
   try {
     settings.save({
       ...DEFAULT_APP_SETTINGS,

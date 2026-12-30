@@ -1,3 +1,4 @@
+import type { Changelog } from '@main/changelog/Changelog';
 import type { DropHistoryKeeper } from '@main/drops/DropHistoryKeeper';
 import { createAreaServices } from '@main/game/createAreaServices';
 import { killRates } from '@main/killRates/KillRateKeeper';
@@ -65,6 +66,7 @@ export function createInvokeHandlers(
   library: GameLibrary,
   settings: Settings,
   drops: DropHistoryKeeper,
+  changelog: Changelog,
 ): InvokeHandlers<AppWindowChannel> {
   const services = createAreaServices(ownConnections, gameViews, lootSetups);
 
@@ -72,6 +74,10 @@ export function createInvokeHandlers(
     'app:ping': pingHandler,
     ...createWorkspaceHandlers(stores),
     ...createAppUpdateHandlers(updates),
+    'shell:changelog-pending': {
+      isValidRequest: (request): request is null => request === null,
+      handle: () => changelog.unseen.length > 0,
+    },
     ...createMapZoomHandlers(settings),
     ...createSavedActionHandlers(new SavedActions(stores.savedActions)),
     ...createGameViewHandlers(gameViews, ownConnections, slotSummaries),

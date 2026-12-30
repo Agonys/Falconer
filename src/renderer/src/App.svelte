@@ -10,6 +10,7 @@
   import TileRow from '@renderer/shell/topBar/TileRow.svelte';
   import { arrangement } from '@renderer/stores/arrangement.svelte';
   import { bestiarySort } from '@renderer/stores/bestiarySort.svelte';
+  import { changelogStore } from '@renderer/stores/changelog.svelte';
   import { cyclopedia } from '@renderer/stores/cyclopedia.svelte';
   import { gameViewAreas, syncKeyboard } from '@renderer/stores/gameViewAreas.svelte';
   import { inAppNotices } from '@renderer/stores/inAppNotices.svelte';
@@ -76,6 +77,7 @@
   // Native game views follow their panes.
   $effect(() => gameViewAreas.sync());
   $effect(() => syncKeyboard());
+  $effect(() => changelogStore.follow());
   // Settings and the Alt covers are drawn by the overlay view, above the game views.
   $effect(() => overlayLayer.sync());
   $effect(() => {
@@ -153,7 +155,7 @@
    * not under Settings.
    */
   function runShortcut(shortcut: ShellShortcut): void {
-    if (settingsStore.isOpen) return;
+    if (settingsStore.isOpen || changelogStore.isOpen) return;
 
     switch (shortcut.action) {
       case 'focus-tile':
@@ -182,7 +184,7 @@
     if (step === null) return;
 
     event.preventDefault();
-    if (!settingsStore.isOpen) navigateScreens(step);
+    if (!settingsStore.isOpen && !changelogStore.isOpen) navigateScreens(step);
   }
 
   function handleKeydown(event: KeyboardEvent): void {
@@ -201,7 +203,8 @@
 
     // The window alone reads it: a game page keeps its own Ctrl+F.
     if (matchesChord(keyBindings.current['hunt-search'], toKeyPress(event))) {
-      if (!settingsStore.isOpen && focusSearchField(document)) event.preventDefault();
+      if (!settingsStore.isOpen && !changelogStore.isOpen && focusSearchField(document))
+        event.preventDefault();
       return;
     }
 

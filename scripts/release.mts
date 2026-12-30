@@ -9,6 +9,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { CHANGELOG_FILE, formatReleaseNotes, type Release } from './changelog.mts';
 import { findNextTestVersion } from './findNextTestVersion.mts';
 import { findUpcomingVersion } from './releaseBranch.mts';
 
@@ -130,10 +131,14 @@ const commit = checkCommit(tag);
 if (!skipBuild) build(version);
 const files = checkFiles(version);
 
-const releaseOptions = ['--target', commit, '--title', tag, '--generate-notes'];
+const changelog = JSON.parse(readFileSync(`${ROOT}/${CHANGELOG_FILE}`, 'utf8')) as Release[];
+const notes = formatReleaseNotes(changelog, version, readPublishedTags());
+const releaseOptions = ['--target', commit, '--title', tag];
+releaseOptions.push(...(notes ? ['--notes', notes] : ['--generate-notes']));
 if (isTest) releaseOptions.push('--prerelease');
 
 if (isDryRun) {
+  if (notes) console.log(notes);
   console.log(
     `release: would publish ${tag}${isTest ? ' (prerelease)' : ''}:\n  ${files.join('\n  ')}`,
   );

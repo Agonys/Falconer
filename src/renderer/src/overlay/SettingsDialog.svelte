@@ -21,6 +21,7 @@
   import { findPendingRestart, type RestartSettings } from '@shared/settings/restartSettings';
   import type { TopBarSettings } from '@shared/settings/topBarItems';
   import { onMount } from 'svelte';
+  import ChangelogDialog from './ChangelogDialog.svelte';
   import DevModeSettingsPage from './settings/DevModeSettingsPage.svelte';
   import GameViewSettingsPage from './settings/GameViewSettingsPage.svelte';
   import GeneralSettingsPage from './settings/GeneralSettingsPage.svelte';
@@ -51,6 +52,7 @@
     settings && restartSettings ? findPendingRestart(restartSettings, settings) : [],
   );
   let openPageId = $state<PageId>('game-views');
+  let isChangelogOpen = $state(false);
 
   // The native dialog gives Escape, focus trapping and the top layer for free.
   onMount(() => {
@@ -197,6 +199,7 @@
           onChange={changeGeneral}
           {pendingRestart}
           onRestart={restart}
+          onShowChangelog={() => (isChangelogOpen = true)}
         />
       {:else if settings && openPageId === 'game-views'}
         <GameViewSettingsPage settings={settings.gameViews} onChange={changeGameViews} />
@@ -226,4 +229,8 @@
       {/if}
     </div>
   </div>
+
+  {#if isChangelogOpen}
+    <ChangelogDialog shows="all" onClose={() => (isChangelogOpen = false)} />
+  {/if}
 </dialog>

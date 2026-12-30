@@ -74,6 +74,8 @@ export interface EventChannels {
   /** The overlay put up a modal over the whole window, or took it down. */
   'shell:modal-changed': boolean;
   'shell:settings-closed': null;
+  /** The player closed "What's new". */
+  'shell:changelog-closed': null;
 
   /** The drop history changed: the Drops page asks for it again (`drops:view`). */
   'drops:changed': null;

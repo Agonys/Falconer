@@ -24,6 +24,7 @@ const EVENT_CHANNEL_NAMES: Record<EventChannel, true> = {
   'shell:show-frame-rate-changed': true,
   'shell:modal-changed': true,
   'shell:settings-closed': true,
+  'shell:changelog-closed': true,
   'drops:changed': true,
   'shell:panes-swapped': true,
   'shell:play-sound': true,

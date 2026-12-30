@@ -1,4 +1,5 @@
 import { noticePaneFor } from '@renderer/shell/notices/noticePaneFor';
+import { changelogStore } from '@renderer/stores/changelog.svelte';
 import { settingsStore } from '@renderer/stores/settings.svelte';
 import { workspace } from '@renderer/stores/workspace.svelte';
 import { Logger } from '@renderer/utils/Logger';
@@ -56,7 +57,7 @@ export class InAppNotices {
 
   /** Run from an effect: a card's time starts once Settings, which covers it, is closed. */
   countDown(): void {
-    if (settingsStore.isOpen) return;
+    if (settingsStore.isOpen || changelogStore.isOpen) return;
 
     for (const { id } of this.notifications) {
       if (this.timers.has(id)) continue;

@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { sanitizeWindowSpots } from '@features/windowPositions/main';
 import type { WindowSpots } from '@features/windowPositions/shared';
+import { type SeenChangelog, sanitizeSeenChangelog } from '@main/changelog/SeenChangelog';
 import { DropFiles } from '@main/drops/DropFiles';
 import { parseKillRates, type StoredKillRates } from '@main/killRates/parseKillRates';
 import { parseSavedActions } from '@main/savedActions/parseSavedActions';
@@ -19,6 +20,7 @@ export interface Stores {
   windowSpots: JsonFileStore<WindowSpots>;
   savedActions: BackedUpJsonFile<SavedAction[]>;
   drops: DropFiles;
+  changelog: JsonFileStore<SeenChangelog>;
   killRates: BackedUpJsonFile<StoredKillRates>;
 }
 
@@ -42,6 +44,7 @@ export function createStores(dataFolder: string): Stores {
       () => [],
     ),
     drops: new DropFiles(dataFolder),
+    changelog: new JsonFileStore(join(dataFolder, 'changelog-seen.json'), sanitizeSeenChangelog),
     killRates: new BackedUpJsonFile(
       join(dataFolder, 'kill-rates.json'),
       parseKillRates,

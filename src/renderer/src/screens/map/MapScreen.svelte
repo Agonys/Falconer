@@ -5,6 +5,7 @@
   import DispatchButton from '@renderer/screens/character/DispatchButton.svelte';
   import DispatchDialog from '@renderer/screens/character/DispatchDialog.svelte';
   import LoadingPanel from '@renderer/screens/loading/LoadingPanel.svelte';
+  import { changelogStore } from '@renderer/stores/changelog.svelte';
   import { dispatchLoot } from '@renderer/stores/dispatchLoot.svelte';
   import { keyBindings } from '@renderer/stores/keyBindings.svelte';
   import { mapCameras } from '@renderer/stores/mapCameras';
@@ -251,7 +252,7 @@
 
   /** The "follow" key (Space) follows the player again, on the focused pane's map only. */
   function followBySpace(event: KeyboardEvent): void {
-    const isCovered = settingsStore.isOpen || skills || isDispatching;
+    const isCovered = settingsStore.isOpen || changelogStore.isOpen || skills || isDispatching;
     if (workspace.selectedSlotId !== slotId || isCovered) return;
     if (!isCameraKey(event, keyBindings.current['map-follow'])) return;
 

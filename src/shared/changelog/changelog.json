@@ -1,0 +1,1011 @@
+[
+  {
+    "version": "0.95.0",
+    "changes": [
+      {
+        "type": "feat",
+        "area": "app",
+        "text": "after an update a window says what changed since your version, and Settings → General opens the whole changelog"
+      }
+    ]
+  },
+  {
+    "version": "0.94.1",
+    "changes": [
+      {
+        "type": "build",
+        "text": "release branches collect changes and go into main as one version step, one commit each"
+      }
+    ]
+  },
+  {
+    "version": "0.94.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "choosing an option in an item's menu closes it"
+      }
+    ]
+  },
+  {
+    "version": "0.93.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode's Character page has a Layout settings window with a layout lock and the reset"
+      }
+    ]
+  },
+  {
+    "version": "0.92.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode's Bestiary sorts its monsters, groups them by tier and has a wide search"
+      }
+    ]
+  },
+  {
+    "version": "0.91.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "the hunt Route page puts the selected route's hunts on top, running or not"
+      }
+    ]
+  },
+  {
+    "version": "0.90.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode's Map keeps each character's zoom between app restarts"
+      }
+    ]
+  },
+  {
+    "version": "0.89.4",
+    "changes": [
+      {
+        "type": "build",
+        "text": "tests share one set of helpers, builders and fakes"
+      }
+    ]
+  },
+  {
+    "version": "0.89.3",
+    "changes": [
+      {
+        "type": "build",
+        "text": "every push to main is built, and publishes as a test or a release once approved"
+      }
+    ]
+  },
+  {
+    "version": "0.89.2",
+    "changes": [
+      {
+        "type": "build",
+        "text": "dead tests are gone and the tests that could not fail now do"
+      }
+    ]
+  },
+  {
+    "version": "0.89.1",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "searching a monster on the Route page shows only that monster's rows"
+      }
+    ]
+  },
+  {
+    "version": "0.89.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "the answer to a market buy or sale shows at the top center of the pane"
+      }
+    ]
+  },
+  {
+    "version": "0.88.2",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "the analysis opens on Party while in a party, on Solo otherwise"
+      }
+    ]
+  },
+  {
+    "version": "0.88.1",
+    "changes": [
+      {
+        "type": "build",
+        "text": "types, lint, tests and hooks hold the rules that agent text only asked for"
+      }
+    ]
+  },
+  {
+    "version": "0.88.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "star items, accept and create offers in minimal mode's Market"
+      }
+    ]
+  },
+  {
+    "version": "0.87.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "the running route's hunts are at the top of the monster table"
+      }
+    ]
+  },
+  {
+    "version": "0.86.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "the player picks how the Route page's monster table is sorted"
+      }
+    ]
+  },
+  {
+    "version": "0.85.1",
+    "changes": [
+      {
+        "type": "docs",
+        "text": "the docs name the task board server taskora-fal"
+      }
+    ]
+  },
+  {
+    "version": "0.85.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "set up and start a hunt route from minimal mode's Adventures"
+      }
+    ]
+  },
+  {
+    "version": "0.84.1",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "go to the search field of the screen or dialog in front with Ctrl+F"
+      }
+    ]
+  },
+  {
+    "version": "0.84.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "switch between the logged-in characters with Ctrl+Tab and Ctrl+Shift+Tab"
+      }
+    ]
+  },
+  {
+    "version": "0.83.5",
+    "changes": [
+      {
+        "type": "docs",
+        "text": "the orchestrator reuses only its own workers, never one from an earlier thread"
+      }
+    ]
+  },
+  {
+    "version": "0.83.4",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "still item pictures in the satchel and backpack, so open inventories stop costing frame rate"
+      }
+    ]
+  },
+  {
+    "version": "0.83.3",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "see an item's NPC and auction value in the tooltip everywhere, NPC traders included"
+      }
+    ]
+  },
+  {
+    "version": "0.83.2",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "buy from and sell to the NPC traders in minimal mode, with your offers count shown only on Auction"
+      }
+    ]
+  },
+  {
+    "version": "0.83.1",
+    "changes": [
+      {
+        "type": "docs",
+        "text": "every change has a ticket and its own worker, commits name both ticket and model, and main takes pull requests"
+      }
+    ]
+  },
+  {
+    "version": "0.83.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "in minimal mode, imbue worn and carried items from the Character screen, see the Map's skill icons fill their slots, and switch Adventures' pages from tabs at the center top; the time left to level up no longer shows parentheses in town"
+      }
+    ]
+  },
+  {
+    "version": "0.82.1",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "minimal mode's Market loads by itself, with a spinner while it waits, instead of buttons to load it"
+      }
+    ]
+  },
+  {
+    "version": "0.82.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode's Map shows the character's vitals left of the skill dock and the hunting controls (action set, target, kite, stance, distance) on its right"
+      }
+    ]
+  },
+  {
+    "version": "0.81.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "in minimal mode, switch character or log out from the Character overview, with a warning first"
+      }
+    ]
+  },
+  {
+    "version": "0.80.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode has a Market screen to browse the NPC shop, Valuables and the auction house: offers with their totals and fees, your listings, history and each item's numbers; trading isn't built yet"
+      }
+    ]
+  },
+  {
+    "version": "0.79.2",
+    "changes": [
+      {
+        "type": "docs",
+        "text": "workers open a ticket's attachments to see how the original game looks"
+      }
+    ]
+  },
+  {
+    "version": "0.79.1",
+    "changes": [
+      {
+        "type": "docs",
+        "text": "the project is source-available under PolyForm Noncommercial 1.0.0, and contributions come under it too"
+      }
+    ]
+  },
+  {
+    "version": "0.79.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "every window over a darkened area closes on a click outside it, the area over the top row included"
+      }
+    ]
+  },
+  {
+    "version": "0.78.1",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "Settings' X closes it, also in a short window and after the window's page lost track of it"
+      }
+    ]
+  },
+  {
+    "version": "0.78.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "the app raises its own notification cards (level up, skill up) at the top right of a character's pane, with a switch per kind and a sample in Dev mode"
+      }
+    ]
+  },
+  {
+    "version": "0.77.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "Settings has a Keyboard page that lists every shortcut and rebinds them, and Back and Forward are the mouse's side buttons only"
+      }
+    ]
+  },
+  {
+    "version": "0.76.1",
+    "changes": [
+      {
+        "type": "docs",
+        "text": "the README shows the notification settings and says what can be changed for each"
+      }
+    ]
+  },
+  {
+    "version": "0.76.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "the Character screen's Bestiary window lists the monsters of the hunt route's other hunts with their bestiary progress"
+      }
+    ]
+  },
+  {
+    "version": "0.75.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "the mouse's back and forward buttons and Alt+Left/Right step through minimal mode's screens and their pages"
+      }
+    ]
+  },
+  {
+    "version": "0.74.1",
+    "changes": [
+      {
+        "type": "docs",
+        "text": "a README with screenshots that presents the app, with downloads, features and building from source, and contribution rules"
+      }
+    ]
+  },
+  {
+    "version": "0.74.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "the app window has no title bar, the system's minimize, maximize and close buttons sit in its top row"
+      }
+    ]
+  },
+  {
+    "version": "0.73.1",
+    "changes": [
+      {
+        "type": "build",
+        "text": "minimal mode's views reach the window through one event and one store, so a new view needs no channel or store of its own"
+      }
+    ]
+  },
+  {
+    "version": "0.73.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "the hunt list can be filtered to your own records and sorted by XP or profit per hour"
+      }
+    ]
+  },
+  {
+    "version": "0.72.8",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode's Twitch button is in the Character overview's title bar instead of floating over every screen"
+      }
+    ]
+  },
+  {
+    "version": "0.72.7",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "the daily reward notification is off by default for new installs; players who already have the app keep it as it was"
+      }
+    ]
+  },
+  {
+    "version": "0.72.6",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "a party invitation's buttons say Join and Join and accept all, instead of Accept and Accept all"
+      }
+    ]
+  },
+  {
+    "version": "0.72.5",
+    "changes": [
+      {
+        "type": "docs",
+        "text": "the orchestrator may run four workers at once"
+      }
+    ]
+  },
+  {
+    "version": "0.72.4",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "movement keys work right after clicking a slot tile, a layout button or Ctrl+1–4, the keyboard goes back to the game"
+      }
+    ]
+  },
+  {
+    "version": "0.72.3",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "signing in with Google works, its pop-up opens in a window inside the app"
+      }
+    ]
+  },
+  {
+    "version": "0.72.2",
+    "changes": [
+      {
+        "type": "build",
+        "text": "minimal mode's connections are split into area services and own/ classes, so a new screen or click goes in its own area"
+      }
+    ]
+  },
+  {
+    "version": "0.72.1",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "a failing screen no longer stops the others, and a late click on a closed connection does nothing"
+      }
+    ]
+  },
+  {
+    "version": "0.72.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "amount fields group digits by thousands with commas"
+      }
+    ]
+  },
+  {
+    "version": "0.71.2",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "the Overview and Drops count a Premium character's hunt"
+      }
+    ]
+  },
+  {
+    "version": "0.71.1",
+    "changes": [
+      {
+        "type": "docs",
+        "text": "one orchestrator that loads nothing at start, and Taskora as the board"
+      }
+    ]
+  },
+  {
+    "version": "0.71.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "the frame rate counter setting also shows a counter on minimal mode's screens"
+      }
+    ]
+  },
+  {
+    "version": "0.70.10",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "minimal mode's skill cooldown sweep moves about 30 times a second instead of 10"
+      }
+    ]
+  },
+  {
+    "version": "0.70.9",
+    "changes": [
+      {
+        "type": "build",
+        "text": "a wrong message to a window fails the typecheck, and lint refuses imports across the documented boundaries"
+      }
+    ]
+  },
+  {
+    "version": "0.70.8",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "the kept crash logs are real crashes, other abrupt endings are kept apart and a Linux signal quits cleanly"
+      }
+    ]
+  },
+  {
+    "version": "0.70.7",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "an item tooltip no longer stays behind after switching to the game and back, and two are never shown at once"
+      }
+    ]
+  },
+  {
+    "version": "0.70.6",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "a replaced or closed minimal-mode connection leaves nothing of the old one behind: no old character, prey or map"
+      }
+    ]
+  },
+  {
+    "version": "0.70.5",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "an unexpected game message no longer takes the app down or stops the other characters, and messages that can't be read are counted and logged"
+      }
+    ]
+  },
+  {
+    "version": "0.70.4",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "a crashed window or overlay comes back, and the app can still be closed"
+      }
+    ]
+  },
+  {
+    "version": "0.70.3",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "a damaged or older settings file is never lost, drops survive a failed save, and tracked monsters are kept per character"
+      }
+    ]
+  },
+  {
+    "version": "0.70.2",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "minimal mode no longer lags during fights, the Character screen's sheet is checked at most every 100 ms per character and compared much faster"
+      }
+    ]
+  },
+  {
+    "version": "0.70.1",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "a spell held back by an earlier one is marked with a red warning triangle and border on the skill dock"
+      }
+    ]
+  },
+  {
+    "version": "0.70.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode's skill dock turns a slot on or off with Shift+click and shows its conditions on hover, and Enabled is a switch at the top of the slot window"
+      }
+    ]
+  },
+  {
+    "version": "0.69.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode's skill dock shows cooldowns, on the used slot and every slot sharing its group"
+      }
+    ]
+  },
+  {
+    "version": "0.68.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode's Skills window keeps configured actions in a sidebar, to put on any slot with one click or drag"
+      }
+    ]
+  },
+  {
+    "version": "0.67.2",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "a turned-off slot on the Map's skill dock has a gray diagonal stripe as well as dimming"
+      }
+    ]
+  },
+  {
+    "version": "0.67.1",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "a monster's picture or name in the Character screen's Bestiary window opens its Bestiary entry"
+      }
+    ]
+  },
+  {
+    "version": "0.67.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode's Map has a Dispatch loot button above the skill dock, which Visibility can hide"
+      }
+    ]
+  },
+  {
+    "version": "0.66.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode's Map shows a skill dock, with a Visibility chooser to hide it"
+      }
+    ]
+  },
+  {
+    "version": "0.65.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode has a Skills window on the Map to set up, add, move and remove actions and to switch action sets"
+      }
+    ]
+  },
+  {
+    "version": "0.64.4",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "switching to minimal mode opens each screen on its main page, and boss cards have room for names and timers"
+      }
+    ]
+  },
+  {
+    "version": "0.64.3",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "minimal mode shows an invitation from another world, and moves the character there once accepted"
+      }
+    ]
+  },
+  {
+    "version": "0.64.2",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "a character joining a boss fight late gets the boss bar and skull"
+      }
+    ]
+  },
+  {
+    "version": "0.64.1",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "every notification shows the time it was raised, as HH:MM"
+      }
+    ]
+  },
+  {
+    "version": "0.64.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode shows the boss room invitation and the host's \"Everyone is ready\" from any screen"
+      }
+    ]
+  },
+  {
+    "version": "0.63.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode has the boss room: private or public, stars, invite, chat, who is ready, start and leave"
+      }
+    ]
+  },
+  {
+    "version": "0.62.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode's boss details show what a daily boss asks and drops and its open rooms, to open, join and leave one"
+      }
+    ]
+  },
+  {
+    "version": "0.61.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode's Hunt screen is Adventures, with a Bosses tab listing the daily bosses, today's boosted one and their open rooms"
+      }
+    ]
+  },
+  {
+    "version": "0.60.1",
+    "changes": [
+      {
+        "type": "docs",
+        "text": "the orchestrator has the exact tool names and call shapes, so a new thread searches for none"
+      }
+    ]
+  },
+  {
+    "version": "0.60.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode trains with a training weapon on a left click on it"
+      }
+    ]
+  },
+  {
+    "version": "0.59.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode's Bestiary has an Unlock button with its gold cost for a ready stage"
+      }
+    ]
+  },
+  {
+    "version": "0.58.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode can train with a training weapon and shows the training's progress with Cancel"
+      }
+    ]
+  },
+  {
+    "version": "0.57.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode offers the daily training weapon in a popup, claimed with one click, with a notification and a button to reopen it"
+      }
+    ]
+  },
+  {
+    "version": "0.56.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "a monster's picture or name in minimal mode's hunt details opens its Bestiary entry"
+      }
+    ]
+  },
+  {
+    "version": "0.55.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode's Prey selection marks the monsters of the hunt the character is on"
+      }
+    ]
+  },
+  {
+    "version": "0.54.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode has a Bestiary screen with categories, monster details and their hunting spots, tracking, and the Bosstiary"
+      }
+    ]
+  },
+  {
+    "version": "0.53.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode has a Guild screen: members and the next slot, expeditions with altars and items, chat and management"
+      }
+    ]
+  },
+  {
+    "version": "0.52.2",
+    "changes": [
+      {
+        "type": "build",
+        "text": "the model hook lets Opus run on high effort, for when the user asks"
+      }
+    ]
+  },
+  {
+    "version": "0.52.1",
+    "changes": [
+      {
+        "type": "docs",
+        "text": "the orchestrator may list and open Backlog tickets"
+      }
+    ]
+  },
+  {
+    "version": "0.52.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "one item tooltip everywhere, with the item's badges, bonuses, tier, imbuements, time left, requirements and flavour text, and the higher price coloured"
+      }
+    ]
+  },
+  {
+    "version": "0.51.2",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "the Dispatch loot dialog is as tall as its items, and its list scrolls while always showing at least 5 rows"
+      }
+    ]
+  },
+  {
+    "version": "0.51.1",
+    "changes": [
+      {
+        "type": "docs",
+        "text": "the orchestrator uses Haiku for research only; every fix or change runs on at least Sonnet"
+      }
+    ]
+  },
+  {
+    "version": "0.51.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode's Prey screen names the hunts the selected monster is in"
+      }
+    ]
+  },
+  {
+    "version": "0.50.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "the Character screen has a static layout, per character, where every window and value keeps its place"
+      }
+    ]
+  },
+  {
+    "version": "0.49.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode's map shows the boss's name, time left and health bar at its top while the boss is fought"
+      }
+    ]
+  },
+  {
+    "version": "0.48.1",
+    "changes": [
+      {
+        "type": "fix",
+        "text": "Insight's damage counts each weapon's hits under that weapon, through swaps"
+      }
+    ]
+  },
+  {
+    "version": "0.48.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode has a Social screen with friends, ignored names, the party, referrals and the game's Discord, and everything loading shows the same spinner"
+      }
+    ]
+  },
+  {
+    "version": "0.47.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode's map draws a skull and a health bar on the boss being fought"
+      }
+    ]
+  },
+  {
+    "version": "0.46.1",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "switching a minimal character back to regular only shows its page, and the player enters with Play"
+      }
+    ]
+  },
+  {
+    "version": "0.46.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "Insight's drop history is saved as plain counts and a shared item catalog, with backups, and the Drops table sorts by item, quantity, price or total"
+      }
+    ]
+  },
+  {
+    "version": "0.45.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "Insight's Drops page shows what every character has looted, with rates, filters, its worth and the rare finds, kept across restarts"
+      }
+    ]
+  },
+  {
+    "version": "0.44.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "Insight's Loot presets page sets up any character's hunt loot and copies it to the others with a click each"
+      }
+    ]
+  },
+  {
+    "version": "0.43.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode's map keeps each character's view and zoom, and Follow is a button"
+      }
+    ]
+  },
+  {
+    "version": "0.42.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode's hunts can be starred as the game's favourites, shown in a section at the top of the list"
+      }
+    ]
+  },
+  {
+    "version": "0.41.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode's mana bar shows the magic shield while one lasts"
+      }
+    ]
+  },
+  {
+    "version": "0.40.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode leaves a defeated boss's room by itself, and the top bar tile shows the boss, its health and the time left"
+      }
+    ]
+  },
+  {
+    "version": "0.39.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode's Depot window has the Account chest tab (items, gold, slot and gold unlocks) and the game's category filters"
+      }
+    ]
+  },
+  {
+    "version": "0.38.0",
+    "changes": [
+      {
+        "type": "feat",
+        "text": "minimal mode has a Depot window to search, sort and move items, one click each way; a carried item equips on click"
+      }
+    ]
+  }
+]

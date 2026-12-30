@@ -1,4 +1,11 @@
-import { type ChangeType, namesModel, readSubject, type Subject } from './checkCommitMessage.mts';
+import { type Change, readChanges } from './changelog.mts';
+import {
+  type ChangeType,
+  checkSubject,
+  namesModel,
+  readSubject,
+  type Subject,
+} from './checkCommitMessage.mts';
 import { isReleaseBranch } from './releaseBranch.mts';
 
 export interface PullRequest {
@@ -30,6 +37,8 @@ export interface MergePlan {
   /** The squash commit's; a rebase merge makes none. */
   subject: string | null;
   tickets: string;
+  /** The changelog's lines for `version`; none when the version stays. */
+  changes: Change[];
 }
 
 /** What `pnpm merge-pr` would do with a pull request, or why it won't. */
@@ -71,9 +80,9 @@ function planChange(
   { mainVersion, baseVersion, headVersion }: BranchFacts,
   isMajor: boolean,
 ): MergePlan | string {
+  const problem = checkSubject(title);
   const subject = readSubject(title);
-  if (!subject)
-    return `The title isn't \`type: [FAL-n] what the player or developer gets\`: ${title}`;
+  if (problem || !subject) return `The title can't go to ${baseRefName}: ${title}\n${problem}`;
   if (namesModel(title)) return `The title names a model, only branch commits do: ${title}`;
 
   const plan = {
@@ -82,14 +91,16 @@ function planChange(
     tickets: subject.tickets,
   };
   if (baseRefName === 'main') {
-    return { ...plan, version: nextVersion(mainVersion, isMajor ? 'major' : subject.type) };
+    const version = nextVersion(mainVersion, isMajor ? 'major' : subject.type);
+
+    return { ...plan, version, changes: readChanges([title]) };
   }
   if (isMajor) return `--major goes on the release's own pull request into main.`;
   if (headVersion !== baseVersion) {
     return `The branch moves the version (${baseVersion} → ${headVersion}), which ${baseRefName} must not.`;
   }
 
-  return { ...plan, version: null };
+  return { ...plan, version: null, changes: [] };
 }
 
 /** A release branch into main: one version step for all it holds. */
@@ -107,7 +118,8 @@ function planRelease(
   for (const line of subjects) {
     const subject = readSubject(line);
     // Each lands on main as it is, and the changelog reads it.
-    if (!subject || namesModel(line)) return `This commit's subject can't go to main: ${line}`;
+    if (!subject || checkSubject(line) || namesModel(line))
+      return `This commit's subject can't go to main: ${line}`;
     changes.push(subject);
   }
 
@@ -119,6 +131,7 @@ function planRelease(
     version: nextVersion(mainVersion, isMajor ? 'major' : change),
     subject: null,
     tickets: joinTickets(changes),
+    changes: readChanges(subjects),
   };
 }
 

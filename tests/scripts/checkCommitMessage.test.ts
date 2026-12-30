@@ -9,11 +9,16 @@ const BY_AGENT = true;
 
 describe('checkCommitMessage', () => {
   it.each([
-    ['fix: [FAL-54] did something', BY_HAND],
-    ['fix: [FAL-54] did something - Opus 5.6', BY_AGENT],
-    ['feat: [FAL-1, FAL-2] two things - Sonnet 5.6, Opus 5.6\n\nWhy it was done.', BY_AGENT],
+    ['fix: [FAL-54] [app] did something', BY_HAND],
+    ['fix: [FAL-54] [app] did something - Opus 5.6', BY_AGENT],
+    [
+      'feat: [FAL-1, FAL-2] [minimal mode] two things - Sonnet 5.6, Opus 5.6\n\nWhy it was done.',
+      BY_AGENT,
+    ],
     ["Merge branch 'main' into feat/FAL-1", BY_AGENT],
     ['Revert "feat: [FAL-1] a thing"', BY_AGENT],
+    ['build: [FAL-1] a thing', BY_HAND],
+    ['improve: [FAL-1] [regular mode] a thing', BY_HAND],
     ['docs: [FAL-1] a thing\n# Co-Authored-By: only a comment of git', BY_HAND],
   ])('takes %j', (message, isAgent) => {
     expect(checkCommitMessage(message, isAgent)).toBeNull();
@@ -22,10 +27,10 @@ describe('checkCommitMessage', () => {
   it.each([
     ['no ticket', 'fix: did something', BY_HAND, 'FAL-n'],
     ['an unknown type', 'chore: [FAL-54] did something', BY_HAND, 'type'],
-    ['an agent’s without its model', 'fix: [FAL-54] did something', BY_AGENT, 'model'],
+    ['an agent’s without its model', 'fix: [FAL-54] [app] did something', BY_AGENT, 'model'],
     [
       'a tool signature',
-      'fix: [FAL-54] did something\n\nCo-Authored-By: Some Tool <tool@example.com>',
+      'fix: [FAL-54] [app] did something\n\nCo-Authored-By: Some Tool <tool@example.com>',
       BY_HAND,
       'signatures',
     ],
@@ -35,6 +40,9 @@ describe('checkCommitMessage', () => {
       BY_HAND,
       'signatures',
     ],
+    ['a fix without its area', 'fix: [FAL-54] did something', BY_HAND, '[minimal mode]'],
+    ['an improvement without its area', 'improve: [FAL-54] did something', BY_HAND, '[app]'],
+    ['an unknown area', 'feat: [FAL-54] [hunt] did something', BY_HAND, '[minimal mode]'],
   ])('stops %s', (_name, message, isAgent, reason) => {
     expect(checkCommitMessage(message, isAgent)).toContain(reason);
   });
@@ -68,6 +76,6 @@ describe.skipIf(process.platform === 'win32')('the commit-msg hook, as git runs 
   });
 
   it('lets a right one through', () => {
-    expect(commit('fix: [FAL-54] did something').status).toBe(0);
+    expect(commit('fix: [FAL-54] [app] did something').status).toBe(0);
   });
 });

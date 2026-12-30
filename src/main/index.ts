@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import { SavedWindowSpots } from '@features/windowPositions/main';
 import { MessageRecorder } from '@main/game/MessageRecorder';
 import { app, BrowserWindow, net, shell } from 'electron';
+import { createChangelog } from './changelog/createChangelog';
 import { configureApp } from './configureApp';
 import { DropHistoryKeeper } from './drops/DropHistoryKeeper';
 import { createInvokeHandlers } from './ipc/createInvokeHandlers';
@@ -71,6 +72,7 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
 
   const stores = createStores(app.getPath('userData'));
   writeFirstSettings(app.getPath('userData'), stores.settings);
+  const changelog = createChangelog(app.getPath('userData'), stores.changelog);
   const settings = new Settings(stores.settings);
   Logger.keepDebugLines(settings.current.devMode.debugLog);
   MessageRecorder.turn(settings.current.devMode.recordMessages);
@@ -105,6 +107,7 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
     library,
     restartSettings,
     drops,
+    changelog,
   );
   registerInvokeHandlers(
     window.webContents,
@@ -122,6 +125,7 @@ function createWindow(updates: BackgroundUpdates): BrowserWindow {
       library,
       settings,
       drops,
+      changelog,
     ),
   );
   window.once('ready-to-show', () => window.show());

@@ -1,3 +1,4 @@
+import type { ChangelogRelease } from '@shared/changelog/ChangelogRelease';
 import type { LootCodeEntry } from '@shared/lootCode/LootCodeEntry';
 import type { PageNotice } from '@shared/notifications/inAppNotifications';
 import type { ExitAnswer, OverlayState, PaneSwap } from '@shared/overlay/OverlayState';
@@ -418,6 +419,15 @@ export interface InvokeChannels {
 
   /** The update badge's status when the window loads; changes come as `app:update-status-changed`. */
   'app:update-status': { request: null; response: AppUpdateStatus };
+  /** Whether an update brought changes the player hasn't had shown. */
+  'shell:changelog-pending': { request: null; response: boolean };
+  /** The changelog's releases, newest first. */
+  'overlay:changelog': {
+    request: null;
+    response: { unseen: ChangelogRelease[]; all: ChangelogRelease[] };
+  };
+  /** What came with the update is seen: closes it. */
+  'overlay:close-changelog': { request: null; response: undefined };
 
   /** The badge's "Restart": main asks to confirm, then installs the downloaded version. */
   'app:restart-to-update': { request: null; response: undefined };

@@ -36,6 +36,7 @@ Entry format, one line per task, so a new area is added the same way: **Task** �
 - **The game's pictures** → [library.md](library.md) · `src/main/library/` · `src/core/library/`
 - **Hunt return notices, in-app notifications** → [hunt-return-notifications.md](hunt-return-notifications.md) · `src/main/notifications/` · `src/features/inAppNotices/`
 - **Updates, installers, releases** → [updates.md](updates.md), [packaging.md](packaging.md) · `src/main/updates/`
+- **The changelog, its lines and window** → [updates.md](updates.md), "Changelog" · `src/main/changelog/` · `src/shared/changelog/`
 - **An IPC channel** → [guides/ipc.md](guides/ipc.md) · `src/main/ipc/`
 - **Tests** → [guides/testing.md](guides/testing.md) · `tests/`
 - **Orchestrating, delegating, the board (Taskora), models** → [guides/orchestrator.md](guides/orchestrator.md) · `.claude/settings.json` · `scripts/checkModelChoice.mts`
