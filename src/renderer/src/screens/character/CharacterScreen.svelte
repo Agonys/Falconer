@@ -106,6 +106,7 @@
 
 {#if isSettingUpLayout}
   <LayoutSettingsDialog
+    characterName={character.name}
     columns={countColumns(gridWidthPx)}
     onClose={() => (isSettingUpLayout = false)}
   />

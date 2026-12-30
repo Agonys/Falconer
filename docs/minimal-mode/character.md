@@ -34,16 +34,15 @@ wherever it's put, empty space around it or not; one dropped on another pushes t
   drags it lower; past that it scrolls. It can't be made higher than its content.
 - Without a saved layout the windows are pulled up into up to three groups side by side, one where they don't
   fit (`arrangeWindows.ts`).
-- A move or resize is saved in `workspace.json` (`characterLayouts`), one layout per column count,
-  shared by all characters.
+- A move or resize is saved in `workspace.json`, one layout per column count: the character's own,
+  or with "Sync layout" on the one all characters share ([below](#sync-layout)).
 - The gear at the end of the window buttons opens **Layout settings**
   (`LayoutSettingsDialog.svelte`), over the pane:
-  - "Lock" (`isCharacterLayoutLocked` in `workspace.json`, one for all characters, as the layouts
-    are shared): no window is dragged or resized. Windows still open, close and follow their
+  - "Lock" (`isCharacterLayoutLocked` in `workspace.json`, one for all characters): no window is dragged or resized. Windows still open, close and follow their
     content's height, and each column count still shows its own layout.
   - "Reset layout" drops the saved layout of the width on screen. Disabled while locked: it would
     throw away, with no undo, the layout the lock is there to keep.
-  - "Sync layout": disabled and on, as layouts are shared. Its switching is FAL-171.
+  - "Sync layout": one layout for all characters, or one each ([below](#sync-layout)).
   - "Static layout": disabled ([below](#static-layout)).
 - Nothing is re-arranged while a window is held: the grid growing can bring a scrollbar, and so a
   new width.
@@ -58,6 +57,21 @@ pays 1 guild point, 50% 1, 100% 3: the game's own, fixed in `expeditionThreshold
 says which monsters a family counts: main reads that list from the site's scripts once a run
 (`core/guild/readExpeditionFamilies.ts`), only for a character in a guild. Their pictures are
 those seen on screen, else the hunt catalog's; a monster with neither shows its name.
+
+## Sync layout
+
+Off at first (`isCharacterLayoutSynced`). Layouts are kept by character name, not by slot.
+
+- **On:** every character shows and changes `characterLayouts`. Turning it on asks first, then
+  copies the layouts (all column counts) of the character on screen there and drops
+  `ownCharacterLayouts`.
+- **Off:** a character shows `characterLayouts` until it changes something (a move, a resize, a
+  reset); it then gets a copy of its own in `ownCharacterLayouts`. So turning sync off leaves each
+  character with the shared layout, to change on its own. A layout saved before this setting
+  existed is what every character starts from.
+- Sync covers the windows' places and sizes. Which windows are closed stays per character (memory
+  only); "Lock" and Equipment's side-by-side stay one for all.
+- It doesn't touch static layout, which uses no saved layout.
 
 ## Static layout
 
