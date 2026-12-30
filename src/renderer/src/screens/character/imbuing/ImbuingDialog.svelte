@@ -152,17 +152,21 @@
     }
     if (!offer || !bill) return null;
 
-    const paid = choices.useGoldTokens
-      ? `${bill.costs[0]?.need ?? 0} gold tokens`
-      : 'the materials on the bill';
-    const risk = choices.protect
-      ? 'Protected: it lands with 100% success.'
-      : `${bill.successPercent}% success. A failed attempt still consumes what you pay.`;
-    const where = active ? `onto ${offer.name}` : `of ${offer.name} into slot ${choices.slot + 1}`;
-
     return {
       title: active ? `Add hunt time to ${offer.name}?` : `Imbue ${itemName}?`,
-      text: `${bill.hours}h of hunting ${where} on ${itemName}, for ${bill.price.toLocaleString()} gp and ${paid}. ${risk}`,
+      summary: {
+        itemId: chosen.item.itemId,
+        itemName,
+        slot: choices.slot,
+        imbuementId: offer.id,
+        imbuementName: offer.name,
+        hours: bill.hours,
+        isAdding: active !== null,
+        price: bill.price,
+        costs: bill.costs,
+        useGoldTokens: choices.useGoldTokens,
+        successPercent: bill.successPercent,
+      },
       confirmLabel: active ? `Add ${bill.hours}h` : 'Imbue',
     };
   });
