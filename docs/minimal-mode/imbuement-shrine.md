@@ -19,6 +19,7 @@ the same `imbuement-apply` on the filled slot with the imbuement it holds.
   is off). A filled slot shows what it holds, with "Add hours" and "Remove".
 - **The bill** is the offer times the duration (price, protection, materials and gold tokens), as
   the game's page counts it. "Add hours" offers only what fits under the most a slot holds.
+- **A material's row** has a green border when enough is owned, a red one when not (FAL-182).
 - **What's owned** is `imbuement-shrine`'s `available` (the depot included), moved by what the
   character carries changes while the window is open (`countOwned`). The depot changing alone
   shows with the next shrine message.
