@@ -11,16 +11,27 @@
     amount: string;
     /** What the amount takes; empty: the offers don't hold that many. */
     fills: Fill[];
-    /** The most the character can take. */
+    /** The most the character can take, over all the offers of this side. */
     max: number;
+    /** The most of it from the picked offer's own quantity: what "Max" fills in. */
+    listingMax: number;
     gold: number | null;
     isInCity: boolean;
     onConfirm: (take: OfferTake) => void;
     onCancel: () => void;
   }
 
-  let { side, amount = $bindable(), fills, max, gold, isInCity, onConfirm, onCancel }: Props =
-    $props();
+  let {
+    side,
+    amount = $bindable(),
+    fills,
+    max,
+    listingMax,
+    gold,
+    isInCity,
+    onConfirm,
+    onCancel,
+  }: Props = $props();
 
   const isBuying = $derived(side === 'sell');
   const worst = $derived(fills.at(-1)?.offer);
@@ -44,6 +55,7 @@
     strong={fills.length > 1 ? `${fills.length} offers` : (fills[0]?.offer.who ?? '—')}
     bind:value={amount}
     {max}
+    maxFill={listingMax}
     hasMax
   />
   <DockActions

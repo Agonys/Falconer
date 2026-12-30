@@ -11,16 +11,20 @@
     /** null: no limit. */
     max: number | null;
     placeholder?: string;
-    /** With the "Max" button, which fills in `max`. */
+    /** With the "Max" button, which fills in `max`, or `maxFill` where that is given. */
     hasMax?: boolean;
+    /** What "Max" fills in, when it is less than the most that may be typed. */
+    maxFill?: number | null;
   }
 
-  let { label, title, strong, value = $bindable(), max, placeholder, hasMax = false }: Props = $props();
+  let { label, title, strong, value = $bindable(), max, placeholder, hasMax = false, maxFill }: Props =
+    $props();
 
   const BUTTON_CLASSES =
     'h-7 min-w-7 flex-none rounded-md border border-line-strong px-2 text-xs hover:border-focus disabled:opacity-40 disabled:hover:border-line-strong';
 
   const amount = $derived(Number(value));
+  const filled = $derived(maxFill === undefined ? max : maxFill);
   const isAtMax = $derived(max !== null && amount >= max);
 
   function step(by: number): void {
@@ -68,8 +72,8 @@
   <button
     type="button"
     class={[BUTTON_CLASSES, !hasMax && 'invisible']}
-    disabled={max === null || max < 1}
-    onclick={() => (value = String(max))}
+    disabled={filled === null || filled < 1}
+    onclick={() => (value = String(filled))}
   >
     Max
   </button>

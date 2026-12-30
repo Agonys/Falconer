@@ -1,6 +1,7 @@
 import {
   findCrossedPrice,
   findListingFee,
+  findListingMax,
   findMaxBuyAmount,
   findMaxTaken,
   isOfferAllowed,
@@ -60,6 +61,16 @@ describe('tradeRules', () => {
     expect(findMaxTaken(book('sell'), 1800, null)).toBe(15);
     expect(findMaxTaken(book('sell'), null, null)).toBe(20);
     expect(findMaxTaken(book('buy'), 0, 14)).toBe(14);
+  });
+
+  test("fills Max with the picked offer's quantity, not all the gold pays for", () => {
+    const listing = offer('sell', 100);
+
+    expect(findListingMax(listing, findMaxTaken(book('sell'), 100_000, null))).toBe(10);
+    expect(findListingMax(listing, findMaxTaken(book('sell'), 350, null))).toBe(3);
+    expect(findListingMax(listing, findMaxTaken(book('sell'), 0, null))).toBe(0);
+    expect(findListingMax(offer('buy', 100), findMaxTaken(book('buy'), 0, 14))).toBe(10);
+    expect(findListingMax(offer('buy', 100), findMaxTaken(book('buy'), 0, 4))).toBe(4);
   });
 
   test("finds another's offer a new one would cross", () => {
