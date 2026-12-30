@@ -1,5 +1,19 @@
 [
   {
+    "version": "0.96.0",
+    "changes": [
+      {
+        "type": "docs",
+        "text": "the orchestrator knows release branches, Ready to Deploy and a ticket's release"
+      },
+      {
+        "type": "feat",
+        "area": "minimal mode",
+        "text": "the Character page layout can be synced across characters or kept one each"
+      }
+    ]
+  },
+  {
     "version": "0.95.0",
     "changes": [
       {
