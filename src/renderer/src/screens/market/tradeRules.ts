@@ -96,6 +96,14 @@ export function findMaxTaken(
 }
 
 /**
+ * What "Max" takes: the picked offer's quantity, or less where the gold or what is owned stops
+ * short of it (`maxTaken`, from `findMaxTaken`). It is served best price first like any amount.
+ */
+export function findListingMax(offer: MarketOffer, maxTaken: number): number {
+  return Math.min(offer.amount, maxTaken);
+}
+
+/**
  * The price of another's offer that a new one at `piecePrice` would cross: the game doesn't list
  * it, as that offer is to be taken instead. null: none.
  */
