@@ -14,6 +14,7 @@
   import OfferTable from './OfferTable.svelte';
   import {
     findAmountLimit,
+    findListingMax,
     findMaxTaken,
     listTakeable,
     planFill,
@@ -174,6 +175,7 @@
                 bind:amount={typed}
                 {fills}
                 max={maxTaken}
+                listingMax={findListingMax(picked, maxTaken)}
                 {gold}
                 {isInCity}
                 onConfirm={accept}
