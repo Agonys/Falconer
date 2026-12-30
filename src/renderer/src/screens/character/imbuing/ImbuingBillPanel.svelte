@@ -92,7 +92,7 @@
         type="button"
         class={[
           'flex h-14 w-full items-center gap-3 rounded border px-3 text-left hover:border-focus',
-          isShort ? 'border-loss' : 'border-line-strong',
+          isShort ? 'border-loss' : 'border-gain',
         ]}
         title="Cyclopedia and Market"
         onclick={(event) => openMenu(event, cost)}
