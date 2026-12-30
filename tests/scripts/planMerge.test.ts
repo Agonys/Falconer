@@ -28,6 +28,7 @@ describe('planMerge', () => {
   it.each([
     ['a feature', 'feat: [FAL-1] [app] a thing', false, '0.86.0'],
     ['a fix', 'fix: [FAL-1] [app] a thing', false, '0.85.10'],
+    ['an improvement', 'improve: [FAL-1] [app] a thing', false, '0.85.10'],
     ['docs', 'docs: [FAL-1] a thing', false, '0.85.10'],
     ['a big restructure', 'build: [FAL-1] a thing', true, '1.0.0'],
   ])('moves the version for %s', (_name, title, isMajor, version) => {

@@ -90,7 +90,7 @@ player chooses when.
 
 Decided 2026-12-30. After an update the player sees what changed since the version they had,
 skipped releases included; a first install shows nothing. Settings → General → **Show changelog**
-opens all of it. The app shows Features (`feat`) and Fixes (`fix`); Misc (`docs`, `build`) is only
+opens all of it. The app shows Features (`feat`), Improvements (`improve`) and Fixes (`fix`); Misc (`docs`, `build`) is only
 in GitHub's release notes.
 
 - **Lines** are in `src/shared/changelog/changelog.json`, newest version first, shipped with the
@@ -98,7 +98,7 @@ in GitHub's release notes.
 - **`pnpm merge-pr` writes them**, in the commit that sets the version, from the pull request's
   title, or from each commit's subject for a release branch. `scripts/changelog.mts` has the rules.
   Edit the file by hand to reword a line.
-- A **feat or fix subject names an area** after the ticket: `[app]` (the app itself, or both
+- A **feat, improve or fix subject names an area** after the ticket: `[app]` (the app itself, or both
   modes), `[minimal mode]` or `[regular mode]` (`AREAS` in `scripts/checkCommitMessage.mts`).
 - Versions 0.38.0 to 0.94.1 were filled in from the history, without areas. 0.38.0 is the first
   after the oldest release published, `v0.37.6`.

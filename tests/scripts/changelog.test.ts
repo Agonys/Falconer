@@ -69,6 +69,13 @@ describe('formatReleaseNotes', () => {
     );
   });
 
+  it('lists improvements between features and fixes', () => {
+    const changes = ['fix', 'improve', 'feat'].map((type) => ({ type, text: type }));
+    const notes = formatReleaseNotes([{ version: '0.11.0', changes }], '0.11.0', []);
+
+    expect(notes).toMatch(/Features[\s\S]*Improvements[\s\S]*Fixes/);
+  });
+
   it('stops at the version released, for a test build too', () => {
     const notes = formatReleaseNotes(releases, '0.10.0-test.4', ['v0.9.1']);
 

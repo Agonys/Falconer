@@ -5,7 +5,7 @@ import { compareVersions } from './compareVersions';
 import type { SeenChangelog } from './SeenChangelog';
 
 /** The types the app shows; the rest is only in GitHub's release notes. */
-const PLAYER_TYPES = ['feat', 'fix'];
+const PLAYER_TYPES = ['feat', 'improve', 'fix'];
 
 export interface ChangelogSetup {
   releases: ChangelogRelease[];

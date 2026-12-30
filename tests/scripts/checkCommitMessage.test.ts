@@ -18,6 +18,7 @@ describe('checkCommitMessage', () => {
     ["Merge branch 'main' into feat/FAL-1", BY_AGENT],
     ['Revert "feat: [FAL-1] a thing"', BY_AGENT],
     ['build: [FAL-1] a thing', BY_HAND],
+    ['improve: [FAL-1] [regular mode] a thing', BY_HAND],
     ['docs: [FAL-1] a thing\n# Co-Authored-By: only a comment of git', BY_HAND],
   ])('takes %j', (message, isAgent) => {
     expect(checkCommitMessage(message, isAgent)).toBeNull();
@@ -40,6 +41,7 @@ describe('checkCommitMessage', () => {
       'signatures',
     ],
     ['a fix without its area', 'fix: [FAL-54] did something', BY_HAND, '[minimal mode]'],
+    ['an improvement without its area', 'improve: [FAL-54] did something', BY_HAND, '[app]'],
     ['an unknown area', 'feat: [FAL-54] [hunt] did something', BY_HAND, '[minimal mode]'],
   ])('stops %s', (_name, message, isAgent, reason) => {
     expect(checkCommitMessage(message, isAgent)).toContain(reason);

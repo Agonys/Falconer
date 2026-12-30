@@ -34,6 +34,19 @@ describe('Changelog', () => {
     expect(start('0.11.0', '0.9.0').unseen()).toEqual(['0.11.0', '0.10.0']);
   });
 
+  it('shows improvements', () => {
+    const store = { load: () => ({ version: '0.1.0' }), save: () => {} };
+    const releases = [release('0.1.1', 'improve')];
+    const changelog = new Changelog({
+      releases,
+      runningVersion: '0.1.1',
+      store,
+      hasRunBefore: true,
+    });
+
+    expect(changelog.unseen).toEqual(releases);
+  });
+
   it('shows nothing on a first install, and nothing of it later', () => {
     const first = start('0.10.0', null, false);
 

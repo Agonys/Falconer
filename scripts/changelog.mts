@@ -18,6 +18,7 @@ const OWN_COMMIT = /^(?:version \d+\.\d+\.\d+$|bring the branch up to date with 
 const PULL_REQUEST_NUMBER = / \(#\d+\)$/;
 const SECTIONS = [
   { title: 'Features', types: ['feat'] },
+  { title: 'Improvements', types: ['improve'] },
   { title: 'Fixes', types: ['fix'] },
   { title: 'Misc', types: ['docs', 'build'] },
 ];

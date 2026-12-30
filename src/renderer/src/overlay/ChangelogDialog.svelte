@@ -7,6 +7,7 @@
 
   const SECTIONS = [
     { type: 'feat', title: 'Features', borderClass: 'border-gain' },
+    { type: 'improve', title: 'Improvements', borderClass: 'border-mana/70' },
     { type: 'fix', title: 'Fixes', borderClass: 'border-gold/50' },
   ];
 
