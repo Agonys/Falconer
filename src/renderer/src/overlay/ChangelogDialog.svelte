@@ -6,8 +6,8 @@
   import { onMount } from 'svelte';
 
   const SECTIONS = [
-    { type: 'feat', title: 'Features' },
-    { type: 'fix', title: 'Fixes' },
+    { type: 'feat', title: 'Features', borderClass: 'border-gain' },
+    { type: 'fix', title: 'Fixes', borderClass: 'border-gold/50' },
   ];
 
   interface Props {
@@ -64,17 +64,19 @@
         {#each SECTIONS as section (section.type)}
           {@const changes = release.changes.filter((change) => change.type === section.type)}
           {#if changes.length > 0}
-            <h4 class="mt-2 text-xs font-semibold text-ink-muted">{section.title}</h4>
-            <ul class="mt-1 flex list-disc flex-col gap-1 pl-5">
-              {#each changes as change (change.text)}
-                <li>
-                  {#if change.area}
-                    <span class="text-ink-muted">[{change.area}]:</span>
-                  {/if}
-                  {change.text}
-                </li>
-              {/each}
-            </ul>
+            <div class={['mt-2 border-l-2 pl-3', section.borderClass]}>
+              <h4 class="text-xs font-semibold text-ink-muted">{section.title}</h4>
+              <ul class="mt-1 flex list-disc flex-col gap-1 pl-5">
+                {#each changes as change (change.text)}
+                  <li>
+                    {#if change.area}
+                      <span class="text-ink-muted">[{change.area}]:</span>
+                    {/if}
+                    {change.text}
+                  </li>
+                {/each}
+              </ul>
+            </div>
           {/if}
         {/each}
       </section>
