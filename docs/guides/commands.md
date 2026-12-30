@@ -46,7 +46,8 @@ working, in order of cost: `pnpm vitest run <file>` (about 1 s), `pnpm typecheck
   `pnpm check`, pushes, merges and deletes the branch. Run it in a checkout of the branch with
   nothing uncommitted. Into `main` it squashes under the title plus the number and sets the version
   from the title (`feat` → minor, others → patch, `--major` by hand); into `release/<version>` it
-  squashes with no version; a release branch into `main` it rebase-merges and sets the version once
+  squashes with no version; a release branch into `main` it rebase-merges and sets the version once.
+  Setting the version writes the changelog's lines too ([updates.md](../updates.md))
   ([packaging.md](../packaging.md), "Release branches"). It refuses an outside contributor's pull
   request.
 

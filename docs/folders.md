@@ -66,6 +66,7 @@ Its `package.json` marks it as ES modules, so scripts run its files with node.
 
 Beside the folders: `index.ts`, `configureApp` (data folder, debug switches) and `quitOnSignals`.
 
+- `changelog/`: what changed since the version the player had ([updates.md](updates.md)).
 - `drops/`: every character's loot ([insight.md](insight.md#drops)).
 - `game/`: reading the game. `PageTap` for regular mode; the site's answers and names; what the
   window is told of a character.
@@ -110,6 +111,7 @@ One folder per feature, `page/` in it for a page tweak, with a `README.md`
 
 - `actionBar/`: which actions are locked or the same.
 - `bestiary/`: the stages' kills and price.
+- `changelog/`: `changelog.json`, every version's lines, and its types.
 - `dispatchLoot/`: which items can go where, totals, the loot preset's rows.
 - `huntEntry/`: what a hunt's button does now, a route's limits.
 - `ipc/`: the channels' contract and allowlists, `FalconerApi`.

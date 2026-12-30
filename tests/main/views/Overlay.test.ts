@@ -44,6 +44,15 @@ describe('Overlay', () => {
     expect(page.focus).toHaveBeenCalledOnce();
   });
 
+  it('covers the whole window for the changelog too', () => {
+    const { overlay, page, host } = createOverlay();
+    overlay.show({ kind: 'changelog' });
+
+    expect(page.setBounds).toHaveBeenCalledWith(WINDOW);
+    expect(page.focus).toHaveBeenCalledOnce();
+    expect(host.showModal).toHaveBeenLastCalledWith(true);
+  });
+
   it('takes Settings down by its own X, without waiting for the window', () => {
     const { overlay, page } = createOverlay();
     overlay.show({ kind: 'settings' });

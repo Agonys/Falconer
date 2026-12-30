@@ -22,6 +22,11 @@ export interface OverlayHost {
 
 const NONE: OverlayState = { kind: 'none' };
 
+/** Those drawn over the whole window, which takes the mouse and the keyboard. */
+function coversWindow({ kind }: OverlayState): boolean {
+  return kind === 'settings' || kind === 'changelog' || kind === 'exit';
+}
+
 /**
  * The view above the game views, for what must be drawn over them: Settings over the whole
  * window, the Alt covers over the panes. It's hidden the rest of the time, so the game views
@@ -115,7 +120,7 @@ export class Overlay {
     if (this.isPageGone) return;
 
     this.page.showState(state);
-    this.tellModal(state.kind === 'settings' || state.kind === 'exit');
+    this.tellModal(coversWindow(state));
 
     switch (state.kind) {
       case 'none':
@@ -124,6 +129,7 @@ export class Overlay {
         this.page.setVisible(false);
         return;
       case 'settings':
+      case 'changelog':
       case 'exit':
         this.page.setBounds(this.host.getWindowBounds());
         this.page.setVisible(true);
@@ -146,7 +152,7 @@ export class Overlay {
 
   /** The window changed size: a modal keeps covering all of it. */
   fitWindow(): void {
-    const isModal = this.state.kind === 'settings' || this.state.kind === 'exit';
-    if (isModal && !this.isPageGone) this.page.setBounds(this.host.getWindowBounds());
+    if (coversWindow(this.state) && !this.isPageGone)
+      this.page.setBounds(this.host.getWindowBounds());
   }
 }

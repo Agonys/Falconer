@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { GeneralSettings } from '@shared/settings/AppSettings';
   import type { RestartSettingKey } from '@shared/settings/restartSettings';
+  import SettingRow from './SettingRow.svelte';
   import SettingsSection from './SettingsSection.svelte';
   import ToggleSetting from './ToggleSetting.svelte';
 
@@ -10,9 +11,10 @@
     /** Saved, but the app runs with the other value until it restarts. */
     pendingRestart: RestartSettingKey[];
     onRestart(): void;
+    onShowChangelog(): void;
   }
 
-  let { settings, onChange, pendingRestart, onRestart }: Props = $props();
+  let { settings, onChange, pendingRestart, onRestart, onShowChangelog }: Props = $props();
 </script>
 
 <SettingsSection title="App">
@@ -29,4 +31,13 @@
     restart={{ isPending: pendingRestart.includes('lowEndDeviceMode'), onRestart }}
     onToggle={(lowEndDeviceMode) => onChange({ lowEndDeviceMode })}
   />
+  <SettingRow title="Changelog" description="What changed in each version of Falconer.">
+    <button
+      type="button"
+      class="h-8 rounded-md border border-line-strong bg-surface px-3 hover:border-focus"
+      onclick={onShowChangelog}
+    >
+      Show changelog
+    </button>
+  </SettingRow>
 </SettingsSection>

@@ -86,6 +86,34 @@ Testing in a virtual display (`xvfb-run`) on a Wayland desktop: unset `WAYLAND_D
 row's ⇩ badge offers "Restart to update", as in Multiview. It never restarts by itself: the
 player chooses when.
 
+## Changelog
+
+Decided 2026-12-30. After an update the player sees what changed since the version they had,
+skipped releases included; a first install shows nothing. Settings → General → **Show changelog**
+opens all of it. The app shows Features (`feat`) and Fixes (`fix`); Misc (`docs`, `build`) is only
+in GitHub's release notes.
+
+- **Lines** are in `src/shared/changelog/changelog.json`, newest version first, shipped with the
+  app. Neither the build nor the publish jobs read git history.
+- **`pnpm merge-pr` writes them**, in the commit that sets the version, from the pull request's
+  title, or from each commit's subject for a release branch. `scripts/changelog.mts` has the rules.
+  Edit the file by hand to reword a line.
+- A **feat or fix subject names an area** after the ticket: `[app]` (the app itself, or both
+  modes), `[minimal mode]` or `[regular mode]` (`AREAS` in `scripts/checkCommitMessage.mts`).
+- Versions 0.38.0 to 0.94.1 were filled in from the history, without areas. 0.38.0 is the first
+  after the oldest release published, `v0.37.6`.
+- **Seen** is kept in `changelog-seen.json`: the newest version of the changelog the player has had
+  shown, written when the window is closed (or at once with nothing to show). Without the file, a
+  data folder with `workspace.json` is an update from before the changelog and gets the newest
+  version only; any other is a first install.
+- **Test builds** count as their version without `-test.n`. A release branch's has no lines for its
+  upcoming version yet: they appear with the release.
+- **Release notes** (`pnpm release`): every version since the last release published, grouped by
+  version. With no lines, GitHub's generated notes.
+
+Code: `src/main/changelog/`, `overlay/ChangelogDialog.svelte`. From source, write an older version
+into `changelog-seen.json` of the data folder to see the window.
+
 ## How
 
 `electron-updater`, as in Multiview: GitHub releases, `latest.yml` / `latest-linux.yml`. It

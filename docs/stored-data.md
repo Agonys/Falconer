@@ -20,6 +20,9 @@ file (`BackedUpJsonFile`):
 held: when it has an older (or newer) version, or when the sanitiser drops or changes a value. The
 name comes from the content, so the same original is copied once. Nothing deletes these copies.
 
+`changelog-seen.json` holds the newest changelog version the player has had shown
+([updates.md](updates.md), "Changelog").
+
 `kill-rates.json` holds, per character name and hunt, the time counted and the kills by species, and the measured
 route laps
 ([minimal-mode/route.md](minimal-mode/route.md)). A hunt that is wrong goes alone.

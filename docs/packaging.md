@@ -21,7 +21,8 @@ channel, `test*.yml`).
 
 `scripts/release.mts` checks the commit and the tag, runs `pnpm check`, builds both with the
 chosen version (`-c.extraMetadata.version`, so `package.json` doesn't change for a test), checks
-that every update file names that version, and runs `gh release create` with generated notes.
+that every update file names that version, and runs `gh release create` with the changelog's lines as notes ([updates.md](updates.md),
+"Changelog").
 `--dry-run` stops before publishing.
 
 ## The Build workflow
@@ -78,7 +79,8 @@ For several fixes and features that go out together. Without one, a branch goes 
    `pnpm merge-pr <n>` from a checkout of the release branch. It sets the version once, one step
    from `main`'s (minor if the branch holds a `feat`, else patch; `--major`), and **rebase-merges**,
    so every change stays a commit of its own on `main`. The version is a `build:` commit of its
-   own, which a changelog skips. It refuses while pull requests into the release branch are open.
+   own, which also writes the changelog's lines, one per change, and gets none itself. It refuses
+   while pull requests into the release branch are open.
 
 **Never "Squash and merge" or "Rebase and merge" on GitHub's page for these**: the first joins all
 changes into one commit, both leave the version.

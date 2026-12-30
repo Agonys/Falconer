@@ -1,9 +1,11 @@
 import type { SavedWindowSpots } from '@features/windowPositions/main';
+import type { Changelog } from '@main/changelog/Changelog';
 import type { DropHistoryKeeper } from '@main/drops/DropHistoryKeeper';
 import { cyclopediaCatalog } from '@main/game/CyclopediaCatalog';
 import type { LootFeedEvents } from '@main/game/dispatch/LootFeed';
 import { LootSetups, type LootSource } from '@main/game/dispatch/LootSetups';
 import { OwnConnections } from '@main/game/own/OwnConnections';
+import { createChangelogHandlers } from '@main/ipc/handlers/createChangelogHandlers';
 import { createOverlayHandlers } from '@main/ipc/handlers/createOverlayHandlers';
 import { listenToGamePages } from '@main/ipc/listenToGamePages';
 import { registerInvokeHandlers } from '@main/ipc/registerInvokeHandlers';
@@ -66,6 +68,7 @@ export function createPageLayers(
   library: GameLibrary,
   restartSettings: RestartSettings,
   drops: DropHistoryKeeper,
+  changelog: Changelog,
 ): PageLayers {
   const send = <Channel extends EventChannel>(
     channel: Channel,
@@ -237,9 +240,12 @@ export function createPageLayers(
   });
   drops.onChange(() => send('drops:changed', null));
 
-  registerInvokeHandlers(
-    overlayView.page,
-    createOverlayHandlers(
+  registerInvokeHandlers(overlayView.page, {
+    ...createChangelogHandlers(changelog, () => {
+      overlay.show({ kind: 'none' });
+      send('shell:changelog-closed', null);
+    }),
+    ...createOverlayHandlers(
       overlay,
       settings,
       {
@@ -262,7 +268,7 @@ export function createPageLayers(
       { window, customSounds },
       restartSettings,
     ),
-  );
+  });
 
   restartCrashedPage(overlayView.page, 'overlay', overlayView.load, {
     onGone: () => overlay.pageGone(),
@@ -271,8 +277,9 @@ export function createPageLayers(
     },
     onGiveUp: () => {
       overlay.pageLost();
-      // Settings can't be closed from a dead page, and the window holds its shortcuts meanwhile.
+      // Neither can be closed from a dead page, and the window holds its shortcuts meanwhile.
       send('shell:settings-closed', null);
+      send('shell:changelog-closed', null);
     },
   });
 

@@ -18,6 +18,9 @@ import {
 import type { RestartSettings } from '@shared/settings/restartSettings';
 import { type BrowserWindow, shell } from 'electron';
 
+/** `createChangelogHandlers`' own. */
+type ChangelogChannel = 'overlay:changelog' | 'overlay:close-changelog';
+
 /** What the overlay's buttons and drags ask the window to do. */
 export interface OverlayRequests {
   closeSettings(): void;
@@ -59,7 +62,7 @@ export function createOverlayHandlers(
   requests: OverlayRequests,
   sounds: { window: BrowserWindow; customSounds: CustomSounds },
   restartSettings: RestartSettings,
-): InvokeHandlers<OverlayChannel> {
+): InvokeHandlers<Exclude<OverlayChannel, ChangelogChannel>> {
   return {
     'overlay:state': { isValidRequest: isNull, handle: () => overlay.currentState },
     'overlay:close-settings': {

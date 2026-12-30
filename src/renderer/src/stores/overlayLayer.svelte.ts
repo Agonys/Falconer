@@ -1,4 +1,5 @@
 import { arrangement } from '@renderer/stores/arrangement.svelte';
+import { changelogStore } from '@renderer/stores/changelog.svelte';
 import { settingsStore } from '@renderer/stores/settings.svelte';
 import { workspace } from '@renderer/stores/workspace.svelte';
 import { Logger } from '@renderer/utils/Logger';
@@ -76,6 +77,7 @@ class OverlayLayer {
   }
 
   private decide(): OverlayState {
+    if (changelogStore.isOpen) return { kind: 'changelog' };
     if (settingsStore.isOpen) return { kind: 'settings' };
 
     const isArranging = arrangement.isAltHeld && workspace.isSplit;

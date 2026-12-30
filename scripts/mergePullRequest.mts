@@ -6,7 +6,7 @@
  *   pnpm merge-pr <number> --merge    does it
  *   --major                           a big restructure: the major version moves
  *
- * It goes by where the pull request goes:
+ * It goes by where the pull request goes (where the version is set, the changelog gets its lines):
  * - a branch into main: squashed, sets the version (feat: minor, any other: patch);
  * - a branch into `release/<version>`: squashed, the version stays;
  * - `release/<version>` into main: rebased, so each change stays a commit, sets the version once
@@ -21,6 +21,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { canRebaseCleanly } from './canRebaseCleanly.mts';
+import { addRelease, CHANGELOG_FILE, type Release } from './changelog.mts';
 import { type MergePlan, type PullRequest, planMerge, refusePullRequest } from './planMerge.mts';
 import { isReleaseBranch } from './releaseBranch.mts';
 
@@ -79,7 +80,7 @@ function mergePullRequest(number: string | undefined): void {
     return;
   }
 
-  updateBranch(plan, base);
+  updateBranch(plan, mainVersion, base);
   run('pnpm', 'check');
   run('git', 'push', 'origin', `HEAD:${branch}`);
   const head = read('git', 'rev-parse', 'HEAD');
@@ -139,18 +140,31 @@ function checkRebase(branch: string): void {
   );
 }
 
-function updateBranch({ version, tickets }: MergePlan, base: string): void {
+function updateBranch(plan: MergePlan, mainVersion: string, base: string): void {
   if (!succeeds('git', 'merge-base', '--is-ancestor', `origin/${base}`, 'HEAD')) {
-    const subject = `build: ${tickets} bring the branch up to date with ${base}`;
+    const subject = `build: ${plan.tickets} bring the branch up to date with ${base}`;
     run('git', 'merge', '--no-ff', '-m', subject, `origin/${base}`);
   }
-  if (!version) return;
+  if (plan.version) commitVersion(plan, plan.version, mainVersion);
+}
 
+/** The version and its changelog lines, in one commit; nothing when both are there already. */
+function commitVersion(
+  { tickets, changes }: MergePlan,
+  version: string,
+  mainVersion: string,
+): void {
   const text = readFileSync(PACKAGE_FILE, 'utf8');
-  if (JSON.parse(text).version === version) return;
-
   writeFileSync(PACKAGE_FILE, text.replace(/"version": "[^"]+"/, `"version": "${version}"`));
-  run('git', 'commit', '--quiet', '-m', `build: ${tickets} version ${version}`, 'package.json');
+  const changelog = `${ROOT}/${CHANGELOG_FILE}`;
+  const releases = JSON.parse(readFileSync(changelog, 'utf8')) as Release[];
+  const updated = addRelease(releases, mainVersion, version, changes);
+  writeFileSync(changelog, `${JSON.stringify(updated, null, 2)}\n`);
+
+  const files = ['package.json', CHANGELOG_FILE];
+  if (!read('git', 'status', '--porcelain', '--', ...files)) return;
+
+  run('git', 'commit', '--quiet', '-m', `build: ${tickets} version ${version}`, ...files);
 }
 
 /** The merge is done: what fails here is only said. */

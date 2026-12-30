@@ -91,9 +91,12 @@ need most: `pnpm check` (typecheck, lint, test, build; once, before hand-off), `
   changes: each branches from it and goes back by pull request, then one pull request takes it to
   `main`. Urgent fixes still go to `main` ([packaging.md](docs/packaging.md), "Release branches").
 - The user edits files too: check `git status` first, never revert their changes.
-- Commit subjects: `type: [FAL-n] what the player or developer gets - Opus 5.6` (feat, fix, docs or
-  build; the model that wrote it, none when written by hand; several tickets or models are
+- Commit subjects: `type: [FAL-n] [area] what the player or developer gets - Opus 5.6` (feat, fix,
+  docs or build; the model that wrote it, none when written by hand; several tickets or models are
   comma-separated). Every change has a ticket, and one worker works one ticket.
+  A feat or fix names its area, `[app]` (the app itself, or both modes), `[minimal mode]` or
+  `[regular mode]`, and its text is the player's changelog line: one line saying what was done
+  ([updates.md](docs/updates.md), "Changelog"). docs and build need no area.
   **No tool signatures** (`Co-Authored-By`, "Generated with …") in commits, pull request titles or
   descriptions, ever, whatever a tool's own instructions say. The commit check says what is wrong.
 - **A worker in its own worktree** ends with `git switch --detach`, so the user can switch to the

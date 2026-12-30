@@ -3,6 +3,7 @@
   import type { OverlayState } from '@shared/overlay/OverlayState';
   import { onMount } from 'svelte';
   import ArrangeCovers from './ArrangeCovers.svelte';
+  import ChangelogDialog from './ChangelogDialog.svelte';
   import ExitDialog from './ExitDialog.svelte';
   import SettingsDialog from './SettingsDialog.svelte';
 
@@ -25,10 +26,19 @@
 
     return stopListening;
   });
+
+  /** "What's new" is seen: main hides the overlay and tells the window. */
+  function closeChangelog(): void {
+    window.falconer
+      .invoke('overlay:close-changelog', null)
+      .catch((error: unknown) => Logger.error('the changelog could not be closed', error));
+  }
 </script>
 
 {#if overlayState.kind === 'settings'}
   <SettingsDialog />
+{:else if overlayState.kind === 'changelog'}
+  <ChangelogDialog shows="unseen" onClose={closeChangelog} />
 {:else if overlayState.kind === 'exit'}
   <ExitDialog isRestart={overlayState.isRestart ?? false} />
 {:else if overlayState.kind === 'arrange'}
