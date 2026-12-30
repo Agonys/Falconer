@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.95.0",
+    "changes": [
+      {
+        "type": "feat",
+        "area": "app",
+        "text": "after an update a window says what changed since your version, and Settings → General opens the whole changelog"
+      }
+    ]
+  },
+  {
     "version": "0.94.1",
     "changes": [
       {
