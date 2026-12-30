@@ -42,7 +42,7 @@ import { placeWindows } from './placeWindows';
   const columns = $derived(countColumns(widthPx));
   /** A grid square's side: what windows snap to, both ways. */
   const cellPx = $derived(widthPx / columns);
-  const saved = $derived(workspace.characterLayouts[columns]);
+  const saved = $derived(workspace.layoutsOf(character.name)[columns]);
   /** The windows on the grid, by id. */
   const items = new Map<string, GridItemHTMLElement>();
   let revision = $state(0);
@@ -63,7 +63,11 @@ import { placeWindows } from './placeWindows';
   /** After a drag or a resize; a closed window keeps the place it had. */
   function save(current: GridStack): void {
     const places = current.engine.nodes.map((node) => [node.id, readPlace(node)] as const);
-    workspace.saveCharacterLayout(current.getColumn(), Object.fromEntries(places));
+    workspace.saveCharacterLayout(
+      character.name,
+      current.getColumn(),
+      Object.fromEntries(places),
+    );
   }
 
   function contentOf(element: Element): HTMLElement {
