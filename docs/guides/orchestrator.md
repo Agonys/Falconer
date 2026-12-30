@@ -61,11 +61,24 @@ it; don't fall back to a file.
 - Statuses: **Backlog** (being refined by the user) → **Todo** (picked for next) → **In Progress**
   (being worked on, corrections and the user's testing included) → **To Review** (moved there by
   the user by hand: the orchestrator doesn't list, read or ask about those tickets unless the
-  user asks) → **Done** (the
-  user said it's ready to merge), or **Canceled**. The orchestrator moves a ticket to In Progress
-  when it starts the worker and **leaves it there when the worker reports**; to Done, with the
-  merge, when the user says it's ready. Questions and undecided module rows are labels
-  (`question`, `module-review`), not statuses.
+  user asks) → **Ready to Deploy** (in a release branch, not yet in `main`) → **Done** (in
+  `main`), or **Canceled**. The orchestrator moves a ticket to In Progress when it starts the
+  worker and **leaves it there when the worker reports**. Once the user confirms it works, it is
+  merged and moved on: to Done, or to Ready to Deploy if it went into a release branch. Questions
+  and undecided module rows are labels (`question`, `module-review`), not statuses.
+
+## Releases
+
+A release starts only when the user asks: push `release/<version>` from up-to-date `main`. The
+branch and merge steps are in [packaging.md](../packaging.md), "Release branches".
+
+- A ticket planned into it gets `release` set to the version. Its brief tells the worker to branch
+  from `origin/release/<version>` and to open its pull request into that branch.
+- Urgent fixes and tickets outside a release have no `release` and go to `main`.
+- What waits is git's to say, not the board's:
+  `git fetch && git log --oneline origin/main..origin/release/<version>`.
+- Taking the release into `main` needs the user's word and is a new worker's job. Once it is
+  merged, set that release's Ready to Deploy tickets to Done.
 
 ## Models and effort
 
@@ -103,7 +116,7 @@ each model is used for, nor whether the user asked or agreed: that is up to you.
   The brief says which, and a worker in a worktree reads the user's running app (its DevTools
   port) without clicking or changing anything there. A worker in a worktree detaches it when
   done (AGENTS.md), since git lets only one checkout hold a branch.
-- **Branches**: each task its own branch from `main`. Work that builds on another task starts
+- **Branches**: each task its own branch from `main`, or from its release branch (Releases). Work that builds on another task starts
   from that task's branch (its parent), or shares it. The brief tells a worker in a new worktree
   to rename its `t3/…` branch to the task's (`git branch -m`), not to create a second one.
 - **The brief** is self-contained: the ticket, what done looks like, which docs and code to read

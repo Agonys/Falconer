@@ -17,10 +17,13 @@ When a request first needs them, by exact name:
 
 ## Taskora calls
 
-- **Tickets by status** (`list_tickets`): `{"project": "FAL", "status": "Todo"}`, one status a call.
+- **Tickets** (`list_tickets`): `{"project": "FAL", "status": ["Todo"]}`, any of several statuses;
+  a release's: `"release": "0.95.0"`. A `nextOffset` in the answer means there are more.
 - **One ticket with its comments** (`get_ticket`): `{"key": "FAL-12", "comments": true}`.
-- **New ticket** (`create_ticket`): `project`, `title`, `description`, `status` (Backlog if left out).
-- **Status, branch, worker thread** (`update_ticket`): `key`, `status`, `branch`, `threadLink`.
+- **New ticket** (`create_ticket`): `project`, `title`, `description`, `status` (Backlog if left out),
+  `release`.
+- **Status, branch, worker thread, release** (`update_ticket`): `key`, `status`, `branch`,
+  `threadLink`, `release` (`null` clears it).
 - **Comment** (`add_comment`): `key`, `body`.
 
 ## Starting a worker
